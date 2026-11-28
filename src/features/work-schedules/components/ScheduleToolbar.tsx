@@ -3,7 +3,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { DropdownOption } from '@/src/shared/components/DropdownOptions';
 import { addScheduleDays, getScheduleMonday, scheduleDateLabel } from '../schedule-utils';
 import type { ScheduleSpecialty } from '../types';
-import { ScheduleDropdown } from './ScheduleDropdown';
+import { DropdownMenu as ScheduleDropdown } from '@/src/shared/components/DropdownMenu';
 
 function shiftMonth(month: string, offset: number) {
   const date = new Date(`${month}-01T12:00:00Z`);

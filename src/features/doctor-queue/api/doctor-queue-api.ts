@@ -1,5 +1,6 @@
 import { authenticatedFetch } from '@/src/shared/lib/authenticated-fetch';
 import { clearStoredAuthSession, getStoredAuthSession } from '@/src/features/auth/auth-storage';
+import type { CarePaymentStatus } from '@/src/shared/components/CarePaymentBadge';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -18,7 +19,7 @@ export interface DoctorQueueRoomResponse {
   session: 'MORNING' | 'AFTERNOON';
   startTime: string;
   endTime: string;
-  status: 'ACTIVE';
+  status: 'ACTIVE' | 'DRAFT' | 'CANCELLED';
 }
 
 export interface DoctorQueuePatientResponse {
@@ -40,7 +41,7 @@ export interface DoctorQueuePatientResponse {
   appointReason: string | null;
   online: boolean;
   status: 'WAITING' | 'IN_PROGRESS' | 'ABSENT' | 'COMPLETED';
-  consultationPaymentStatus?: 'PAID' | 'UNPAID' | 'FEE_PENDING';
+  consultationPaymentStatus?: CarePaymentStatus;
   consultationInvoiceId?: number | null;
   inRoom: boolean;
   clsQueueStatus: 'NONE' | 'WAITING_RESULTS' | 'RETURN_READY' | 'RETURNED';

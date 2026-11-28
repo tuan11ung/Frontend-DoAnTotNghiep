@@ -26,17 +26,20 @@ export function QueueToolbar({ counts, filters, statusLabels, status, query, tag
   const autoSearch = searchInput !== undefined && onSearchInput !== undefined;
   return (
     <>
-      <div aria-label="Lọc theo trạng thái" className="flex gap-5 overflow-x-auto border-b border-slate-200 px-4 sm:gap-6 sm:px-6">
+      <div aria-label="Lọc theo trạng thái" className={`flex overflow-x-auto border-b border-slate-200 px-4 sm:px-6 ${autoSearch ? 'gap-2' : 'gap-5 sm:gap-6'}`}>
         {filters.map((item) => (
           <button
             aria-pressed={status === item}
-            className={`relative inline-flex shrink-0 items-center gap-2 border-b-2 transition focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-blue-600 ${autoSearch ? 'min-h-10 rounded-none text-sm font-semibold' : 'rounded-lg py-3.5 text-xs font-bold'} ${status === item ? 'border-blue-700 text-blue-700' : 'border-transparent text-slate-600 hover:text-slate-800'}`}
+            className={`relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-blue-600 ${autoSearch
+              ? `min-h-11 px-4 py-3 text-sm after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 ${status === item ? 'font-extrabold text-blue-700 after:bg-blue-600' : 'font-bold text-slate-500 hover:text-slate-800 hover:after:bg-slate-300'}`
+              : `rounded-lg border-b-2 py-3.5 text-xs font-bold ${status === item ? 'border-blue-700 text-blue-700' : 'border-transparent text-slate-600 hover:text-slate-800'}`
+            }`}
             key={item}
             onClick={() => onStatus(item)}
             type="button"
           >
             {statusLabels[item]}
-            {counts && <span className={`min-w-5 rounded px-1.5 py-0.5 text-center tabular-nums ${autoSearch ? 'text-xs' : 'text-[10px]'} ${status === item ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>{counts[item]}</span>}
+            {counts && <span className={`min-w-5 py-0.5 text-center tabular-nums ${autoSearch ? 'rounded-full px-2 text-xs font-bold' : 'rounded px-1.5 text-[10px]'} ${status === item ? (autoSearch ? 'bg-blue-100 text-blue-800' : 'bg-blue-50 text-blue-700') : 'bg-slate-100 text-slate-600'}`}>{counts[item]}</span>}
           </button>
         ))}
       </div>

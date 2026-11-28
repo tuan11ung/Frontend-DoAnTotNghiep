@@ -12,6 +12,14 @@ type Props = Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'value' | 'onChang
   delayMs?: number;
 };
 
+export function SearchBarInput({ className, ...props }: Omit<ComponentPropsWithoutRef<'input'>, 'type'>) {
+  return <div className={`relative ${className ?? ''}`}>
+    <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+    <input {...props} type="search"
+      className="min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:bg-slate-100" />
+  </div>;
+}
+
 export function AutoSearchBar({
   value, appliedValue, onValueChange, onSearch, delayMs = 300, disabled, className, onKeyDown, ...props
 }: Props) {
@@ -24,11 +32,9 @@ export function AutoSearchBar({
     return () => clearTimeout(timer);
   }, [appliedValue, composing, delayMs, disabled, keyword, onSearch]);
 
-  return <div className={`relative ${className ?? ''}`}>
-    <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
-    <input
+  return <SearchBarInput
       {...props}
-      type="search"
+      className={className}
       value={value}
       disabled={disabled}
       onChange={event => onValueChange(event.target.value)}
@@ -40,7 +46,5 @@ export function AutoSearchBar({
         event.preventDefault();
         if (keyword !== appliedValue) onSearch(keyword);
       }}
-      className="min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:bg-slate-100"
-    />
-  </div>;
+    />;
 }

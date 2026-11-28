@@ -45,40 +45,21 @@
   white-space: nowrap;
 }
 
-/* Only tables that explicitly declare an actions column pin their last cell. */
-.medconnect-admin-table--sticky-actions > table > thead > tr > th:last-child,
-.medconnect-admin-table--sticky-actions > table > tbody > tr > td:last-child {
-  position: sticky;
-  right: 0;
-  z-index: 1;
-  background-color: #fff;
-  box-shadow: -1px 0 0 #e2e8f0, -6px 0 10px -8px rgb(15 23 42 / 25%);
-}
-
-.medconnect-admin-table--sticky-actions > table > thead > tr > th:last-child {
-  z-index: 2;
-  background-color: #f8fafc;
-}
-
-.medconnect-admin-table--sticky-actions > table > tbody > tr:hover > td:last-child {
-  background-color: #f8fafc;
-}
-
 @media (max-width: 639px) {
-  .medconnect-admin-table--sticky-actions > table > colgroup > col:last-child {
+  .medconnect-admin-table[data-sticky-actions='end'] > table > colgroup > col:last-child {
     width: 160px !important;
   }
 
-  .medconnect-admin-table--sticky-actions > table > tbody > tr > td:last-child {
+  .medconnect-admin-table[data-sticky-actions='end'] > table > tbody > tr > td:last-child:not([colspan]) {
     padding-right: 12px;
     padding-left: 12px;
   }
 
-  .medconnect-admin-table--sticky-actions > table > tbody > tr > td:last-child > div {
+  .medconnect-admin-table[data-sticky-actions='end'] > table > tbody > tr > td:last-child > div {
     flex-wrap: wrap;
   }
 
-  .medconnect-admin-table--sticky-actions > table > tbody > tr > td:last-child button {
+  .medconnect-admin-table[data-sticky-actions='end'] > table > tbody > tr > td:last-child button {
     max-width: 100%;
     white-space: normal;
     height: auto;

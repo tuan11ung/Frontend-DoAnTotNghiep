@@ -1,18 +1,27 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Eye, RefreshCw } from 'lucide-react';
+import { Eye, ReceiptText, RefreshCw } from 'lucide-react';
 import { DataTablePagination } from '@/src/shared/components/pagination';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
-import { ScrollableTable } from '@/src/shared/components/ScrollableTable';
+import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
+import { AdminTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
+import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 import { formatDisplayDateTime } from '@/src/shared/utils/date-format';
 import type { ApiPage } from '@/src/shared/lib/clinical-api';
 import { money } from '@/src/features/patient-payments/payment.types';
 import type { ReceptionInvoice } from '../api/reception-api';
 import { useReceptionData } from '../ReceptionDataProvider';
-import { receptionError, receptionField } from './reception-ui';
+import { receptionError } from './reception-ui';
 
 import { ReceptionInvoiceStatus } from './ReceptionInvoiceStatus';
+
+const statuses = [
+  { value: '', label: 'Tất cả trạng thái' },
+  { value: 'UNPAID', label: 'Chưa thanh toán' },
+  { value: 'PAID', label: 'Đã thanh toán' },
+  { value: 'CANCELLED', label: 'Đã hủy' },
+] as const;
 
 type Result = { key: string; data?: ApiPage<ReceptionInvoice>; error?: string };
 
@@ -54,13 +63,12 @@ export function ReceptionInvoiceList({ initialKeyword, revision, busy, selectedI
     setPage(0);
   }, []);
 
-  return <section aria-label="Tra cứu hóa đơn" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-    <div className="space-y-4 border-b border-slate-200 p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="reception-invoice-list-title" tabIndex={-1} className="font-bold text-slate-900">Danh sách hóa đơn</h2>
-        <button type="button" disabled={busy || loading} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600" onClick={() => setRefresh(value => value + 1)}><RefreshCw aria-hidden="true" className="size-4" />Làm mới danh sách</button>
-      </div>
-      <div className="flex flex-wrap items-end gap-3">
+  return <AdminListPanel title="Danh sách hóa đơn" headingLevel="h1" headingId="reception-invoice-list-title" aria-label="Tra cứu hóa đơn" className="overflow-visible"
+    icon={<ReceiptText className="size-5" />}
+    actions={<button type="button" disabled={busy || loading} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50" onClick={() => setRefresh(value => value + 1)}>
+      <RefreshCw aria-hidden="true" className="size-4" />Làm mới danh sách
+    </button>}>
+    <AdminListToolbar>
         <AutoSearchBar
           aria-label="Tìm kiếm hóa đơn"
           placeholder="Tìm theo mã hóa đơn, mã lịch hẹn hoặc mã lượt khám"
@@ -72,14 +80,13 @@ export function ReceptionInvoiceList({ initialKeyword, revision, busy, selectedI
           disabled={busy}
           maxLength={100}
         />
-        <label className="text-sm font-semibold">Trạng thái<select aria-label="Trạng thái hóa đơn" className={receptionField} disabled={busy} value={status} onChange={event => { setStatus(event.target.value as typeof status); setPage(0); }}>
-          <option value="">Tất cả trạng thái</option><option value="UNPAID">Chưa thanh toán</option><option value="PAID">Đã thanh toán</option><option value="CANCELLED">Đã hủy</option>
-        </select></label>
-      </div>
-    </div>
+        <AdminListFilter label="Trạng thái hóa đơn" value={status} options={statuses} disabled={busy}
+          onChange={value => { setStatus(value); setPage(0); }} />
+    </AdminListToolbar>
     {current?.error && <div role="alert" className="space-y-2 p-5 text-sm text-rose-700"><p>{current.error}</p><button type="button" disabled={busy} className="font-semibold underline" onClick={() => setRefresh(value => value + 1)}>Thử tải lại</button></div>}
-    <ScrollableTable label="Bảng hóa đơn của cơ sở" maxHeight="min(50dvh, 32rem)" aria-busy={loading}>
-      <table className="w-full min-w-[650px] text-left text-sm">
+    <AdminTable stickyActions label="Bảng hóa đơn của cơ sở" maxHeight="min(50dvh, 32rem)" className="lg:min-h-32 lg:max-h-none!" aria-busy={loading}>
+      <table className="w-full min-w-[1010px] text-left text-sm">
+        <AdminTableColumns widths={[190, 188, 145, 138, 183, 166]} />
         <thead className="text-xs text-slate-500"><tr>
           <th scope="col" className="px-5 py-3 font-semibold">Hóa đơn</th>
           <th scope="col" className="min-w-44 px-4 py-3 font-semibold">Bệnh nhân</th>
@@ -94,12 +101,12 @@ export function ReceptionInvoiceList({ initialKeyword, revision, busy, selectedI
           {data?.content.map(invoice => <tr key={invoice.id} className={selectedId === invoice.id ? 'bg-blue-50' : 'hover:bg-slate-50'}>
             <td className="px-5 py-4"><p className="font-semibold text-slate-900">{invoice.invoiceCode}</p><p className="mt-1 text-xs text-slate-500">{invoice.kindLabel ?? 'Viện phí'}</p></td>
             <td className="min-w-44 max-w-64 px-4 py-4 [overflow-wrap:anywhere]">
-              <p className="font-semibold text-slate-900">{invoice.patientName || 'Chưa có thông tin'}</p>
+              <p className="font-semibold text-slate-900">{invoice.patientName?.trim() || '-'}</p>
               {invoice.patientCode && <p className="mt-1 text-xs text-slate-500">{invoice.patientCode}</p>}
             </td>
             <td className="px-4 py-4"><ReceptionInvoiceStatus invoice={invoice} /></td>
-            <td className="px-4 py-4 text-right font-semibold whitespace-nowrap tabular-nums">{invoice.totalAmount == null ? '—' : money(invoice.totalAmount)}</td>
-            <td className="px-4 py-4 whitespace-nowrap tabular-nums text-slate-600">{formatDisplayDateTime(invoice.createdAt)}</td>
+            <td className="px-4 py-4 text-right font-semibold whitespace-nowrap tabular-nums">{invoice.totalAmount == null ? '-' : money(invoice.totalAmount)}</td>
+            <td className="px-4 py-4 whitespace-nowrap tabular-nums text-slate-600">{invoice.createdAt ? formatDisplayDateTime(invoice.createdAt) : '-'}</td>
             <td className="px-5 py-4 text-right">
               <button id={`reception-invoice-open-${invoice.id}`} type="button" disabled={busy} aria-label={`Xem hóa đơn ${invoice.invoiceCode}`} aria-haspopup="dialog" className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 font-semibold whitespace-nowrap text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600" onClick={() => onSelect(invoice.id)}>
                 <Eye aria-hidden="true" className="size-4" /> Xem chi tiết
@@ -108,7 +115,7 @@ export function ReceptionInvoiceList({ initialKeyword, revision, busy, selectedI
           </tr>)}
         </tbody>
       </table>
-    </ScrollableTable>
-    {data && <DataTablePagination pageIndex={page} pageSize={size} totalRecords={data.totalElements} disabled={busy || loading} onPageChange={setPage} onPageSizeChange={value => { setSize(value); setPage(0); }} recordLabel="hóa đơn" ariaLabel="Phân trang hóa đơn" />}
-  </section>;
+    </AdminTable>
+    {data && <DataTablePagination pageIndex={page} pageSize={size} totalRecords={data.totalElements} disabled={busy || loading} onPageChange={setPage} onPageSizeChange={value => { setSize(value); setPage(0); }} recordLabel="hóa đơn" ariaLabel="Phân trang hóa đơn" className="rounded-b-2xl" />}
+  </AdminListPanel>;
 }

@@ -1,0 +1,35 @@
+[data-sticky-actions='start'] { --actions-shadow-direction: 1; }
+[data-sticky-actions='end'] { --actions-shadow-direction: -1; }
+
+[data-sticky-actions='start'] > table > :is(thead, tbody) > tr > :is(th, td):first-child:not([colspan]) {
+  left: 0;
+}
+
+[data-sticky-actions='end'] > table > :is(thead, tbody) > tr > :is(th, td):last-child:not([colspan]) {
+  right: 0;
+}
+
+:is(
+  [data-sticky-actions='start'] > table > :is(thead, tbody) > tr > :is(th, td):first-child,
+  [data-sticky-actions='end'] > table > :is(thead, tbody) > tr > :is(th, td):last-child
+):not([colspan]) {
+  position: sticky;
+  z-index: 2;
+  background-color: #fff;
+}
+
+:is(
+  [data-sticky-actions='start'] > table > tbody > tr:hover > :is(th, td):first-child,
+  [data-sticky-actions='end'] > table > tbody > tr:hover > :is(th, td):last-child
+):not([colspan]) {
+  background-color: #f8fafc;
+}
+
+:is(
+  [data-sticky-actions='start'][data-actions-overflow] > table > :is(thead, tbody) > tr > :is(th, td):first-child,
+  [data-sticky-actions='end'][data-actions-overflow] > table > :is(thead, tbody) > tr > :is(th, td):last-child
+):not([colspan]) {
+  box-shadow:
+    calc(var(--actions-shadow-direction) * 1px) 0 0 #cbd5e1,
+    calc(var(--actions-shadow-direction) * 7px) 0 12px -5px rgb(15 23 42 / 30%);
+}

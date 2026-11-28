@@ -1,3 +1,5 @@
+import type { CarePaymentStatus } from '@/src/shared/components/CarePaymentBadge';
+
 export type QueueStatus = 'waiting' | 'return-ready' | 'absent' | 'awaiting-results' | 'completed' | 'in-room';
 export type QueueFilterStatus = Exclude<QueueStatus, 'in-room'>;
 export type PatientTag = 'priority' | 'return' | 'online';
@@ -12,6 +14,10 @@ export interface QueuePatient {
   avatar: string | null;
   detail: string;
   checkIn: string;
+  checkedIn?: boolean;
+  paymentStatus?: CarePaymentStatus;
+  missedTurn?: boolean;
+  clinicalProgress?: string;
   status: QueueStatus;
   tags: PatientTag[];
 }

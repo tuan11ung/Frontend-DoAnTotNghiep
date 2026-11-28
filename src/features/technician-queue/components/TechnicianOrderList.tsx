@@ -19,10 +19,10 @@ export function TechnicianOrderList({ groups, filtered, pending, onAction, onOpe
 }) {
   if (!groups.length) return <div className="p-10 text-center"><ClipboardList aria-hidden="true" className="mx-auto size-8 text-slate-300" /><p className="mt-3 text-sm">Chưa có bệnh nhân phù hợp.</p>{filtered && <button type="button" onClick={onReset} className="mt-3 text-sm font-bold text-blue-700">Xóa bộ lọc</button>}</div>;
   const actionClass='rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-50 disabled:opacity-40';
-  return <ScrollableTable label="Danh sách bệnh nhân tại phòng CLS" maxHeight="48rem"><table className="w-full min-w-[580px] table-fixed text-left text-sm">
+  return <ScrollableTable stickyActions label="Danh sách bệnh nhân tại phòng CLS" maxHeight="48rem"><table className="w-full min-w-[580px] table-fixed text-left text-sm">
     <thead className="bg-slate-50"><tr><th className="w-[40%] p-4">Bệnh nhân</th><th className="w-[22%] p-4">Trạng thái</th><th className="p-4 text-right">Thao tác</th></tr></thead>
     <tbody className="divide-y">{groups.map(group => <tr className="h-20" key={`${group.encounterId}:${group.roomId}`}>
-      <td className="px-4 py-3"><p className="truncate font-bold" title={group.patientFullName}>{group.patientFullName}</p><p className="mt-1 text-xs text-slate-500">{group.patientCode}</p></td>
+      <td className="px-4 py-3"><p className="truncate font-bold" title={group.patientFullName}>{group.patientFullName?.trim() || '-'}</p><p className="mt-1 text-xs text-slate-500">{group.patientCode}</p></td>
       <td className="px-4 py-3"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold">{TECHNICIAN_QUEUE_LABELS[group.queueStatus]}</span></td>
       <td className="px-4 py-3"><div className="flex justify-end gap-2">
         {group.queueStatus==='WAITING' && <button type="button" disabled={pending || !group.canCall} title={!group.canCall?'Chỉ gọi người tiếp theo khi phòng trống':undefined} className={actionClass} onClick={() => onAction(group,'call')}>Gọi bệnh nhân</button>}

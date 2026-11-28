@@ -15,7 +15,7 @@ export function InvoiceTable({ invoices, profileId, encounterId, appointmentId, 
   const [pageSize, setPageSize] = useState(10);
   const page = paginationModel(invoices.length, pageIndex, pageSize);
   if (!invoices.length) return <p role="status" className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">Không có hóa đơn phù hợp.</p>;
-  return <><ScrollableTable label="Danh sách hóa đơn" visibleRows={5.5}>
+  return <><ScrollableTable stickyActions label="Danh sách hóa đơn" visibleRows={5.5}>
     <table className="w-full min-w-[820px] border-collapse text-left text-xs leading-6 text-slate-700">
       <caption className="sr-only">Hóa đơn khám bệnh của hồ sơ đang chọn</caption>
       <thead className="bg-slate-50 text-slate-800"><tr>{['TT', 'Mã HĐ', 'Lượt khám', 'Khoản thu', 'Trạng thái', 'Số tiền phải trả', 'Số tiền đã trả', 'Thao tác'].map((label, index) => <th key={label} scope="col" className={`border border-slate-200 px-3 py-3 font-semibold ${index === 5 || index === 6 ? 'text-right' : index === 0 || index === 7 ? 'text-center' : ''}`}>{label}</th>)}</tr></thead>

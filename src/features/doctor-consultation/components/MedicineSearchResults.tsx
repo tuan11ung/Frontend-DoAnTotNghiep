@@ -45,7 +45,7 @@ export function MedicineSearchResults({ catalogue, loading, error, selectedIds, 
     return () => observer.disconnect();
   }, [hasMore, loading, error, disabled, onLoadMore]);
   return <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-    <ScrollableTable ref={root} label="Kết quả tìm kiếm thuốc" aria-busy={loading} maxHeight="min(32rem, 60dvh)">
+    <ScrollableTable stickyActions ref={root} label="Kết quả tìm kiếm thuốc" aria-busy={loading} maxHeight="min(32rem, 60dvh)">
       <table className="w-full min-w-[1000px] table-fixed text-left text-sm">
         <caption className="sr-only">Thuốc trong kho bệnh viện phù hợp với từ khóa tìm kiếm</caption>
         <colgroup><col className="w-[24%]" /><col className="w-[20%]" /><col className="w-[13%]" /><col className="w-[22%]" /><col className="w-[9%]" /><col className="w-[12%]" /></colgroup>
@@ -61,11 +61,11 @@ export function MedicineSearchResults({ catalogue, loading, error, selectedIds, 
               const selected = selectedIds.includes(medicine.id);
               return <tr key={medicine.id} className="align-top transition-colors hover:bg-slate-50/80">
                 <td className="px-4 py-4"><p className="whitespace-normal font-bold leading-6 text-slate-900 [overflow-wrap:anywhere]">{medicine.medicineName}</p></td>
-                <td className="px-4 py-4"><p className="whitespace-normal font-semibold leading-6 text-slate-700 [overflow-wrap:anywhere]">{medicine.strength || 'Chưa cập nhật'}</p></td>
-                <td className="px-4 py-4"><p className="whitespace-normal leading-6 text-slate-600 [overflow-wrap:anywhere]">{medicine.route || 'Chưa có đường dùng'}</p></td>
+                <td className="px-4 py-4"><p className="whitespace-normal font-semibold leading-6 text-slate-700 [overflow-wrap:anywhere]">{medicine.strength?.trim() || '-'}</p></td>
+                <td className="px-4 py-4"><p className="whitespace-normal leading-6 text-slate-600 [overflow-wrap:anywhere]">{medicine.route?.trim() || '-'}</p></td>
                 <td className="px-4 py-4">{medicine.ingredients?.length ? <div className="flex flex-wrap gap-1.5">{medicine.ingredients.map((ingredient, index) =>
                   <span key={`${ingredient.ingredientId}:${index}`} className="max-w-full whitespace-normal rounded-md bg-emerald-50 px-2 py-1 text-xs font-semibold leading-5 text-emerald-700 [overflow-wrap:anywhere]">{ingredient.ingredientName}{ingredient.strength ? ` ${ingredient.strength}` : ''}</span>)}</div>
-                  : <span className="text-xs text-slate-400">Chưa có dữ liệu</span>}</td>
+                  : <span className="text-xs text-slate-400">-</span>}</td>
                 <td className="px-4 py-4"><span className={`font-semibold tabular-nums ${medicine.total > 0 ? 'text-slate-800' : 'text-rose-600'}`}>{medicine.total.toLocaleString('vi-VN')}</span>{medicine.total <= 0 && <p className="mt-1 text-xs text-rose-600">Hết hàng</p>}</td>
                 <td className="px-4 py-4 text-right">{selected ? <span className="inline-flex items-center gap-1 whitespace-nowrap py-1.5 text-xs font-semibold text-emerald-700"><Check aria-hidden="true" className="size-4" />Đã chọn</span>
                   : <button type="button" disabled={disabled || selectedIds.length >= 100 || medicine.total <= 0} onClick={() => onAdd(medicine)} aria-label={`Thêm thuốc ${medicine.medicineName}`} className={`${clinicalGhostButton} inline-flex items-center justify-center gap-1 whitespace-nowrap border-blue-200 text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed`}><Plus aria-hidden="true" className="size-3.5" />Thêm</button>}</td>

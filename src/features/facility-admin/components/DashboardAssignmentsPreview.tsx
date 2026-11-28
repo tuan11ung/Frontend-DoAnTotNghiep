@@ -97,15 +97,15 @@ export function DashboardAssignmentsPreview({ date, schedules, pageIndex, pageSi
                 return (
                   <tr key={schedule.id}>
                     <td className="px-4 sm:px-5">
-                      <p className="font-semibold text-slate-900 [overflow-wrap:anywhere]">{schedule.roomName || 'Chưa cập nhật tên phòng'}</p>
+                      <p className="font-semibold text-slate-900 [overflow-wrap:anywhere]">{schedule.roomName?.trim() || '-'}</p>
                       {schedule.roomCode && <p className="mt-0.5 text-xs text-slate-600 [overflow-wrap:anywhere]">{schedule.roomCode}</p>}
                     </td>
                     <td className="px-4 sm:px-5">
-                      <p className="font-semibold text-slate-900 [overflow-wrap:anywhere]">{schedule.doctorName || 'Chưa cập nhật bác sĩ'}</p>
-                      <p className="mt-0.5 text-xs text-slate-600 [overflow-wrap:anywhere]">{schedule.specialtyName || 'Chưa có chuyên khoa'}</p>
+                      <p className="font-semibold text-slate-900 [overflow-wrap:anywhere]">{schedule.doctorName?.trim() || '-'}</p>
+                      <p className="mt-0.5 text-xs text-slate-600 [overflow-wrap:anywhere]">{schedule.specialtyName?.trim() || '-'}</p>
                     </td>
                     <td className="px-4 sm:px-5">
-                      <p className="font-medium text-slate-900">{sessionLabels[schedule.session] ?? 'Chưa xác định ca'}</p>
+                      <p className="font-medium text-slate-900">{sessionLabels[schedule.session] ?? '-'}</p>
                       <p className="mt-0.5 whitespace-nowrap text-xs text-slate-600 tabular-nums">{schedule.startTime.slice(0, 5)} – {schedule.endTime.slice(0, 5)}</p>
                     </td>
                     <td className="px-4 sm:px-5">

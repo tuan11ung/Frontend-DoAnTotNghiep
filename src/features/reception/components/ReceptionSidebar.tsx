@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Building2, CalendarCheck, ClipboardPlus, GitBranch, Wallet } from 'lucide-react';
-import { AccountName } from '@/src/shared/components/layout/AccountName';
+import { CalendarCheck, ClipboardPlus, GitBranch, Wallet } from 'lucide-react';
 import { WorkspaceSidebar, type WorkspaceNavigationGroup } from '@/src/shared/components/layout/WorkspaceSidebar';
 import { useReceptionData } from '../ReceptionDataProvider';
 import { useDoctorAccess } from '@/src/features/doctor-queue/hooks/use-doctor-access';
@@ -47,7 +46,6 @@ export function ReceptionSidebar({ activeSection }: { activeSection: ReceptionSe
   return <WorkspaceSidebar<ReceptionSection>
     title="Tiếp đón" navigationLabel="Nghiệp vụ lễ tân" activeSection={activeSection} groups={groups}
     mobileOpen={mobileOpen} onOpenMobile={() => setMobileOpen(true)} onCloseMobile={() => setMobileOpen(false)}
-    context={{ title: facilityName, description: 'Không gian làm việc của lễ tân', avatar: <Building2 className="h-5 w-5" /> }}
-    account={demo ? 'Lễ tân demo' : <AccountName fallback="Lễ tân" />} roleLabel="Lễ tân"
+    context={{ title: facilityName }}
   />;
 }

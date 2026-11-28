@@ -4,6 +4,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { adminRequest, type PageResponse } from '../api/admin-api-client';
 import { DataTablePagination } from '@/src/shared/components/pagination';
 import { Modal } from '@/src/shared/components/Modal';
+import { SearchBarInput } from '@/src/shared/components/AutoSearchBar';
+import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
+import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
 import { AdminTable as ScrollableTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
 import { AdminTableText } from '@/src/shared/components/admin-table/AdminTableText';
 import type { Specialty } from '../types';
@@ -104,14 +107,18 @@ export function HospitalArticles({ specialties }: { specialties: Specialty[] }) 
         </form>
       </>}
     </Modal>
-    <section className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden rounded-2xl border bg-white p-5">
-      <h2 className="font-bold">Bài viết của cơ sở</h2>
-      <form onSubmit={event => { event.preventDefault(); setPage(0); setData(null); setQuery(keyword.trim()); setRevision(value => value + 1); }} className="flex shrink-0 flex-wrap items-end gap-3">
-        <label className="min-w-full flex-1 text-sm font-bold sm:min-w-0">Tìm bài viết<input className={field} maxLength={255} value={keyword} onChange={event => setKeyword(event.target.value)} /></label>
-        <label className="w-32 text-sm font-bold sm:w-auto">Trạng thái<select className={field} value={status} disabled={busy} onChange={event => { setStatus(event.target.value); setPage(0); setData(null); }}><option value="ALL">Tất cả</option><option value="DRAFT">Bản nháp</option><option value="PUBLISHED">Đã đăng</option></select></label>
-        <button className={button} disabled={busy}>Tìm kiếm</button><button type="button" disabled={busy} onClick={refresh}>Làm mới</button>
-      </form>
-      {!data && !error && <p role="status">Đang tải bài viết…</p>}
+    <AdminListPanel title="Bài viết của cơ sở">
+      <AdminListToolbar onSubmit={event => { event.preventDefault(); setPage(0); setData(null); setQuery(keyword.trim()); setRevision(value => value + 1); }}>
+        <SearchBarInput aria-label="Tìm bài viết" placeholder="Tìm theo tiêu đề hoặc nội dung" className="w-full sm:max-w-md sm:flex-1"
+          maxLength={255} value={keyword} onChange={event => setKeyword(event.target.value)} />
+        <AdminListFilter label="Trạng thái" value={status} disabled={busy}
+          options={[{ value: 'ALL', label: 'Tất cả' }, { value: 'DRAFT', label: 'Bản nháp' }, { value: 'PUBLISHED', label: 'Đã đăng' }]}
+          onChange={next => { setStatus(next); setPage(0); setData(null); }} />
+        <button type="submit" className={`${button} min-h-11`} disabled={busy}>Tìm kiếm</button>
+        <button type="button" className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          disabled={busy} onClick={refresh}>Làm mới</button>
+      </AdminListToolbar>
+      {!data && !error && <p role="status" className="px-5 py-3 text-sm text-slate-500">Đang tải bài viết…</p>}
       <ScrollableTable stickyActions maxHeight="none" label="Danh sách bài viết của cơ sở" key={`${page}:${pageSize}:${query}:${status}`}>
         <table className="w-full text-left text-sm" style={{ minWidth: 1040 }}><AdminTableColumns widths={[540,160,340]} />
           <thead className="bg-slate-50"><tr><th className="p-3">Bài viết</th><th className="p-3">Trạng thái</th><th className="p-3">Thao tác</th></tr></thead>
@@ -126,8 +133,8 @@ export function HospitalArticles({ specialties }: { specialties: Specialty[] }) 
           </tr>)}</tbody>
         </table>
       </ScrollableTable>
-      {data?.totalElements === 0 && <p>Chưa có bài viết phù hợp.</p>}
+      {data?.totalElements === 0 && <p className="px-5 py-3 text-sm text-slate-500">Chưa có bài viết phù hợp.</p>}
       <DataTablePagination pageIndex={page} pageSize={pageSize} totalRecords={data?.totalElements ?? 0} disabled={busy || !data || Boolean(error)} ariaLabel="Phân trang bài viết" onPageChange={next => { setData(null); setPage(next); }} onPageSizeChange={size => { setData(null); setPage(0); setPageSize(size); }} />
-    </section>
+    </AdminListPanel>
   </div>;
 }

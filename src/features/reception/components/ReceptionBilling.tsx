@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { type ReceptionInvoiceDetail } from '../api/reception-api';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { loadSearchPages } from '@/src/shared/lib/search-pagination';
 import { requestPreviewPayment, RECEPTION_PREVIEW_KEY, type PreviewPayment } from '../api/reception-preview-api';
 import { useReceptionData } from '../ReceptionDataProvider';
 import { ReceptionInvoiceList } from './ReceptionInvoiceList';
@@ -33,22 +34,56 @@ export function ReceptionBilling() {
   const [request,setRequest]=useState<PreviewPayment|null>(null);
   const [method,setMethod]=useState<'Tiền mặt'|PreviewPayment['method']>('Tiền mặt');
   const searchParams=useSearchParams();
+  const invoiceParam = searchParams.get('invoiceId') ?? '';
+  const invoiceNumber = Number(invoiceParam);
+  const initialInvoiceId = /^[1-9]\d*$/.test(invoiceParam) && Number.isSafeInteger(invoiceNumber) ? invoiceNumber : undefined;
+  const invoiceReference = searchParams.get('invoiceReference')?.trim();
+  const [openingReference, setOpeningReference] = useState(Boolean(invoiceReference));
   const [detail, setDetail] = useState<ReceptionInvoiceDetail | null>(null);
-  const [selectedId, setSelectedId] = useState<number>();
-  const listInvoiceId = useRef<number>(undefined);
+  const [selectedId, setSelectedId] = useState(initialInvoiceId);
+  const listInvoiceId = useRef(initialInvoiceId);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [revision, setRevision] = useState(0);
-  const [given, setGiven] = useState<number | null>(null); const [confirmed, setConfirmed] = useState(false); const [busy, setBusy] = useState(false); const lock = useRef(false);
+  const [given, setGiven] = useState<number | null>(null); const [confirmed, setConfirmed] = useState(false); const [busy, setBusy] = useState(initialInvoiceId !== undefined || Boolean(invoiceReference)); const lock = useRef(false);
   const detailId=detail?.invoice.id;
   const totalAmount = detail?.invoice.totalAmount;
   const pendingPayment = detail?.transactions.some(transaction => transaction.status === 'PENDING') ?? false;
   const validTotal = typeof totalAmount === 'number' && Number.isFinite(totalAmount) && totalAmount > 0;
-  const canCollect = detail?.invoice.status === 'UNPAID' && validTotal && !pendingPayment;
+  const checkedIn = detail?.invoice.encounterId != null;
+  const canCollect = checkedIn && detail?.invoice.status === 'UNPAID' && validTotal && !pendingPayment;
   const currentConsultationId = detail?.consultationPayment?.invoiceId;
   const patientName = detail?.context?.patientName || detail?.invoice.patientName;
   const patientCode = detail?.context?.patientCode || detail?.invoice.patientCode;
   const guidance = detail?.invoice.status === 'PAID' ? paidGuidance(detail) : null;
   const cashValid = given !== null && given <= MAX_CASH_AMOUNT && given >= (totalAmount ?? 0);
+  useEffect(() => {
+    if (initialInvoiceId === undefined && !invoiceReference) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function loadLinkedInvoice() {
+      let id = initialInvoiceId;
+      if (id === undefined && invoiceReference) {
+        const invoices = await loadSearchPages(page => receptionApi.invoices(invoiceReference, page, { signal }), signal);
+        const matches = invoices.filter(invoice =>
+          (invoice.appointmentCode === invoiceReference || invoice.encounterCode === invoiceReference) &&
+          invoice.kind !== 'PARACLINICAL',
+        );
+        const target = matches.find(invoice => invoice.status === 'UNPAID')
+          ?? matches.find(invoice => invoice.status === 'PAID') ?? matches[0];
+        if (!target) throw new Error('Chưa tìm thấy hóa đơn tiền khám cho lịch hoặc lượt khám này.');
+        id = target.id;
+      }
+      if (signal.aborted || id === undefined) return;
+      setSelectedId(id);
+      listInvoiceId.current = id;
+      const value = await receptionApi.invoice(id);
+      if (!signal.aborted) setDetail(value);
+    }
+    loadLinkedInvoice()
+      .catch(cause => { if (!signal.aborted) setError(receptionError(cause)); })
+      .finally(() => { if (!signal.aborted) setBusy(false); });
+    return () => controller.abort();
+  }, [initialInvoiceId, invoiceReference, receptionApi]);
   useEffect(()=>{
     if(!demo)return;
     let active=true;
@@ -70,6 +105,7 @@ export function ReceptionBilling() {
   }
   function close() {
     if (lock.current || busy) return;
+    setOpeningReference(false);
     setSelectedId(undefined);
     setDetail(null);
     setNotice('');
@@ -127,12 +163,13 @@ export function ReceptionBilling() {
       setBusy(false);
     }
   }
-  return <div className="space-y-5">
-    <ReceptionInvoiceList key={searchParams.get('keyword') ?? ''} initialKeyword={searchParams.get('keyword') ?? ''} revision={revision} busy={busy} selectedId={selectedId} onSelect={invoiceId => {
+  const listKeyword = initialInvoiceId !== undefined || invoiceReference ? '' : searchParams.get('keyword') ?? '';
+  return <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+    <ReceptionInvoiceList key={listKeyword} initialKeyword={listKeyword} revision={revision} busy={busy} selectedId={selectedId} onSelect={invoiceId => {
       listInvoiceId.current = invoiceId;
       void open(invoiceId);
     }} />
-    <Modal open={selectedId !== undefined} size="3xl" aria-label="Chi tiết hóa đơn" onClose={close} dismissible={!busy} panelClassName="max-h-[90dvh] max-w-[60rem]">
+    <Modal open={openingReference || selectedId !== undefined} size="3xl" aria-label="Chi tiết hóa đơn" onClose={close} dismissible={!busy} panelClassName="max-h-[90dvh] max-w-[60rem]">
       <header className="shrink-0 space-y-2 border-b border-slate-200 px-4 py-2.5 sm:px-6">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
@@ -207,10 +244,9 @@ export function ReceptionBilling() {
               {method === 'Tiền mặt' && <form id="reception-cash-payment" onSubmit={pay} className="space-y-3">
                 <div>
                   <label htmlFor="reception-cash-given" className="block text-sm font-bold">Tiền mặt bệnh nhân đưa</label>
-                  <PriceInput id="reception-cash-given" className={receptionField} aria-describedby="reception-cash-unit" min={detail.invoice.totalAmount} max={MAX_CASH_AMOUNT}
+                  <PriceInput id="reception-cash-given" className={receptionField} unit="vnd" min={detail.invoice.totalAmount} max={MAX_CASH_AMOUNT}
                     required value={given} disabled={busy} onValueChange={setGiven} />
                 </div>
-                <p id="reception-cash-unit" className="text-xs text-slate-600">Nhập theo nghìn đồng. Ví dụ nhập 100 cho 100.000đ.</p>
                 <p className="text-sm">Tiền trả lại: <strong>{cashValid ? money(given - detail.invoice.totalAmount) : 'Chưa đủ tiền'}</strong></p>
                 <label className="flex gap-3 text-sm">
                   <input type="checkbox" checked={confirmed} disabled={busy} onChange={event => setConfirmed(event.target.checked)} />
@@ -222,7 +258,10 @@ export function ReceptionBilling() {
           {detail.invoice.status === 'UNPAID' && pendingPayment && <p role="status" className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
             Có giao dịch trực tuyến đang chờ xác nhận. Làm mới trạng thái để đối chiếu trước khi thu tiền mặt.
           </p>}
-          {detail.invoice.status === 'UNPAID' && !pendingPayment && !validTotal && <p role="status" className="rounded-lg bg-slate-100 p-4 text-sm text-slate-700">
+          {detail.invoice.status === 'UNPAID' && !checkedIn && <p role="status" className="rounded-lg bg-slate-100 p-4 text-sm text-slate-700">
+            Cần check-in thành công trước khi thu tiền tại quầy.
+          </p>}
+          {detail.invoice.status === 'UNPAID' && checkedIn && !pendingPayment && !validTotal && <p role="status" className="rounded-lg bg-slate-100 p-4 text-sm text-slate-700">
             {totalAmount === 0 ? 'Số tiền của hóa đơn là 0 ₫. Không thực hiện thu tiền.' : 'Chưa xác định được số tiền hợp lệ. Vui lòng làm mới hóa đơn để kiểm tra lại.'}
           </p>}
           {detail.invoice.status === 'CANCELLED' && <p className="rounded-lg bg-slate-100 p-4 text-sm text-slate-600">

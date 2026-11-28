@@ -15,7 +15,8 @@ import { ClinicalApiError, type ApiPage } from '@/src/shared/lib/clinical-api';
 import { receptionButton, receptionCard, receptionError, receptionField, receptionQrButton } from './reception-ui';
 import { money } from '@/src/features/patient-payments/payment.types';
 import { ReceptionCheckInResult } from './ReceptionCheckInResult';
-import type { CarePaymentStatus } from '@/src/shared/components/CarePaymentBadge';
+import { CarePaymentBadge, type CarePaymentStatus } from '@/src/shared/components/CarePaymentBadge';
+import { loadSearchPages } from '@/src/shared/lib/search-pagination';
 import { ReceptionSpecialtyChange } from './ReceptionSpecialtyChange';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import { appointmentStatusConfig } from '@/src/shared/types/appointment';
@@ -24,6 +25,42 @@ function canSearchReference(value: string) {
   if (/^LH\d*$/i.test(value)) return value.length >= 20;
   if (/^(?:DEMO:)?AP-?\d*$/i.test(value)) return /\d{4,}$/.test(value);
   return value.length >= 4;
+}
+
+function AppointmentPaymentStatus({ appointmentId, appointmentCode, status }: Pick<ReceptionAppointment, 'appointmentId' | 'appointmentCode' | 'status'>) {
+  const { api, href } = useReceptionData();
+  const [payment, setPayment] = useState<{ status: CarePaymentStatus | 'error'; invoiceId?: number; checkedIn?: boolean } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    loadSearchPages(page => api.invoices(appointmentCode, page, { signal }), signal).then(invoices => {
+      if (signal.aborted) return;
+      const matched = invoices.filter(invoice =>
+        (invoice.appointmentId === appointmentId || invoice.appointmentCode === appointmentCode) &&
+        invoice.kind !== 'PARACLINICAL',
+      );
+      const invoice = matched.find(item => item.status === 'UNPAID')
+        ?? matched.find(item => item.status === 'PAID') ?? matched[0];
+      setPayment(invoice ? { status: invoice.status, invoiceId: invoice.id, checkedIn: invoice.encounterId != null } : { status: 'NOT_BILLED' });
+    }).catch(() => { if (!signal.aborted) setPayment({ status: 'error' }); });
+    return () => controller.abort();
+  }, [api, appointmentCode, appointmentId]);
+
+  const checkedIn = payment?.checkedIn && (status === 'CHECKED_IN' || status === 'COMPLETED');
+
+  return <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-sm">
+    <dl>
+      <dt className="text-slate-500">Thanh toán tiền khám</dt>
+      <dd className="mt-1" aria-live="polite">
+        {payment === null ? 'Đang kiểm tra…' : payment.status === 'error' ? 'Không tải được trạng thái' : <CarePaymentBadge status={payment.status} />}
+        {payment?.status === 'UNPAID' && !checkedIn && <p className="mt-1 text-xs text-slate-600">Cần check-in trước khi thu tiền.</p>}
+      </dd>
+    </dl>
+    {checkedIn && payment?.invoiceId !== undefined && <Link className={`${receptionButton} ml-auto`} href={href('checkout', { invoiceId: String(payment.invoiceId) })}>
+      {payment.status === 'UNPAID' ? 'Thanh toán' : 'Xem hóa đơn'}
+    </Link>}
+  </div>;
 }
 
 export function ReceptionAppointments({ pending, initialReference, detailOnly = false, allowCheckIn = true, onUpdated, onBusyChange, onFinished }: {
@@ -230,6 +267,7 @@ export function ReceptionAppointments({ pending, initialReference, detailOnly = 
     {appointment && <AppointmentDetailsContainer popup={pending} onClose={() => { if (busy) return; setAppointment(null); setSlots(null); setSlotId(''); setError(''); }}>
       {pending && error && <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
       <section id="reception-appointment-details" aria-labelledby="reception-appointment-title" className={pending ? "space-y-5" : `${receptionCard} scroll-mt-6`}><div className="flex items-start justify-between gap-4"><h2 id="reception-appointment-title" className="text-lg font-bold">Lịch {appointment.appointmentCode}</h2></div><dl className="grid gap-4 text-sm sm:grid-cols-2">{[['Người khám', appointment.patientName], ['CCCD', appointment.maskedNationalId], ['Điện thoại', appointment.maskedPhone], ['Trạng thái', appointmentStatusConfig(appointment.status, appointment.displayStatus).label], ['Cơ sở', appointment.hospitalName], ['Chuyên khoa', appointment.specialtyName], ['Bác sĩ', [appointment.rankName, appointment.doctorName].filter(Boolean).join(' ')], ['Phòng', [appointment.roomName, appointment.roomLocation].filter(Boolean).join(' · ')], ['Ngày và giờ', `${formatDisplayDate(appointment.appointmentDate)} · ${appointment.startTime.slice(0, 5)}–${appointment.endTime?.slice(0, 5) ?? ''}`], ['Số thứ tự', appointment.queueNumber], ['Giá khám', appointment.price == null ? 'Chưa xác định' : money(appointment.price)], ['Email xác nhận', appointment.emailStatus === 'SENT' ? 'Đã gửi' : appointment.emailStatus === 'QUEUED' ? 'Đang chờ gửi / gửi lại' : undefined]].map(([label, value]) => <div key={String(label)}><dt className="text-slate-500">{label}</dt><dd className="mt-1 break-words font-semibold">{value ?? 'Chưa cập nhật'}</dd></div>)}</dl><p className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">Lý do khám: {appointment.appointReason}</p>
+      {detailOnly && !allowCheckIn && <AppointmentPaymentStatus key={appointment.appointmentId} appointmentId={appointment.appointmentId} appointmentCode={appointment.appointmentCode} status={appointment.status} />}
       {!pending && allowCheckIn && demo && appointment.status==='BOOKED' && <button type="button" className="font-semibold text-blue-700" onClick={()=>setEdit(appointment.appointReason)}>Chỉnh sửa thông tin</button>}
       {!pending && allowCheckIn && appointment.canChangeSpecialty && <button type="button" disabled={busy} className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900" onClick={() => setChangingSpecialty(true)}>Đặt sai chuyên khoa: đổi và tiếp nhận offline</button>}
       <form onSubmit={act} className="space-y-4">{pending && appointment.status === 'PENDING_SPECIALTY' && <><label className="block text-sm font-bold">Phân chuyên khoa và phòng theo khung giờ đã đăng ký<select className={receptionField} required value={slotId} disabled={busy} onChange={e => setSlotId(e.target.value)}><option value="">Chọn chuyên khoa, bác sĩ và phòng</option>{slots?.map(s => <option key={s.timeSlotId} value={s.timeSlotId}>{s.specialtyName} · {s.rankName} {s.doctorName} · {s.roomName} · {s.held ? 'Chỗ đã giữ cho lịch này' : `Còn ${s.remainingCapacity} chỗ`}</option>)}</select></label>{slots?.length === 0 && <p className="text-sm text-amber-800">Chưa có phòng phù hợp còn chỗ trong khung giờ này. Cần liên hệ người đặt để thống nhất phương án khác.</p>}<button type="submit" className={receptionButton} disabled={busy || !slotId}>Xác nhận phân chuyên khoa và gửi email</button></>}

@@ -2,6 +2,7 @@
 
 import { useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import type { CSSProperties, HTMLAttributes, Ref } from 'react';
+import './scrollable-table.css';
 
 export interface ScrollableTableProps extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'tabIndex' | 'aria-label'> {
   label: string;
@@ -12,10 +13,12 @@ export interface ScrollableTableProps extends Omit<HTMLAttributes<HTMLDivElement
   visibleRows?: number;
   /** Disable for tables with their own multi-row sticky headers. */
   stickyHeader?: boolean;
+  /** Pin the last action column, or pass "start" for a first-column action. */
+  stickyActions?: boolean | 'start';
 }
 
 /** Keeps both scroll directions inside the table, with its footer outside. */
-export function ScrollableTable({ ref, label, maxHeight = 'min(60dvh, 40rem)', visibleRows, stickyHeader = true, className = '', style, children, ...props }: ScrollableTableProps) {
+export function ScrollableTable({ ref, label, maxHeight = 'min(60dvh, 40rem)', visibleRows, stickyHeader = true, stickyActions = false, className = '', style, children, ...props }: ScrollableTableProps) {
   const region = useRef<HTMLDivElement>(null);
   // Expose the same scroll viewport externally while retaining it for row measurement.
   useImperativeHandle(ref, () => region.current!, []);
@@ -46,11 +49,35 @@ export function ScrollableTable({ ref, label, maxHeight = 'min(60dvh, 40rem)', v
       container.style.removeProperty('--table-row-limit');
     };
   }, [children, visibleRows]);
+
+  useLayoutEffect(() => {
+    const viewport = region.current;
+    const table = viewport?.querySelector(':scope > table');
+    if (!stickyActions || !viewport || !table) return;
+
+    const updateShadow = () => {
+      const remaining = viewport.scrollWidth - viewport.clientWidth;
+      const hasHiddenColumns = stickyActions === 'start' ? remaining > 1 : remaining - viewport.scrollLeft > 1;
+      viewport.toggleAttribute('data-actions-overflow', hasHiddenColumns);
+    };
+
+    const observer = new ResizeObserver(updateShadow);
+    observer.observe(viewport);
+    observer.observe(table);
+    viewport.addEventListener('scroll', updateShadow, { passive: true });
+    updateShadow();
+    return () => {
+      observer.disconnect();
+      viewport.removeEventListener('scroll', updateShadow);
+      viewport.removeAttribute('data-actions-overflow');
+    };
+  }, [children, stickyActions]);
   return (
     <div
       {...props}
       ref={region}
       aria-label={label}
+      data-sticky-actions={stickyActions === true ? 'end' : stickyActions || undefined}
       className={`min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 [&_thead]:bg-slate-800 [&_thead]:font-bold [&_thead]:text-white [&_thead_th]:bg-slate-800! [&_thead_td]:bg-slate-800! [&_thead_*]:text-white! [&_thead_th]:font-bold! [&_thead_td]:font-bold! ${stickyHeader ? '[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10' : ''} ${className}`}
       role="region"
       style={{ maxHeight: visibleRows ? 'var(--table-row-limit, none)' : maxHeight, ...style }}

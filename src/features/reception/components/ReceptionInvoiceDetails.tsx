@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AdminTable } from '@/src/shared/components/admin-table/AdminTable';
 import { money, paymentDate } from '@/src/features/patient-payments/payment.types';
 import { Banknote, Copy, CreditCard, ReceiptText, Wallet } from 'lucide-react';
 import type { ReceptionInvoiceDetail } from '../api/reception-api';
@@ -80,19 +81,22 @@ export function ReceptionInvoiceDetails({ detail, demo }: { detail: ReceptionInv
       <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
         <section aria-label="Chi tiết dịch vụ" className="space-y-2">
           <h3 className="font-semibold">Chi tiết dịch vụ</h3>
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50"><tr>
-            <th scope="col" className="rounded-l-md px-2.5 py-2 text-xs font-semibold">Tên dịch vụ</th>
-            <th scope="col" className="rounded-r-md px-2.5 py-2 text-right text-xs font-semibold">{demo ? 'Chi phí dịch vụ' : 'Bệnh nhân chi trả'}</th>
-          </tr></thead>
-          <tbody className="divide-y divide-slate-100">
-            {lines.map((line, index) => <tr key={index}>
-              <td className="px-2.5 py-2.5 align-top [overflow-wrap:anywhere]">{line.name}{line.cancelled && <span className="mt-1 block text-xs text-slate-600">Đã hủy</span>}</td>
-              <td className="px-2.5 py-2.5 text-right align-top font-medium whitespace-nowrap tabular-nums">{formatAmount(line.amount, '—')}</td>
-            </tr>)}
-            {!lines.length && <tr><td colSpan={2} className="px-3 py-3 text-slate-600">Chưa có chi tiết dịch vụ.</td></tr>}
-          </tbody>
-        </table>
+          <AdminTable label="Bảng chi tiết dịch vụ" className="rounded-lg border border-slate-200" maxHeight="none" stickyHeader={false}>
+          <table className="w-full min-w-[240px] text-left text-sm">
+            <colgroup><col /><col className="w-32" /></colgroup>
+            <thead className="bg-slate-50"><tr>
+              <th scope="col" className="rounded-l-md px-2.5 py-2 text-xs font-semibold">Tên dịch vụ</th>
+              <th scope="col" className="rounded-r-md px-2.5 py-2 text-right text-xs font-semibold">{demo ? 'Chi phí dịch vụ' : 'Bệnh nhân chi trả'}</th>
+            </tr></thead>
+            <tbody className="divide-y divide-slate-100">
+              {lines.map((line, index) => <tr key={index}>
+                <td className="px-2.5 py-2.5 align-top [overflow-wrap:anywhere]">{line.name}{line.cancelled && <span className="mt-1 block text-xs text-slate-600">Đã hủy</span>}</td>
+                <td className="px-2.5 py-2.5 text-right align-top font-medium whitespace-nowrap tabular-nums">{formatAmount(line.amount, '-')}</td>
+              </tr>)}
+              {!lines.length && <tr><td colSpan={2} className="px-3 py-3 text-slate-600">Chưa có chi tiết dịch vụ.</td></tr>}
+            </tbody>
+          </table>
+          </AdminTable>
         </section>
         <ReceptionTransactionHistory transactions={transactions} />
       </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { AlertCircle, LoaderCircle, Megaphone, Monitor, RefreshCw, Stethoscope } from 'lucide-react';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
@@ -9,8 +9,8 @@ import { QueuePatientList } from '@/src/features/clinical-queue/components/Queue
 import { QueueShiftSummary } from '@/src/features/clinical-queue/components/QueueShiftSummary';
 import { QueueToolbar } from '@/src/features/clinical-queue/components/QueueToolbar';
 import type { QueueFilterStatus, QueueWorkspaceCopy } from '@/src/features/clinical-queue/types';
-import { useDoctorQueueApi } from './use-doctor-queue-api';
-import { SessionWorkload } from './SessionWorkload';
+import { getShiftWindow, useDoctorQueueApi } from './use-doctor-queue-api';
+import { SessionIntake } from './SessionIntake';
 
 const COPY: QueueWorkspaceCopy = {
   emptyAssignment: 'Hôm nay bạn chưa được phân công phòng khám.',
@@ -18,7 +18,7 @@ const COPY: QueueWorkspaceCopy = {
   assignmentLabel: 'Phòng được phân công',
   completedSummary: 'Đã khám',
   readyStatus: 'Phòng sẵn sàng',
-  busyStatus: 'Phòng đang khám',
+  busyStatus: 'Phòng đang hoạt động',
   currentAriaLabel: 'Bệnh nhân đang khám',
   currentStatus: 'Đang khám',
   completeAction: 'Hoàn tất tại hồ sơ khám',
@@ -31,7 +31,7 @@ const COPY: QueueWorkspaceCopy = {
 };
 
 const EMPTY_STATES: Record<QueueFilterStatus, { title: string; description: string }> = {
-  waiting: { title: 'Chưa có bệnh nhân đang chờ khám', description: 'Danh sách sẽ cập nhật khi có lượt đủ điều kiện vào hàng chờ.' },
+  waiting: { title: 'Hiện chưa có bệnh nhân trong hàng chờ', description: 'Lịch hẹn và lượt đang chờ của ca sẽ xuất hiện tại đây.' },
   'return-ready': { title: 'Chưa có bệnh nhân quay lại sau CLS', description: 'Lượt khám sẽ xuất hiện khi đã có đủ kết quả cận lâm sàng.' },
   absent: { title: 'Không có bệnh nhân vắng mặt', description: 'Các lượt được đánh dấu vắng mặt trong ca sẽ xuất hiện tại đây.' },
   'awaiting-results': { title: 'Không có bệnh nhân đang chờ kết quả CLS', description: 'Các lượt chưa đủ kết quả cận lâm sàng sẽ xuất hiện tại đây.' },
@@ -41,11 +41,46 @@ const EMPTY_STATES: Record<QueueFilterStatus, { title: string; description: stri
 const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-55';
 const secondary = `${button} border border-slate-200 bg-white text-slate-700 enabled:hover:bg-slate-50`;
 
+function callDisabledReason(state: ReturnType<typeof useDoctorQueueApi>) {
+  if (state.calling) return '';
+  if (state.callingPatient) return 'Hãy xử lý lượt gọi hiện tại.';
+  if (state.currentPatient) return 'Hãy hoàn tất hoặc chuyển bệnh nhân đang khám sang CLS trước khi gọi lượt tiếp theo.';
+  if (state.nextPatient) return '';
+  if (!state.queueReady) return state.queueError ? 'Không tải được hàng chờ. Hãy thử tải lại.' : 'Đang tải hàng chờ…';
+
+  const waiting = state.patients.filter(patient => patient.status === 'waiting');
+  if (!waiting.length) return 'Hiện chưa có bệnh nhân trong hàng chờ';
+
+  const room = state.selectedRoom;
+  if (room) {
+    const { start, end } = getShiftWindow(room);
+    if (room.status !== 'ACTIVE') return 'Ca khám chưa hoạt động.';
+    if (state.observedAt < start) return `Ca khám bắt đầu lúc ${room.startTime.slice(0, 5)}.`;
+    if (state.observedAt >= end) return 'Ca khám đã hết giờ gọi bệnh nhân.';
+  }
+  if (waiting.some(patient => patient.checkedIn && patient.paymentStatus === 'PAID')) {
+    return 'Hệ thống chưa xác định lượt tiếp theo. Hãy kiểm tra phòng hoặc làm mới hàng chờ.';
+  }
+  const unpaid = waiting.filter(patient => patient.checkedIn && patient.paymentStatus === 'UNPAID').length;
+  if (unpaid) return `${unpaid} bệnh nhân chưa hoàn tất thanh toán.`;
+  const feePending = waiting.filter(patient => patient.checkedIn && ['FEE_PENDING', 'NOT_BILLED', 'CANCELLED'].includes(patient.paymentStatus ?? '')).length;
+  if (feePending) return `${feePending} bệnh nhân cần xác nhận viện phí với lễ tân.`;
+  const notCheckedIn = waiting.filter(patient => patient.checkedIn === false).length;
+  if (notCheckedIn) return `${notCheckedIn} bệnh nhân chưa hoàn tất thủ tục check-in.`;
+  return 'Chưa xác định được lượt đủ điều kiện. Hãy làm mới hàng chờ.';
+}
+
 export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }) {
   const state = useDoctorQueueApi();
   const nextCallRef = useRef<HTMLButtonElement>(null);
   const queueSectionRef = useRef<HTMLElement>(null);
+  const refocusShift = useRef(false);
   const { shift, currentPatient, callingPatient } = state;
+  useEffect(() => {
+    if (!refocusShift.current) return;
+    refocusShift.current = false;
+    document.querySelector<HTMLButtonElement>('#ca-truc [aria-pressed="true"]')?.focus();
+  }, [shift?.id]);
 
   function restoreFocus() {
     window.requestAnimationFrame(() => {
@@ -63,9 +98,8 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
     );
   }
 
-  const callBlocked = state.calling ? '' : callingPatient ? 'Đang gọi bệnh nhân. Hãy xử lý lượt gọi hiện tại.'
-    : currentPatient ? 'Hãy hoàn tất hoặc chuyển bệnh nhân đang khám sang CLS trước khi gọi lượt tiếp theo.'
-    : !state.nextPatient ? state.queueReady ? 'Chưa có lượt đủ điều kiện gọi.' : 'Chưa có dữ liệu để gọi bệnh nhân.' : '';
+  const callBlocked = callDisabledReason(state);
+  const selectedReturnVisible = state.visiblePatients.some(patient => patient.id === state.selectedReturnId);
 
   const publicBoard = hospitalId ? (
     <Link href={{ pathname: '/queue', query: { facility: hospitalId, schedule: shift.id } }} target="_blank" rel="noopener noreferrer" className={secondary}>
@@ -76,15 +110,17 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
 
   return (
     <>
-      <SessionWorkload
+      <SessionIntake
         key={shift.id}
         scheduleId={Number(shift.id)}
-        progress={state.queueReady ? { completed: state.counts.completed, total: state.patients.length } : undefined}
         renderRoom={intake => (
           <QueueShiftSummary action={publicBoard} busy={Boolean(currentPatient)}
             statusUnknown={!state.queueReady}
+            roomPaused={state.selectedRoom?.status !== 'ACTIVE'}
             selectionLocked={Boolean(currentPatient || callingPatient || state.calling || state.continuing)}
-            completed={state.counts.completed} copy={COPY} intake={intake} onChange={state.changeShift} shift={shift} shifts={state.shifts} total={state.patients.length} />
+            completed={state.counts.completed} copy={COPY} intake={intake}
+            onChange={id => { refocusShift.current = true; state.changeShift(id); }}
+            shift={shift} shifts={state.shifts} total={state.patients.length} />
         )}
       />
 
@@ -100,7 +136,7 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
                   <p className="text-sm text-slate-600">{patient.birthYear ?? 'Chưa cập nhật năm sinh'} · {patient.detail}</p>
                 </div>
               </div>
-              {href && <Link href={href} className={`${secondary} text-blue-700`}>Mở hồ sơ khám bệnh</Link>}
+              {href && <Link href={href} aria-label={`Mở hồ sơ khám bệnh của ${patient.name}`} className={`${secondary} border-blue-200 text-blue-700 enabled:hover:bg-blue-50`}>Mở hồ sơ khám bệnh</Link>}
             </div>
           ))}
         </section>
@@ -119,7 +155,7 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
             <div className="flex flex-wrap items-center gap-2 sm:justify-end">
               {state.returnQueueActive && (
                 <button aria-busy={state.continuing} className={`${button} border border-emerald-200 bg-emerald-50 text-emerald-900 enabled:hover:bg-emerald-100`}
-                  disabled={!state.selectedReturnPatient || Boolean(currentPatient) || state.continuing} onClick={() => void state.continueDiagnosis()} type="button">
+                  disabled={!state.selectedReturnPatient || !selectedReturnVisible || Boolean(currentPatient) || state.continuing} onClick={() => void state.continueDiagnosis()} type="button">
                   <Stethoscope aria-hidden="true" className="size-4" /> {state.continuing ? 'Đang mở lượt khám…' : 'Tiếp tục chẩn đoán'}
                 </button>
               )}
@@ -143,7 +179,7 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
 
         <QueueToolbar counts={state.queueReady ? state.counts : undefined} filters={COPY.filters} onQuery={state.setQuery}
           searchInput={state.searchInput} onSearchInput={state.setSearchInput} onStatus={state.setStatusFilter}
-          onTag={state.setTagFilter} query={state.query} resultCount={state.queueReady ? state.visiblePatients.length : undefined} showPatientFilters={!state.returnQueueActive}
+          onTag={state.setTagFilter} query={state.query} resultCount={state.queueReady ? state.visiblePatients.length : undefined}
           status={state.statusFilter} statusLabels={COPY.statusLabels} tag={state.tagFilter} tagKeys={['online', 'return']} />
 
         {!state.queueReady ? (
@@ -155,7 +191,7 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
             </> : 'Đang tải danh sách bệnh nhân…'}
           </div>
         ) : (
-          <QueuePatientList layout="table" detailLabel={state.returnQueueActive ? 'Trạng thái CLS' : COPY.detailColumn}
+          <QueuePatientList layout="table" detailLabel={COPY.detailColumn} statusLabels={COPY.statusLabels}
             emptyTitle={EMPTY_STATES[state.statusFilter].title} emptyDescription={EMPTY_STATES[state.statusFilter].description}
             filtered={state.filtered} filterKind={state.query.trim() ? 'search' : state.tagFilter ? 'tag' : undefined}
             nextId={state.returnQueueActive ? undefined : state.nextPatient?.id} onResetFilters={state.resetFilters}

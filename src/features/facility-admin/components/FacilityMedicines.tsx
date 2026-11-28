@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, Pencil, Pill, Plus } from 'lucide-react';
+import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
 import { AdminTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
 import { AdminTableText } from '@/src/shared/components/admin-table/AdminTableText';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
@@ -125,33 +126,16 @@ export function FacilityMedicines() {
   const editorTitle = catalog ? 'Thêm thuốc vào cơ sở' : 'Điều chỉnh tồn kho';
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-5 py-5 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
-            <Pill aria-hidden="true" className="size-5" />
-          </div>
-          <div>
-            <h1 ref={heading} tabIndex={-1} className="text-lg font-extrabold text-slate-950">
-              {catalog ? 'Danh mục thuốc dùng chung' : 'Quản lý thuốc của cơ sở'}
-            </h1>
-            <p className="text-sm leading-5 text-slate-500">
-              {catalog ? 'Chọn thuốc để thêm vào danh mục của cơ sở.' : 'Quản lý danh mục thuốc và số lượng tồn kho.'}
-            </p>
-          </div>
-        </div>
-        <button type="button" className={catalog ? secondary : primary} onClick={() => switchCatalog(!catalog)} disabled={busy}>
-          {catalog ? <><ArrowLeft aria-hidden="true" className="size-4" /> Về thuốc cơ sở</> : <><Plus aria-hidden="true" className="size-4" /> Thêm thuốc</>}
-        </button>
-      </header>
-
-      <div className="shrink-0 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6">
-        <div className="max-w-md">
-          <label htmlFor="facility-medicine-search" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Tìm kiếm</label>
-          <AutoSearchBar id="facility-medicine-search" aria-label="Tìm thuốc" placeholder="Tìm theo mã hoặc tên thuốc"
-            maxLength={255} value={keyword} appliedValue={query} onValueChange={setKeyword} onSearch={applySearch} />
-        </div>
-      </div>
+    <AdminListPanel title={catalog ? 'Danh mục thuốc dùng chung' : 'Quản lý thuốc của cơ sở'}
+      description={catalog ? 'Chọn thuốc để thêm vào danh mục của cơ sở.' : 'Quản lý danh mục thuốc và số lượng tồn kho.'}
+      icon={<Pill className="size-5" />} headingLevel="h1" headingRef={heading}
+      actions={<button type="button" className={catalog ? secondary : primary} onClick={() => switchCatalog(!catalog)} disabled={busy}>
+        {catalog ? <><ArrowLeft aria-hidden="true" className="size-4" /> Về thuốc cơ sở</> : <><Plus aria-hidden="true" className="size-4" /> Thêm thuốc</>}
+      </button>}>
+      <AdminListToolbar>
+        <AutoSearchBar className="w-full sm:max-w-md sm:flex-1" aria-label="Tìm thuốc" placeholder="Tìm theo mã hoặc tên thuốc"
+          maxLength={255} value={keyword} appliedValue={query} onValueChange={setKeyword} onSearch={applySearch} />
+      </AdminListToolbar>
 
       <AdminTable stickyActions label={catalog ? 'Danh mục thuốc dùng chung' : 'Danh sách thuốc của cơ sở'} maxHeight="none" key={`${catalog}:${page}:${pageSize}:${query}`}>
         <table className="w-full text-left text-sm" style={{ minWidth: widths.reduce((total, width) => total + width, 0) }}>
@@ -172,7 +156,7 @@ export function FacilityMedicines() {
                   <p className="mt-1 font-mono text-xs text-slate-500"><AdminTableText text={medicine.code} lines={1} /></p>
                 </td>
                 <td className="px-4 py-4 text-slate-700"><AdminTableText text={medicine.form} /></td>
-                {!catalog && <td className="px-4 py-4 text-right font-semibold text-slate-800">{medicine.total ?? '—'}</td>}
+                {!catalog && <td className="px-4 py-4 text-right font-semibold text-slate-800">{medicine.total ?? '-'}</td>}
                 <td className="px-5 py-4 text-right">
                   <div className="flex justify-end">
                     <button type="button" className={secondary} aria-label={`${catalog ? 'Thêm' : 'Điều chỉnh tồn kho'} ${medicine.name}`}
@@ -225,6 +209,6 @@ export function FacilityMedicines() {
         </form>
       </Modal>}
       <ToastMessage message={notice} onDismiss={() => setNotice('')} />
-    </section>
+    </AdminListPanel>
   );
 }

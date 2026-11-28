@@ -11,7 +11,7 @@ export function AdminTableText({ text, lines = 2 }: { text?: string | null; line
     setOpen(false);
     requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
   }
-  if (!text?.trim()) return <span className="text-slate-500">—</span>;
+  if (!text?.trim()) return <span className="text-slate-500">-</span>;
   return <>
     <button ref={trigger} type="button" title={text} aria-label={`Xem đầy đủ: ${text}`} onClick={() => setOpen(true)}
       className="block w-full min-w-0 rounded text-left text-inherit hover:text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">

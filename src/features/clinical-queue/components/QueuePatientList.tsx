@@ -1,5 +1,6 @@
 import { Clock3, SearchX, Users } from 'lucide-react';
-import type { QueuePatient } from '../types';
+import { CarePaymentBadge } from '@/src/shared/components/CarePaymentBadge';
+import type { QueuePatient, QueueStatus } from '../types';
 import { PatientIdentity } from './PatientIdentity';
 import './queue-patient-list.css';
 
@@ -15,9 +16,10 @@ interface QueuePatientListProps {
   onResetFilters: () => void;
   layout?: 'table';
   filterKind?: 'search' | 'tag';
+  statusLabels?: Record<QueueStatus, string>;
 }
 
-export function QueuePatientList({ patients, nextId, filtered, detailLabel, emptyTitle, emptyDescription, selectedId, onSelect, onResetFilters, layout, filterKind }: QueuePatientListProps) {
+export function QueuePatientList({ patients, nextId, filtered, detailLabel, emptyTitle, emptyDescription, selectedId, onSelect, onResetFilters, layout, filterKind, statusLabels }: QueuePatientListProps) {
   if (!patients.length) {
     if (layout === 'table') {
       const Icon = filterKind === 'search' ? SearchX : Users;
@@ -42,37 +44,48 @@ export function QueuePatientList({ patients, nextId, filtered, detailLabel, empt
   if (layout === 'table') {
     return (
       <div className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600" tabIndex={0} role="region" aria-label="Bảng bệnh nhân theo trạng thái đã chọn">
-        <table className="w-full min-w-[38rem] table-fixed text-left text-sm">
+        <table className="w-full table-fixed text-left text-sm max-sm:block">
           <caption className="sr-only">Bệnh nhân theo trạng thái đã chọn</caption>
-          <thead className="bg-slate-50 text-slate-600">
+          <thead className="bg-slate-50 text-slate-600 max-sm:sr-only">
             <tr>
-              <th scope="col" className="w-24 px-4 py-2.5 font-semibold">STT</th>
-              <th scope="col" className="w-[36%] px-3 py-2.5 font-semibold">Bệnh nhân</th>
+              <th scope="col" className="w-20 px-4 py-2.5 font-semibold">STT</th>
+              <th scope="col" className="w-[30%] px-3 py-2.5 font-semibold">Bệnh nhân</th>
+              <th scope="col" className="w-[23%] px-3 py-2.5 font-semibold">Trạng thái</th>
+              <th scope="col" className="w-28 px-3 py-2.5 font-semibold">Giờ check-in</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">{detailLabel}</th>
-              <th scope="col" className="w-28 px-3 py-2.5 font-semibold">Check-in</th>
-              {onSelect && <th scope="col" className="w-24 px-3 py-2.5 text-right font-semibold">Thao tác</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-100 max-sm:block">
             {patients.map(patient => {
               const next = patient.id === nextId;
               const selected = patient.id === selectedId;
               return (
-                <tr key={patient.id} onClick={onSelect ? () => onSelect(patient) : undefined}
-                  className={`${selected ? 'bg-emerald-50' : next ? 'bg-blue-50/80' : 'hover:bg-slate-50/70'} ${onSelect ? 'cursor-pointer' : ''}`}>
-                  <td className="px-4 py-2.5">
+                <tr key={patient.id}
+                  className={`transition-colors hover:bg-slate-50 focus-within:bg-blue-50 max-sm:grid max-sm:grid-cols-[3.5rem_minmax(0,1fr)] max-sm:px-2 max-sm:py-2 ${selected ? 'bg-blue-50' : next ? 'bg-blue-50/60' : ''}`}>
+                  <td className="px-4 py-3 align-top max-sm:px-2">
                     <strong className={`text-base font-extrabold tabular-nums [overflow-wrap:anywhere] ${next ? 'text-blue-800' : 'text-slate-900'}`}>{String(patient.number).padStart(3, '0')}</strong>
                     {next && <span className="block text-xs font-semibold text-blue-700">Tiếp theo</span>}
                   </td>
-                  <td className="px-3 py-2.5 [overflow-wrap:anywhere]"><PatientIdentity patient={patient} compact /></td>
-                  <td className="px-3 py-2.5 text-slate-700 [overflow-wrap:anywhere]">{patient.detail}</td>
-                  <td className="px-3 py-2.5 text-slate-600 tabular-nums">{patient.checkIn}</td>
-                  {onSelect && <td className="px-3 py-2.5 text-right">
-                    <button type="button" aria-pressed={selected} aria-label={`Chọn ${patient.name}`}
-                      className="min-h-9 rounded-lg px-2 font-semibold text-emerald-800 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-700">
-                      {selected ? 'Đã chọn' : 'Chọn'}
-                    </button>
-                  </td>}
+                  <td className="px-3 py-3 align-top wrap-anywhere"><PatientIdentity patient={patient} compact /></td>
+                  <td className="space-y-1 px-3 py-3 align-top max-sm:col-start-2 max-sm:py-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="text-xs font-semibold text-slate-700">{patient.status === 'waiting' && patient.checkedIn === false ? 'Chưa đến khám' : statusLabels?.[patient.status]}</span>
+                      <CarePaymentBadge status={patient.paymentStatus} />
+                    </div>
+                    {patient.checkedIn !== undefined && <p className="text-xs text-slate-600">{patient.checkedIn ? 'Đã check-in' : 'Chưa check-in'}{patient.missedTurn && patient.status === 'waiting' ? ' · Đã lỡ lượt' : ''}</p>}
+                    {patient.clinicalProgress && <p className="text-xs text-slate-600">{patient.clinicalProgress}</p>}
+                  </td>
+                  <td className="px-3 py-3 align-top tabular-nums text-slate-700 max-sm:col-start-2 max-sm:py-1">
+                    <span className="font-semibold sm:sr-only">Giờ check-in: </span>{patient.checkedIn && /^\d{2}:\d{2}$/.test(patient.checkIn) ? patient.checkIn : '-'}
+                  </td>
+                  <td className="px-3 py-3 align-top text-slate-700 wrap-anywhere max-sm:col-start-2 max-sm:pt-2">
+                    <span className="font-semibold sm:sr-only">{detailLabel}: </span>{patient.detail}
+                    {onSelect && <button type="button" aria-pressed={selected} aria-label={`Chọn ${patient.name} để tiếp tục chẩn đoán`}
+                      onClick={() => onSelect(patient)}
+                      className="mt-1 min-h-9 rounded-lg px-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-blue-700">
+                      {selected ? 'Đã chọn' : 'Chọn lượt khám'}
+                    </button>}
+                  </td>
                 </tr>
               );
             })}

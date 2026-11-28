@@ -35,6 +35,9 @@ import type {
   SystemResource,
 } from '../types';
 import { getRankOrderLabel } from '../rank-levels';
+import { SearchBarInput } from '@/src/shared/components/AutoSearchBar';
+import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
+import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
 import { AdminTable as ScrollableTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
 import { AdminTableText } from '@/src/shared/components/admin-table/AdminTableText';
 import { RankActions } from './RankActions';
@@ -138,7 +141,7 @@ function renderCells(section: ResourceSection, item: SystemResource, items: Syst
   if (section === 'hospitals') {
     const hospital = item as HospitalSummary;
     const active = hospital.status === 'ACTIVE';
-    return <><td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={hospital.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText text={hospital.code} lines={1} /></p></td><td className="px-4 py-4"><span className="block max-w-full rounded-md bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">{LEVEL_LABELS[hospital.level]}</span></td><td className="px-4 py-4 font-medium text-slate-600">{hospital.province || 'Chưa cập nhật'}</td><td className="px-4 py-4"><StatusBadge active={active} inactiveLabel="Đã tạm ngừng" /></td><td className="px-5 py-4"><RowActions active={active} item={item} onEdit={onEdit} onToggle={onToggle} section={section}>
+    return <><td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={hospital.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText text={hospital.code} lines={1} /></p></td><td className="px-4 py-4"><span className="block max-w-full rounded-md bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">{LEVEL_LABELS[hospital.level]}</span></td><td className="px-4 py-4 font-medium text-slate-600">{hospital.province?.trim() || '-'}</td><td className="px-4 py-4"><StatusBadge active={active} inactiveLabel="Đã tạm ngừng" /></td><td className="px-5 py-4"><RowActions active={active} item={item} onEdit={onEdit} onToggle={onToggle} section={section}>
       <span className="inline-flex flex-col items-end gap-1">
         <button aria-label={`Cấp tài khoản quản trị cho ${hospital.name}`} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-bold text-blue-700 hover:bg-blue-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400" disabled={!active} onClick={() => onCreateHospitalAdmin(hospital)} type="button"><UserPlus aria-hidden="true" className="h-3.5 w-3.5" /> Cấp tài khoản quản trị</button>
         {!active && <span className="text-xs text-slate-500">Cơ sở đang tạm ngừng</span>}
@@ -147,12 +150,12 @@ function renderCells(section: ResourceSection, item: SystemResource, items: Syst
   }
   if (section === 'specialties') {
     const specialty = item as SpecialtyItem;
-    return <><td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={specialty.name} /></p><p className="mt-1 text-xs text-slate-400">Danh mục toàn hệ thống</p></td><td className="max-w-md px-4 py-4 text-slate-600"><AdminTableText text={specialty.description || 'Chưa có mô tả'} /></td><td className="px-4 py-4 font-mono text-sm font-bold text-slate-600">{specialty.code}</td><td className="px-5 py-4"><RowActions item={item} onEdit={onEdit} onToggle={onToggle} section={section} /></td></>;
+    return <><td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={specialty.name} /></p><p className="mt-1 text-xs text-slate-400">Danh mục toàn hệ thống</p></td><td className="max-w-md px-4 py-4 text-slate-600"><AdminTableText text={specialty.description} /></td><td className="px-4 py-4 font-mono text-sm font-bold text-slate-600">{specialty.code}</td><td className="px-5 py-4"><RowActions item={item} onEdit={onEdit} onToggle={onToggle} section={section} /></td></>;
   }
   if (section === 'service-categories') {
     const category = item as ServiceCategoryItem;
     const parent = (items as ServiceCategoryItem[]).find((entry) => entry.id === category.parentId);
-    return <><td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={category.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText text={category.code} lines={1} /></p></td><td className="px-4 py-4 text-slate-600"><AdminTableText text={parent?.name || '— Danh mục gốc —'} lines={1} /></td><td className="px-4 py-4"><span className="rounded-md bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-700">{category.parentId ? 'Nhóm con' : 'Nhóm gốc'}</span></td><td className="px-4 py-4"><StatusBadge active={category.isActive} /></td><td className="px-5 py-4"><RowActions active={category.isActive} item={item} onEdit={onEdit} onToggle={onToggle} section={section} /></td></>;
+    return <><td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={category.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText text={category.code} lines={1} /></p></td><td className="px-4 py-4 text-slate-600"><AdminTableText text={parent?.name} lines={1} /></td><td className="px-4 py-4"><span className="rounded-md bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-700">{category.parentId ? 'Nhóm con' : 'Nhóm gốc'}</span></td><td className="px-4 py-4"><StatusBadge active={category.isActive} /></td><td className="px-5 py-4"><RowActions active={category.isActive} item={item} onEdit={onEdit} onToggle={onToggle} section={section} /></td></>;
   }
   if (section === 'ranks') {
     const rank = item as RankItem;
@@ -168,10 +171,10 @@ function renderCells(section: ResourceSection, item: SystemResource, items: Syst
   }
   if (section === 'medicines') {
     const medicine = item as MedicineItem;
-    return <><td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={medicine.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText text={medicine.code} lines={1} /></p></td><td className="px-4 py-4"><p className="font-semibold text-slate-700"><AdminTableText text={medicine.strength || 'Chưa cập nhật'} /></p><p className="mt-1 text-xs text-slate-500"><AdminTableText text={medicine.route || 'Chưa có đường dùng'} /></p></td><td className="max-w-sm px-4 py-4"><div className="flex flex-wrap gap-1.5">{medicine.ingredients.map((entry) => <span className="rounded-md bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700" key={`${entry.ingredientId}-${entry.strength}`}>{entry.ingredientName}{entry.strength ? ` ${entry.strength}` : ''}</span>)}</div></td><td className="px-4 py-4"><StatusBadge active={medicine.active} /></td><td className="px-5 py-4"><RowActions active={medicine.active} item={item} onEdit={onEdit} onToggle={onToggle} section={section} /></td></>;
+    return <><td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={medicine.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText text={medicine.code} lines={1} /></p></td><td className="px-4 py-4"><p className="font-semibold text-slate-700"><AdminTableText text={medicine.strength} /></p><p className="mt-1 text-xs text-slate-500"><AdminTableText text={medicine.route} /></p></td><td className="max-w-sm px-4 py-4"><div className="flex flex-wrap gap-1.5">{!medicine.ingredients.length && <AdminTableText />}{medicine.ingredients.map((entry) => <span className="rounded-md bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700" key={`${entry.ingredientId}-${entry.strength}`}>{entry.ingredientName}{entry.strength ? ` ${entry.strength}` : ''}</span>)}</div></td><td className="px-4 py-4"><StatusBadge active={medicine.active} /></td><td className="px-5 py-4"><RowActions active={medicine.active} item={item} onEdit={onEdit} onToggle={onToggle} section={section} /></td></>;
   }
   const article = item as ArticleItem;
-  return <><td className="max-w-md px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={article.title} /></p><p className="mt-1 line-clamp-1 text-xs text-slate-500"><AdminTableText text={article.summary || 'Chưa có tóm tắt'} /></p></td><td className="px-4 py-4 text-sm font-semibold text-slate-600"><AdminTableText text={article.specialtyName || 'Tin chung'} lines={1} /></td><td className="px-4 py-4 text-xs text-slate-500">{formatDisplayDateTime(article.updatedAt)}</td><td className="px-4 py-4"><StatusBadge active={article.published} activeLabel="Đã đăng" inactiveLabel="Bản nháp" /></td><td className="px-5 py-4"><RowActions active={article.published} item={item} onEdit={onEdit} onToggle={onToggle} section={section} /></td></>;
+  return <><td className="max-w-md px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={article.title} /></p><p className="mt-1 line-clamp-1 text-xs text-slate-500"><AdminTableText text={article.summary} /></p></td><td className="px-4 py-4 text-sm font-semibold text-slate-600"><AdminTableText text={article.specialtyName || 'Tin chung'} lines={1} /></td><td className="px-4 py-4 text-xs text-slate-500">{formatDisplayDateTime(article.updatedAt)}</td><td className="px-4 py-4"><StatusBadge active={article.published} activeLabel="Đã đăng" inactiveLabel="Bản nháp" /></td><td className="px-5 py-4"><RowActions active={article.published} item={item} onEdit={onEdit} onToggle={onToggle} section={section} /></td></>;
 }
 
 const COLUMN_WIDTHS: Record<ResourceSection, number[]> = { hospitals: [300,160,200,180,420], specialties: [280,320,160,180], 'service-categories': [280,260,160,180,240], ranks: [280,180,160,160], icd10: [160,400,160,180], ingredients: [320,160,220,180], medicines: [300,240,320,180,240], articles: [380,220,180,160,240] };
@@ -193,24 +196,20 @@ export function SystemResourceView({ initialQuery = '', initialStatus = 'ALL', o
   }, [items, query, status, onSearch]);
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex shrink-0 flex-wrap items-start justify-between gap-4 border-b border-slate-100 px-5 py-5 sm:px-6">
-        <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100"><Icon className="h-5 w-5" /></div>
-          <div><h2 className="text-lg font-extrabold text-slate-950">{meta.title}</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">{meta.subtitle}</p></div>
-        </div>
-        <div className="flex gap-2">
+    <AdminListPanel title={meta.title} description={meta.subtitle} icon={<Icon className="size-5" />}
+      actions={<div className="flex gap-2">
           <button className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-bold text-slate-600 hover:bg-slate-50" onClick={onRefresh} type="button">Làm mới</button>
           <button className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-bold text-white shadow-sm hover:bg-blue-800" onClick={() => onAdd(section)} type="button"><Plus className="h-4 w-4" /> {meta.addLabel}</button>
-        </div>
-      </div>
+        </div>}>
 
-      <form onSubmit={event => { event.preventDefault(); onSearch?.(query.trim(), status); }} className="flex shrink-0 flex-wrap items-end gap-3 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6">
-        <label className="min-w-[240px] flex-1 sm:max-w-md"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Tìm kiếm</span><span className="relative block"><Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-3 text-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100" onChange={(event) => setQuery(event.target.value)} placeholder={meta.search} maxLength={100} type="search" value={query} /></span></label>
-        {meta.hasStatus && <label className="w-44"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Trạng thái</span><select className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100" disabled={loading} onChange={(event) => { const next = event.target.value as typeof status; setStatus(next); onSearch?.(query.trim(), next); }} value={status}><option value="ALL">Tất cả</option><option value="ACTIVE">Đang hoạt động</option><option value="INACTIVE">Tạm ngừng / Nháp</option></select></label>}
-        {onSearch && <button type="submit" disabled={loading} className="h-10 rounded-lg bg-blue-700 px-4 text-sm font-bold text-white disabled:opacity-50">Tìm kiếm</button>}
-        <p className="ml-auto pb-2 text-xs font-medium text-slate-500">{totalElements} bản ghi</p>
-      </form>
+      <AdminListToolbar onSubmit={event => { event.preventDefault(); onSearch?.(query.trim(), status); }}>
+        <SearchBarInput aria-label={meta.search} placeholder={meta.search} className="w-full sm:max-w-md sm:flex-1"
+          maxLength={100} value={query} onChange={event => setQuery(event.target.value)} />
+        {meta.hasStatus && <AdminListFilter label="Trạng thái" value={status} disabled={loading}
+          options={[{ value: 'ALL', label: 'Tất cả' }, { value: 'ACTIVE', label: 'Đang hoạt động' }, { value: 'INACTIVE', label: 'Tạm ngừng / Nháp' }]}
+          onChange={next => { setStatus(next); onSearch?.(query.trim(), next); }} />}
+        {onSearch && <button type="submit" disabled={loading} className="min-h-11 rounded-lg bg-blue-700 px-4 text-sm font-bold text-white disabled:opacity-50">Tìm kiếm</button>}
+      </AdminListToolbar>
 
       <ScrollableTable stickyActions label="Danh sách quản trị hệ thống" maxHeight="none" key={`${page}:${size}`}>
         <table className="w-full text-left text-sm" style={{ minWidth: COLUMN_WIDTHS[section].reduce((sum, width) => sum + width, 0) }}><AdminTableColumns widths={COLUMN_WIDTHS[section]} />
@@ -221,6 +220,6 @@ export function SystemResourceView({ initialQuery = '', initialStatus = 'ALL', o
         {loading && <div className="flex min-h-56 items-center justify-center text-sm font-semibold text-slate-500">Đang tải dữ liệu...</div>}
       </ScrollableTable>
       <SystemPagination loading={loading} onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} page={page} size={size} totalElements={totalElements} totalPages={totalPages} />
-    </section>
+    </AdminListPanel>
   );
 }

@@ -123,9 +123,9 @@ function ReportValuesTable({ rows, patient = false }: { rows: NonNullable<Clinic
     <tbody>{rows.map((row, index) => <tr key={`${row.name}:${index}`}>
       <td className="border-b border-slate-200 p-2.5">{index + 1}</td>
       <th scope="row" className="border-b border-slate-200 p-2.5 font-medium">{row.name}</th>
-      <td className="border-b border-slate-200 p-2.5 font-semibold">{row.value || '—'}</td>
-      <td className="border-b border-slate-200 p-2.5">{row.unit || '—'}</td>
-      <td className="border-b border-slate-200 p-2.5">{row.reference || '—'}</td>
+      <td className="border-b border-slate-200 p-2.5 font-semibold">{row.value?.trim() || '-'}</td>
+      <td className="border-b border-slate-200 p-2.5">{row.unit?.trim() || '-'}</td>
+      <td className="border-b border-slate-200 p-2.5">{row.reference?.trim() || '-'}</td>
     </tr>)}</tbody>
   </table>;
 }

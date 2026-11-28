@@ -5,7 +5,7 @@ import {FacilityMedicines} from './components/FacilityMedicines';
 import {ToastMessage} from '@/src/shared/components/ToastMessage';
 
 import {ClinicalAccountMenu} from '@/src/shared/components/layout/ClinicalAccountMenu';
-import {WorkspaceHeader} from '@/src/shared/components/layout/WorkspaceHeader';
+import {WorkspaceLayout} from '@/src/shared/components/layout/WorkspaceLayout';
 
 import {useCallback, useEffect, useState} from 'react';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
@@ -284,62 +284,55 @@ export function FacilityAdminPage() {
     const containedList = Boolean(currentKind) || isClinicalSection || activeSection === 'articles';
 
     return (
-        <div className="min-h-screen bg-[#f4f7f7] text-slate-800">
-            <AdminSidebar
-                activeSection={activeSection}
-                facility={facility}
-                mobileOpen={mobileNavOpen}
-                onCloseMobile={() => setMobileNavOpen(false)}
-                onLogout={handleLogout}
-                onOpenMobile={() => setMobileNavOpen(true)}
-                onSelect={navigateToSection}
-            />
-
-            <div
-                className={containedList ? 'flex h-dvh min-h-0 flex-col overflow-hidden lg:pl-[280px]' : 'min-h-screen lg:pl-[280px]'}>
-                <WorkspaceHeader workspace="Quản trị cơ sở" section={currentContent.title}>
-                        <button aria-label="Thông báo"
-                                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
-                                type="button"><Bell className="h-5 w-5"/><span
-                            className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white"/>
-                        </button>
-                        <ClinicalAccountMenu/>
-                </WorkspaceHeader>
-
-                <main
-                    className={`px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10 ${containedList ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : ''}`}>
-                    <div
-                        className={`mx-auto w-full max-w-[1500px] ${containedList ? 'flex min-h-0 flex-1 flex-col' : ''}`}>
-                        {activeSection === 'overview' &&
-                            <DashboardOverview departments={departments} onNavigate={navigateToSection} rooms={rooms}
-                                               services={services} specialties={specialties} staff={staff}/>}
-                        {activeSection === 'facility' &&
-                            <FacilityInfoView key={facility.id} facility={facility} onSave={saveFacility}
-                                              onSaveFailure={message => showToast({type: 'warning', message})}
-                                              onUploadLogo={uploadLogo}/>}
-                        {activeSection === 'articles' && <HospitalArticles specialties={specialties}/>}
-                        {isClinicalSection && activeSection !== 'medicines' && <h1 className="mb-4 shrink-0 text-2xl font-bold text-slate-900">{currentContent.title}</h1>}
-                        {activeSection === 'rank-prices' && <RankPrices ranks={rankCatalog}/>}
-                        {activeSection === 'lab-parameters' && <LabParameters services={services}/>}
-                        {activeSection === 'medicines' && <FacilityMedicines/>}
-                        {activeSection === 'work-schedules' && <WorkScheduleScreen/>}
-                        {currentKind && (
-                            <ResourceListView
-                                key={currentKind}
-                                defaultSlotMinutes={facility.slotMinutes}
-                                departments={departments}
-                                specialties={specialties}
-                                items={getItems(currentKind)}
-                                kind={currentKind}
-                                onAdd={(kind) => setEditor({kind})}
-                                onEdit={(kind, id) => setEditor({kind, id})}
-                                onToggle={toggleEntity}
-                                staff={staff}
-                            />
-                        )}
-                    </div>
-                </main>
-            </div>
+        <>
+            <WorkspaceLayout
+                workspace="Quản trị cơ sở" section={currentContent.title} contained={containedList}
+                sidebar={<AdminSidebar
+                    activeSection={activeSection}
+                    facility={facility}
+                    mobileOpen={mobileNavOpen}
+                    onCloseMobile={() => setMobileNavOpen(false)}
+                    onLogout={handleLogout}
+                    onOpenMobile={() => setMobileNavOpen(true)}
+                    onSelect={navigateToSection}
+                />}
+                headerActions={<>
+                    <button aria-label="Thông báo"
+                            className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                            type="button"><Bell className="h-5 w-5"/><span
+                        className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white"/>
+                    </button>
+                    <ClinicalAccountMenu/>
+                </>}
+            >
+                {activeSection === 'overview' &&
+                    <DashboardOverview departments={departments} onNavigate={navigateToSection} rooms={rooms}
+                                       services={services} specialties={specialties} staff={staff}/>}
+                {activeSection === 'facility' &&
+                    <FacilityInfoView key={facility.id} facility={facility} onSave={saveFacility}
+                                      onSaveFailure={message => showToast({type: 'warning', message})}
+                                      onUploadLogo={uploadLogo}/>}
+                {activeSection === 'articles' && <HospitalArticles specialties={specialties}/>}
+                {isClinicalSection && activeSection !== 'medicines' && <h1 className="mb-4 shrink-0 text-2xl font-bold text-slate-900">{currentContent.title}</h1>}
+                {activeSection === 'rank-prices' && <RankPrices ranks={rankCatalog}/>}
+                {activeSection === 'lab-parameters' && <LabParameters services={services}/>}
+                {activeSection === 'medicines' && <FacilityMedicines/>}
+                {activeSection === 'work-schedules' && <WorkScheduleScreen/>}
+                {currentKind && (
+                    <ResourceListView
+                        key={currentKind}
+                        defaultSlotMinutes={facility.slotMinutes}
+                        departments={departments}
+                        specialties={specialties}
+                        items={getItems(currentKind)}
+                        kind={currentKind}
+                        onAdd={(kind) => setEditor({kind})}
+                        onEdit={(kind, id) => setEditor({kind, id})}
+                        onToggle={toggleEntity}
+                        staff={staff}
+                    />
+                )}
+            </WorkspaceLayout>
 
             {editor && (
                 <EntityEditorModal
@@ -358,7 +351,7 @@ export function FacilityAdminPage() {
 
             {toast && <ToastMessage key={toast.id} message={toast.message} tone={toast.type}
                                     onDismiss={() => setToast(null)}/>}
-        </div>
+        </>
     );
 }
 

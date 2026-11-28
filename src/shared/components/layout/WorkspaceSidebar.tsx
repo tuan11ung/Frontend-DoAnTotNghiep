@@ -126,12 +126,12 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
 export function WorkspaceSidebar<S extends string>(props: WorkspaceSidebarProps<S>) {
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[280px] lg:block">
+      <aside className="fixed inset-y-0 top-[var(--workspace-top-offset,0px)] left-0 z-30 hidden w-[280px] lg:block">
         <SidebarContent {...props} />
       </aside>
 
       {props.mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 top-[var(--workspace-top-offset,0px)] z-50 lg:hidden">
           <button aria-label="Đóng menu" className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" onClick={props.onCloseMobile} type="button" />
           <aside className="relative h-full w-[min(86vw,310px)] shadow-2xl">
             <SidebarContent {...props} />
@@ -141,7 +141,7 @@ export function WorkspaceSidebar<S extends string>(props: WorkspaceSidebarProps<
 
       <button
         aria-label={`Mở menu ${props.title}`}
-        className="fixed left-4 top-4 z-40 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-lg lg:hidden"
+        className="fixed left-4 top-[calc(1rem+var(--workspace-top-offset,0px))] z-40 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-lg lg:hidden"
         onClick={props.onOpenMobile}
         type="button"
       >

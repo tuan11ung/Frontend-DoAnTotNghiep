@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronDown, DoorOpen } from 'lucide-react';
+import { CalendarDays, Check, DoorOpen } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { QueueShift, QueueWorkspaceCopy } from '../types';
 
@@ -14,26 +14,26 @@ interface QueueShiftSummaryProps {
   intake?: ReactNode;
   selectionLocked?: boolean;
   statusUnknown?: boolean;
+  roomPaused?: boolean;
 }
 
-export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy, onChange, action, intake, selectionLocked = busy, statusUnknown = false }: QueueShiftSummaryProps) {
+export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy, onChange, action, intake, selectionLocked = busy, statusUnknown = false, roomPaused = false }: QueueShiftSummaryProps) {
   return (
     <section aria-label={copy.assignmentAriaLabel} className={intake ? 'min-w-0 rounded-xl bg-white' : 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm'} id="ca-truc">
       <div className={`flex flex-wrap items-center justify-between ${intake ? 'gap-x-4 gap-y-2 px-4 py-2 sm:px-5' : 'gap-5 p-5 sm:px-6'}`}>
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <span className={`flex shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ${intake ? 'size-10' : 'h-12 w-12 ring-1 ring-blue-100'}`}><DoorOpen aria-hidden="true" className="h-6 w-6" /></span>
           <div className="min-w-0">
-            <label className={`block font-bold ${intake ? 'text-xs text-slate-600' : 'text-[10px] uppercase tracking-wider text-slate-400'}`} htmlFor="assigned-room">{copy.assignmentLabel}</label>
-            <div className={intake ? 'relative -ml-1 inline-flex max-w-full items-center gap-1.5 rounded-lg py-0.5 pr-2 pl-1 hover:bg-slate-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 sm:max-w-[min(42rem,54vw)]' : undefined}>
-              {intake && <span aria-hidden="true" className="min-w-0 text-xl leading-tight font-bold text-slate-900 [overflow-wrap:anywhere]">{shift.room}</span>}
-              <select className={intake
-                ? 'absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed'
-                : '-ml-1 mt-1 w-full max-w-full cursor-pointer truncate rounded-lg bg-transparent py-1 pr-5 text-sm font-extrabold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed sm:w-auto sm:text-base'}
+            {intake ? <>
+              <p className="text-xs font-bold text-slate-600">{copy.assignmentLabel}</p>
+              <p className="text-xl leading-tight font-bold text-slate-900 wrap-anywhere">{shift.room}</p>
+            </> : <>
+              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400" htmlFor="assigned-room">{copy.assignmentLabel}</label>
+              <select className="-ml-1 mt-1 w-full max-w-full cursor-pointer truncate rounded-lg bg-transparent py-1 pr-5 text-sm font-extrabold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed sm:w-auto sm:text-base"
                 disabled={selectionLocked} id="assigned-room" name="assigned-room" onChange={(event) => onChange(event.target.value)} value={shift.id}>
                 {shifts.map(item => <option key={item.id} value={item.id}>{item.room} · {item.session}</option>)}
               </select>
-              {intake && <ChevronDown aria-hidden="true" className={`pointer-events-none size-4 shrink-0 ${selectionLocked ? 'text-slate-400' : 'text-blue-700'}`} />}
-            </div>
+            </>}
             <p className={`mt-0.5 text-slate-600 [overflow-wrap:anywhere] ${intake ? 'text-[13px]' : 'text-xs'}`}>{shift.specialty}<span className="mx-2 text-slate-400">·</span>{shift.location}</p>
           </div>
         </div>
@@ -42,16 +42,37 @@ export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy,
             <p className="flex items-center gap-1.5 text-xs font-bold text-slate-700"><CalendarDays aria-hidden="true" className="h-3.5 w-3.5 text-slate-400" />{shift.session}</p>
             <p className="mt-1.5 text-xs text-slate-500 tabular-nums">{shift.hours}</p>
           </div>}
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-bold ${intake ? 'text-xs' : 'text-[10px]'} ${statusUnknown ? 'bg-slate-100 text-slate-600' : busy ? 'bg-violet-50 text-violet-700' : 'bg-emerald-50 text-emerald-700'}`}><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />{statusUnknown ? 'Chưa có dữ liệu phòng' : busy ? copy.busyStatus : copy.readyStatus}</span>
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-bold ${intake ? 'text-xs' : 'text-[10px]'} ${roomPaused || statusUnknown ? 'bg-slate-100 text-slate-700' : busy ? 'bg-violet-50 text-violet-700' : 'bg-emerald-50 text-emerald-700'}`}><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />{roomPaused ? 'Phòng tạm ngưng' : statusUnknown ? 'Chưa có dữ liệu phòng' : busy ? copy.busyStatus : copy.readyStatus}</span>
           {action}
         </div>
       </div>
       {intake ? (
-        <div className="grid min-w-0 items-center gap-x-5 gap-y-2 rounded-b-xl bg-slate-50/70 px-4 py-1.5 sm:grid-cols-3 sm:px-5">
-          <div className="flex min-w-0 items-center gap-2 text-sm text-slate-700">
-            <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
-            <div className="flex flex-wrap items-baseline gap-x-2"><p className="font-semibold text-slate-900">{shift.session}</p><p className="font-medium tabular-nums">{shift.hours}</p></div>
-          </div>
+        <div className="grid min-w-0 items-center gap-x-6 gap-y-3 rounded-b-xl bg-slate-50/70 px-4 py-3 sm:px-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          {shifts.length > 1 ? (
+            <div role="group" aria-label="Đổi ca khám" className="min-w-0 space-y-2">
+              <p className="text-xs font-semibold text-slate-600">Đổi ca khám</p>
+              <div className="flex flex-wrap gap-2">
+                {shifts.map(item => {
+                  const selected = item.id === shift.id;
+                  return <button key={item.id} type="button" aria-pressed={selected} disabled={selectionLocked && !selected}
+                    onClick={() => { if (!selected) onChange(item.id); }}
+                    className={`inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-55 ${selected ? 'border-blue-300 bg-blue-50 text-blue-800' : 'cursor-pointer border-slate-200 bg-white text-slate-700 enabled:hover:border-blue-300 enabled:hover:bg-blue-50/60'}`}>
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{item.session} · {item.specialty || item.room}</span>
+                      <span className="block text-xs tabular-nums">{item.hours}</span>
+                    </span>
+                    {selected && <Check aria-hidden="true" className="size-4 shrink-0" />}
+                  </button>;
+                })}
+              </div>
+              {selectionLocked && <p className="text-xs text-slate-600">Hoàn tất thao tác với bệnh nhân hiện tại để đổi ca.</p>}
+            </div>
+          ) : (
+            <div className="flex min-w-0 items-center gap-2 text-sm text-slate-700">
+              <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
+              <div className="flex flex-wrap items-baseline gap-x-2"><p className="font-semibold text-slate-900">{shift.session}</p><p className="font-medium tabular-nums">{shift.hours}</p></div>
+            </div>
+          )}
           {intake}
         </div>
       ) : <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500 sm:px-6">{copy.completedSummary} <strong className="font-extrabold text-slate-900">{completed}/{total}</strong> bệnh nhân</p>}

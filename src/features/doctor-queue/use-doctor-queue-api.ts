@@ -7,6 +7,7 @@ import type { PatientTag, QueueFilterStatus, QueuePatient, QueueShift, QueueStat
 import { doctorQueueApi, type DoctorQueuePatientResponse, type DoctorQueueRoomResponse } from './api/doctor-queue-api';
 
 import { watchExamQueue } from '@/src/shared/lib/exam-queue-events';
+import { businessNowMs } from '@/src/shared/lib/business-time';
 
 function formatTime(value: string | null | undefined) {
   if (!value) return '—';
@@ -21,6 +22,21 @@ function formatLocalTime(value: string) {
   return value.slice(0, 5);
 }
 
+export function getShiftWindow(room: DoctorQueueRoomResponse) {
+  return {
+    start: Date.parse(`${room.workDate}T${formatLocalTime(room.startTime)}:00+07:00`),
+    end: Date.parse(`${room.workDate}T${formatLocalTime(room.endTime)}:00+07:00`),
+  };
+}
+
+function defaultRoom(rooms: DoctorQueueRoomResponse[], now: number) {
+  const active = rooms.filter(room => room.status === 'ACTIVE').map(room => ({ room, ...getShiftWindow(room) }));
+  const chronological = active.sort((a, b) => a.start - b.start);
+  return (chronological.find(item => item.start <= now && now < item.end)
+    ?? chronological.find(item => now < item.start)
+    ?? chronological.at(-1))?.room ?? rooms[0];
+}
+
 function mapStatus(patient: DoctorQueuePatientResponse): QueueStatus {
   if (patient.status === 'IN_PROGRESS') {
     if (patient.inRoom) return 'in-room';
@@ -33,14 +49,14 @@ function mapStatus(patient: DoctorQueuePatientResponse): QueueStatus {
   }[patient.status] as QueueStatus;
 }
 
-function mapPatient(patient: DoctorQueuePatientResponse): QueuePatient {
+function mapPatient(patient: DoctorQueuePatientResponse, now: number): QueuePatient {
   const gender = patient.gender === 'FEMALE' ? 'Nữ' : patient.gender === 'MALE' ? 'Nam' : 'Khác';
   const status = mapStatus(patient);
-  const detail = status === 'return-ready'
-    ? `Đã đủ kết quả CLS · Hoàn thành lúc ${formatTime(patient.clsCompletedAt)}`
-    : status === 'awaiting-results'
-      ? 'Đang thực hiện hoặc chờ kết quả CLS'
-      : patient.appointReason || 'Khám theo lịch hẹn';
+  const checkedIn = patient.encounterId != null;
+  const arrival = patient.checkedInAt ? Date.parse(patient.checkedInAt) : Number.NaN;
+  const checkIn = !checkedIn ? 'Chưa check-in'
+    : Number.isFinite(arrival) && arrival <= now ? formatTime(patient.checkedInAt)
+    : 'Chưa có giờ hợp lệ';
   const tags: PatientTag[] = [
     ...(status === 'return-ready' ? ['return' as const] : []),
     ...(patient.online ? ['online' as const] : []),
@@ -53,8 +69,14 @@ function mapPatient(patient: DoctorQueuePatientResponse): QueuePatient {
     maskedCitizenId: patient.maskedNationalId || 'Chưa cập nhật',
     gender,
     avatar: null,
-    detail: patient.encounterId && status === 'waiting' && patient.consultationPaymentStatus && patient.consultationPaymentStatus !== 'PAID' ? `${patient.consultationPaymentStatus === 'FEE_PENDING' ? 'Chưa xác định phí khám' : 'Chờ thanh toán tiền khám'} · ${detail}` : patient.missedTurn && status === 'waiting' ? `Đã lỡ lượt · Nhóm đến muộn · ${detail}` : detail,
-    checkIn: patient.checkedInAt ? formatTime(patient.checkedInAt) : 'Chưa check-in',
+    detail: patient.appointReason?.trim() || 'Chưa ghi lý do khám',
+    checkIn,
+    checkedIn,
+    paymentStatus: patient.consultationPaymentStatus,
+    missedTurn: patient.missedTurn,
+    clinicalProgress: status === 'return-ready' && patient.clsCompletedAt
+      ? `Có đủ kết quả CLS lúc ${formatTime(patient.clsCompletedAt)}`
+      : undefined,
     status,
     tags,
   };
@@ -127,16 +149,17 @@ export function useDoctorQueueApi() {
       const nextRooms = await doctorQueueApi.getRooms(signal);
       if (signal?.aborted) return;
       setRooms(nextRooms);
-      const firstRoom = nextRooms[0];
-      if (!firstRoom) {
+      const room = nextRooms.find(item => String(item.scheduleId) === selectedScheduleRef.current)
+        ?? defaultRoom(nextRooms, businessNowMs());
+      if (!room) {
         selectedScheduleRef.current = '';
         setSelectedScheduleId('');
         setRecords([]);
         setLoading(false);
         return;
       }
-      selectedScheduleRef.current = String(firstRoom.scheduleId);
-      setSelectedScheduleId(String(firstRoom.scheduleId));
+      selectedScheduleRef.current = String(room.scheduleId);
+      setSelectedScheduleId(String(room.scheduleId));
     } catch (loadError) {
       if (!(loadError instanceof DOMException && loadError.name === 'AbortError')) {
         setError(errorMessage(loadError));
@@ -168,7 +191,12 @@ export function useDoctorQueueApi() {
     return () => window.clearTimeout(timeout);
   }, [notice]);
 
-  const patients = useMemo(() => records.map(mapPatient), [records]);
+  const [observedAt, setObservedAt] = useState(() => businessNowMs());
+  useEffect(() => {
+    const timer = window.setInterval(() => setObservedAt(businessNowMs()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const patients = useMemo(() => records.map(record => mapPatient(record, observedAt)), [records, observedAt]);
   const shifts = useMemo(() => rooms.map((room) => mapShift(
     room,
     String(room.scheduleId) === selectedScheduleId ? patients : [],
@@ -177,10 +205,10 @@ export function useDoctorQueueApi() {
   const counts = countQueuePatients(patients);
   const returnQueueActive = statusFilter === 'return-ready';
   const nextRecord = records.find((record) => record.nextToCall && record.encounterCode);
-  const nextPatient = nextRecord ? mapPatient(nextRecord) : undefined;
+  const nextPatient = nextRecord ? mapPatient(nextRecord, observedAt) : undefined;
   const currentPatients = patients.filter((patient) => patient.status === 'in-room');
   const currentPatient = currentPatients[0];
-  const callingPatient = callingRecord ? mapPatient(callingRecord) : null;
+  const callingPatient = callingRecord ? mapPatient(callingRecord, observedAt) : null;
   const selectedReturnPatient = records.find((record) => (
     record.encounterCode === selectedReturnId && record.clsQueueStatus === 'RETURN_READY'
   ));
@@ -272,17 +300,11 @@ export function useDoctorQueueApi() {
 
   function changeStatusFilter(status: QueueFilterStatus) {
     setStatusFilter(status);
-    if (status === 'return-ready') {
-      setQuery('');
-      setSearchInput('');
-      setTagFilter('');
-      return;
-    }
     setSelectedReturnId('');
   }
 
   return {
-    shifts, shift, patients, counts, nextPatient, currentPatient, callingPatient,
+    shifts, shift, selectedRoom, observedAt, patients, counts, nextPatient, currentPatient, callingPatient,
     currentEncounters: currentPatients.map(patient => {
       const record = records.find(item => item.encounterCode === patient.id);
       return { patient, href: record?.encounterId ? `/doctor/encounters/${record.encounterId}?patientId=${record.patientId}` : null };

@@ -6,7 +6,7 @@ import { DataTablePagination } from '@/src/shared/components/pagination';
 import { paginationModel } from '@/src/shared/components/pagination/pagination-model';
 import { cellKey, displayedCell, scheduleDateLabel, scheduleLockLabel } from '../schedule-utils';
 import type { DraftEdits, SelectedScheduleCell, WorkScheduleWeek } from '../types';
-import { ScheduleDropdown } from './ScheduleDropdown';
+import { DropdownMenu as ScheduleDropdown } from '@/src/shared/components/DropdownMenu';
 import { getScheduleStatus } from './schedule-status';
 import { useScheduleTooltip } from './use-schedule-tooltip';
 
