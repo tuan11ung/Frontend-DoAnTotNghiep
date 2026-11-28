@@ -15,6 +15,7 @@ export async function resolveDoctorPatientId(encounterId: number, signal?: Abort
 
 export interface EncounterDiagnosis { id: number; icd10Id?: number; icd10Code?: string; icd10Name?: string; diagnosisText?: string; primary: boolean }
 export interface EncounterSummary {
+  diagnoses?: EncounterDiagnosis[];
   encounterId: number; encounterCode: string; status: string; patientId: number; patientName: string; patientCode: string;
   hospitalId: number; hospitalName: string; staffId?: number; doctorName?: string; appointmentDate: string;
   checkedInDate?: string; checkedOutDate?: string; finalConclusion?: string;
