@@ -83,8 +83,8 @@ export function ReceptionAppointmentList() {
       {!date && <p id="appointment-list-date-error" role="status" className="px-5 py-3 text-sm text-rose-700">Vui lòng nhập ngày hợp lệ theo định dạng DD/MM/YYYY.</p>}
       {current?.error && <div role="alert" className="space-y-2 p-5 text-sm text-rose-700"><p>{current.error}</p><button type="button" className="font-semibold underline" onClick={() => setRevision(v => v + 1)}>Thử tải lại</button></div>}
       <AdminTable stickyActions label="Bảng lịch hẹn của cơ sở" maxHeight="min(55dvh, 36rem)" className="lg:min-h-32 lg:max-h-none!" aria-busy={loading}>
-        <table className="w-full min-w-[1330px] text-left text-sm">
-          <AdminTableColumns widths={[204, 174, 122, 142, 144, 147, 142, 255]} />
+        <table className="w-full min-w-[1235px] text-left text-sm">
+          <AdminTableColumns widths={[204, 174, 122, 142, 144, 147, 142, 160]} />
           <thead className="text-xs text-slate-500"><tr>{['Mã lịch hẹn', 'Người khám', 'Thời gian hẹn', 'Chuyên khoa', 'Bác sĩ', 'Phòng khám', 'Trạng thái', 'Thao tác'].map(label => <th key={label} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{label}</th>)}</tr></thead>
           <tbody className="divide-y divide-slate-100">
             {loading && <tr><td colSpan={8} className="p-10 text-center text-slate-500"><span role="status">Đang tải lịch hẹn…</span></td></tr>}
@@ -92,6 +92,9 @@ export function ReceptionAppointmentList() {
             {date && !loading && !current?.error && !data?.content.length && <tr><td colSpan={8} className="p-10 text-center text-slate-500"><span role="status">Không có lịch hẹn phù hợp với ngày và bộ lọc đã chọn.</span></td></tr>}
             {data?.content.map(a => {
               const canCheckIn = a.appointmentDate === bookingToday() && ['BOOKED', 'ABSENT'].includes(a.status);
+              const showDetails = a.status === 'CHECKED_IN' || a.status === 'COMPLETED';
+              const actionLabel = showDetails ? 'Xem chi tiết' : 'Check-in';
+              const ActionIcon = showDetails ? Eye : LogIn;
               const statusConfig = appointmentStatusConfig(a.status, a.displayStatus);
               return <tr key={a.appointmentId} className="hover:bg-slate-50">
                 <td className="px-4 py-4 font-semibold text-slate-900">{a.appointmentCode}<span className="mt-1 block text-xs font-normal text-slate-500">{a.serviceType === 'BHYT' ? 'BHYT' : a.serviceType === 'SERVICE' ? 'Dịch vụ' : ''}</span></td>
@@ -102,10 +105,19 @@ export function ReceptionAppointmentList() {
                 <td className="min-w-32 px-4 py-4">{a.roomName?.trim() || '-'}<p className="mt-1 text-xs text-slate-500">{a.roomLocation}</p></td>
                 <td className="px-4 py-4"><span className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold ${statusConfig.bgClass} ${statusConfig.colorClass}`}>{statusConfig.label}</span></td>
 
-                <td className="px-4 py-4"><div className="flex items-center gap-2">
-                  <button type="button" aria-haspopup="dialog" aria-label={`Xem chi tiết lịch ${a.appointmentCode}`} onClick={event => { returnFocus.current = event.currentTarget; setSelected({ code: a.appointmentCode, checkIn: false }); }} className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-blue-200 px-3 font-semibold text-blue-700 hover:bg-blue-50"><Eye aria-hidden="true" className="size-4" />Xem chi tiết</button>
-                  <button type="button" disabled={!canCheckIn} title={!canCheckIn ? 'Chỉ tiếp nhận lịch hôm nay có trạng thái đã đặt hoặc vắng mặt' : undefined} aria-haspopup="dialog" aria-label={`Check-in lịch ${a.appointmentCode}`} onClick={event => { returnFocus.current = event.currentTarget; setSelected({ code: a.appointmentCode, checkIn: true }); }} className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg bg-blue-700 px-3 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"><LogIn aria-hidden="true" className="size-4" />Check-in</button>
-                </div></td>
+                <td className="px-4 py-4 text-left">
+                  <button type="button" disabled={!showDetails && !canCheckIn}
+                    title={!showDetails && !canCheckIn ? 'Chỉ tiếp nhận lịch hôm nay có trạng thái đã đặt hoặc vắng mặt' : undefined}
+                    aria-haspopup="dialog" aria-label={`${actionLabel} lịch ${a.appointmentCode}`}
+                    onClick={event => { returnFocus.current = event.currentTarget; setSelected({ code: a.appointmentCode, checkIn: !showDetails }); }}
+                    className={`inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-lg border px-2.5 text-sm font-semibold transition-colors ${showDetails ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100' : 'border-blue-700 bg-blue-700 text-white hover:border-blue-800 hover:bg-blue-800 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400'}`}>
+                    <ActionIcon aria-hidden="true" className="size-4 shrink-0" />
+                    <span className="inline-grid whitespace-nowrap">
+                      <span aria-hidden="true" className="invisible col-start-1 row-start-1">Xem chi tiết</span>
+                      <span className="col-start-1 row-start-1">{actionLabel}</span>
+                    </span>
+                  </button>
+                </td>
               </tr>;
             })}
           </tbody>
@@ -117,7 +129,11 @@ export function ReceptionAppointmentList() {
     </AdminListPanel>
     {selected && <ReceptionDialog title={selected.checkIn ? 'Đối chiếu và check-in lịch hẹn' : 'Chi tiết lịch hẹn'} onClose={close}>
       <ReceptionAppointments key={selected.code} pending={false} initialReference={selected.code} detailOnly allowCheckIn={selected.checkIn}
-        onBusyChange={setBusy} onFinished={close} onUpdated={() => { setRevision(v => v + 1); setNotice('Đã check-in lịch hẹn thành công.'); }} />
+        onBusyChange={setBusy} onUpdated={() => {
+          setSelected(value => value && { ...value, checkIn: false });
+          setRevision(v => v + 1);
+          setNotice('Đã check-in lịch hẹn thành công.');
+        }} />
     </ReceptionDialog>}
     <ToastMessage message={notice} onDismiss={() => setNotice('')} />
   </>;

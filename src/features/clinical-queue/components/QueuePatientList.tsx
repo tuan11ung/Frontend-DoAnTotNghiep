@@ -17,9 +17,10 @@ interface QueuePatientListProps {
   layout?: 'table';
   filterKind?: 'search' | 'tag';
   statusLabels?: Record<QueueStatus, string>;
+  showPresentAction?: boolean;
 }
 
-export function QueuePatientList({ patients, nextId, filtered, detailLabel, emptyTitle, emptyDescription, selectedId, onSelect, onResetFilters, layout, filterKind, statusLabels }: QueuePatientListProps) {
+export function QueuePatientList({ patients, nextId, filtered, detailLabel, emptyTitle, emptyDescription, selectedId, onSelect, onResetFilters, layout, filterKind, statusLabels, showPresentAction }: QueuePatientListProps) {
   if (!patients.length) {
     if (layout === 'table') {
       const Icon = filterKind === 'search' ? SearchX : Users;
@@ -53,6 +54,7 @@ export function QueuePatientList({ patients, nextId, filtered, detailLabel, empt
               <th scope="col" className="w-[23%] px-3 py-2.5 font-semibold">Trạng thái</th>
               <th scope="col" className="w-28 px-3 py-2.5 font-semibold">Giờ check-in</th>
               <th scope="col" className="px-3 py-2.5 font-semibold">{detailLabel}</th>
+              {showPresentAction && <th scope="col" className="w-28 px-3 py-2.5 font-semibold">Thao tác</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 max-sm:block">
@@ -86,6 +88,11 @@ export function QueuePatientList({ patients, nextId, filtered, detailLabel, empt
                       {selected ? 'Đã chọn' : 'Chọn lượt khám'}
                     </button>}
                   </td>
+                  {showPresentAction && <td className="px-3 py-3 align-top max-sm:col-start-2 max-sm:py-1">
+                    <button type="button" disabled className="min-h-9 cursor-not-allowed whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-500">
+                      Có mặt
+                    </button>
+                  </td>}
                 </tr>
               );
             })}

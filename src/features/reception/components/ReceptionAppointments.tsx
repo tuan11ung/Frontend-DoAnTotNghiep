@@ -63,10 +63,9 @@ function AppointmentPaymentStatus({ appointmentId, appointmentCode, status }: Pi
   </div>;
 }
 
-export function ReceptionAppointments({ pending, initialReference, detailOnly = false, allowCheckIn = true, onUpdated, onBusyChange, onFinished }: {
+export function ReceptionAppointments({ pending, initialReference, detailOnly = false, allowCheckIn = true, onUpdated, onBusyChange }: {
   pending: boolean; initialReference?: string; detailOnly?: boolean; allowCheckIn?: boolean;
   onUpdated?: () => void; onBusyChange?: (busy: boolean) => void;
-  onFinished?: () => void;
 }) {
   const { api: receptionApi, demo, href } = useReceptionData();
   const [reference, setReference] = useState(''); const [appointment, setAppointment] = useState<ReceptionAppointment | null>(null);
@@ -180,7 +179,7 @@ export function ReceptionAppointments({ pending, initialReference, detailOnly = 
   }
   async function act(event: FormEvent) {
     event.preventDefault();
-    if (lock.current || !appointment || (!pending && (lookupController.current || currentReference.current !== lastLookup.current))) return;
+    if (lock.current || !appointment || (!pending && (!allowCheckIn || lookupController.current || currentReference.current !== lastLookup.current))) return;
     lock.current = true; setBusy(true); setError('');
     try {
       if (pending) {
@@ -189,9 +188,14 @@ export function ReceptionAppointments({ pending, initialReference, detailOnly = 
       } else {
         if (!appointment.qrToken) throw new Error('Lịch chưa có mã tiếp nhận hợp lệ.');
         const accepted = await receptionApi.checkIn(appointment.qrToken);
+        setAppointment({ ...appointment, status: 'CHECKED_IN', displayStatus: null });
+        if (!detailOnly) {
+          setAcceptedCode(accepted.encounterCode);
+          setAcceptedPaymentStatus(accepted.consultationPaymentStatus);
+        }
         onUpdated?.();
-        setAcceptedCode(accepted.encounterCode);setAcceptedPaymentStatus(accepted.consultationPaymentStatus);
-        setAppointment(await receptionApi.appointment(appointment.appointmentCode));
+        try { setAppointment(await receptionApi.appointment(appointment.appointmentCode)); }
+        catch { /* Keep the confirmed check-in if refreshing the detail fails. */ }
         setNotice(`Đã check-in. Mã lượt khám: ${accepted.encounterCode}.`);
       }
     } catch (e) {
@@ -199,7 +203,7 @@ export function ReceptionAppointments({ pending, initialReference, detailOnly = 
       try { setAppointment(await receptionApi.appointment(appointment.appointmentCode)); } catch { /* Keep the reviewed details until a successful reload. */ }
     } finally { lock.current = false; setBusy(false); }
   }
-  if (acceptedCode && appointment) return <ReceptionCheckInResult settlement={acceptedSettlement} paymentStatus={acceptedPaymentStatus} code={acceptedCode} queue={appointment.queueNumber} slot={{ specialtyName: appointment.specialtyName ?? '', roomName: appointment.roomName ?? '', roomLocation: appointment.roomLocation, doctorName: appointment.doctorName ?? '', rankName: appointment.rankName }} onNext={() => { if (detailOnly) { onFinished?.(); return; } setAcceptedSettlement(undefined); setAcceptedCode(null); setAcceptedPaymentStatus(undefined); resetCheckInLookup(''); }} />;
+  if (!detailOnly && acceptedCode && appointment) return <ReceptionCheckInResult settlement={acceptedSettlement} paymentStatus={acceptedPaymentStatus} code={acceptedCode} queue={appointment.queueNumber} slot={{ specialtyName: appointment.specialtyName ?? '', roomName: appointment.roomName ?? '', roomLocation: appointment.roomLocation, doctorName: appointment.doctorName ?? '', rankName: appointment.rankName }} onNext={() => { setAcceptedSettlement(undefined); setAcceptedCode(null); setAcceptedPaymentStatus(undefined); resetCheckInLookup(''); }} />;
   return <div className="space-y-5">
     {changingSpecialty && appointment && <ReceptionSpecialtyChange key={appointment.appointmentId} appointment={appointment} onClose={() => setChangingSpecialty(false)} onChanged={result => { setChangingSpecialty(false); setAppointment(result.appointment); setAcceptedSettlement(result.settlement);setAcceptedCode(result.encounterCode);setAcceptedPaymentStatus(result.settlement?.paymentStatus); setError(''); onUpdated?.(); }} />}
     {scanning && <ReceptionQrScanner onClose={closeScanner} onScan={value => { closeScanner(); scanReference(value); }} />}
@@ -271,7 +275,14 @@ export function ReceptionAppointments({ pending, initialReference, detailOnly = 
       {!pending && allowCheckIn && demo && appointment.status==='BOOKED' && <button type="button" className="font-semibold text-blue-700" onClick={()=>setEdit(appointment.appointReason)}>Chỉnh sửa thông tin</button>}
       {!pending && allowCheckIn && appointment.canChangeSpecialty && <button type="button" disabled={busy} className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900" onClick={() => setChangingSpecialty(true)}>Đặt sai chuyên khoa: đổi và tiếp nhận offline</button>}
       <form onSubmit={act} className="space-y-4">{pending && appointment.status === 'PENDING_SPECIALTY' && <><label className="block text-sm font-bold">Phân chuyên khoa và phòng theo khung giờ đã đăng ký<select className={receptionField} required value={slotId} disabled={busy} onChange={e => setSlotId(e.target.value)}><option value="">Chọn chuyên khoa, bác sĩ và phòng</option>{slots?.map(s => <option key={s.timeSlotId} value={s.timeSlotId}>{s.specialtyName} · {s.rankName} {s.doctorName} · {s.roomName} · {s.held ? 'Chỗ đã giữ cho lịch này' : `Còn ${s.remainingCapacity} chỗ`}</option>)}</select></label>{slots?.length === 0 && <p className="text-sm text-amber-800">Chưa có phòng phù hợp còn chỗ trong khung giờ này. Cần liên hệ người đặt để thống nhất phương án khác.</p>}<button type="submit" className={receptionButton} disabled={busy || !slotId}>Xác nhận phân chuyên khoa và gửi email</button></>}
-      {!pending && allowCheckIn && <><p className="text-sm text-slate-500">Đối chiếu giấy tờ và thông tin lịch khám trước khi xác nhận tiếp nhận.</p><button className={receptionButton} type="submit" disabled={busy || !['BOOKED', 'ABSENT'].includes(appointment.status)}>{busy ? 'Đang tiếp nhận…' : appointment.status === 'ABSENT' ? 'Check-in lại sau khi lỡ lượt' : 'Xác nhận check-in'}</button></>}
+      {!pending && allowCheckIn && <>
+        <p className="text-sm text-slate-500">Đối chiếu giấy tờ và thông tin lịch khám trước khi xác nhận tiếp nhận.</p>
+        <div className="flex justify-end">
+          <button className={receptionButton} type="submit" disabled={busy || !['BOOKED', 'ABSENT'].includes(appointment.status)}>
+            {busy ? 'Đang tiếp nhận…' : appointment.status === 'ABSENT' ? 'Check-in lại sau khi lỡ lượt' : 'Xác nhận check-in'}
+          </button>
+        </div>
+      </>}
       </form></section></AppointmentDetailsContainer>}
   </div>;
 }
