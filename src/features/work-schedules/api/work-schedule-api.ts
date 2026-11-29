@@ -10,7 +10,8 @@ function weekResponse(value: unknown): WorkScheduleWeek {
   if (!record(value) || !dateString(value.weekStart) || typeof value.specialtyId !== 'number'
     || !Array.isArray(value.rooms) || !Array.isArray(value.days)
     || typeof value.assignedCount !== 'number' || typeof value.totalCount !== 'number'
-    || !value.rooms.every((room) => record(room) && typeof room.roomId === 'number' && typeof room.name === 'string' && typeof room.code === 'string' && typeof room.roomType === 'string' && typeof room.active === 'boolean')
+    || !value.rooms.every((room) => record(room) && typeof room.roomId === 'number' && typeof room.name === 'string' && typeof room.code === 'string' && typeof room.roomType === 'string' && typeof room.active === 'boolean'
+      && (room.serviceType == null || room.serviceType === 'BHYT' || room.serviceType === 'SERVICE'))
     || !value.days.every((day) => record(day) && dateString(day.date) && typeof day.locked === 'boolean' && nullableString(day.lockReason) && Array.isArray(day.cells)
       && day.cells.every((cell) => record(cell) && typeof cell.roomId === 'number' && ['MORNING', 'AFTERNOON'].includes(String(cell.session))
         && typeof cell.locked === 'boolean' && nullableString(cell.lockReason) && (cell.scheduleId === null || typeof cell.scheduleId === 'number')

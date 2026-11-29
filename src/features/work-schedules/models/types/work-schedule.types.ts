@@ -6,6 +6,7 @@ export interface ScheduleRoom {
   code: string;
   name: string;
   roomType: string;
+  serviceType?: 'BHYT' | 'SERVICE' | null;
   active: boolean;
 }
 export interface WorkScheduleCell {

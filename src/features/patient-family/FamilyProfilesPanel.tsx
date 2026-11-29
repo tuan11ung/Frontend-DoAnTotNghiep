@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Users,
   UserPlus,
@@ -17,8 +17,6 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
   const [loadError, setLoadError] = useState('');
   const [revision, setRevision] = useState(0);
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const addTrigger = useRef<HTMLButtonElement>(null);
-  const addOpener = useRef<HTMLButtonElement>(null);
   const [editingMember, setEditingMember] = useState<FamilyMemberSummary | null>(null);
   const [openingEdit, setOpeningEdit] = useState(false);
   const [deletingMember, setDeletingMember] = useState<FamilyMemberSummary | null>(null);
@@ -42,19 +40,6 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
 
   const members = profiles?.members ?? [];
   const loading = !profiles && !loadError;
-
-  function openAddDialog(event: MouseEvent<HTMLButtonElement>) {
-    addOpener.current = event.currentTarget;
-    setIsAddOpen(true);
-  }
-
-  function closeAddDialog() {
-    setIsAddOpen(false);
-    requestAnimationFrame(() => {
-      const opener = addOpener.current;
-      (opener?.isConnected ? opener : addTrigger.current)?.focus();
-    });
-  }
 
   async function handleAddMember(data: FamilyMemberFormData) {
     const created = await patientFamilyApi.createMember(token, data);
@@ -101,8 +86,7 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
             {profiles && <p className="mt-1 text-sm text-slate-600">{members.length} hồ sơ người thân</p>}
           </div>
           <button
-            ref={addTrigger}
-            onClick={openAddDialog}
+            onClick={() => setIsAddOpen(true)}
             type="button"
             disabled={Boolean(loading || loadError)}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
@@ -132,14 +116,6 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
             <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-6">
               Bạn chưa thêm người thân vào sổ sức khỏe gia đình. Hãy thêm hồ sơ để quản lý thông tin y tế thuận tiện.
             </p>
-            <button
-              onClick={openAddDialog}
-              type="button"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow-md hover:bg-blue-700 transition-all cursor-pointer"
-            >
-              <UserPlus className="w-4 h-4" />
-              <span>Thêm người thân ngay</span>
-            </button>
           </div>
         ) : (
           <ul className="space-y-2.5">
@@ -169,7 +145,7 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
       {isAddOpen && <AddFamilyMemberDialog
         isOpen
         showNote={!token}
-        onClose={closeAddDialog}
+        onClose={() => setIsAddOpen(false)}
         onAdd={handleAddMember}
       />}
 

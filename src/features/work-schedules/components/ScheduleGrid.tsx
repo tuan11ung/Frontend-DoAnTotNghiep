@@ -24,6 +24,8 @@ interface ScheduleGridProps {
 const sessions = ['MORNING', 'AFTERNOON'] as const;
 const initialPageSize = 10;
 const shiftColumnWidth = 144;
+// Cast the separator into the scrollable dates while keeping the room column pinned.
+const roomDividerClass = "after:pointer-events-none after:absolute after:inset-y-0 after:-right-2 after:w-2 after:bg-[linear-gradient(to_right,rgba(15,23,42,0.12),transparent)] after:content-['']";
 // Anchor the surface to the table cell so every shift stretches to the room row's height.
 const cellContentClass = 'flex min-h-14 w-full min-w-0 items-center justify-center px-1.5 text-center text-slate-900 before:absolute before:inset-1 before:rounded-lg before:content-[\'\'] focus-visible:outline-none focus-visible:before:ring-2 focus-visible:before:ring-inset focus-visible:before:ring-blue-600';
 
@@ -51,7 +53,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
           ))}
           <thead className="sticky top-0 z-20">
             <tr>
-              <th className="sticky left-0 z-10 border-b border-r border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-700" rowSpan={2} scope="col">
+              <th className={`sticky left-0 z-10 border-b border-r border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-700 ${roomDividerClass}`} rowSpan={2} scope="col">
                 <span className="flex items-center gap-2"><DoorOpen aria-hidden="true" className="size-4 shrink-0" />Phòng</span>
               </th>
               {week.days.map(day => {
@@ -64,7 +66,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                   : day.date < today ? 'Ngày đã qua không thể chỉnh sửa.'
                   : scheduleLockLabel(day.lockReason) || 'Ngày này không thể chỉnh sửa.';
                 return (
-                  <th aria-current={isToday ? 'date' : undefined} className={`border-r border-slate-200 px-2 py-1.5 text-center last:border-r-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 ${isToday ? 'bg-blue-50' : 'bg-slate-50'}`}
+                  <th aria-current={isToday ? 'date' : undefined} className={`border-r border-slate-200 px-2 py-1.5 text-center last:border-r-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 ${day.date === week.days[0]?.date ? 'border-l border-l-slate-300' : ''} ${isToday ? 'bg-blue-50' : 'bg-slate-50'}`}
                     colSpan={sessions.length} id={`schedule-day-${day.date}`} key={day.date} scope="colgroup"
                     tabIndex={locked ? 0 : undefined} {...(locked ? tooltip.bindings([dateLabel, reason]) : {})}>
                     <div className="text-xs font-medium text-slate-600">{weekday}</div>
@@ -81,14 +83,17 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
               })}
             </tr>
             <tr>{week.days.flatMap(day => sessions.map(session => (
-              <th className={`h-8 border-b border-slate-200 bg-slate-50 text-center text-xs font-semibold text-slate-700 ${session === 'AFTERNOON' ? 'border-r last:border-r-0' : ''}`}
+              <th className={`h-8 border-b border-slate-200 bg-slate-50 text-center text-xs font-semibold text-slate-700 ${session === 'AFTERNOON' ? 'border-r last:border-r-0' : ''} ${day.date === week.days[0]?.date && session === 'MORNING' ? 'border-l border-l-slate-300' : ''}`}
                 id={`${day.date}-${session}`} key={`${day.date}-${session}`} scope="col">{session === 'MORNING' ? 'Sáng' : 'Chiều'}</th>
             )))}</tr>
           </thead>
           <tbody>{rooms.map(room => (
             <tr key={room.roomId}>
-              <th className="sticky left-0 z-10 border-b border-r border-slate-200 bg-white px-3 py-2" id={`schedule-room-${room.roomId}`} scope="row">
+              <th className={`sticky left-0 z-10 border-b border-r border-slate-200 bg-white px-3 py-2 ${roomDividerClass}`} id={`schedule-room-${room.roomId}`} scope="row">
                 <span className="block text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">{room.name}</span>
+                {room.roomType === 'EXAM' && <span className={`mt-1 inline-flex rounded-md px-1.5 py-0.5 text-[11px] font-medium ${room.serviceType === 'BHYT' ? 'bg-emerald-50 text-emerald-700' : room.serviceType === 'SERVICE' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
+                  {room.serviceType === 'BHYT' ? 'BHYT' : room.serviceType === 'SERVICE' ? 'Dịch vụ' : 'Chưa có loại khám'}
+                </span>}
                 <span className="mt-1 block text-xs font-normal text-slate-600 [overflow-wrap:anywhere]">{room.code}</span>
                 {showRoomTypes && <span className="mt-1 block text-xs font-medium text-slate-600">{room.roomType === 'EXAM' ? 'Lâm sàng' : 'Cận lâm sàng'}</span>}
                 {!room.active && <span className="mt-1 block text-xs font-semibold text-rose-700">Ngừng hoạt động</span>}
@@ -123,7 +128,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                   )}
                 </>;
                 return (
-                  <td className={`relative border-r border-b border-slate-100 p-1 align-middle last:border-r-0 ${session === 'AFTERNOON' ? 'border-r-slate-200' : ''}`}
+                  <td className={`relative border-r border-b border-slate-100 p-1 align-middle last:border-r-0 ${session === 'AFTERNOON' ? 'border-r-slate-200' : ''} ${day.date === week.days[0]?.date && session === 'MORNING' ? 'border-l border-l-slate-300' : ''}`}
                     headers={`schedule-room-${room.roomId} schedule-day-${day.date} ${day.date}-${session}`} key={`${day.date}-${session}`}
                     {...tooltip.bindings(detail)}>
                     {locked ? (

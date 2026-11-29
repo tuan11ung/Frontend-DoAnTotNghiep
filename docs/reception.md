@@ -34,4 +34,16 @@ Các thao tác mô phỏng chỉnh lịch, SMS, thanh toán điện tử và c�
 
 ## Kiểm tra
 
+Quét webcam: chọn **Quét QR bằng camera**, cấp quyền và chọn đúng camera nếu có
+nhiều thiết bị. Bộ đọc bật `TRY_HARDER`, quét lại mỗi 150 ms và ưu tiên lấy nét
+liên tục khi webcam hỗ trợ. Sau 8 giây chưa đọc được mã sẽ hiện gợi ý giữ đủ
+4 góc/viền trắng, điều chỉnh khoảng cách và tránh lóa. Lỗi không tìm thấy QR
+vẫn tiếp tục quét; lỗi khiến vòng đọc dừng được báo rõ cùng nút thử lại.
+QR được đọc chỉ tra cứu lịch hẹn; check-in vẫn cần lễ tân xác nhận.
+Ảnh webcam và ảnh QR được giải mã trên trình duyệt, không tải lên máy chủ.
+
+`node scripts/check-reception-qr.mjs` kiểm tra decoder bằng QR sinh thật
+(mã thường và ảnh lật gương), lỗi decoder, retry, ngăn tra cứu lặp và giải phóng
+camera khi đóng. Kiểm tra này không thay thế thử trực tiếp webcam thực tế.
+
 `node scripts/check-reception-preview.mjs` kiểm tra adapter không dùng mạng: tìm kiếm/che định danh, hồ sơ trùng, công suất, phân chuyên khoa, check-in, hoàn tất ca, thu tiền/chặn trùng, dữ liệu lỗi, reset và tách biệt dữ liệu đăng nhập/bệnh nhân.

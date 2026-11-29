@@ -1,29 +1,27 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { LoaderCircle, Send } from 'lucide-react';
-import { sendChatMessage, type ChatAnswer } from './chat-api';
+import { LoaderCircle, Minus, Send, Trash2 } from 'lucide-react';
+import { sendChatMessage } from './chat-api';
+import { appendChatHistory, clearChatHistory, HISTORY_LIMIT, useChatHistory } from './chat-history';
 
-interface Exchange {
-  id: number;
-  question: string;
-  response: ChatAnswer;
-}
-
-export function MedicalChatScreen() {
+export function MedicalChatScreen({ active, onClose }: { active: boolean; onClose: () => void }) {
+  const exchanges = useChatHistory();
   const [draft, setDraft] = useState('');
-  const [exchanges, setExchanges] = useState<Exchange[]>([]);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [storageError, setStorageError] = useState(false);
   const requestRef = useRef<AbortController | null>(null);
-  const nextId = useRef(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => requestRef.current?.abort(), []);
   useEffect(() => {
-    if (exchanges.length || pending) bottomRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [exchanges, pending]);
+    if (active) inputRef.current?.focus();
+  }, [active]);
+  useEffect(() => {
+    if (active && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [exchanges, pending, active]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,7 +33,7 @@ export function MedicalChatScreen() {
     setError('');
     try {
       const response = await sendChatMessage(question, controller.signal);
-      setExchanges(current => [...current, { id: nextId.current++, question, response }]);
+      setStorageError(!appendChatHistory(question, response));
       setDraft('');
     } catch (cause) {
       if (controller.signal.aborted) return;
@@ -46,98 +44,91 @@ export function MedicalChatScreen() {
       if (!controller.signal.aborted) {
         requestRef.current = null;
         setPending(null);
-        inputRef.current?.focus();
+        if (active) inputRef.current?.focus();
       }
     }
   }
 
-  function chooseExample(example: string) {
-    setDraft(example);
-    setError('');
-    inputRef.current?.focus();
-  }
-
   return (
-    <section className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <div className="flex h-full min-h-0 w-full flex-col">
+      <header className="flex shrink-0 items-center justify-between gap-2 bg-blue-600 px-4 py-3 text-white">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Chatbot y tế</h1>
-          <p className="mt-1 text-sm text-slate-600">Tra cứu thông tin trong tài liệu y tế.</p>
+          <h2 className="text-base font-bold">Trợ lý y tế</h2>
+          <p className="mt-0.5 text-xs text-blue-100">Hỏi bằng tiếng Việt · Tra cứu tài liệu</p>
         </div>
-        <button type="button" disabled={!exchanges.length || pending !== null}
-          onClick={() => { setExchanges([]); setError(''); inputRef.current?.focus(); }}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40">
-          Xóa hội thoại
-        </button>
+        <div className="flex items-center gap-1">
+          <button type="button" aria-label="Xóa hội thoại" title="Xóa hội thoại trên trình duyệt"
+            disabled={!exchanges.length || pending !== null}
+            onClick={() => { setStorageError(!clearChatHistory()); setError(''); inputRef.current?.focus(); }}
+            className="rounded-lg p-2 hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40">
+            <Trash2 aria-hidden="true" className="size-4" />
+          </button>
+          <button type="button" aria-label="Thu nhỏ khung chat" onClick={onClose}
+            className="rounded-lg p-2 hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-white">
+            <Minus aria-hidden="true" className="size-5" />
+          </button>
+        </div>
+      </header>
+      <p className="shrink-0 border-b border-slate-100 bg-blue-50 px-4 py-2 text-xs leading-5 text-slate-600">
+        Thông tin tham khảo, không thay thế khám bác sĩ. Không nhập thông tin định danh.
+      </p>
+      <div ref={scrollRef} role="log" aria-label="Hội thoại tra cứu y tế" aria-live="polite" aria-relevant="additions"
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-white px-3 py-4">
+        {!exchanges.length && !pending && <div className="rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-600">
+          Xin chào! Bạn muốn tìm hiểu về triệu chứng hay bệnh nào?
+          <p className="mt-1 text-xs text-slate-500">Hội thoại được lưu trên trình duyệt này. Bạn có thể xóa bằng biểu tượng thùng rác.</p>
+        </div>}
+        {exchanges.map(({ id, question, response }) => (
+          <article key={id} className="space-y-2">
+            <div className="ml-auto w-fit max-w-[90%] rounded-xl bg-blue-600 px-3 py-2 text-sm text-white">
+              <p className="whitespace-pre-wrap wrap-anywhere">{question}</p>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-800">
+              <p className="mb-1 text-[11px] font-semibold text-slate-500">
+                {response.mode === 'pinecone-openai' ? 'AI · OpenAI + Pinecone' : response.mode === 'local-search' ? 'Demo · Tra cứu PDF' : 'Phản hồi mô phỏng'}
+              </p>
+              <p className="whitespace-pre-wrap wrap-anywhere">{response.answer}</p>
+              <details className="mt-3 border-t border-slate-200 pt-2">
+                <summary className="cursor-pointer text-xs font-semibold text-blue-700">Nguồn tham khảo ({response.sources.length})</summary>
+                {!response.sources.length && <p className="mt-2 text-xs text-slate-500">Không có nguồn phù hợp trong tài liệu.</p>}
+                {response.sources.map((source, index) => (
+                  <details key={index} className="mt-2 rounded-lg border border-slate-200 bg-white p-2">
+                    <summary className="cursor-pointer wrap-anywhere text-xs text-blue-700">[{index + 1}] {source.source} · {source.page != null ? 'Trang ' + source.page : 'Chưa có số trang'}</summary>
+                    <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-xs leading-5 text-slate-600">{source.text}</p>
+                  </details>
+                ))}
+              </details>
+            </div>
+          </article>
+        ))}
+        {pending && <div className="space-y-2">
+          <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-xl bg-blue-600 px-3 py-2 text-sm wrap-anywhere text-white">{pending}</p>
+          <p role="status" className="flex items-center gap-2 text-xs text-slate-500"><LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Đang tra cứu và trả lời…</p>
+        </div>}
       </div>
-
-      <div className="mb-5 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-950">
-        <p className="font-semibold">Demo tra cứu PDF · Chưa có AI tạo câu trả lời</p>
-        <p>Kết quả là trích đoạn nguyên văn tiếng Anh. Hãy dùng từ khóa tiếng Anh để tìm kiếm.</p>
-        <p>Thông tin chỉ để tham khảo, không thay thế khám bác sĩ. Không nhập thông tin định danh.</p>
-      </div>
-
-      <div className="rounded-xl border border-slate-200 bg-white">
-        <div role="log" aria-label="Hội thoại tra cứu y tế" aria-live="polite" aria-relevant="additions"
-          className="max-h-[60vh] min-h-56 space-y-6 overflow-y-auto p-4 sm:p-6">
-          {!exchanges.length && !pending && <p className="py-8 text-center text-sm text-slate-500">Nhập câu hỏi hoặc chọn một từ khóa mẫu bên dưới để bắt đầu.</p>}
-          {exchanges.map(({ id, question, response }) => (
-            <article key={id} className="space-y-3">
-              <div className="ml-auto w-fit max-w-[90%] rounded-xl bg-blue-600 px-4 py-3 text-white">
-                <p className="mb-1 text-xs font-semibold text-blue-100">Bạn</p>
-                <p className="whitespace-pre-wrap wrap-anywhere text-sm">{question}</p>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-800">
-                <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <span className="font-semibold">Chatbot</span>
-                  <span className="rounded border border-slate-200 bg-white px-2 text-xs text-slate-600">
-                    {response.mode === 'local-search' ? 'Tra cứu PDF' : response.mode === 'mock' ? 'Phản hồi mô phỏng' : response.mode}
-                  </span>
-                </div>
-                <p className="whitespace-pre-wrap wrap-anywhere">{response.answer}</p>
-                <div className="mt-4 border-t border-slate-200 pt-3">
-                  <h2 className="font-semibold">Nguồn tham khảo ({response.sources.length})</h2>
-                  {!response.sources.length && <p className="mt-1 text-slate-500">Không có nguồn phù hợp. Hãy thử từ khóa tiếng Anh khác.</p>}
-                  {response.sources.map((source, index) => (
-                    <details key={`${source.source}-${source.page}-${index}`} className="mt-2 rounded-lg border border-slate-200 bg-white p-3">
-                      <summary className="cursor-pointer wrap-anywhere font-medium text-blue-700">{source.source} · Trang PDF {source.page}</summary>
-                      <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-slate-600">{source.text}</p>
-                    </details>
-                  ))}
-                </div>
-              </div>
-            </article>
+      <form onSubmit={handleSubmit} className="shrink-0 border-t border-slate-200 bg-white p-3">
+        {!exchanges.length && !pending && <div className="mb-2 flex flex-wrap gap-1.5" aria-label="Câu hỏi mẫu">
+          {['Mụn trứng cá là gì?', 'Triệu chứng dị ứng?'].map(example => (
+            <button key={example} type="button" onClick={() => { setDraft(example); setError(''); inputRef.current?.focus(); }}
+              className="rounded-lg border border-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600">{example}</button>
           ))}
-          {pending && <div className="space-y-3">
-            <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-xl bg-blue-600 px-4 py-3 text-sm wrap-anywhere text-white">{pending}</p>
-            <p role="status" className="flex items-center gap-2 text-sm text-slate-600"><LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Đang tra cứu tài liệu…</p>
-          </div>}
-          <div ref={bottomRef} />
-        </div>
-
-        <form onSubmit={handleSubmit} className="border-t border-slate-200 p-4 sm:p-6">
-          <div className="mb-3 flex flex-wrap gap-2" aria-label="Từ khóa mẫu">
-            {['acne', 'allergy', 'abdominal pain'].map(example => (
-              <button key={example} type="button" disabled={pending !== null} onClick={() => chooseExample(example)}
-                className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-600 hover:border-blue-300 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-40">{example}</button>
-            ))}
-          </div>
-          <label htmlFor="medical-chat-question" className="mb-2 block text-sm font-semibold text-slate-800">Câu hỏi của bạn</label>
-          <textarea ref={inputRef} id="medical-chat-question" value={draft} maxLength={4000} rows={3} required
+        </div>}
+        <label htmlFor="medical-chat-question" className="sr-only">Câu hỏi của bạn</label>
+        <div className="flex items-end gap-2">
+          <textarea ref={inputRef} id="medical-chat-question" name="message" value={draft} maxLength={4000} rows={2} required
             readOnly={pending !== null} onChange={event => setDraft(event.target.value)}
-            aria-describedby={`medical-chat-hint${error ? ' medical-chat-error' : ''}`}
-            placeholder="Ví dụ: What is acne?"
-            className="block w-full resize-y rounded-lg border border-slate-300 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-2 focus:outline-blue-100 read-only:bg-slate-50" />
-          {error && <p id="medical-chat-error" role="alert" className="mt-2 text-sm text-red-700">{error} Câu hỏi vẫn được giữ để gửi lại.</p>}
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <p id="medical-chat-hint" className="text-xs text-slate-500">{draft.length}/4000 ký tự · Không lưu lịch sử sau khi rời trang.</p>
-            <button type="submit" disabled={!draft.trim() || pending !== null}
-              className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50">
-              <Send aria-hidden="true" className="size-4" />{pending ? 'Đang gửi…' : error ? 'Gửi lại' : 'Gửi câu hỏi'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </section>
+            aria-describedby={'medical-chat-hint' + (error ? ' medical-chat-error' : '')}
+            placeholder="Nhập câu hỏi của bạn…"
+            className="block min-w-0 flex-1 resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-2 focus:outline-blue-100 read-only:bg-slate-50" />
+          <button type="submit" disabled={!draft.trim() || pending !== null} aria-label={error ? 'Gửi lại câu hỏi' : 'Gửi câu hỏi'}
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40">
+            {pending ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <Send aria-hidden="true" className="size-4" />}
+          </button>
+        </div>
+        {error && <p id="medical-chat-error" role="alert" className="mt-2 text-xs text-red-700">{error} Câu hỏi vẫn được giữ để gửi lại.</p>}
+        {storageError && <p role="alert" className="mt-2 text-xs text-amber-800">Không ghi được vào bộ nhớ trình duyệt. Hội thoại mới chỉ được giữ trong lần mở website này.</p>}
+        <p id="medical-chat-hint" className="mt-2 text-[10px] leading-4 text-slate-500">{draft.length}/4000 ký tự · Lưu {HISTORY_LIMIT} lượt gần nhất trên thiết bị.</p>
+      </form>
+    </div>
   );
 }
