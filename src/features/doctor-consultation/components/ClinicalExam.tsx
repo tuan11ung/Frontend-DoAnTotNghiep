@@ -2,7 +2,7 @@
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Activity, ClipboardPenLine, RotateCcw, Save, Stethoscope } from 'lucide-react';
+import { Activity, RotateCcw, Save, Stethoscope } from 'lucide-react';
 import { useAuditedMockView } from '../hooks/use-audited-mock-view';
 import { loadMockClinicalExam, saveClinicalExam } from '../api/clinical-exam-service';
 import type { ClinicalScope } from '../api/clinical-demo-service';
@@ -54,14 +54,14 @@ function ClinicalExamEditor({ initial, scope, onReload, onDirtyChange }: { initi
     <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><Stethoscope className="size-5 text-blue-700" />Khám lâm sàng</h2><p className="mt-1.5 text-xs leading-6 text-slate-500">Ghi nhận triệu chứng và các chỉ số đo tại lần khám này.</p></div><span className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${dirty ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>{dirty ? 'Có thay đổi chưa lưu' : saved ? 'Bản nháp đã lưu' : 'Chưa có bản nháp'}</span></div>
     <fieldset disabled={busy} className="space-y-5 disabled:opacity-60">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <h3 className="mb-5 flex items-center gap-2 text-sm font-bold text-slate-800"><ClipboardPenLine className="size-4 text-blue-700" />Triệu chứng &amp; ghi nhận khám</h3>
-        <label htmlFor="exam-symptoms" className="mb-2 block text-xs font-semibold text-slate-600">Triệu chứng <span className="text-rose-500">*</span></label>
-        <textarea id="exam-symptoms" name="symptoms" required maxLength={4000} rows={4} value={values.symptoms} onChange={event => { setValues({ ...values, symptoms: event.target.value }); changed(); }} aria-invalid={Boolean(errors.symptoms)} aria-describedby="symptoms-help symptoms-error" placeholder="Nhập triệu chứng, thời điểm xuất hiện và diễn biến theo lời người bệnh…" className={inputClass} />
-        <div id="symptoms-help" className="mt-1.5 flex justify-between gap-2 text-[10px] text-slate-400"><span>Nội dung nhập cho lượt khám đang diễn ra.</span><span>{values.symptoms.length}/4.000</span></div>
-        <p id="symptoms-error" role={errors.symptoms ? 'alert' : undefined} className="mt-1 text-xs text-rose-600">{errors.symptoms}</p>
-        <label htmlFor="exam-findings" className="mt-5 mb-2 block text-xs font-semibold text-slate-600">Ghi nhận khám lâm sàng <span className="font-normal text-slate-400">(không bắt buộc)</span></label>
-        <textarea id="exam-findings" name="findings" maxLength={4000} rows={3} value={values.findings} onChange={event => { setValues({ ...values, findings: event.target.value }); changed(); }} aria-invalid={Boolean(errors.findings)} aria-describedby="findings-error" placeholder="Ghi nhận qua thăm khám…" className={inputClass} />
-        <p id="findings-error" className="mt-1 text-xs text-rose-600">{errors.findings}</p>
+        {values.symptoms.trim() && <div className="mb-4 rounded-lg bg-slate-50 p-3 text-sm">
+          <p className="font-semibold">Triệu chứng ghi trước đây</p>
+          <p className="whitespace-pre-wrap break-words">{values.symptoms}</p>
+        </div>}
+        <label htmlFor="exam-findings" className="mb-2 block text-sm font-bold text-slate-800">Ghi nhận lâm sàng</label>
+        <textarea id="exam-findings" name="findings" maxLength={4000} rows={4} value={values.findings} onChange={event => { setValues({ ...values, findings: event.target.value }); changed(); }} aria-invalid={Boolean(errors.findings)} aria-describedby="findings-help findings-error" className={inputClass} />
+        <p id="findings-help" className="mt-1 text-xs text-slate-500">Ghi triệu chứng bệnh nhân mô tả và các dấu hiệu ghi nhận khi thăm khám.</p>
+        <p id="findings-error" role={errors.findings ? 'alert' : undefined} className="mt-1 text-xs text-rose-600">{errors.findings}</p>
       </section>
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-5"><h3 className="flex items-center gap-2 text-sm font-bold text-slate-800"><Activity className="size-4 text-blue-700" />Sinh hiệu &amp; thể trạng</h3><p className="mt-1.5 text-xs text-slate-400">Để trống chỉ số chưa đo. Đơn vị được hiển thị bên cạnh mỗi ô.</p></div>

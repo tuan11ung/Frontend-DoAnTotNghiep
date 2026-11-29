@@ -230,15 +230,20 @@ function ConsultationWorkspace({
                     void save(() => consultationApi.clinical(encounter.encounterId, symptoms.trim(), notes.trim()), 'Đã lưu khám lâm sàng.');
                 }}><h2 className="text-lg font-bold">Khám lâm sàng</h2><p className="text-sm text-slate-500">Lý do
                     khám: {encounter.appointReason}</p>
-                    <fieldset disabled={!editable || busy} className="space-y-4"><label
-                        className="block text-sm font-bold">Triệu chứng<textarea maxLength={10000} rows={3}
-                                                                                 value={symptoms}
-                                                                                 onChange={e => setSymptoms(e.target.value)}
-                                                                                 className={clinicalField}/></label><label
-                        className="block text-sm font-bold">Ghi nhận thăm khám<textarea maxLength={10000} rows={5}
-                                                                                        value={notes}
-                                                                                        onChange={e => setNotes(e.target.value)}
-                                                                                        className={clinicalField}/></label>
+                    {symptoms.trim() && <div className="rounded-lg bg-slate-50 p-3 text-sm">
+                        <p className="font-semibold">Triệu chứng ghi trước đây</p>
+                        <p className="whitespace-pre-wrap break-words">{symptoms}</p>
+                    </div>}
+                    <fieldset disabled={!editable || busy} className="space-y-4">
+                        <div>
+                            <label htmlFor="clinical-notes" className="block text-sm font-bold">Ghi nhận lâm sàng</label>
+                            <textarea id="clinical-notes" maxLength={10000} rows={5} value={notes}
+                                      onChange={e => setNotes(e.target.value)} className={clinicalField}
+                                      aria-describedby="clinical-notes-help"/>
+                            <p id="clinical-notes-help" className="text-sm text-slate-500">
+                                Ghi triệu chứng bệnh nhân mô tả và các dấu hiệu ghi nhận khi thăm khám.
+                            </p>
+                        </div>
                         <div className="flex justify-end">
                             <button type="submit" className={clinicalButton}
                                     disabled={!symptoms.trim() && !notes.trim()}>Lưu

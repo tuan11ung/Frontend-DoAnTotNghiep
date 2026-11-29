@@ -18,7 +18,7 @@ export function emptyClinicalExam(): ClinicalExamValues {
 }
 export function validateClinicalExam(value: ClinicalExamValues): Record<string, string> {
   const errors: Record<string, string> = {};
-  if (!value.symptoms.trim()) errors.symptoms = 'Vui lòng nhập triệu chứng của người bệnh.';
+  if (!value.symptoms.trim() && !value.findings.trim()) errors.findings = 'Vui lòng nhập ghi nhận lâm sàng.';
   if (value.symptoms.length > 4000) errors.symptoms = 'Triệu chứng tối đa 4.000 ký tự.';
   if (value.findings.length > 4000) errors.findings = 'Ghi nhận tối đa 4.000 ký tự.';
   for (const field of VITAL_FIELDS) {
