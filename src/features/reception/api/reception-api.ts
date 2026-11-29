@@ -4,6 +4,7 @@ import { authenticatedFetch } from '@/src/shared/lib/authenticated-fetch';
 import { clinicalRequest, type ApiPage } from '@/src/shared/lib/clinical-api';
 import { getStoredAuthSession } from '@/src/features/auth/auth-storage';
 import { loadSearchPages } from '@/src/shared/lib/search-pagination';
+import { publicHospitalSpecialties } from '@/src/features/public-data/public-api';
 
 export interface ReceptionPatient {
   id: number; patientCode: string; fullName: string; dob: string; gender: 'MALE' | 'FEMALE' | 'OTHER';
@@ -51,6 +52,12 @@ export const receptionApi = {
   appointments: (request: ReceptionAppointmentSearch, signal?: AbortSignal) =>
     clinicalRequest<ApiPage<ReceptionAppointmentListItem>>('reception/appointments/search', request, signal),
   bookingWindow: (signal?: AbortSignal) => clinicalRequest<{ today: string; latestDate: string }>('reception/booking-window', {}, signal),
+  async specialties(signal?: AbortSignal) {
+    const hospitalId = getStoredAuthSession()?.hospitalId;
+    if (!hospitalId) throw new Error('Không xác định được cơ sở tiếp nhận.');
+    const items = await publicHospitalSpecialties(hospitalId, signal);
+    return items.map(item => ({ id: item.specialtyId, name: item.name }));
+  },
   patientsPage: (keyword: string, page: number, signal?: AbortSignal) => clinicalRequest<ApiPage<ReceptionPatient>>('reception/patients/search', { keyword, pageable: { page, size: 20 } }, signal),
   patients: async (keyword: string, signal?: AbortSignal) => (await clinicalRequest<ApiPage<ReceptionPatient>>('reception/patients/search', { keyword, pageable: { page: 0, size: 20 } }, signal)).content,
   createPatient: (input: object) => clinicalRequest<ReceptionPatientCreated>('reception/patients/create', input),

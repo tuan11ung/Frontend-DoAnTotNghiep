@@ -14,6 +14,7 @@ interface BookingScheduleStepProps {
   maxDate: string;
   date: string;
   slots: BookingSlotOption[];
+  capacityMode?: 'online' | 'offline';
   selectedSlotId: string | null;
   loading: boolean;
   error?: string;
@@ -27,7 +28,7 @@ interface BookingScheduleStepProps {
 }
 
 export function BookingScheduleStep({ title, description, calendar, calendarNote, minDate, maxDate, date,
-  slots, selectedSlotId, loading, error, bookingError, emptyMessage, continueDisabled, onRetry,
+  slots, capacityMode = 'online', selectedSlotId, loading, error, bookingError, emptyMessage, continueDisabled, onRetry,
   onSlot, onBack, onContinue }: BookingScheduleStepProps) {
   return <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
     <div><h2 className="text-xl font-bold text-slate-900 sm:text-2xl">{title}</h2><div className="mt-2 text-sm text-slate-500">{description}</div></div>
@@ -44,10 +45,15 @@ export function BookingScheduleStep({ title, description, calendar, calendarNote
       return <div key={session}>
         <h3 className="mb-3 text-base font-bold text-slate-700">{session === 'MORNING' ? 'Buổi sáng' : 'Buổi chiều'}</h3>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{items.map(slot => <button key={slot.id} type="button"
-          aria-pressed={slot.id === selectedSlotId} onClick={() => onSlot(slot.id)}
-          className={`rounded-xl border p-3 text-left text-sm ${slot.id === selectedSlotId ? 'border-blue-600 bg-blue-50 text-blue-800 ring-1 ring-blue-600' : 'border-slate-200 hover:border-blue-400'}`}>
+          aria-pressed={slot.id === selectedSlotId} disabled={slot.disabled} onClick={() => onSlot(slot.id)}
+          className={`rounded-xl border p-3 text-left text-sm disabled:cursor-not-allowed disabled:opacity-50 ${slot.id === selectedSlotId ? 'border-blue-600 bg-blue-50 text-blue-800 ring-1 ring-blue-600' : 'border-slate-200 enabled:hover:border-blue-400'}`}>
           <span className="block font-bold">{slot.startTime.slice(0, 5)}–{slot.endTime.slice(0, 5)}</span>
-          {slot.remainingCapacity != null && <span className="mt-1 block text-xs text-slate-500">Còn {slot.remainingCapacity} chỗ online</span>}
+          {slot.remainingCapacity != null && <span className="mt-1 block text-xs text-slate-500">
+            Còn {slot.remainingCapacity} chỗ{capacityMode === 'online' ? ' online' : ''}
+          </span>}
+          {slot.current && <span className="mt-1 block text-xs font-semibold text-blue-700">Đang diễn ra</span>}
+          {slot.disabled && Boolean(slot.remainingCapacity) && <span className="mt-1 block text-xs text-slate-600">Tạm ngừng tiếp nhận</span>}
+          {slot.detail && <span className="mt-1 block text-xs text-slate-600">{slot.detail}</span>}
         </button>)}</div>
       </div>;
     })}

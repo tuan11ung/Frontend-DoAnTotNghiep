@@ -5,6 +5,9 @@ import type { BhytBookingWindow, BookingPatientProfile } from './bhyt.types';
 export interface BookingSlotOption extends BhytBookingWindow {
   id: string;
   remainingCapacity?: number;
+  disabled?: boolean;
+  current?: boolean;
+  detail?: string;
 }
 
 export interface BookingSummaryData extends CareCost {

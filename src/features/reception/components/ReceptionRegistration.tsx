@@ -159,10 +159,11 @@ Tên đăng nhập: ${createdAccount.username}
 Mật khẩu: ${createdAccount.initialPassword}`
         : 'Tạo hồ sơ bệnh nhân thành công.'); }} />
     </section>}</div>
-    {patient && !lookupOnly && <ReceptionBooking key={patient.id} patient={patient} visible={bookingVisible} onChangePatient={choosePatient} onNext={() => {
+    {patient && !lookupOnly && <ReceptionBooking key={patient.id} patient={patient} visible={bookingVisible} onChangePatient={choosePatient} onBooked={patientName => {
       setPatient(null);
       choosePatient();
       resetSearch('');
+      setNotice(`Đã đăng ký cho bệnh nhân ${patientName} thành công`);
       router.replace(href('registration'));
     }} />}
   </div>;

@@ -23,11 +23,15 @@ async function allPages<T>(endpoint: string, hospitalId: number, signal?: AbortS
   }
   throw new Error('Danh mục quá lớn. Vui lòng liên hệ cơ sở.');
 }
+export function publicHospitalSpecialties(hospitalId: number, signal?: AbortSignal) {
+  return allPages<{ id: number; specialtyId: number; code: string; name: string; description: string | null }>('hospitals/specialties/search', hospitalId, signal);
+}
+
 export async function publicHospital(id: number, signal?: AbortSignal): Promise<PublicHospitalProfile> {
   if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Mã bệnh viện không hợp lệ. Vui lòng chọn từ danh sách bệnh viện.');
   const [hospital, specialties, services] = await Promise.all([
     publicRequest<PublicHospital>('hospitals/detail', { id }, signal),
-    allPages<{ id: number; specialtyId: number; code: string; name: string; description: string | null }>('hospitals/specialties/search', id, signal),
+    publicHospitalSpecialties(id, signal),
     allPages<{ id: number; code: string; name: string; price: number; description: string | null; category: string }>('directory/services/search', id, signal),
   ]);
   return { ...hospital, id: String(hospital.id), status: 'ACTIVE', specialties: specialties.map(s => ({ ...s, id: String(s.specialtyId) })), services: services.map(s => ({ ...s, id: String(s.id) })) };
