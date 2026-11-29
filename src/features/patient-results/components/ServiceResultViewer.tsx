@@ -54,22 +54,20 @@ function PatientResultViewer({ service, encounter, patient, backHref, orderDates
       </dl>}
     </header>
     {!report ? <p role="status" className="border-t border-slate-200 p-4 text-sm text-slate-600 sm:px-6">Chưa có phiếu kết quả được cung cấp cho dịch vụ này.</p> : <>
-      <div className="border-t border-slate-200 bg-slate-50">
-        <article data-result-document={report.code} className="mx-auto w-full max-w-[880px] bg-white p-4 text-sm leading-6 text-slate-800 sm:p-6">
-          <div className="mb-4 border-b border-slate-200 pb-3">
-            <h3 className="font-bold text-slate-900">Nội dung kết quả</h3>
-            <p className="mt-1 wrap-anywhere text-slate-600">Người khám · {patient.name}</p>
-          </div>
-          {hasContents ? <div className="space-y-4">
-            {report.description && <div><h4 className="font-semibold">Mô tả</h4><p className="wrap-anywhere whitespace-pre-wrap">{report.description}</p></div>}
-            {report.conclusion && <div><h4 className="font-semibold">Kết luận</h4><p className="wrap-anywhere whitespace-pre-wrap">{report.conclusion}</p></div>}
-            {report.rows.length > 0 && <div role="region" aria-label="Bảng chỉ số xét nghiệm" tabIndex={0}
-              className="overflow-x-auto rounded-lg border border-slate-200 focus-visible:outline-2 focus-visible:outline-blue-600">
-              <ReportValuesTable rows={report.rows} patient />
-            </div>}
-          </div> : <p className="text-slate-600">Cơ sở chưa cung cấp mô tả, kết luận hoặc bảng chỉ số.</p>}
-        </article>
-      </div>
+      <article data-result-document={report.code} className="border-t border-slate-200 p-4 text-sm leading-6 text-slate-800 sm:px-6">
+        <div className="mb-4 border-b border-slate-200 pb-3">
+          <h3 className="font-bold text-slate-900">Nội dung kết quả</h3>
+          <p className="mt-1 wrap-anywhere text-slate-600">Người khám · {patient.name}</p>
+        </div>
+        {hasContents ? <div className="space-y-4">
+          {report.description && <div><h4 className="font-semibold">Mô tả</h4><p className="wrap-anywhere whitespace-pre-wrap">{report.description}</p></div>}
+          {report.conclusion && <div><h4 className="font-semibold">Kết luận</h4><p className="wrap-anywhere whitespace-pre-wrap">{report.conclusion}</p></div>}
+          {report.rows.length > 0 && <div role="region" aria-label="Bảng chỉ số xét nghiệm" tabIndex={0}
+            className="overflow-x-auto rounded-lg border border-slate-200 focus-visible:outline-2 focus-visible:outline-blue-600">
+            <ReportValuesTable rows={report.rows} patient />
+          </div>}
+        </div> : <p className="text-slate-600">Cơ sở chưa cung cấp mô tả, kết luận hoặc bảng chỉ số.</p>}
+      </article>
       {(!!report.files?.length || !!report.images?.length) && <section aria-labelledby="result-attachments" className="space-y-3 border-t border-slate-200 p-4 sm:px-6">
         <h3 id="result-attachments" className="font-bold text-slate-900">Tài liệu đính kèm</h3>
         {report.files?.map(file => <ClinicalMediaPreview key={file.id} media={file} zoomable />)}
