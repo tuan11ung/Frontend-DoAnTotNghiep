@@ -3,7 +3,7 @@
 import { formatDisplayDateTime } from '@/src/shared/utils/date-format';
 
 import { useState, type FormEvent } from 'react';
-import { ClipboardList, Download, Filter, Search, ShieldAlert } from 'lucide-react';
+import { ClipboardList, Filter, Search, ShieldAlert } from 'lucide-react';
 import type { SystemLogFilters } from '../api/system-admin-api';
 import type { SystemLogEventType, SystemLogItem } from '../types';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
@@ -50,34 +50,37 @@ function formFilters(form: HTMLFormElement): SystemLogFilters {
   };
 }
 
-export function SystemLogView({ items, loading, page, size, totalElements, totalPages, onExport, onPageChange, onPageSizeChange, onSearch }: SystemLogViewProps) {
-  const [exporting, setExporting] = useState(false);
-  const [activeFilters, setActiveFilters] = useState<SystemLogFilters>({});
+export function SystemLogView({ items, loading, page, size, totalElements, totalPages, onPageChange, onPageSizeChange, onSearch }: SystemLogViewProps) {
+  const [dateError, setDateError] = useState('');
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const filters = formFilters(event.currentTarget);
-    setActiveFilters(filters);
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const from = String(values.get('loggedFrom') ?? '');
+    const to = String(values.get('loggedTo') ?? '');
+    if (from && to && from > to) {
+      setDateError('Ngày kết thúc phải từ ngày bắt đầu trở đi.');
+      form.querySelector<HTMLInputElement>('[name="loggedTo"]')?.focus();
+      return;
+    }
+    setDateError('');
+    const filters = formFilters(form);
     await onSearch(filters);
   };
 
-  const exportData = async () => {
-    setExporting(true);
-    try { await onExport(activeFilters); } finally { setExporting(false); }
-  };
 
   return (
     <AdminListPanel title="Nhật ký hệ thống"
-      description="Giám sát hoạt động truy cập dữ liệu y khoa và xuất báo cáo phục vụ kiểm tra."
-      icon={<ClipboardList className="size-5" />}
-      actions={<button className="inline-flex h-10 items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 text-sm font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60" disabled={exporting} onClick={() => void exportData()} type="button"><Download className="h-4 w-4" />{exporting ? 'Đang xuất...' : 'Xuất Excel'}</button>}>
+      description="Giám sát hoạt động truy cập dữ liệu y khoa phục vụ kiểm tra."
+      icon={<ClipboardList className="size-5" />}>
 
       <AdminListToolbar className="grid max-h-[35dvh] overflow-y-auto sm:grid-cols-2 md:max-h-none xl:grid-cols-6" onSubmit={submit}>
         <label><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Loại sự kiện</span><select className={inputClass} name="eventType"><option value="">Tất cả sự kiện</option>{EVENT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
         <label><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">ID lượt khám</span><input className={inputClass} min={1} name="encounterId" placeholder="Tất cả" type="number" /></label>
         <label><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">ID tài khoản</span><input className={inputClass} min={1} name="accountId" placeholder="Tất cả" type="number" /></label>
-        <label><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Từ ngày</span><input className={inputClass} name="loggedFrom" type="date" /></label>
-        <label><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Đến ngày</span><input className={inputClass} name="loggedTo" type="date" /></label>
+        <label><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Từ ngày</span><input className={inputClass} name="loggedFrom" type="date" onChange={() => setDateError('')} /></label>
+        <label><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Đến ngày</span><input className={inputClass} name="loggedTo" type="date" onChange={() => setDateError('')} aria-invalid={Boolean(dateError)} aria-describedby={dateError ? 'system-log-date-error' : undefined} />{dateError && <span id="system-log-date-error" role="alert" className="mt-1.5 block text-xs text-rose-700">{dateError}</span>}</label>
         <button className="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-bold text-white hover:bg-blue-800" type="submit"><Filter className="h-4 w-4" /> Lọc dữ liệu</button>
       </AdminListToolbar>
 

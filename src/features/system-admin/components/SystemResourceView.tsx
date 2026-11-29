@@ -13,7 +13,6 @@ import {
   Pencil,
   PlayCircle,
   Pill,
-  Plus,
   Search,
   Stethoscope,
   Tags,
@@ -35,6 +34,7 @@ import type {
   SystemResource,
 } from '../types';
 import { getRankOrderLabel } from '../rank-levels';
+import { AddButton } from '@/src/shared/components/AddButton';
 import { SearchBarInput } from '@/src/shared/components/AutoSearchBar';
 import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
@@ -129,7 +129,7 @@ function RowActions({ active, item, section, onEdit, onToggle, children }: { act
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
       {children}
-      <button className="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700" onClick={() => onEdit(section, item)} type="button">
+      <button className="inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700" onClick={() => onEdit(section, item)} type="button">
         <Pencil className="h-3.5 w-3.5" /> Sửa
       </button>
       {typeof active === 'boolean' && <StatusAction active={active} section={section} item={item} onClick={() => onToggle(section, item)} />}
@@ -143,7 +143,7 @@ function renderCells(section: ResourceSection, item: SystemResource, items: Syst
     const active = hospital.status === 'ACTIVE';
     return <><td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={hospital.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText text={hospital.code} lines={1} /></p></td><td className="px-4 py-4"><span className="block max-w-full rounded-md bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">{LEVEL_LABELS[hospital.level]}</span></td><td className="px-4 py-4 font-medium text-slate-600">{hospital.province?.trim() || '-'}</td><td className="px-4 py-4"><StatusBadge active={active} inactiveLabel="Đã tạm ngừng" /></td><td className="px-5 py-4"><RowActions active={active} item={item} onEdit={onEdit} onToggle={onToggle} section={section}>
       <span className="inline-flex flex-col items-end gap-1">
-        <button aria-label={`Cấp tài khoản quản trị cho ${hospital.name}`} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-bold text-blue-700 hover:bg-blue-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400" disabled={!active} onClick={() => onCreateHospitalAdmin(hospital)} type="button"><UserPlus aria-hidden="true" className="h-3.5 w-3.5" /> Cấp tài khoản quản trị</button>
+        <button aria-label={`Cấp tài khoản quản trị cho ${hospital.name}`} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-xs font-bold text-blue-700 hover:bg-blue-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400" disabled={!active} onClick={() => onCreateHospitalAdmin(hospital)} type="button"><UserPlus aria-hidden="true" className="h-3.5 w-3.5" /> Cấp tài khoản quản trị</button>
         {!active && <span className="text-xs text-slate-500">Cơ sở đang tạm ngừng</span>}
       </span>
     </RowActions></td></>;
@@ -196,13 +196,13 @@ export function SystemResourceView({ initialQuery = '', initialStatus = 'ALL', o
   }, [items, query, status, onSearch]);
 
   return (
-    <AdminListPanel title={meta.title} description={meta.subtitle} icon={<Icon className="size-5" />}
+    <AdminListPanel aria-busy={loading} title={meta.title} description={meta.subtitle} icon={<Icon className="size-5" />}
       actions={<div className="flex gap-2">
-          <button className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-bold text-slate-600 hover:bg-slate-50" onClick={onRefresh} type="button">Làm mới</button>
-          <button className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-bold text-white shadow-sm hover:bg-blue-800" onClick={() => onAdd(section)} type="button"><Plus className="h-4 w-4" /> {meta.addLabel}</button>
+          <button disabled={loading} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50" onClick={onRefresh} type="button">Làm mới</button>
+          <AddButton disabled={loading} onClick={() => onAdd(section)}>{meta.addLabel}</AddButton>
         </div>}>
 
-      <AdminListToolbar onSubmit={event => { event.preventDefault(); onSearch?.(query.trim(), status); }}>
+      <AdminListToolbar onSubmit={event => { event.preventDefault(); if (!loading) onSearch?.(query.trim(), status); }}>
         <SearchBarInput aria-label={meta.search} placeholder={meta.search} className="w-full sm:max-w-md sm:flex-1"
           maxLength={100} value={query} onChange={event => setQuery(event.target.value)} />
         {meta.hasStatus && <AdminListFilter label="Trạng thái" value={status} disabled={loading}
@@ -211,13 +211,13 @@ export function SystemResourceView({ initialQuery = '', initialStatus = 'ALL', o
         {onSearch && <button type="submit" disabled={loading} className="min-h-11 rounded-lg bg-blue-700 px-4 text-sm font-bold text-white disabled:opacity-50">Tìm kiếm</button>}
       </AdminListToolbar>
 
-      <ScrollableTable stickyActions label="Danh sách quản trị hệ thống" maxHeight="none" key={`${page}:${size}`}>
+      <ScrollableTable aria-busy={loading} stickyActions label="Danh sách quản trị hệ thống" maxHeight="none" key={`${page}:${size}`}>
         <table className="w-full text-left text-sm" style={{ minWidth: COLUMN_WIDTHS[section].reduce((sum, width) => sum + width, 0) }}><AdminTableColumns widths={COLUMN_WIDTHS[section]} />
           <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr>{meta.columns.map((column, index) => <th className={`${index === 0 ? 'px-5' : 'px-4'} py-3 ${index === meta.columns.length - 1 ? 'pr-5 text-right' : ''}`} key={column}>{column}</th>)}</tr></thead>
-          <tbody className="divide-y divide-slate-100">{filteredItems.map((item) => <tr className={getActive(item) === false ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>{renderCells(section, item, items, onEdit, onToggle, onCreateHospitalAdmin, onDeleteRank)}</tr>)}</tbody>
+          <tbody className="divide-y divide-slate-100">{!loading && filteredItems.map((item) => <tr className={getActive(item) === false ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>{renderCells(section, item, items, onEdit, onToggle, onCreateHospitalAdmin, onDeleteRank)}</tr>)}</tbody>
         </table>
         {!loading && filteredItems.length === 0 && <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center"><Search className="h-9 w-9 text-slate-300" /><p className="mt-3 font-bold text-slate-700">Không tìm thấy dữ liệu phù hợp</p><p className="mt-1 text-sm text-slate-500">Thử thay đổi từ khóa hoặc tải lại dữ liệu.</p></div>}
-        {loading && <div className="flex min-h-56 items-center justify-center text-sm font-semibold text-slate-500">Đang tải dữ liệu...</div>}
+        {loading && <div role="status" className="flex min-h-56 items-center justify-center text-sm font-semibold text-slate-500">Đang tải dữ liệu...</div>}
       </ScrollableTable>
       <SystemPagination loading={loading} onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} page={page} size={size} totalElements={totalElements} totalPages={totalPages} />
     </AdminListPanel>

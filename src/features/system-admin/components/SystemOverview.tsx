@@ -39,21 +39,8 @@ export function SystemOverview({ stats, onNavigate }: SystemOverviewProps) {
       <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#0f4c4a] via-[#12615d] to-[#12746e] p-6 text-white shadow-lg sm:p-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-emerald-50 ring-1 ring-white/15">
-              <ShieldCheck className="h-4 w-4" /> Bảng điều khiển SUPER_ADMIN
-            </div>
             <h1 className="max-w-2xl text-2xl font-extrabold tracking-tight sm:text-3xl">Trung tâm vận hành MedConnect</h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-emerald-50/75">Theo dõi mạng lưới cơ sở y tế, chuẩn hóa danh mục y khoa và kiểm soát hoạt động trên toàn nền tảng.</p>
-          </div>
-          <div className="grid shrink-0 grid-cols-2 gap-3">
-            <div className="rounded-xl bg-white/10 px-5 py-4 ring-1 ring-white/15">
-              <p className="text-2xl font-extrabold">{stats.activeHospitals}</p>
-              <p className="mt-1 text-xs text-emerald-50/70">Cơ sở trực tuyến</p>
-            </div>
-            <div className="rounded-xl bg-white/10 px-5 py-4 ring-1 ring-white/15">
-              <p className="text-2xl font-extrabold">{stats.recentLogs}</p>
-              <p className="mt-1 text-xs text-emerald-50/70">Nhật ký gần nhất</p>
-            </div>
           </div>
         </div>
       </section>

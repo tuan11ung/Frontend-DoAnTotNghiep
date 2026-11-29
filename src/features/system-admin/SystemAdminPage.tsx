@@ -8,7 +8,7 @@ import { formatDisplayDate } from '@/src/shared/utils/date-format';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bell, CalendarDays, LoaderCircle, RefreshCw, X } from 'lucide-react';
+import { CalendarDays, LoaderCircle, RefreshCw, X } from 'lucide-react';
 import { logoutAccount } from '../auth/api/auth-api';
 import { clearStoredAuthSession, getStoredAuthSession } from '../auth/auth-storage';
 import {
@@ -481,7 +481,6 @@ function SystemAdminLiveScreen() {
       <div className={activeSection === 'overview' ? 'min-h-screen lg:pl-[280px]' : 'flex h-dvh min-h-0 flex-col overflow-hidden lg:pl-[280px]'}>
         <WorkspaceHeader workspace="Quản trị hệ thống" section={SECTION_TITLES[activeSection]}>
           <div className="hidden shrink-0 items-center gap-2 text-xs font-semibold text-slate-500 md:flex"><CalendarDays aria-hidden="true" className="size-4" /><span>{today}</span></div>
-          <button aria-label="Thông báo" className="relative grid size-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50" type="button"><Bell aria-hidden="true" className="size-5" /><span className="absolute right-2 top-2 size-2 rounded-full bg-rose-500 ring-2 ring-white" /></button>
           <ClinicalAccountMenu />
         </WorkspaceHeader>
 

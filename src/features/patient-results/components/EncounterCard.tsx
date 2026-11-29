@@ -21,7 +21,7 @@ export function EncounterCard({ encounter, patient, detail = false, readOnly = f
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5">
-          <h3 className="min-w-0 flex-1 basis-48 wrap-anywhere text-lg font-bold leading-snug text-slate-900 sm:text-2xl">{facility || 'Lần khám'}</h3>
+          <h3 className="min-w-0 flex-1 basis-48 wrap-anywhere text-lg font-bold leading-snug text-slate-900 sm:text-xl">{facility || 'Lần khám'}</h3>
           <span className={`${statusBadge} shrink-0 ${status.tone}`}>{status.label}</span>
         </div>
         <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-slate-600">

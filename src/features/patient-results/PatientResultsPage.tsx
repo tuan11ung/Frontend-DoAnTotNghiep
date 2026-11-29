@@ -49,7 +49,7 @@ function PatientResultsWorkspace() {
       parent={!isOverview ? { label: 'Kết quả khám bệnh', href: historyHref } : undefined} />
     <div className={`${resultsContentWidth} space-y-5 py-5 sm:py-6`}>
       <div className="print:hidden">
-        <h1 className={`${resultTitle} sm:text-4xl`}>{title}</h1>
+        <h1 className={resultTitle}>{title}</h1>
       </div>
       {isOverview && <div className="space-y-4 print:hidden">
         <PatientProfileSelector {...selector} compact

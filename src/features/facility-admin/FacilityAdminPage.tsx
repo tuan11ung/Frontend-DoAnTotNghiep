@@ -9,7 +9,7 @@ import {WorkspaceLayout} from '@/src/shared/components/layout/WorkspaceLayout';
 
 import {useCallback, useEffect, useState} from 'react';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
-import {Bell, CircleAlert, LoaderCircle, RefreshCw} from 'lucide-react';
+import {CircleAlert, LoaderCircle, RefreshCw} from 'lucide-react';
 import {clearStoredAuthSession, getStoredAuthSession} from '../auth/auth-storage';
 import {WorkScheduleScreen} from '../work-schedules/WorkScheduleScreen';
 import {AdminApiError} from './api/admin-api-client';
@@ -297,11 +297,6 @@ export function FacilityAdminPage() {
                     onSelect={navigateToSection}
                 />}
                 headerActions={<>
-                    <button aria-label="Thông báo"
-                            className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
-                            type="button"><Bell className="h-5 w-5"/><span
-                        className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white"/>
-                    </button>
                     <ClinicalAccountMenu/>
                 </>}
             >

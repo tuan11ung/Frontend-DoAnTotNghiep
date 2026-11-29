@@ -108,12 +108,12 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
             }}>Thử lại</button>
           </div>
         ) : members.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-sm">
+          <div className="px-4 py-8 text-center sm:py-10">
             <div className="w-16 h-16 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4">
               <Users className="w-8 h-8" />
             </div>
             <h3 className="text-lg font-bold text-slate-800">Chưa có hồ sơ người thân nào</h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-6">
+            <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">
               Bạn chưa thêm người thân vào sổ sức khỏe gia đình. Hãy thêm hồ sơ để quản lý thông tin y tế thuận tiện.
             </p>
           </div>

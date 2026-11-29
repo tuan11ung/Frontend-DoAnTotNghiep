@@ -131,3 +131,34 @@ Bắt đầu bằng việc phân tích và lập phương án triển khai Đợ
 - Đạt: ESLint sáu file, TypeScript toàn dự án (--noEmit --incremental false), review diff và diff --check.
 - Chưa chạy kiểm thử trình duyệt/API runtime. Nghiệm thu cả desktop/mobile: quan hệ Cha/Mẹ/Con và fallback, lọc ALL/SELF/người thân; tên cơ sở dài; gia đình rỗng/có dữ liệu; hóa đơn tiền dài và các trạng thái, cuộn ngang, mở chi tiết, phân trang; kiểm tra bố cục ở zoom 200%.
 - Dừng chờ người dùng nghiệm thu Đợt 4; chưa chuyển Đợt 5.
+
+
+## Tiếp tục sau Đợt 4
+
+- Người dùng xác nhận "done, tiếp" sau Đợt 4 và yêu cầu bỏ cột mã hóa đơn/dòng mã lượt khám trong InvoiceTable.tsx. Ghi nhận nghiệm thu phạm vi Đợt 4 và chỉnh bảng hóa đơn.
+- Thay đổi bảng hóa đơn giữ nút mở chi tiết, pagination và tham số điều hướng; ESLint/TypeScript/diff check đã đạt khi triển khai. Không suy diễn rằng mọi ca runtime đã được kiểm thử riêng.
+- Đợt 5 (S-05, S-10, S-13, V-08): đã đối chiếu source, đang lập phương án, chờ duyệt; chưa sửa code. Kiểm tra giao diện quản trị tập trung desktop theo yêu cầu.
+- S-06 sau sửa picker vẫn chưa có xác nhận nghiệm thu riêng. S-01 bỏ qua, S-02 chưa xử lý.
+
+
+### Đợt 5 — Điều chỉnh phạm vi theo người dùng
+
+- Người dùng xác nhận không có chức năng xuất Excel và yêu cầu bỏ hẳn nút. Đã bỏ nút, handler/state cục bộ và câu mô tả xuất báo cáo trong SystemLogView.tsx. Không thay API hoặc refactor luồng export ở ngoài component.
+- Đạt: ESLint, TypeScript toàn dự án, review diff, diff --check. Chưa kiểm tra trình duyệt.
+- S-13 chỉ còn kiểm tra khoảng ngày và báo lỗi gần bộ lọc; không triển khai chức năng xuất. S-05, S-10, S-13, V-08 còn chờ phê duyệt triển khai; không ghi nhận hoàn tất Đợt 5.
+
+
+## Đợt 5 — Đã được người dùng nghiệm thu
+
+- Người dùng duyệt triển khai S-05, S-10, S-13, V-08 sau khi yêu cầu bỏ nút xuất Excel.
+- S-05: bỏ chuông/chấm đỏ không có hành vi trong FacilityAdminPage.tsx và SystemAdminPage.tsx, giữ menu tài khoản.
+- S-10: SystemResourceView.tsx không render dòng cũ khi loading; thêm aria-busy/loading status; khóa Thêm/Làm mới và ngăn submit tìm kiếm khi đang tải. Giữ API, pagination và logic lọc.
+- S-13: SystemLogView.tsx chặn khoảng ngày ngược, báo lỗi cạnh Đến ngày và focus ô đó; sửa ngày thì xóa thông báo. Cùng ngày/một đầu bỏ trống vẫn hợp lệ. Không khôi phục xuất Excel.
+- V-08: dùng AddButton hiện có cho CTA thêm; nút Sửa/Cấp tài khoản cùng hàng tăng lên 36px để khớp nút trạng thái; menu RankActions hiện đã 36px nên không sửa. Header action giữ 40px, search/filter giữ 44px.
+- Chỉ sửa bốn file code trong phạm vi; không đổi shared component, API, routing hay phân quyền. Các thay đổi từ những đợt trước được giữ nguyên.
+- Đạt: ESLint bốn file, TypeScript toàn dự án (--noEmit --incremental false), review diff, diff --check. Kiểm tra thực thi submit handler trích từ source với callback/FormData mô phỏng: 6 ca (ngày ngược, tăng dần, cùng ngày, chỉ từ ngày, chỉ đến ngày, bỏ trống cả hai) đều đạt; không thay thế kiểm thử trình duyệt/API.
+- Chưa chạy trình duyệt: cần nghiệm thu desktop hai header, danh mục khi mạng chậm/loading, tìm kiếm/phân trang và thao tác sau khi tải; kiểm tra hàng nút nhiều action, nhật ký ngày sai/đúng, xóa lỗi khi đổi ngày; xác nhận không còn nút Xuất Excel.
+- Người dùng xác nhận "done": nghiệm thu S-05, S-10, S-13, V-08. Không tự chuyển sang Đợt 6.
+
+
+- Tiến độ mới nhất: Đợt 5 đã được người dùng nghiệm thu. Agent không ghi nhận thêm ca kiểm thử runtime ngoài kết quả đã báo cáo; chờ chỉ định cho Đợt 6 (AUD-02, AUD-03, AUD-04).
