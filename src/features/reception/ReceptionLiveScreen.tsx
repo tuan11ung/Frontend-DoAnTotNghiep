@@ -1,6 +1,5 @@
 'use client';
 
-import { House } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { ClinicalAccountMenu } from '@/src/shared/components/layout/ClinicalAccountMenu';
 import { WorkspaceLayout } from '@/src/shared/components/layout/WorkspaceLayout';
@@ -17,10 +16,9 @@ export function ReceptionLiveScreen({ section }: { section?: ReceptionSection })
   const tab: ReceptionSection = requestedTab === 'patients' ? 'registration' : sections.find(section => section.id === requestedTab)?.id ?? 'registration';
   const title = sections.find(section => section.id === tab)?.label ?? 'Đăng ký tại quầy';
   const isList = tab === 'appointments' || tab === 'checkout';
-  const accountLinks = [{ href: '/', label: 'Trang chủ', Icon: House }];
   return <WorkspaceLayout workspace="Tiếp đón" section={title} className="reception-portal" contained={isList}
     sidebar={<ReceptionSidebar activeSection={tab} />}
-    headerActions={<ClinicalAccountMenu additionalLinks={accountLinks} />}>
+    headerActions={<ClinicalAccountMenu />}>
     {!isList && <>
       <h1 className="mb-2 text-2xl font-extrabold text-slate-900">{title}</h1>
       <p className="mb-6 text-sm text-slate-500">{tab === 'checkin' ? 'Tiếp nhận bệnh nhân đã đặt lịch khám trước.' : 'Quản lý tiếp nhận và hỗ trợ người bệnh tại cơ sở.'}</p>

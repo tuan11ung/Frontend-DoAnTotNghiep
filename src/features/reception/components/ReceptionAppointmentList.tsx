@@ -17,7 +17,7 @@ import type { ReceptionAppointmentListItem } from '../api/reception-api';
 import { useReceptionData } from '../ReceptionDataProvider';
 import { ReceptionAppointments } from './ReceptionAppointments';
 import { ReceptionDialog } from './ReceptionDialog';
-import { receptionError, receptionField } from './reception-ui';
+import { receptionError } from './reception-ui';
 
 const statuses = [
   { value: '', label: 'Tất cả trạng thái' }, { value: 'PENDING_SPECIALTY', label: 'Chờ phân chuyên khoa' },
@@ -72,24 +72,26 @@ export function ReceptionAppointmentList() {
         <RefreshCw aria-hidden="true" className="size-4" />Làm mới danh sách
       </button>}>
       <AdminListToolbar>
-        <AutoSearchBar aria-label="Tìm kiếm lịch hẹn" placeholder="Mã lịch hẹn hoặc tên người khám" className="min-w-0 flex-1 basis-64"
+        <AutoSearchBar aria-label="Tìm kiếm lịch hẹn" placeholder="Mã lịch hẹn hoặc tên người khám" className="min-w-0 flex-1 basis-64 [&_input]:border-slate-400"
           value={query} appliedValue={keyword} onValueChange={setQuery} onSearch={search} maxLength={255} />
-        <div className="w-full sm:w-44"><label htmlFor="appointment-list-date" className="mb-1.5 block text-sm font-semibold">Ngày khám</label>
-          <DateInput id="appointment-list-date" value={dateText} onChange={v => { setDateText(v); setPage(0); }} className={`${receptionField} h-11 pr-11`} invalid={!date} describedBy={!date ? 'appointment-list-date-error' : undefined} />
+        <div className="w-full sm:w-44"><label htmlFor="appointment-list-date" className="mb-1.5 block text-sm font-semibold text-slate-700">Ngày khám</label>
+          <DateInput id="appointment-list-date" value={dateText} onChange={v => { setDateText(v); setPage(0); }}
+            className="h-11 w-full rounded-lg border border-slate-400 bg-white pl-3 pr-11 text-sm focus-visible:outline-2 focus-visible:outline-blue-600"
+            invalid={!date} describedBy={!date ? 'appointment-list-date-error' : undefined} />
         </div>
-        <AdminListFilter label="Trạng thái" value={status} options={statuses} onChange={v => { setStatus(v); setPage(0); }} />
-        <AdminListFilter label="Ca khám" value={session} options={sessions} onChange={v => { setSession(v); setPage(0); }} />
+        <AdminListFilter stackedLabel label="Trạng thái" value={status} options={statuses} onChange={v => { setStatus(v); setPage(0); }} />
+        <AdminListFilter stackedLabel label="Ca khám" value={session} options={sessions} onChange={v => { setSession(v); setPage(0); }} />
       </AdminListToolbar>
       {!date && <p id="appointment-list-date-error" role="status" className="px-5 py-3 text-sm text-rose-700">Vui lòng nhập ngày hợp lệ theo định dạng DD/MM/YYYY.</p>}
       {current?.error && <div role="alert" className="space-y-2 p-5 text-sm text-rose-700"><p>{current.error}</p><button type="button" className="font-semibold underline" onClick={() => setRevision(v => v + 1)}>Thử tải lại</button></div>}
       <AdminTable stickyActions label="Bảng lịch hẹn của cơ sở" maxHeight="min(55dvh, 36rem)" className="lg:min-h-32 lg:max-h-none!" aria-busy={loading}>
-        <table className="w-full min-w-[1235px] text-left text-sm">
-          <AdminTableColumns widths={[204, 174, 122, 142, 144, 147, 142, 160]} />
-          <thead className="text-xs text-slate-500"><tr>{['Mã lịch hẹn', 'Người khám', 'Thời gian hẹn', 'Chuyên khoa', 'Bác sĩ', 'Phòng khám', 'Trạng thái', 'Thao tác'].map(label => <th key={label} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{label}</th>)}</tr></thead>
+        <table className="w-full min-w-[1031px] text-left text-sm">
+          <AdminTableColumns widths={[174, 122, 142, 144, 147, 142, 160]} />
+          <thead className="text-xs text-slate-500"><tr>{['Người khám', 'Thời gian hẹn', 'Chuyên khoa', 'Bác sĩ', 'Phòng khám', 'Trạng thái', 'Thao tác'].map(label => <th key={label} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{label}</th>)}</tr></thead>
           <tbody className="divide-y divide-slate-100">
-            {loading && <tr><td colSpan={8} className="p-10 text-center text-slate-500"><span role="status">Đang tải lịch hẹn…</span></td></tr>}
-            {!date && <tr><td colSpan={8} className="p-10 text-center text-slate-500">Chọn ngày khám để xem danh sách lịch hẹn.</td></tr>}
-            {date && !loading && !current?.error && !data?.content.length && <tr><td colSpan={8} className="p-10 text-center text-slate-500"><span role="status">Không có lịch hẹn phù hợp với ngày và bộ lọc đã chọn.</span></td></tr>}
+            {loading && <tr><td colSpan={7} className="p-10 text-center text-slate-500"><span role="status">Đang tải lịch hẹn…</span></td></tr>}
+            {!date && <tr><td colSpan={7} className="p-10 text-center text-slate-500">Chọn ngày khám để xem danh sách lịch hẹn.</td></tr>}
+            {date && !loading && !current?.error && !data?.content.length && <tr><td colSpan={7} className="p-10 text-center text-slate-500"><span role="status">Không có lịch hẹn phù hợp với ngày và bộ lọc đã chọn.</span></td></tr>}
             {data?.content.map(a => {
               const canCheckIn = a.appointmentDate === bookingToday() && ['BOOKED', 'ABSENT'].includes(a.status);
               const showDetails = a.status === 'CHECKED_IN' || a.status === 'COMPLETED';
@@ -97,8 +99,11 @@ export function ReceptionAppointmentList() {
               const ActionIcon = showDetails ? Eye : LogIn;
               const statusConfig = appointmentStatusConfig(a.status, a.displayStatus);
               return <tr key={a.appointmentId} className="hover:bg-slate-50">
-                <td className="px-4 py-4 font-semibold text-slate-900">{a.appointmentCode}<span className="mt-1 block text-xs font-normal text-slate-500">{a.serviceType === 'BHYT' ? 'BHYT' : a.serviceType === 'SERVICE' ? 'Dịch vụ' : ''}</span></td>
-                <td className="min-w-40 max-w-56 px-4 py-4 font-semibold [overflow-wrap:anywhere]">{a.patientName?.trim() || '-'}</td>
+                <td className="min-w-40 max-w-56 px-4 py-4 font-semibold [overflow-wrap:anywhere]">
+                  {a.patientName?.trim() || '-'}
+                  {a.serviceType && ['BHYT', 'SERVICE'].includes(a.serviceType) &&
+                    <span className="mt-1 block text-xs font-normal text-slate-500">{a.serviceType === 'BHYT' ? 'BHYT' : 'Dịch vụ'}</span>}
+                </td>
                 <td className="whitespace-nowrap px-4 py-4 tabular-nums"><p>{a.startTime.slice(0, 5)}–{a.endTime?.slice(0, 5) ?? '-'}</p><p className="mt-1 text-xs text-slate-500">{a.session === 'MORNING' ? 'Sáng' : 'Chiều'}</p></td>
                 <td className="min-w-36 px-4 py-4">{a.specialtyName?.trim() || '-'}</td>
                 <td className="min-w-36 px-4 py-4">{a.doctorName?.trim() || '-'}</td>

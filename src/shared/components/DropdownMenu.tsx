@@ -5,7 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
 import { DropdownResults } from '@/src/shared/components/DropdownOptions';
 
-export function DropdownMenu({ label, value, icon, disabled, openAbove = false, centered = false, showShadow = true, radioMenu = false, triggerClassName, resultsClassName, children }: {
+export function DropdownMenu({ label, value, icon, disabled, openAbove = false, centered = false, showShadow = true, radioMenu = false, hideTriggerLabel = false, triggerClassName, resultsClassName, children }: {
   label: string;
   value: string;
   icon?: ReactNode;
@@ -14,6 +14,7 @@ export function DropdownMenu({ label, value, icon, disabled, openAbove = false, 
   centered?: boolean;
   showShadow?: boolean;
   radioMenu?: boolean;
+  hideTriggerLabel?: boolean;
   triggerClassName?: string;
   resultsClassName?: string;
   children: (close: () => void) => ReactNode;
@@ -70,7 +71,7 @@ export function DropdownMenu({ label, value, icon, disabled, openAbove = false, 
         )}
         onClick={() => setOpen(value => !value)} type="button">
         {icon}
-        <span className={icon ? 'sr-only' : 'shrink-0 text-slate-500'}>{label}:</span>
+        <span className={icon || hideTriggerLabel ? 'sr-only' : 'shrink-0 text-slate-500'}>{label}:</span>
         <span className={`min-w-0 flex-1 py-2 font-semibold text-slate-800 ${centered ? 'text-center' : '[overflow-wrap:anywhere] sm:max-w-60'}`}>{value}</span>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
       </button>
