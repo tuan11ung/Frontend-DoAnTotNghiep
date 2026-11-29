@@ -37,6 +37,7 @@ function PatientResultsWorkspace() {
     : tracking ? 'Dịch vụ cận lâm sàng' : encounterId !== null ? 'Chi tiết lần khám' : 'Kết quả khám bệnh';
   const historyHref = patientResultsHref(selectedId ?? params.get('profile') ?? 'self');
   const nested = tracking || isReport || encounterId !== null;
+  const showProfileSelector = encounterId === null && !isReport;
 
   return <div className="min-h-[65vh]">
     <div className="border-b border-slate-200 bg-white print:hidden">
@@ -51,10 +52,18 @@ function PatientResultsWorkspace() {
           ? <Link href={historyHref} className={resultSecondary}>Xem danh sách lần khám</Link>
           : !nested && <Link href={patientResultsHref(selectedId, undefined, { view: 'services' })} className={resultSecondary}>Theo dõi dịch vụ cận lâm sàng</Link>)}
       </div>
-      <div className="print:hidden">
+      {showProfileSelector && <div className="print:hidden">
         <PatientProfileSelector {...selector}
           onChange={id => router.push(patientResultsHref(id, undefined, { view: switchToServices ? 'services' : undefined }))} />
-      </div>
+      </div>}
+      {!showProfileSelector && !selected && (selector.error
+        ? <div className="flex flex-wrap items-center gap-3 text-sm text-rose-800" role="alert">
+          {selector.error}
+          {selector.onRetry && <button type="button" onClick={selector.onRetry} className={resultSecondary}>Thử lại</button>}
+        </div>
+        : <p role="status" className="text-sm text-slate-600">
+          {selector.loading ? 'Đang tải hồ sơ…' : 'Chưa có hồ sơ được cấp quyền truy cập.'}
+        </p>)}
       {selected && (isReport
         ? <PatientPublishedResult key={`${selected.id}:${params.get('service')}:${encounterId}`} profile={selected}
             serviceId={Number(params.get('service'))} encounterId={encounterId === null ? null : Number(encounterId)}

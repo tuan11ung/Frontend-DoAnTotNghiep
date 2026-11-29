@@ -27,18 +27,8 @@ export function ServiceResultViewer(props: ResultViewerProps) {
 }
 
 function PatientResultViewer({ service, encounter, patient, backHref, orderDates }: ResultViewerProps) {
-  const [zoom, setZoom] = useState(100);
-  const [fitWidth, setFitWidth] = useState(0);
   const [imageId, setImageId] = useState<string | null>(null);
-  const viewport = useRef<HTMLDivElement>(null);
   const report = service.status === 'RESULT_READY' ? service.report : undefined;
-
-  useEffect(() => {
-    if (!viewport.current) return;
-    const observer = new ResizeObserver(([entry]) => setFitWidth(Math.min(880, entry.contentRect.width)));
-    observer.observe(viewport.current);
-    return () => observer.disconnect();
-  }, []);
 
   const issuedAt = encounter.source === 'api' ? orderDates?.completed : report?.issuedAt;
   const metadata = [
@@ -64,21 +54,8 @@ function PatientResultViewer({ service, encounter, patient, backHref, orderDates
       </dl>}
     </header>
     {!report ? <p role="status" className="border-t border-slate-200 p-4 text-sm text-slate-600 sm:px-6">Chưa có phiếu kết quả được cung cấp cho dịch vụ này.</p> : <>
-      <div role="group" aria-label="Điều chỉnh kích thước phiếu"
-        className="flex flex-wrap items-center gap-2 border-y border-slate-200 bg-slate-50 px-4 py-2 sm:px-6">
-        <button type="button" aria-label="Thu nhỏ phiếu" disabled={zoom <= 75}
-          onClick={() => setZoom(value => Math.max(75, value - 25))} className={resultSecondary}><Minus aria-hidden="true" className="size-4" /></button>
-        <span aria-live="polite" className="min-w-10 text-center text-sm font-semibold tabular-nums text-slate-700">{zoom}%</span>
-        <button type="button" aria-label="Phóng to phiếu" disabled={zoom >= 200}
-          onClick={() => setZoom(value => Math.min(200, value + 25))} className={resultSecondary}><Plus aria-hidden="true" className="size-4" /></button>
-        <button type="button" onClick={() => setZoom(100)} className={resultSecondary}>
-          <Maximize aria-hidden="true" className="size-4" /> Vừa khung
-        </button>
-      </div>
-      <div ref={viewport} role="region" aria-label="Nội dung phiếu kết quả" tabIndex={0}
-        className="overflow-x-auto bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600">
-        <article data-result-document={report.code} className="mx-auto bg-white p-4 text-sm leading-6 text-slate-800 sm:p-6"
-          style={{ width: fitWidth || '100%', zoom: zoom / 100 }}>
+      <div className="border-t border-slate-200 bg-slate-50">
+        <article data-result-document={report.code} className="mx-auto w-full max-w-[880px] bg-white p-4 text-sm leading-6 text-slate-800 sm:p-6">
           <div className="mb-4 border-b border-slate-200 pb-3">
             <h3 className="font-bold text-slate-900">Nội dung kết quả</h3>
             <p className="mt-1 wrap-anywhere text-slate-600">Người khám · {patient.name}</p>
@@ -95,7 +72,7 @@ function PatientResultViewer({ service, encounter, patient, backHref, orderDates
       </div>
       {(!!report.files?.length || !!report.images?.length) && <section aria-labelledby="result-attachments" className="space-y-3 border-t border-slate-200 p-4 sm:px-6">
         <h3 id="result-attachments" className="font-bold text-slate-900">Tài liệu đính kèm</h3>
-        {report.files?.map(file => <ClinicalMediaPreview key={file.id} media={file} />)}
+        {report.files?.map(file => <ClinicalMediaPreview key={file.id} media={file} zoomable />)}
         {!!report.images?.length && <div className="grid gap-3 sm:grid-cols-2">
           {report.images.map(image => <div key={image.id} className="min-w-0 rounded-lg border border-slate-200">
             <button type="button" aria-label={`Mở ảnh ${image.title}`} onClick={() => setImageId(image.id)}
