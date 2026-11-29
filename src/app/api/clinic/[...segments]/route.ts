@@ -1,4 +1,4 @@
-import { resolveBackendOrigin } from '@/src/shared/lib/backend-origin';
+import { configuredBackendOrigin, resolveBackendOrigin } from '@/src/shared/lib/backend-origin';
 import { NextResponse } from 'next/server';
 
 
@@ -91,9 +91,20 @@ const ENDPOINTS: Record<string, string> = {
 
 export async function GET(request: Request, { params }: { params: Promise<{ segments: string[] }> }) {
   const { segments } = await params;
-  if (segments.join('/') !== 'appointments/pending-specialty') return NextResponse.json({ success: false, message: 'API không tồn tại.' }, { status: 404 });
+  const path = segments.join('/');
+  if (path !== 'appointments/pending-specialty' && path !== 'ordered-services/upload-result-media') return NextResponse.json({ success: false, message: 'API không tồn tại.' }, { status: 404 });
   const authorization = request.headers.get('authorization');
   if (!authorization?.startsWith('Bearer ')) return NextResponse.json({ success: false, message: 'Vui lòng đăng nhập.' }, { status: 401 });
+  if (path === 'ordered-services/upload-result-media') {
+    const headers = { 'Cache-Control': 'no-store' };
+    if (!process.env.VERCEL) return NextResponse.json({ origin: null }, { headers });
+    // Vercel Functions cap multipart requests below the supported CLS file sizes.
+    try {
+      const url = new URL(configuredBackendOrigin());
+      if (url.protocol === 'https:' && !url.username && !url.password) return NextResponse.json({ origin: url.origin }, { headers });
+    } catch { /* Report a configuration error without returning the configured URL. */ }
+    return NextResponse.json({ message: 'Máy chủ tải tệp CLS chưa được cấu hình HTTPS.' }, { status: 503, headers });
+  }
   const page = new URL(request.url).searchParams.get('page') ?? '0';
   if (!/^\d{1,6}$/.test(page)) return NextResponse.json({ success: false, message: 'Trang không hợp lệ.' }, { status: 400 });
   try {

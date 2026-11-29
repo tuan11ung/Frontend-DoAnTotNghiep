@@ -5,10 +5,10 @@ import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { useEffect, useRef, useState } from 'react';
 import { Check, LoaderCircle, Play, Save, Upload } from 'lucide-react';
 import { formatDisplayDate, formatDisplayDateTime } from '@/src/shared/utils/date-format';
-import { technicianApi } from '../api/technician-api';
+import { technicianApi, TechnicianApiError } from '../api/technician-api';
 import { technicianErrorMessage } from '../hooks/use-technician-queue';
 import type { TechnicianOrderDetail } from '../technician-api.types';
-import { buildTechnicianResult, createTechnicianDraft, validateTechnicianUpload, CLS_RESULT_FILE_ACCEPT } from '../technician-result';
+import { buildTechnicianResult, createTechnicianDraft, technicianUploadLimit, TechnicianUploadSizeError, validateTechnicianUpload, CLS_RESULT_FILE_ACCEPT, CLS_RESULT_FILE_LIMITS } from '../technician-result';
 import { ClinicalMediaPreview } from '@/src/shared/components/ClinicalMediaPreview';
 import { TechnicianStatusBadge } from './TechnicianOrderList';
 
@@ -24,6 +24,7 @@ export function TechnicianResultPanel({ initialDetail, onClose, onChanged, onRel
   const [pending, setPending] = useState<'finish' | 'start' | 'save' | 'complete' | 'upload' | 'replace' | 'delete' | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [uploadWarning, setUploadWarning] = useState<{ message: string; attempt: number } | null>(null);
   const pendingRef = useRef(false);
   const controllerRef = useRef<AbortController | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -60,6 +61,8 @@ export function TechnicianResultPanel({ initialDetail, onClose, onChanged, onRel
     setNotice('');
     const signal = controllerRef.current?.signal;
     try {
+      if ((action === 'upload' || action === 'replace') && file) validateTechnicianUpload(file);
+      setUploadWarning(null);
       if (action === 'finish') {
         const order = await technicianApi.finishPerformance(detail.order.id, signal);
         if (signal?.aborted) return;
@@ -76,13 +79,11 @@ export function TechnicianResultPanel({ initialDetail, onClose, onChanged, onRel
         setDetail(current => ({ ...current, media: current.media.filter(item => item.id !== mediaId) }));
         setNotice('Đã gỡ tệp kết quả và yêu cầu xóa tệp khỏi kho lưu trữ.');
       } else if (action === 'replace' && file && mediaId != null) {
-        validateTechnicianUpload(file);
         const replacement = await technicianApi.replaceMedia(detail.order.id, mediaId, file, signal);
         if (signal?.aborted) return;
         setDetail(current => ({ ...current, media: current.media.map(item => item.id === mediaId ? replacement : item) }));
         setNotice('Đã thay tệp kết quả và yêu cầu xóa tệp cũ khỏi kho lưu trữ.');
       } else if (action === 'upload' && file) {
-        validateTechnicianUpload(file);
         const media = await technicianApi.uploadResult(detail.order.id, file, signal);
         if (signal?.aborted) return;
         setDetail(current => ({ ...current, media: [...current.media, media] }));
@@ -102,7 +103,20 @@ export function TechnicianResultPanel({ initialDetail, onClose, onChanged, onRel
       }
       onChanged();
     } catch (actionError) {
-      if (!signal?.aborted) { setError(technicianErrorMessage(actionError)); onChanged(); }
+      if (!signal?.aborted) {
+        if (file && (action === 'upload' || action === 'replace') && (
+          actionError instanceof TechnicianUploadSizeError ||
+          actionError instanceof TechnicianApiError && (actionError.status === 413 || actionError.code === 'PARACLINICAL_MEDIA_TOO_LARGE')
+        )) {
+          const message = actionError instanceof TechnicianUploadSizeError ? actionError.message
+            : actionError.status === 413 ? 'Máy chủ từ chối vì dung lượng tải lên. Vui lòng chọn tệp nhỏ hơn hoặc thử lại sau.'
+            : `Tệp vượt quá giới hạn ${technicianUploadLimit(file)} MB. Vui lòng chọn tệp nhỏ hơn.`;
+          setUploadWarning(previous => ({ message, attempt: (previous?.attempt ?? 0) + 1 }));
+        } else {
+          setError(technicianErrorMessage(actionError));
+          onChanged();
+        }
+      }
     } finally {
       pendingRef.current = false;
       if (!signal?.aborted) setPending(null);
@@ -116,10 +130,11 @@ export function TechnicianResultPanel({ initialDetail, onClose, onChanged, onRel
       <section className="space-y-2 rounded-xl border border-blue-100 bg-blue-50/40 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold">Chỉ định #{detail.order.id} · {detail.order.serviceCode}</p><TechnicianStatusBadge status={detail.order.status} /></div><p className="text-xs text-slate-600">{detail.order.patientFullName} · Ngày sinh: {formatDisplayDate(detail.order.patientDob)}</p><p className="text-xs text-slate-500">Chỉ định lúc {formatDisplayDateTime(detail.order.orderedDate)}</p>{detail.order.clinicalNote && <p className="text-xs text-slate-700"><strong>Lưu ý bác sĩ: </strong>{detail.order.clinicalNote}</p>}</section>
       {error && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs leading-6 text-rose-800" role="alert">{error}<button className="ml-2 rounded-lg px-2 py-1 font-bold underline focus-visible:outline-2 focus-visible:outline-rose-600" disabled={Boolean(pending)} onClick={() => leave(onReload)} type="button">Tải lại chỉ định</button></div>}
       {<ToastMessage message={notice} onDismiss={()=>setNotice('')}/>}
+      {uploadWarning && <ToastMessage key={uploadWarning.attempt} message={uploadWarning.message} tone="warning" onDismiss={() => setUploadWarning(null)} />}
       <CarePaymentBadge status={detail.order.paymentStatus}/>{detail.order.paymentStatus && detail.order.paymentStatus !== 'PAID' && <p role="status" className="text-sm text-amber-900">Chỉ được thực hiện sau khi đợt CLS đã thanh toán.</p>}
       {detail.order.status === 'ORDERED' && <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-6 text-amber-800">Bấm <strong>Tiếp nhận chỉ định</strong> để bắt đầu thực hiện và nhập kết quả.</p>}
       {readOnly && <p className="text-xs leading-6 text-slate-500">{detail.order.status === 'COMPLETED' ? `Đã hoàn tất lúc ${formatDisplayDateTime(detail.order.completedDate)}. Kết quả chỉ được xem.` : 'Chỉ định đã hủy. Kết quả chỉ được xem.'}</p>}
-      <section aria-labelledby="technician-media-title"><div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-sm font-extrabold text-slate-800" id="technician-media-title">Tệp kết quả CLS</h3>{editable && <><input accept={CLS_RESULT_FILE_ACCEPT} className="sr-only" disabled={Boolean(pending)} id="technician-media" onChange={event => { const file = event.target.files?.[0]; const target = replaceTarget.current; replaceTarget.current = null; if (file) void runAction(target == null ? 'upload' : 'replace', file, target ?? undefined); }} ref={fileRef} type="file" /><button className={buttonClass} disabled={Boolean(pending)} onClick={() => { replaceTarget.current = null; fileRef.current?.click(); }} type="button"><Upload aria-hidden="true" className="h-4 w-4" />{pending === 'upload' ? 'Đang tải tệp…' : 'Tải ảnh / PDF'}</button></>}</div><p className="mt-2 text-[11px] leading-6 text-slate-500">Mọi dịch vụ CLS đều có thể tải ảnh PNG/JPG/JPEG (tối đa 10 MB) hoặc PDF (tối đa 20 MB).</p>{detail.media.length ? <ul className="mt-3 space-y-2">{detail.media.map(media => <li key={media.id} className="space-y-2"><ClinicalMediaPreview media={media} />{editable && <div className="flex gap-4 px-3 text-xs font-bold"><button type="button" disabled={Boolean(pending)} className="text-blue-700" onClick={() => { replaceTarget.current = media.id; fileRef.current?.click(); }}>Thay tệp</button><button type="button" disabled={Boolean(pending)} className="text-rose-700" onClick={() => { if (window.confirm('Xóa tệp kết quả này khỏi chỉ định và kho lưu trữ?')) void runAction('delete', undefined, media.id); }}>Xóa tệp</button></div>}</li>)}</ul> : <p className="mt-3 text-xs text-slate-400">Chưa có tệp kết quả đính kèm.</p>}</section>
+      <section aria-labelledby="technician-media-title"><div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-sm font-extrabold text-slate-800" id="technician-media-title">Tệp kết quả CLS</h3>{editable && <><input accept={CLS_RESULT_FILE_ACCEPT} aria-describedby="technician-media-limits" className="sr-only" disabled={Boolean(pending)} id="technician-media" onChange={event => { const file = event.target.files?.[0]; const target = replaceTarget.current; replaceTarget.current = null; if (file) void runAction(target == null ? 'upload' : 'replace', file, target ?? undefined); }} ref={fileRef} type="file" /><button className={buttonClass} disabled={Boolean(pending)} onClick={() => { replaceTarget.current = null; fileRef.current?.click(); }} type="button"><Upload aria-hidden="true" className="h-4 w-4" />{pending === 'upload' ? 'Đang tải tệp…' : 'Tải ảnh / PDF'}</button></>}</div><p id="technician-media-limits" className="mt-2 text-[11px] leading-6 text-slate-500">{CLS_RESULT_FILE_LIMITS}</p>{detail.media.length ? <ul className="mt-3 space-y-2">{detail.media.map(media => <li key={media.id} className="space-y-2"><ClinicalMediaPreview media={media} />{editable && <div className="flex gap-4 px-3 text-xs font-bold"><button type="button" disabled={Boolean(pending)} className="text-blue-700" onClick={() => { replaceTarget.current = media.id; fileRef.current?.click(); }}>Thay tệp</button><button type="button" disabled={Boolean(pending)} className="text-rose-700" onClick={() => { if (window.confirm('Xóa tệp kết quả này khỏi chỉ định và kho lưu trữ?')) void runAction('delete', undefined, media.id); }}>Xóa tệp</button></div>}</li>)}</ul> : <p className="mt-3 text-xs text-slate-400">Chưa có tệp kết quả đính kèm.</p>}</section>
       <fieldset className="space-y-5 disabled:opacity-75" disabled={Boolean(pending) || !editable}>
         <legend className="sr-only">Nội dung kết quả CLS</legend>
         <label className="block text-xs font-bold text-slate-700" htmlFor="technician-findings">Mô tả / Nhận xét<textarea className={`${inputClass} mt-2`} id="technician-findings" name="findings" onChange={event => setDraft(current => ({ ...current, findings: event.target.value }))} placeholder="Nhập mô tả hoặc nhận xét kết quả…" rows={4} value={draft.findings} /></label>

@@ -10,6 +10,16 @@ export function buildTechnicianResult(detail: TechnicianOrderDetail, draft: Tech
   return { orderedServiceId: detail.order.id, findings, conclusion, values: [] };
 }
 export const CLS_RESULT_FILE_ACCEPT = '.png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf';
+const IMAGE_LIMIT_MB = 10;
+const PDF_LIMIT_MB = 20;
+const BYTES_PER_MB = 1024 * 1024;
+export const CLS_RESULT_FILE_LIMITS = `PNG, JPG, JPEG: tối đa ${IMAGE_LIMIT_MB} MB mỗi ảnh. PDF: tối đa ${PDF_LIMIT_MB} MB mỗi tệp.`;
+
+export class TechnicianUploadSizeError extends Error {}
+
+export function technicianUploadLimit(file: Pick<File, 'name'>) {
+  return /\.pdf$/i.test(file.name) ? PDF_LIMIT_MB : IMAGE_LIMIT_MB;
+}
 
 export function validateTechnicianUpload(file: Pick<File, 'name' | 'type' | 'size'>) {
   const extension = file.name.match(/\.([^.]+)$/)?.[1].toLowerCase();
@@ -19,7 +29,7 @@ export function validateTechnicianUpload(file: Pick<File, 'name' | 'type' | 'siz
   if (!expectedType || mimeType && mimeType !== 'application/octet-stream' && mimeType !== expectedType) {
     throw new Error('Chỉ chấp nhận ảnh PNG/JPG/JPEG hoặc tài liệu PDF đúng định dạng.');
   }
-  const limit = expectedType === 'application/pdf' ? 20 : 10;
+  const limit = technicianUploadLimit(file);
   if (!file.size) throw new Error('Tệp kết quả đang trống. Vui lòng chọn tệp khác.');
-  if (file.size > limit * 1024 * 1024) throw new Error(`Tệp vượt quá dung lượng cho phép (${limit} MB).`);
+  if (file.size > limit * BYTES_PER_MB) throw new TechnicianUploadSizeError(`Tệp vượt quá giới hạn ${limit} MB. Vui lòng chọn tệp nhỏ hơn.`);
 }

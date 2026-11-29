@@ -79,23 +79,44 @@ function isServiceDetail(value: unknown): value is TechnicianServiceDetail {
       && optionalNumber(item.referenceLow) && optionalNumber(item.referenceHigh) && optionalNumber(item.displayOrder));
 }
 
+async function uploadEndpoint(path: string, authorization: string, signal: AbortSignal) {
+  const response = await fetch('/api/clinic/ordered-services/upload-result-media', {
+    headers: { Authorization: authorization }, cache: 'no-store', signal,
+  });
+  const config: unknown = await response.json().catch(() => null);
+  if (!response.ok || !object(config)) {
+    const message = object(config) && typeof config.message === 'string' ? config.message : 'Không thể lấy địa chỉ tải tệp CLS.';
+    throw new TechnicianApiError(message, response.status);
+  }
+  if (config.origin === null) return `/api/clinic/${path}`;
+  if (typeof config.origin === 'string') {
+    const url = URL.parse(config.origin);
+    if (url?.protocol === 'https:' && url.origin === config.origin) return `${url.origin}/api/v1/clinic/${path}`;
+  }
+  throw new TechnicianApiError('Địa chỉ tải tệp CLS không hợp lệ.', 502);
+}
+
 async function request<T>(path: string, body: unknown, validate: (value: unknown) => value is T, signal?: AbortSignal): Promise<T> {
   const session = getStoredAuthSession();
   if (!session) throw new TechnicianApiError('Vui lòng đăng nhập để sử dụng không gian kỹ thuật viên.', 401);
   if (!session.roles.includes(TECHNICIAN_ROLE)) throw new TechnicianApiError('Tài khoản hiện tại không có quyền kỹ thuật viên cận lâm sàng.', 403);
   const multipart = body instanceof FormData;
   const timeout = AbortSignal.timeout(multipart ? 125_000 : 20_000);
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const authorization = `Bearer ${session.accessToken}`;
   let response: Response;
   try {
-    response = await authenticatedFetch(`/api/clinic/${path}`, {
+    const endpoint = multipart ? await uploadEndpoint(path, authorization, requestSignal) : `/api/clinic/${path}`;
+    response = await authenticatedFetch(endpoint, {
       method: 'POST',
-      headers: { Accept: 'application/json', Authorization: `Bearer ${session.accessToken}`, ...(!multipart ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { Accept: 'application/json', Authorization: authorization, ...(!multipart ? { 'Content-Type': 'application/json' } : {}) },
       body: multipart ? body : JSON.stringify(body),
+      ...(multipart ? { redirect: 'error', credentials: 'omit' } as const : {}),
       cache: 'no-store',
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      signal: requestSignal,
     });
   } catch (error) {
-    if (signal?.aborted) throw error;
+    if (signal?.aborted || error instanceof TechnicianApiError) throw error;
     throw new TechnicianApiError(timeout.aborted ? 'Yêu cầu quá thời gian chờ. Hãy làm mới dữ liệu trước khi thử lại.' : 'Không thể kết nối máy chủ. Vui lòng kiểm tra kết nối và thử lại.', 0);
   }
   const result: unknown = await response.json().catch(() => null);
