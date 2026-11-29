@@ -1,7 +1,9 @@
 'use client';
+import { DropdownOption, DropdownResults } from '@/src/shared/components/DropdownOptions';
+import { searchIngredients } from '../api/system-admin-api';
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { Eye, EyeOff, LoaderCircle, Save, UserPlus, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { Eye, EyeOff, LoaderCircle, Save, Search, UserPlus, X } from 'lucide-react';
 import type {
   ArticleItem,
   EditableSection,
@@ -45,7 +47,7 @@ const inputClass = 'h-11 w-full rounded-lg border border-slate-200 bg-white px-3
 const textareaClass = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100';
 
 function Field({ children, label, required = false, wide = false }: { children: ReactNode; label: string; required?: boolean; wide?: boolean }) {
-  return <label className={wide ? 'sm:col-span-2' : ''}><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">{label}{required && <span className="text-rose-600"> *</span>}</span>{children}</label>;
+  return <label className={wide ? 'sm:col-span-2' : ''}><span className="mb-1.5 block text-sm font-semibold text-slate-700">{label}{required && <span className="text-rose-600"> *</span>}</span>{children}</label>;
 }
 
 function HospitalFields({ item }: { item?: SystemResource }) {
@@ -76,7 +78,81 @@ function HospitalFields({ item }: { item?: SystemResource }) {
   );
 }
 
-function SectionFields({ section, item, ingredients, serviceCategories, specialties }: Pick<ResourceEditorProps, 'section' | 'item' | 'ingredients' | 'serviceCategories' | 'specialties'>) {
+class IngredientSelectionError extends Error {}
+
+function IngredientSearchResults({ query, onSelect }: { query: string; onSelect: (item: IngredientItem) => void }) {
+  const [page, setPage] = useState(0);
+  const [revision, setRevision] = useState(0);
+  const [result, setResult] = useState<{ page: number; items: IngredientItem[]; last: boolean } | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      searchIngredients(query.trim(), { page, size: 20, sortDirection: 'ASC' })
+        .then(data => { if (active) { setResult({ page, items: data.content, last: data.last }); setError(''); } })
+        .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : 'Không thể tìm hoạt chất.'); });
+    }, 300);
+    return () => { active = false; clearTimeout(timer); };
+  }, [query, page, revision]);
+  const current = result?.page === page ? result : null;
+  return <div className="mt-2 space-y-2">
+    {error ? <div role="alert" className="text-sm text-rose-700"><p>{error}</p><button type="button" className="min-h-10 font-semibold underline" onClick={() => { setError(''); setRevision(v => v + 1); }}>Thử lại</button></div>
+      : !current ? <p role="status" className="p-2 text-sm text-slate-500">Đang tìm hoạt chất…</p>
+      : <><ul className="max-h-48 overflow-y-auto">{current.items.map(item => <li key={item.id}><DropdownOption label={item.name} onClick={() => onSelect(item)} /></li>)}</ul>
+        {!current.items.length && <p role="status" className="p-2 text-sm text-slate-500">Không tìm thấy hoạt chất phù hợp.</p>}
+        <nav aria-label="Trang kết quả tìm hoạt chất" className="flex items-center justify-between gap-3 text-sm"><button type="button" disabled={page === 0} className="min-h-10 disabled:opacity-40" onClick={() => setPage(v => v - 1)}>Trang trước</button><span>Trang {page + 1}</span><button type="button" disabled={current.last} className="min-h-10 disabled:opacity-40" onClick={() => setPage(v => v + 1)}>Trang sau</button></nav>
+      </>}
+  </div>;
+}
+
+function MedicineIngredients({ medicine, error }: { medicine?: MedicineItem; error?: string }) {
+  const nextKey = useRef(medicine?.ingredients.length ?? 0);
+  const [rows, setRows] = useState(() => medicine?.ingredients.map((item, key) => ({ key, id: String(item.ingredientId), name: item.ingredientName, strength: item.strength ?? '' })) ?? []);
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const searchId = useId();
+  const searchInput = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  return <section className="space-y-3 sm:col-span-2" aria-labelledby="medicine-ingredients-title" aria-describedby={error ? 'medicine-ingredients-error' : undefined}>
+    <h3 id="medicine-ingredients-title" className="text-sm font-semibold text-slate-700">Thành phần hoạt chất <span className="text-rose-600">*</span></h3>
+    <div className="relative" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }} onKeyDown={event => {
+      if (event.nativeEvent.isComposing) return;
+      if (event.key === 'Escape' && open) { event.preventDefault(); event.stopPropagation(); searchInput.current?.focus(); setOpen(false); }
+      if (event.key === 'ArrowDown' && event.target === searchInput.current) {
+        event.preventDefault();
+        if (!open) setOpen(true);
+        else results.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+      }
+    }}>
+      <label htmlFor={searchId} className="sr-only">Tìm hoạt chất theo tên</label>
+      <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-500" />
+      <input id={searchId} data-add-ingredient ref={searchInput} autoComplete="off" maxLength={255} value={query}
+        aria-controls={open ? searchId + '-results' : undefined}
+        aria-invalid={Boolean(error)} aria-describedby={error ? 'medicine-ingredients-error' : undefined}
+        placeholder="Nhập tên hoạt chất để thêm…" className={inputClass + ' pl-10 pr-11'}
+        onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onChange={event => { setQuery(event.target.value); setOpen(true); }}
+        onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault(); }} />
+      {query && <button type="button" aria-label="Xóa từ khóa tìm hoạt chất" className="absolute top-1/2 right-1 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" onClick={() => { setQuery(''); searchInput.current?.focus(); }}><X aria-hidden="true" className="size-4" /></button>}
+      {open && <DropdownResults ref={results} id={searchId + '-results'} placement="overlay" maxHeight="min(16rem, 30dvh)" className="shadow-lg">
+        {!query.trim() ? <p role="status" className="p-3 text-sm text-slate-500">Nhập tên hoạt chất để tìm kiếm.</p>
+          : <IngredientSearchResults key={query} query={query} onSelect={item => {
+            const key = nextKey.current++;
+            setRows(items => [...items, { key, id: String(item.id), name: item.name, strength: '' }]);
+            setQuery(''); setOpen(false); searchInput.current?.focus();
+          }} />}
+      </DropdownResults>}
+    </div>
+    {rows.map((row, index) => <div key={row.key} className="grid items-end gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+      <input type="hidden" name="ingredientId" value={row.id} />
+      <p className="self-center break-words text-sm font-semibold text-slate-900">{row.name || 'Hoạt chất #' + row.id}</p>
+      <label className="block text-sm font-semibold text-slate-700">Hàm lượng<input className={inputClass + ' mt-1.5'} name="ingredientStrength" value={row.strength} placeholder="VD: 500mg" onChange={event => setRows(items => items.map(entry => entry.key === row.key ? { ...entry, strength: event.target.value } : entry))} /></label>
+      <button type="button" aria-label={'Gỡ hoạt chất ' + (row.name || index + 1)} className="h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50" onClick={() => setRows(items => items.filter(entry => entry.key !== row.key))}>Gỡ</button>
+    </div>)}
+    {error && <p id="medicine-ingredients-error" role="alert" className="text-sm text-rose-700">{error}</p>}
+  </section>;
+}
+
+function SectionFields({ section, item, serviceCategories, specialties, ingredientError }: Pick<ResourceEditorProps, 'section' | 'item' | 'ingredients' | 'serviceCategories' | 'specialties'> & { ingredientError?: string }) {
   if (section === 'ranks') {
     const rank = item as RankItem | undefined;
     return <>
@@ -104,8 +180,7 @@ function SectionFields({ section, item, ingredients, serviceCategories, specialt
   }
   if (section === 'medicines') {
     const value = item as MedicineItem | undefined;
-    const ingredientLines = value?.ingredients.map((entry) => `${entry.ingredientId}${entry.strength ? ` | ${entry.strength}` : ''}`).join('\n') ?? '';
-    return <><Field label="Mã thuốc" required><input className={inputClass} defaultValue={value?.code ?? ''} maxLength={30} name="code" required /></Field><Field label="Tên thuốc" required><input className={inputClass} defaultValue={value?.name ?? ''} maxLength={255} name="name" required /></Field><Field label="Hàm lượng tổng"><input className={inputClass} defaultValue={value?.strength ?? ''} maxLength={50} name="strength" /></Field><Field label="Đường dùng"><input className={inputClass} defaultValue={value?.route ?? ''} maxLength={30} name="route" placeholder="Uống, tiêm, bôi..." /></Field><Field label="Thành phần hoạt chất" required wide><textarea className={textareaClass} defaultValue={ingredientLines} name="ingredientLines" placeholder={'Mỗi dòng: ID hoạt chất | Hàm lượng\nVD: 12 | 500mg'} required rows={5} /><p className="mt-2 text-xs leading-5 text-slate-500">ID khả dụng: {ingredients.slice(0, 12).map((entry) => `${entry.id} – ${entry.name}`).join('; ') || 'Chưa tải được danh mục hoạt chất'}{ingredients.length > 12 ? '…' : ''}</p></Field><Field label="Trạng thái" wide><label className="flex h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700"><input className="h-4 w-4 accent-emerald-600" defaultChecked={value?.active ?? true} name="active" type="checkbox" /> Cho phép sử dụng thuốc</label></Field></>;
+    return <><Field label="Mã thuốc" required><input className={inputClass} defaultValue={value?.code ?? ''} maxLength={30} name="code" required /></Field><Field label="Tên thuốc" required><input className={inputClass} defaultValue={value?.name ?? ''} maxLength={255} name="name" required /></Field><Field label="Hàm lượng tổng"><input className={inputClass} defaultValue={value?.strength ?? ''} maxLength={50} name="strength" /></Field><Field label="Đường dùng"><input className={inputClass} defaultValue={value?.route ?? ''} maxLength={30} name="route" placeholder="Uống, tiêm, bôi..." /></Field><MedicineIngredients medicine={value} error={ingredientError} /><Field label="Trạng thái" wide><label className="flex h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700"><input className="h-4 w-4 accent-emerald-600" defaultChecked={value?.active ?? true} name="active" type="checkbox" /> Cho phép sử dụng thuốc</label></Field></>;
   }
   const value = item as ArticleItem | undefined;
   return <><Field label="Tiêu đề" required wide><input className={inputClass} defaultValue={value?.title ?? ''} maxLength={255} name="title" required /></Field><Field label="Chuyên khoa"><select className={inputClass} defaultValue={value?.specialtyId ?? ''} name="specialtyId"><option value="">— Tin sức khỏe chung —</option>{specialties.map((entry) => <option key={entry.id} value={entry.id}>{entry.code} · {entry.name}</option>)}</select></Field><Field label="Ảnh đại diện JPEG"><input accept="image/jpeg" className={`${inputClass} py-2`} name="thumbnailFile" type="file" /><p className="mt-1.5 text-xs text-slate-500">Tối đa 5 MB. Bỏ trống để giữ ảnh hiện tại.</p></Field><Field label="Tóm tắt" wide><input className={inputClass} defaultValue={value?.summary ?? ''} maxLength={500} name="summary" /></Field><Field label="Nội dung bài viết" required wide><textarea className={textareaClass} defaultValue={value?.content ?? ''} name="content" required rows={12} /></Field></>;
@@ -138,8 +213,10 @@ function buildPayload(section: EditableSection, item: SystemResource | undefined
   if (section === 'icd10') return { ...(id ? { id } : {}), code: String(form.get('code')).trim(), name: String(form.get('name')).trim() };
   if (section === 'ingredients') return { ...(id ? { id } : {}), name: String(form.get('name')).trim() };
   if (section === 'medicines') {
-    const ingredients = String(form.get('ingredientLines') ?? '').split('\n').map((line) => line.trim()).filter(Boolean).map((line) => { const [ingredientId, strength] = line.split('|').map((part) => part.trim()); return { ingredientId: Number(ingredientId), strength: strength || undefined }; });
-    if (ingredients.some((entry) => !Number.isInteger(entry.ingredientId) || entry.ingredientId <= 0)) throw new Error('ID hoạt chất phải là số nguyên dương.');
+    const ids = form.getAll('ingredientId');
+    const strengths = form.getAll('ingredientStrength');
+    const ingredients = ids.map((id, index) => ({ ingredientId: Number(id), strength: String(strengths[index] ?? '').trim() || undefined }));
+    if (!ingredients.length || ingredients.some(entry => !Number.isInteger(entry.ingredientId) || entry.ingredientId <= 0)) throw new IngredientSelectionError('Chọn hoạt chất cho từng dòng hoặc gỡ dòng không sử dụng. Thuốc cần ít nhất một hoạt chất.');
     return { ...(id ? { id } : {}), code: String(form.get('code')).trim(), name: String(form.get('name')).trim(), strength: optionalText(form, 'strength'), route: optionalText(form, 'route'), active: form.get('active') === 'on', ingredients };
   }
   const thumbnailFile = form.get('thumbnailFile');
@@ -161,7 +238,7 @@ function HospitalAdminFields({ hospital, preview = false }: { hospital: Hospital
       <Field label="Mã nhân viên" required><input autoComplete="off" className={inputClass} maxLength={20} name="staffCode" placeholder="VD: ADMIN001" required /></Field>
       <Field label="Giới tính" required><select className={inputClass} defaultValue="" name="gender" required><option disabled value="">Chọn giới tính</option><option value="MALE">Nam</option><option value="FEMALE">Nữ</option><option value="OTHER">Khác</option></select></Field>
       <div className="sm:col-span-2">
-        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500" htmlFor="hospital-admin-password">Mật khẩu ban đầu <span className="text-rose-600">*</span></label>
+        <label className="mb-1.5 block text-sm font-semibold text-slate-700" htmlFor="hospital-admin-password">Mật khẩu ban đầu <span className="text-rose-600">*</span></label>
         <div className="relative">
           <input aria-describedby="hospital-admin-password-hint" autoComplete="new-password" className={`${inputClass} pr-12`} id="hospital-admin-password" maxLength={255} minLength={8} name="initialPassword" required type={showPassword ? 'text' : 'password'} />
           <button aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-500 hover:text-slate-800" onClick={() => setShowPassword((value) => !value)} type="button">{showPassword ? <EyeOff aria-hidden="true" className="h-4 w-4" /> : <Eye aria-hidden="true" className="h-4 w-4" />}</button>
@@ -193,6 +270,7 @@ export function SystemEditorModal(props: SystemEditorModalProps) {
   const { onClose } = props;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [ingredientError, setIngredientError] = useState('');
   const submitting = useRef(false);
   const panel = useRef<HTMLDivElement>(null);
   const isHospitalAdmin = props.mode === 'hospital-admin';
@@ -200,7 +278,7 @@ export function SystemEditorModal(props: SystemEditorModalProps) {
 
   useEffect(() => {
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    panel.current?.querySelector<HTMLElement>('input:not(:disabled), select:not(:disabled), button')?.focus();
+    panel.current?.querySelector<HTMLElement>('input:not(:disabled):not([type="hidden"]), select:not(:disabled), button')?.focus();
     return () => previous?.focus();
   }, []);
 
@@ -210,7 +288,7 @@ export function SystemEditorModal(props: SystemEditorModalProps) {
       if (!submitting.current) onClose();
     }
     if (event.key !== 'Tab') return;
-    const focusable = panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [href]');
+    const focusable = panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [href]');
     if (!focusable?.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -224,6 +302,7 @@ export function SystemEditorModal(props: SystemEditorModalProps) {
     submitting.current = true;
     setSaving(true);
     setError('');
+    setIngredientError('');
     try {
       const form = new FormData(event.currentTarget);
       if (props.mode === 'hospital-admin') {
@@ -233,7 +312,10 @@ export function SystemEditorModal(props: SystemEditorModalProps) {
         await props.onSave(props.section, buildPayload(props.section, props.item, form));
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Không thể lưu dữ liệu.');
+      if (caught instanceof IngredientSelectionError) {
+        setIngredientError(caught.message);
+        requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>('[data-missing-ingredient] button, [data-add-ingredient]')?.focus());
+      } else setError(caught instanceof Error ? caught.message : 'Không thể lưu dữ liệu.');
     } finally {
       submitting.current = false;
       setSaving(false);
@@ -245,7 +327,7 @@ export function SystemEditorModal(props: SystemEditorModalProps) {
       <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" ref={panel}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6"><div><h2 className="text-lg font-extrabold text-slate-950" id="system-editor-title">{title}</h2><p className="mt-1 text-xs text-slate-500">Các trường có dấu * là bắt buộc.</p></div><button aria-label="Đóng" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50" disabled={saving} onClick={onClose} type="button"><X className="h-5 w-5" /></button></div>
         <form className="min-h-0 flex-1 overflow-y-auto" onSubmit={submit}>
-          <fieldset className="grid gap-4 px-5 py-5 disabled:opacity-70 sm:grid-cols-2 sm:px-6" disabled={saving}>{props.mode === 'hospital-admin' ? <HospitalAdminFields hospital={props.hospital} preview={props.preview} /> : <SectionFields {...props} />}</fieldset>
+          <fieldset className="grid gap-4 px-5 py-5 disabled:opacity-70 sm:grid-cols-2 sm:px-6" disabled={saving}>{props.mode === 'hospital-admin' ? <HospitalAdminFields hospital={props.hospital} preview={props.preview} /> : <SectionFields {...props} ingredientError={ingredientError} />}</fieldset>
           {error && <p className="mx-5 mb-3 rounded-lg bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700 sm:mx-6" role="alert">{error}</p>}
           <div className="flex justify-end gap-3 border-t border-slate-100 bg-slate-50 px-5 py-4 sm:px-6"><button className="h-10 rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 hover:bg-slate-50" disabled={saving} onClick={onClose} type="button">Hủy</button><button className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-60" disabled={saving} type="submit">{saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : isHospitalAdmin ? <UserPlus className="h-4 w-4" /> : <Save className="h-4 w-4" />}{saving ? 'Đang xử lý...' : isHospitalAdmin ? 'Cấp tài khoản' : 'Lưu thay đổi'}</button></div>
         </form>

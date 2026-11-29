@@ -8,12 +8,13 @@ import { useSearchParams } from 'next/navigation';
 import {
   CalendarClock,
   Users,
-  Sparkles,
   AlertCircle,
   PlusCircle,
 } from 'lucide-react';
 import { usePatientAppointments } from './hooks/usePatientAppointments';
+import { relationshipLabels } from '@/src/features/booking/models/booking-patient';
 import { AppointmentCard } from './components/AppointmentCard';
+import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { AppointmentFilterTabs } from './components/AppointmentFilterTabs';
 import { CancelAppointmentDialog } from './workflow/CancelAppointmentDialog';
 import { AppointmentQrDialog } from './workflow/AppointmentQrDialog';
@@ -40,15 +41,10 @@ export function PatientAppointmentsPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
-  };
-
   const handleConfirmCancel = async (id: string, reason: string) => {
     const res = await cancelAppointment(id, reason);
     if (res.success) {
-      showToast('Đã hủy lịch khám thành công.');
+      setToastMessage('Đã hủy lịch khám thành công.');
       requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
       return;
     }
@@ -143,9 +139,9 @@ export function PatientAppointmentsPage() {
               >
                 <option value="ALL">Toàn bộ gia đình</option>
                 <option value="SELF">Bản thân{profiles.find(p => p.relationship === 'SELF')?.fullName ? ` (${profiles.find(p => p.relationship === 'SELF')?.fullName})` : ''}</option>
-                {(profiles.filter(p => p.relationship !== 'SELF').map(p => ({ id: String(p.id), fullName: p.fullName, relationship: 'KHAC' }))).map((m) => (
+                {(profiles.filter(p => p.relationship !== 'SELF').map(p => ({ id: String(p.id), fullName: p.fullName, relationship: p.relationship }))).map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.fullName} ({m.relationship === 'ME' ? 'Mẹ' : m.relationship === 'CHA' ? 'Cha' : m.relationship === 'CON' ? 'Con' : 'Người thân'})
+                    {m.fullName} ({relationshipLabels[m.relationship] ?? 'Người thân'})
                   </option>
                 ))}
               </select>
@@ -207,12 +203,7 @@ export function PatientAppointmentsPage() {
       </div>
 
       {/* Toast Notification */}
-      {toastMessage && (
-        <div role="status" className="fixed bottom-6 right-6 z-50 max-w-[calc(100vw-3rem)] bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5 border border-slate-700 animate-in slide-in-from-bottom duration-200">
-          <Sparkles className="w-4 h-4 text-emerald-400" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
+      <ToastMessage message={toastMessage} onDismiss={() => setToastMessage(null)} />
 
       {/* Workflows */}
       <AppointmentQrDialog

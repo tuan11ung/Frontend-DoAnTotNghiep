@@ -171,6 +171,8 @@ export function RegisterFormStep({
             <UserRound className="w-5 h-5 absolute left-3.5 text-slate-400 pointer-events-none" />
             <input
               id="reg-full-name"
+              aria-invalid={Boolean(errors.fullName)}
+              aria-describedby={errors.fullName ? 'reg-full-name-error' : undefined}
               name="fullName"
               autoComplete="name"
               className={`w-full h-11 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm text-slate-900 font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
@@ -187,7 +189,7 @@ export function RegisterFormStep({
             />
           </div>
           {errors.fullName && (
-            <p className="text-xs text-rose-600 font-medium">{errors.fullName}</p>
+            <p id="reg-full-name-error" className="text-xs text-rose-600 font-medium">{errors.fullName}</p>
           )}
         </div>
 
@@ -249,6 +251,8 @@ export function RegisterFormStep({
             <CreditCard className="w-5 h-5 absolute left-3.5 text-slate-400 pointer-events-none" />
             <input
               id="reg-national-id"
+              aria-invalid={Boolean(errors.nationalId)}
+              aria-describedby={errors.nationalId ? 'reg-national-id-error' : undefined}
               name="nationalId"
               className={`w-full h-11 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm font-mono text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
                 errors.nationalId
@@ -264,7 +268,7 @@ export function RegisterFormStep({
               onChange={handleNationalIdChange}
             />
           </div>
-          {errors.nationalId && <p className="text-xs text-rose-600 font-medium">{errors.nationalId}</p>}
+          {errors.nationalId && <p id="reg-national-id-error" className="text-xs text-rose-600 font-medium">{errors.nationalId}</p>}
         </div>
 
         {/* Số điện thoại */}
@@ -277,6 +281,8 @@ export function RegisterFormStep({
             <Phone className="w-5 h-5 absolute left-3.5 text-slate-400 pointer-events-none" />
             <input
               id="reg-phone"
+              aria-invalid={Boolean(errors.phone)}
+              aria-describedby={errors.phone ? 'reg-phone-error' : undefined}
               name="phone"
               autoComplete="tel"
               className={`w-full h-11 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
@@ -290,7 +296,7 @@ export function RegisterFormStep({
               onChange={(e) => handleChange('phone', e.target.value)}
             />
           </div>
-          {errors.phone && <p className="text-xs text-rose-600 font-medium">{errors.phone}</p>}
+          {errors.phone && <p id="reg-phone-error" className="text-xs text-rose-600 font-medium">{errors.phone}</p>}
         </div>
 
         {/* Email */}
@@ -303,6 +309,8 @@ export function RegisterFormStep({
             <Mail className="w-5 h-5 absolute left-3.5 text-slate-400 pointer-events-none" />
             <input
               id="reg-email"
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'reg-email-error' : undefined}
               name="email"
               autoComplete="email"
               className={`w-full h-11 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
@@ -316,7 +324,7 @@ export function RegisterFormStep({
               onChange={(e) => handleChange('email', e.target.value)}
             />
           </div>
-          {errors.email && <p className="text-xs text-rose-600 font-medium">{errors.email}</p>}
+          {errors.email && <p id="reg-email-error" className="text-xs text-rose-600 font-medium">{errors.email}</p>}
         </div>
 
         {/* Địa chỉ */}
@@ -328,6 +336,8 @@ export function RegisterFormStep({
             <MapPin className="w-5 h-5 absolute left-3.5 top-3 text-slate-400 pointer-events-none" />
             <textarea
               id="reg-address"
+              aria-invalid={Boolean(errors.address)}
+              aria-describedby={errors.address ? 'reg-address-error' : undefined}
               name="address"
               autoComplete="street-address"
               className={`w-full min-h-20 resize-y py-3 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
@@ -341,7 +351,7 @@ export function RegisterFormStep({
               onChange={(e) => handleChange('address', e.target.value)}
             />
           </div>
-          {errors.address && <p className="text-xs text-rose-600 font-medium">{errors.address}</p>}
+          {errors.address && <p id="reg-address-error" className="text-xs text-rose-600 font-medium">{errors.address}</p>}
         </div>
 
         {/* Số thẻ bảo hiểm y tế */}
@@ -353,6 +363,8 @@ export function RegisterFormStep({
             <ShieldPlus className="w-5 h-5 absolute left-3.5 text-slate-400 pointer-events-none" />
             <input
               id="reg-insurance-no"
+              aria-invalid={Boolean(errors.insuranceNo)}
+              aria-describedby={errors.insuranceNo ? 'reg-insurance-no-error' : undefined}
               name="insuranceNo"
               className={`w-full h-11 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm text-slate-900 uppercase outline-none transition placeholder:normal-case placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
                 errors.insuranceNo
@@ -367,7 +379,7 @@ export function RegisterFormStep({
             />
           </div>
           {errors.insuranceNo && (
-            <p className="text-xs text-rose-600 font-medium">{errors.insuranceNo}</p>
+            <p id="reg-insurance-no-error" className="text-xs text-rose-600 font-medium">{errors.insuranceNo}</p>
           )}
         </div>
 
@@ -383,6 +395,8 @@ export function RegisterFormStep({
               <LockKeyhole className="w-5 h-5 absolute left-3.5 text-slate-400 pointer-events-none" />
               <input
                 id="reg-password"
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? 'reg-password-error' : undefined}
                 name="password"
                 autoComplete="new-password"
                 className={`w-full h-11 pl-11 pr-11 rounded-lg bg-slate-50 border text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
@@ -405,7 +419,7 @@ export function RegisterFormStep({
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
-            {errors.password && <p className="text-xs text-rose-600 font-medium">{errors.password}</p>}
+            {errors.password && <p id="reg-password-error" className="text-xs text-rose-600 font-medium">{errors.password}</p>}
           </div>
 
           {/* Xác nhận mật khẩu */}
@@ -418,6 +432,8 @@ export function RegisterFormStep({
               <LockKeyhole className="w-5 h-5 absolute left-3.5 text-slate-400 pointer-events-none" />
               <input
                 id="reg-confirm-password"
+                aria-invalid={Boolean(errors.confirmPassword)}
+                aria-describedby={errors.confirmPassword ? 'reg-confirm-password-error' : undefined}
                 name="confirmPassword"
                 autoComplete="new-password"
                 className={`w-full h-11 pl-11 pr-11 rounded-lg bg-slate-50 border text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
@@ -441,7 +457,7 @@ export function RegisterFormStep({
               </button>
             </div>
             {errors.confirmPassword && (
-              <p className="text-xs text-rose-600 font-medium">{errors.confirmPassword}</p>
+              <p id="reg-confirm-password-error" className="text-xs text-rose-600 font-medium">{errors.confirmPassword}</p>
             )}
           </div>
         </div>

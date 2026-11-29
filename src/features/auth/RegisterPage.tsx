@@ -8,7 +8,6 @@ import {
   RegisterApiResponse,
   RegisterRequest,
 } from './models/types/register.types';
-import { RegisterStepper } from './components/RegisterStepper';
 import { RegisterFormStep } from './components/RegisterFormStep';
 import { RegisterOtpStep } from './components/RegisterOtpStep';
 import { RegisterSuccessStep } from './components/RegisterSuccessStep';
@@ -177,14 +176,12 @@ export function RegisterPage() {
   };
 
   return (
-    <section className="relative flex-1 flex flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_top,_#eaf4ff_0%,_#f8fbff_36%,_#ffffff_76%)] px-4 py-8 sm:px-6 sm:py-12">
+    <section className="relative flex-1 flex flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_top,_#eaf4ff_0%,_#f8fbff_36%,_#ffffff_76%)] px-4 py-12 sm:px-6 sm:py-16">
       {/* Subtle decorative ambient elements */}
       <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[900px] h-[450px] bg-gradient-to-b from-blue-500/10 via-slate-100/50 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
       <div className="absolute top-72 -right-24 w-80 h-80 bg-emerald-100/40 rounded-full blur-2xl pointer-events-none -z-10" />
 
 
-      {/* Stepper Progress */}
-      <RegisterStepper currentStep={currentStep} />
       {currentStep !== 'success' && <BookingContinuationNotice />}
 
       {/* Main Step Cards */}

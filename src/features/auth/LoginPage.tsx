@@ -4,14 +4,8 @@ import { AuthContinuationLink, BookingContinuationNotice } from './components/Au
 
 export function LoginPage() {
   return (
-    <section className="relative flex flex-1 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_top,_#eaf4ff_0%,_#f8fbff_36%,_#ffffff_76%)] px-4 py-6 sm:px-6 sm:py-8">
+    <section className="relative flex flex-1 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_top,_#eaf4ff_0%,_#f8fbff_36%,_#ffffff_76%)] px-4 py-12 sm:px-6 sm:py-16">
       <div className="relative w-full max-w-md">
-        <div className="mb-6 text-center">
-          <p className="mb-2 text-sm font-bold uppercase tracking-[0.12em] text-emerald-700">
-            Cổng đăng nhập MedConnect
-          </p>
-        </div>
-
         <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_24px_70px_-36px_rgba(15,23,42,0.3)]">
           <div aria-hidden="true" className="h-1.5 bg-gradient-to-r from-blue-700 via-blue-500 to-emerald-400" />
           <div className="p-6 sm:p-9">
