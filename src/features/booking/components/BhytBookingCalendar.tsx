@@ -15,16 +15,6 @@ function dateKey(date: Date) {
   return date.toISOString().slice(0, 10);
 }
 
-/** Phân loại trạng thái ngày trên Calendar. */
-type DayStatus =
-  | 'available'    // có thể đặt
-  | 'selected'     // đang được chọn
-  | 'today'        // hôm nay (overlay — kết hợp với trạng thái khác)
-  | 'past'         // đã qua
-  | 'out-of-range' // ngoài phạm vi đặt lịch
-  | 'unavailable'  // trong phạm vi nhưng không có slot
-  | 'loading';     // đang tải dữ liệu tháng
-
 /** Lý do không thể đặt. Chỉ hiển thị khi có đủ dữ liệu. */
 type UnavailableReason =
   | 'past'
@@ -120,7 +110,7 @@ function getDayClasses(state: CalendarDayState, isOutOfMonth: boolean): string {
   return `${base} border-slate-100 bg-slate-50 ${isSubdued ? 'text-slate-300' : 'text-slate-400'} cursor-not-allowed`;
 }
 
-export function BhytBookingCalendar({ hospitalId, specialtyId, date, minDate, maxDate, onDate, loadDates }: {
+export function BhytBookingCalendar({ hospitalId, specialtyId, date, minDate, maxDate, onDate, loadDates, autoSelectDate = true }: {
   hospitalId: number;
   specialtyId: number | null;
   date: string;
@@ -128,6 +118,7 @@ export function BhytBookingCalendar({ hospitalId, specialtyId, date, minDate, ma
   maxDate: string;
   onDate: (date: string) => void;
   loadDates?: (fromDate: string, toDate: string, signal: AbortSignal) => Promise<string[]>;
+  autoSelectDate?: boolean;
 }) {
   const firstMonth = minDate.slice(0, 7);
   const lastMonth = maxDate.slice(0, 7);
@@ -165,6 +156,7 @@ export function BhytBookingCalendar({ hospitalId, specialtyId, date, minDate, ma
 
   // Tự động chọn ngày khả dụng gần nhất khi dữ liệu tải xong lần đầu
   useEffect(() => {
+    if (!autoSelectDate) return;
     if (autoSelectedRef.current) return;    // đã chọn rồi, không ghi đè
     if (!current || current.error) return;  // chưa có dữ liệu hoặc lỗi
     if (date && current.dates.has(date)) {  // ngày hiện tại vẫn hợp lệ
@@ -177,13 +169,8 @@ export function BhytBookingCalendar({ hospitalId, specialtyId, date, minDate, ma
       autoSelectedRef.current = true;
       const nearest = sortedDates[0];
       onDate(nearest);
-      // Nếu ngày gần nhất nằm ở tháng khác, điều chỉnh tháng hiển thị
-      const nearestMonth = nearest.slice(0, 7);
-      if (nearestMonth !== monthKey) {
-        setVisibleMonth(nearestMonth);
-      }
     }
-  }, [current, date, minDate, maxDate, monthKey, onDate]);
+  }, [current, date, minDate, maxDate, monthKey, onDate, autoSelectDate]);
 
   // Tính toán ngày gần nhất có thể đặt để hiển thị thông báo (chỉ khi có dữ liệu)
   const nearestBookable = useMemo(() => {

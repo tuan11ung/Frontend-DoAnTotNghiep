@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { ImageUp, Info } from 'lucide-react';
 import { receptionQrButton } from './reception-ui';
+import { createAppointmentQrReader } from '../utils/appointment-qr-reader';
 
 const QR_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_QR_IMAGE_MB = 10;
@@ -35,14 +36,14 @@ export function ReceptionQrImageUpload({ disabled, onReadStart, onScan }: { disa
     setReading(true);
     const url = URL.createObjectURL(file);
     try {
-      const { BrowserQRCodeReader } = await import('@zxing/browser');
+      const reader = await createAppointmentQrReader();
       if (!mounted.current || disabledRef.current) return;
       // Surface a damaged image through the same error state before ZXing reads the QR.
       const image = new Image();
       image.src = url;
       await image.decode();
       if (!mounted.current || disabledRef.current) return;
-      const result = await new BrowserQRCodeReader().decodeFromImageElement(image);
+      const result = await reader.decodeFromImageElement(image);
       if (!mounted.current || disabledRef.current) return;
       const value = result.getText().trim();
       if (!value || value.length > 100) {

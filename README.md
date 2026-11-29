@@ -53,6 +53,29 @@ Giữ hàng chờ và popup tiếp nhận từ `main`. Mở `/doctor/queue` tron
 
 Trong **Hồ sơ & lịch sử**, nút **Xem chi tiết** mở [phiên khám cũ D6](docs/doctor-past-encounter.md) bằng cùng component P12 của bệnh nhân, ở chế độ bác sĩ chỉ đọc. Có thông tin chung, khám lâm sàng, ICD/kết luận, CLS/ảnh phóng to, đơn thuốc, lời dặn và timeline; chỉ xem được khi quyền hồ sơ còn mở. Quay lại giữ bộ lọc lịch sử.
 
+## Chatbot y tế
+
+Chatbot hiển thị dạng bong bóng ở góc dưới bên phải các trang public và bệnh nhân.
+Bấm bong bóng để mở/thu nhỏ; phím Escape thu nhỏ và đưa focus về nút mở.
+Trang `/chatbot` có nút **Mở khung chat**. FE gọi
+`/api/public/ai-chats/send` → BE `/api/v1/public/ai-chats/send` → Python `/chat`.
+Chạy Python `app.py` với OpenAI/Pinecone key và index `medical-chatbot`,
+namespace mặc định; BE dùng `AI_PROVIDER=local`, `AI_READ_TIMEOUT_MS=90000`.
+FE dùng cấu hình `BACKEND_API_URL` chung của ứng dụng.
+
+Hỏi bằng tiếng Việt; kết quả `mode: pinecone-openai` có nhãn AI và nguồn
+tham khảo đánh số [1], [2]. Bấm nguồn để xem trích đoạn gốc. Record thiếu số
+trang được ghi rõ; không gán số giả. 30 lượt hỏi–đáp gần nhất (gồm nguồn)
+được lưu lâu dài trong `localStorage` của trình duyệt, key
+`medconnect.medical-chat.history.v1`; đóng/mở khung, chuyển trang và tải lại
+không làm mất lịch sử. Nút thùng rác xóa lịch sử trên trình duyệt; không lưu
+theo tài khoản hoặc đồng bộ thiết bị. Nếu storage bị chặn/đầy, giữ hội thoại
+trong bộ nhớ và thông báo rằng không thể lưu lâu dài. Dữ liệu hỏng được bỏ qua.
+Đây là lưu lịch sử hiển thị: API hiện vẫn chỉ nhận câu hỏi mới, AI chưa đọc lại
+các lượt trước. Không có bảng chat mới trong BE.
+Có trạng thái tải, báo lỗi và gửi lại. Nếu chạy `app_local.py`, kết quả có nhãn
+demo riêng. Không đưa API key vào biến `NEXT_PUBLIC_*` hoặc mã frontend.
+
 ## Quy tắc phát triển
 
 - [Quy tắc phát triển module frontend](docs/frontend-module-guidelines.md)

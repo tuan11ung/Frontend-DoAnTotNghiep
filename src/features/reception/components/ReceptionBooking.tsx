@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BhytBookingCalendar } from '@/src/features/booking/components/BhytBookingCalendar';
+import { getStoredAuthSession } from '@/src/features/auth/auth-storage';
 import { CareCostBreakdown } from '@/src/shared/components/CareCostBreakdown';
 import { BookingStep1Mode } from '@/src/features/booking/components/BookingStep1Mode';
 import { BookingScheduleStep } from '@/src/features/booking/components/BookingScheduleStep';
@@ -52,6 +54,30 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
   const showSpecialties = visible && step >= 2;
   const showSchedule = showSpecialties && specialtyId !== null && step >= 3;
 
+  const loadDates = useCallback(async (fromDate: string, toDate: string, signal: AbortSignal) => {
+    const dates: string[] = [];
+    const cursor = new Date(`${fromDate}T00:00:00Z`);
+    while (cursor.toISOString().slice(0, 10) <= toDate) {
+      dates.push(cursor.toISOString().slice(0, 10));
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
+    const available: string[] = [];
+    let next = 0;
+    // The reception endpoint accepts one date; limit concurrent daily requests.
+    await Promise.all(Array.from({ length: Math.min(4, dates.length) }, async () => {
+      while (next < dates.length) {
+        signal.throwIfAborted();
+        const day = dates[next++];
+        const items = await api.slots(day, true, signal);
+        const time = businessTime.format(businessNow());
+        if (items.some(slot => slot.specialtyId === specialtyId
+          && slot.serviceType === (mode === 'bhyt' ? 'BHYT' : 'SERVICE')
+          && isBookable(slot) && (day !== today || slot.endTime.slice(0, 8) > time))) available.push(day);
+      }
+    }));
+    return available;
+  }, [api, specialtyId, mode, today]);
+
   useEffect(() => {
     if (!visible) return;
     panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -101,19 +127,22 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
   const slots = daySchedule?.slots.filter(slot => slot.specialtyId === specialtyId
     && slot.serviceType === (mode === 'bhyt' ? 'BHYT' : 'SERVICE')) ?? [];
   const currentTime = businessTime.format(businessNow());
+  const canChoose = (slot: ReceptionSlot) => isBookable(slot)
+    && (date !== today || slot.endTime.slice(0, 8) > currentTime);
   const isCurrent = (slot: ReceptionSlot) => date === today
     && slot.startTime.slice(0, 8) <= currentTime && currentTime < slot.endTime.slice(0, 8);
   const autoSlotId = step === 3 && slotId === null
-    ? slots.find(slot => isCurrent(slot) && isBookable(slot))?.timeSlotId : undefined;
+    ? [...slots].filter(canChoose).sort((a, b) => a.startTime.localeCompare(b.startTime)
+      || a.timeSlotId - b.timeSlotId).find(slot => isCurrent(slot) || date !== today || slot.startTime.slice(0, 8) > currentTime)?.timeSlotId : undefined;
   const selectedId = slotId ?? (autoSlotId === undefined ? null : String(autoSlotId));
   const choice = !windowError && !daySchedule?.error
-    ? slots.find(slot => isBookable(slot) && String(slot.timeSlotId) === selectedId) : undefined;
+    ? slots.find(slot => canChoose(slot) && String(slot.timeSlotId) === selectedId) : undefined;
   const specialtyName = specialties?.find(item => item.id === specialtyId)?.name;
 
   useEffect(() => {
     if (!visible || autoSlotId === undefined) return;
     const frame = requestAnimationFrame(() => {
-      const selectedSlot = scheduleRef.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+      const selectedSlot = scheduleRef.current?.querySelector<HTMLButtonElement>('button[data-booking-slot][aria-pressed="true"]');
       selectedSlot?.focus({ preventScroll: true });
       selectedSlot?.scrollIntoView({ block: 'nearest' });
     });
@@ -184,16 +213,27 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
     {step >= 3 && <ProgressiveBookingSection label="Ngày và khung giờ khám" active={step === 3} busy={busy} scroll={autoSlotId === undefined}>
       <div ref={scheduleRef}>
         <BookingScheduleStep title="Chọn ngày và khung giờ khám" description={specialtyName}
-          calendar={<label className="block max-w-xs text-sm font-semibold">Ngày khám
-            <input type="date" className={receptionField} value={date} min={today} max={bookingWindow?.latestDate}
-              disabled={!bookingWindow || busy} onChange={event => {
-                setRequestedDate(event.target.value);
+          calendar={bookingWindow && <BhytBookingCalendar key={`${specialtyId}/${mode}`}
+            hospitalId={getStoredAuthSession()?.hospitalId ?? 0} specialtyId={specialtyId}
+            date={date} minDate={today} maxDate={bookingWindow.latestDate}
+            loadDates={loadDates} autoSelectDate={false}
+            onDate={value => {
+                if (busy || value === date) return;
+                setRequestedDate(value);
                 setSlotId(null);
                 setError('');
                 setStep(3);
-              }} />
-          </label>}
-          date={date} minDate={today} maxDate={bookingWindow?.latestDate ?? today} capacityMode="offline"
+              }} />}
+          calendarNote={!windowError && !daySchedule?.error && daySchedule && slotId === null
+            ? <span role="status">{choice
+              ? isCurrent(choice)
+                ? 'Đã tự chọn khung giờ đang diễn ra còn chỗ. Bạn có thể đổi khung giờ khác.'
+                : `Đã tự chọn khung giờ còn chỗ gần nhất: ${choice.startTime.slice(0, 5)}–${choice.endTime.slice(0, 5)}. Bạn có thể đổi khung giờ khác.`
+              : date === today
+                ? 'Hôm nay không còn khung giờ tiếp nhận khả dụng. Vui lòng chọn ngày khác trên lịch.'
+                : 'Ngày này không còn khung giờ tiếp nhận khả dụng. Vui lòng chọn ngày khác trên lịch.'}</span>
+            : undefined}
+          date={date} minDate={today} maxDate={bookingWindow?.latestDate ?? today} capacityMode="offline" compactSlots
           loading={!daySchedule && !windowError} error={windowError || daySchedule?.error}
           onRetry={() => setRevision(value => value + 1)}
           emptyMessage="Ngày này chưa có khung giờ tiếp nhận cho chuyên khoa và hình thức đã chọn. Vui lòng chọn ngày khác."
@@ -201,7 +241,7 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
             id: String(slot.timeSlotId), appointmentDate: slot.appointmentDate,
             startTime: slot.startTime, endTime: slot.endTime,
             session: Number(slot.startTime.slice(0, 2)) < 12 ? 'MORNING' : 'AFTERNOON',
-            remainingCapacity: slot.remainingCapacity, current: isCurrent(slot), disabled: !isBookable(slot),
+            remainingCapacity: slot.remainingCapacity, current: isCurrent(slot), disabled: !canChoose(slot),
             detail: [slot.rankName, slot.doctorName, slot.roomName].filter(Boolean).join(' · '),
           }))}
           selectedSlotId={selectedId} continueDisabled={!choice}
