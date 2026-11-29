@@ -133,6 +133,8 @@ export const technicianApi = {
     pageable: { page: filters.page, size: 20, sortBy: 'orderedDate', sortDirection: 'ASC' },
   }, (value): value is TechnicianPage<OrderedService> => isPage(value, isOrder), signal),
   searchRoomQueue: (filters: TechnicianQueueFilters, signal?: AbortSignal) => request('ordered-services/search-room-queue', {
+    roomId: filters.roomId,
+    keyword: filters.keyword || undefined,
     serviceId: filters.serviceId ? Number(filters.serviceId) : null,
     statuses: filters.status === 'ALL' ? ORDER_STATUSES : filters.status === 'ACTIVE' ? ['ORDERED', 'IN_PROGRESS', 'WAITING_RESULT'] : ['CALLED','ABSENT'].includes(filters.status) ? ['ORDERED'] : [filters.status],
     queueStatus: filters.status === 'ORDERED' ? 'WAITING' : ['ACTIVE','ALL'].includes(filters.status) ? null : filters.status,

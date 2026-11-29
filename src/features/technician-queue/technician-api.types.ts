@@ -91,6 +91,8 @@ export interface TechnicianServiceDetail {
 
 export interface TechnicianQueueFilters {
   status: OrderedServiceStatus | 'ALL' | 'ACTIVE' | 'CALLED' | 'ABSENT';
+  roomId?: number;
+  keyword?: string;
   pageSize: number;
   serviceId: string;
   fromDate: string;

@@ -5,7 +5,7 @@ import { Check, DoorOpen, RotateCcw, UserRoundX, X } from 'lucide-react';
 import type { QueuePatient } from '../types';
 
 interface CallingPatientModalProps {
-  patient: QueuePatient;
+  patient: Pick<QueuePatient, 'name'> & Partial<Pick<QueuePatient, 'number' | 'birthYear' | 'maskedCitizenId'>> & { code?: string };
   room: string;
   initialCallCount?: number;
   title?: string;
@@ -62,11 +62,14 @@ export function CallingPatientModal({ patient, room, initialCallCount = 1, title
       <div className="px-6 pb-6 pt-7 text-center sm:px-8">
         <h2 className="text-xl font-extrabold tracking-tight text-slate-950" id="calling-title">{title}</h2>
         <div className="mt-6 rounded-xl border border-blue-100 bg-blue-50/45 p-6">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-blue-700">Số thứ tự</p>
-          <p className="mt-1 text-6xl font-extrabold leading-tight tracking-tight text-blue-700 tabular-nums">{String(patient.number).padStart(3, '0')}</p>
-          <p className="mt-3 text-lg font-extrabold text-slate-900">{patient.name}</p>
-          <p className="mt-1.5 text-sm text-slate-500">Năm sinh <strong className="font-semibold text-slate-700">{patient.birthYear ?? 'Chưa cập nhật'}</strong></p>
-          <p className="mt-1.5 text-sm text-slate-500 tabular-nums">CCCD <strong className="font-semibold text-slate-700">{patient.maskedCitizenId}</strong></p>
+          {patient.number !== undefined && <>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-blue-700">Số thứ tự</p>
+            <p className="mt-1 text-6xl font-extrabold leading-tight tracking-tight text-blue-700 tabular-nums">{String(patient.number).padStart(3, '0')}</p>
+          </>}
+          <p className={`${patient.number !== undefined ? 'mt-3' : ''} text-lg font-extrabold text-slate-900`}>{patient.name}</p>
+          {patient.birthYear !== undefined && <p className="mt-1.5 text-sm text-slate-500">Năm sinh <strong className="font-semibold text-slate-700">{patient.birthYear ?? 'Chưa cập nhật'}</strong></p>}
+          {patient.maskedCitizenId !== undefined && <p className="mt-1.5 text-sm text-slate-500 tabular-nums">CCCD <strong className="font-semibold text-slate-700">{patient.maskedCitizenId}</strong></p>}
+          {patient.code && <p className="mt-1.5 text-sm text-slate-500">Mã bệnh nhân <strong className="font-semibold text-slate-700">{patient.code}</strong></p>}
         </div>
         <p aria-live="polite" className="mt-4 text-xs font-medium text-slate-500">{callCount > 1 ? `Đã gọi lại · Lần gọi ${callCount}` : ''}</p>
         {actionError && <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-left text-xs font-semibold leading-5 text-rose-700" role="alert">{actionError}</p>}

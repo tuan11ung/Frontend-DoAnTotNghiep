@@ -1,9 +1,6 @@
 'use client';
 
 import { watchExamQueue } from '@/src/shared/lib/exam-queue-events';
-import { businessNow } from '@/src/shared/lib/business-time';
-
-
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { AUTH_STORAGE_KEY, getStoredAuthSession, type AuthSession } from '@/src/features/auth/utils/auth-storage';
 import { technicianApi, TECHNICIAN_ROLE } from '../api/technician-api';
@@ -29,16 +26,16 @@ export function technicianErrorMessage(error: unknown) {
 }
 
 function defaultQueueFilters(): TechnicianQueueFilters {
-  return { status: 'ACTIVE', pageSize: 10, serviceId: '', fromDate: '', toDate: '', page: 0 };
+  return { status: 'ORDERED', pageSize: 10, serviceId: '', fromDate: '', toDate: '', page: 0 };
 }
 
 export function useTechnicianQueue() {
   const [filters, setFilters] = useState<TechnicianQueueFilters>(defaultQueueFilters);
-  const [rooms, setRooms] = useState<TechnicianRoom[]>([]);
+  const [roomQueue, setRoomQueue] = useState<{ rooms: TechnicianRoom[]; heads: TechnicianOrderGroup[]; error: string; version: number }>({ rooms: [], heads: [], error: '', version: -1 });
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [catalogVersion, setCatalogVersion] = useState(0);
   const [catalog, setCatalog] = useState<{ data: TechnicianMedicalService[]; error: string; version: number }>({ data: [], error: '', version: -1 });
-  const [snapshot, setSnapshot] = useState<{ key: string; data: TechnicianPage<TechnicianOrderGroup> | null; error: string; version: number; loadedAt: string }>({ key: '', data: null, error: '', version: -1, loadedAt: '' });
+  const [snapshot, setSnapshot] = useState<{ key: string; data: TechnicianPage<TechnicianOrderGroup> | null; error: string; version: number }>({ key: '', data: null, error: '', version: -1 });
   const filterKey = JSON.stringify(filters);
   const invalidDates = Boolean(filters.fromDate && filters.toDate && filters.fromDate > filters.toDate);
 
@@ -52,47 +49,44 @@ export function useTechnicianQueue() {
     return () => controller.abort();
   }, [catalogVersion]);
 
+  useEffect(() => watchExamQueue({ kind: 'cls' }, async signal => {
+    const rooms = await technicianApi.getRooms(signal);
+    // An unfiltered first row is the in-room, called, or next waiting patient for this room.
+    const pages = await Promise.all(rooms.map(room => technicianApi.searchRoomQueue({
+      ...defaultQueueFilters(), roomId: room.id, status: 'ACTIVE', pageSize: 1,
+    }, signal)));
+    if (!signal.aborted) setRoomQueue({ rooms, heads: pages.flatMap(page => page.content), error: '', version: refreshVersion });
+  }, error => setRoomQueue(previous => ({ ...previous, error, version: refreshVersion }))), [refreshVersion]);
+
   useEffect(() => {
     if (invalidDates) return;
-    const controller = new AbortController();
-    let inFlight = false;
-    async function load() {
-      if (inFlight || controller.signal.aborted || document.hidden) return;
-      inFlight = true;
-      try {
-        const [data, rooms] = await Promise.all([technicianApi.searchRoomQueue(filters, controller.signal), technicianApi.getRooms(controller.signal)]);
-        if (!controller.signal.aborted) setRooms(rooms);
-        if (controller.signal.aborted) return;
-        const lastPage = Math.max(0, data.totalPages - 1);
-        if (filters.page > lastPage) {
-          setFilters(current => ({ ...current, page: lastPage }));
-          return;
-        }
-        setSnapshot({ key: filterKey, data, error: '', version: refreshVersion, loadedAt: businessNow().toISOString() });
-      } catch (error) {
-        if (!controller.signal.aborted) setSnapshot(previous => ({ key: filterKey, data: previous.key === filterKey ? previous.data : null, error: technicianErrorMessage(error), version: refreshVersion, loadedAt: previous.key === filterKey ? previous.loadedAt : '' }));
-        throw error;
-      } finally {
-        inFlight = false;
+    return watchExamQueue({ kind: 'cls' }, async signal => {
+      const data = await technicianApi.searchRoomQueue(filters, signal);
+      if (signal.aborted) return;
+      const lastPage = Math.max(0, data.totalPages - 1);
+      if (filters.page > lastPage) {
+        setFilters(current => ({ ...current, page: lastPage }));
+        return;
       }
-    }
-    const stop = watchExamQueue({ kind: 'cls' }, () => load(), error => {
-      if (!controller.signal.aborted) setSnapshot(previous => ({ key: filterKey, data: previous.key === filterKey ? previous.data : null, error, version: refreshVersion, loadedAt: previous.key === filterKey ? previous.loadedAt : '' }));
+      setSnapshot({ key: filterKey, data, error: '', version: refreshVersion });
+    }, error => {
+      setSnapshot(previous => ({ key: filterKey, data: previous.key === filterKey ? previous.data : null, error, version: refreshVersion }));
     });
-    return () => { controller.abort(); stop(); };
   }, [filters, filterKey, refreshVersion, invalidDates]);
 
   const current = snapshot.key === filterKey;
   return {
     filters,
-    rooms,
+    rooms: roomQueue.rooms,
+    roomHeads: roomQueue.heads,
+    roomError: roomQueue.error,
+    roomLoading: roomQueue.version !== refreshVersion,
     changeFilters: (next: Partial<TechnicianQueueFilters>) => setFilters(current => ({ ...current, ...next, page: next.page ?? 0 })),
     resetFilters: () => setFilters(defaultQueueFilters()),
     data: current && !invalidDates ? snapshot.data : null,
     loading: !invalidDates && (!current || !snapshot.data && !snapshot.error),
     refreshing: current && snapshot.version !== refreshVersion,
     error: invalidDates ? 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.' : current ? snapshot.error : '',
-    loadedAt: current ? snapshot.loadedAt : '',
     refresh: () => setRefreshVersion(value => value + 1),
     services: catalog.data,
     catalogLoading: catalog.version !== catalogVersion,
