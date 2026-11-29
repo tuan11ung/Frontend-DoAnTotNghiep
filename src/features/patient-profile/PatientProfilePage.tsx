@@ -1,5 +1,6 @@
 'use client';
 
+import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
@@ -19,7 +20,7 @@ export function PatientProfilePage() {
   if (!token) return <div className="mx-auto max-w-xl px-4 py-20 text-center"><UserRound className="mx-auto mb-4 size-12 text-blue-500" /><h1 className="text-2xl font-bold text-slate-900">Hồ sơ cá nhân</h1><p className="mb-6 mt-3 text-sm text-slate-500">Đăng nhập để xem và quản lý hồ sơ của bạn.</p><Link href="/patient/login" className={primaryClass}>Đăng nhập</Link></div>;
   return <ProfileContent key={token} token={token} />;
 }
-function LoadingProfile() { return <div role="status" className="mx-auto max-w-6xl px-4 py-12 text-sm text-slate-500">Đang tải hồ sơ cá nhân…</div>; }
+function LoadingProfile() { return <div role="status" className={`${publicContentWidth} py-12 text-sm text-slate-500`}>Đang tải hồ sơ cá nhân…</div>; }
 const profileTabs = [
   { id: 'personal', label: 'Thông tin cá nhân', Icon: UserRound },
   { id: 'health', label: 'Thông tin sức khỏe', Icon: HeartPulse },
@@ -39,8 +40,9 @@ function ProfileContent({ token }: { token: string }) {
     ? <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5"><p role="alert" className="text-sm text-rose-600">{error}</p><div className="flex flex-wrap gap-2"><button type="button" onClick={retry} className={secondaryClass}>Thử lại</button><Link href="/patient/login" className={primaryClass}>Đăng nhập lại</Link></div></div>
     : <LoadingProfile />;
   const initials = data?.profile.fullName.trim().split(/\s+/).slice(-2).map(w => w[0]).join('');
-  return <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-    <PatientBreadcrumb current="Hồ sơ cá nhân" className="mb-6" />
+  return <>
+    <PatientBreadcrumb current="Hồ sơ cá nhân" />
+    <div className={`${publicContentWidth} py-6 sm:py-8`}>
     <h1 className="mb-7 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Hồ sơ cá nhân</h1>
     <div className={`grid items-start gap-6 ${data ? 'lg:grid-cols-[260px_minmax(0,1fr)]' : ''}`}>
       {data && <aside className="space-y-4 lg:sticky lg:top-24"><div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:block lg:p-6 lg:text-center"><div className="flex size-16 shrink-0 items-center justify-center rounded-full border-4 border-blue-50 bg-blue-100 text-xl font-bold text-blue-600 lg:mx-auto lg:mb-4 lg:size-20 lg:text-2xl" aria-hidden="true">{initials}</div><div className="min-w-0"><h2 className="break-words text-lg font-bold text-slate-900 lg:text-xl">{data.profile.fullName}</h2><span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600"><UserRound className="size-3.5" />Hồ sơ của tôi</span></div></div>
@@ -76,5 +78,6 @@ function ProfileContent({ token }: { token: string }) {
         </div>
       </div>
     </div>
-  </div>;
+    </div>
+  </>;
 }

@@ -1,7 +1,7 @@
+import { PublicLayout } from '@/src/shared/components/layout/PublicLayout';
+import { resultsContentWidth } from '@/src/features/patient-results/components/patient-result-styles';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { PublicHeader } from '@/src/shared/components/layout/PublicHeader';
-import { PublicFooter } from '@/src/shared/components/layout/PublicFooter';
 import { PatientResultsPage as ResultsContent } from '@/src/features/patient-results/PatientResultsPage';
 
 export const metadata: Metadata = {
@@ -12,14 +12,10 @@ export const metadata: Metadata = {
 
 export default function PatientResultsPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      <PublicHeader />
-      <main className="flex-1">
-        <Suspense fallback={<div role="status" className="mx-auto max-w-7xl px-4 py-16 text-sm text-slate-500">Đang tải kết quả khám bệnh…</div>}>
+    <PublicLayout background="muted">
+        <Suspense fallback={<div role="status" className={`${resultsContentWidth} py-16 text-sm text-slate-500`}>Đang tải kết quả khám bệnh…</div>}>
           <ResultsContent />
         </Suspense>
-      </main>
-      <PublicFooter />
-    </div>
+      </PublicLayout>
   );
 }

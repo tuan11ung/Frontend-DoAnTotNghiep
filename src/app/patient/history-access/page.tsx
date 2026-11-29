@@ -1,6 +1,7 @@
+import { PublicLayout } from '@/src/shared/components/layout/PublicLayout';
+import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { PublicHeader, PublicFooter } from '@/src/shared';
 import { HistoryAccessPage } from '@/src/features/patient-profile/history-access/HistoryAccessPage';
 
 export const metadata: Metadata = {
@@ -10,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function HistoryAccessRoute() {
-  return <div className="flex min-h-screen flex-col bg-slate-50"><PublicHeader /><main className="flex-1"><Suspense fallback={<p role="status" className="p-8 text-center text-sm text-slate-500">Đang tải quyền truy cập bệnh sử…</p>}><HistoryAccessPage /></Suspense></main><PublicFooter /></div>;
+  return <PublicLayout background="muted"><Suspense fallback={<p role="status" className={`${publicContentWidth} py-8 text-sm text-slate-500`}>Đang tải quyền truy cập bệnh sử…</p>}><HistoryAccessPage /></Suspense></PublicLayout>;
 }

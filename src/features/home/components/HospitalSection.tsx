@@ -6,9 +6,12 @@ import {
   Search,
   MapPin,
   Hospital,
+  ArrowRight,
+  CalendarDays,
 } from 'lucide-react';
 import type { PublicHospital } from '../../public-data/public-api';
 import Link from 'next/link';
+import { PrimaryActionButton } from '@/src/shared/components/PrimaryActionButton';
 const levels={CENTRAL:'Trung ương',PROVINCIAL:'Tỉnh / Thành phố',DISTRICT:'Quận / Huyện'};
 export function HospitalSection({hospitals,status}:{hospitals:PublicHospital[];status:React.ReactNode}) {
   const router = useRouter();
@@ -139,27 +142,28 @@ export function HospitalSection({hospitals,status}:{hospitals:PublicHospital[];s
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5 flex-shrink-0">
-                  <button
-                    className="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-blue-300 hover:text-blue-600 rounded-lg transition-colors cursor-pointer"
-                    type="button"
+                <div className="grid w-full shrink-0 grid-cols-2 gap-2 md:w-auto">
+                  <PrimaryActionButton
+                    variant="secondary"
+                    size="comfortable"
                     onClick={(e) => {
                       e.stopPropagation();
                       router.push(`/hospitals/${hospital.id}`);
                     }}
                   >
                     Xem chi tiết
-                  </button>
-                  <button
-                    className="px-4 py-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition-colors cursor-pointer"
-                    type="button"
+                    <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                  </PrimaryActionButton>
+                  <PrimaryActionButton
+                    size="comfortable"
                     onClick={(e) => {
                       e.stopPropagation();
                       router.push(`/booking?hospitalId=${encodeURIComponent(hospital.id)}`);
                     }}
                   >
+                    <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
                     Đặt khám ngay
-                  </button>
+                  </PrimaryActionButton>
                 </div>
               </div>
             ))

@@ -1,7 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
-import { X, UserPlus, AlertCircle } from 'lucide-react';
+import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { ChevronDown, Info, LoaderCircle, UserRoundPlus, X } from 'lucide-react';
+import { DateInput, dateInputIso } from '@/src/shared/components/DateInput';
+import { Modal } from '@/src/shared/components/Modal';
+import { PrimaryActionButton } from '@/src/shared/components/PrimaryActionButton';
+import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import { RELATIONSHIP_LABELS, type FamilyMemberFormData, type FamilyRelationship } from '../models/types/family.types';
 
 interface AddFamilyMemberDialogProps {
@@ -11,248 +15,244 @@ interface AddFamilyMemberDialogProps {
   showNote: boolean;
 }
 
+type FamilyDraft = Omit<FamilyMemberFormData, 'relationship' | 'gender'> & {
+  relationship: FamilyRelationship | '';
+  gender: FamilyMemberFormData['gender'] | '';
+};
+
+type FieldName = keyof FamilyDraft;
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const initialDraft: FamilyDraft = {
+  fullName: '', relationship: '', dob: '', gender: '', nationalId: '', phone: '', bhytNumber: '', address: '', note: '',
+};
+const phonePattern = /^(?:\+84|84|0)(?:3|5|7|8|9)\d{8}$/;
+const fieldClass = 'min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 outline-none transition-colors placeholder:text-slate-500 hover:border-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 aria-invalid:border-rose-500 disabled:cursor-not-allowed disabled:bg-slate-100 sm:text-sm';
+const dismissClass = 'inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600 enabled:cursor-pointer disabled:opacity-50';
+
+function FormField({ id, label, required, error, children }: {
+  id: string; label: string; required?: boolean; error?: string; children: ReactNode;
+}) {
+  return <div className="min-w-0 space-y-1.5">
+    <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+      {label}{required && <span aria-hidden="true" className="text-rose-600"> *</span>}
+    </label>
+    {children}
+    {error && <p id={id + '-error'} className="text-xs leading-5 text-rose-700">{error}</p>}
+  </div>;
+}
+
 export function AddFamilyMemberDialog({ isOpen, onClose, onAdd, showNote }: AddFamilyMemberDialogProps) {
-  const [fullName, setFullName] = useState('');
-  const [relationship, setRelationship] = useState<FamilyRelationship>('CON');
-  const [gender, setGender] = useState<'MALE' | 'FEMALE' | 'OTHER'>('MALE');
-  const [dob, setDob] = useState('');
-  const [nationalId, setNationalId] = useState('');
-  const [phone, setPhone] = useState('');
-  const [bhytNumber, setBhytNumber] = useState('');
-  const [address, setAddress] = useState('');
-  const [note, setNote] = useState('');
+  const formId = useId();
+  const [draft, setDraft] = useState(initialDraft);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [error, setError] = useState('');
+  const [optionalOpen, setOptionalOpen] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [busy, setBusy] = useState(false);
+  const saving = useRef(false);
+  // Backend DOB validation requires a date strictly before today in Vietnam.
+  const [latestBirthDate] = useState(() => dateInputIso(formatDisplayDate(new Date(Date.now() - 86_400_000))));
+  const dirty = Object.keys(initialDraft).some(key => draft[key as FieldName] !== initialDraft[key as FieldName]);
 
-  if (!isOpen) return null;
+  function update<K extends FieldName>(field: K, value: FamilyDraft[K]) {
+    setDraft(current => ({ ...current, [field]: value }));
+    setErrors(current => current[field] ? { ...current, [field]: undefined } : current);
+    setError('');
+  }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (busy) return;
-    if (!fullName.trim()) {
-      setError('Vui lòng nhập họ và tên của người thân');
-      return;
-    }
-    if (!dob) {
-      setError('Vui lòng nhập ngày sinh');
-      return;
-    }
-    if (!/^\d{12}$/.test(nationalId.trim())) {
-      setError('Số CCCD hoặc mã định danh cá nhân phải có 12 chữ số.');
-      return;
-    }
-
-    const payload = {
-      fullName: fullName.trim(),
-      relationship,
-      gender,
-      dob,
-      nationalId: nationalId.trim(),
-      phone: phone.trim() || undefined,
-      bhytNumber: bhytNumber.trim() || undefined,
-      address: address.trim() || undefined,
-      note: showNote ? note.trim() || undefined : undefined,
+  function fieldProps(field: FieldName, helperId?: string) {
+    const id = formId + '-' + field;
+    return {
+      id,
+      'aria-invalid': Boolean(errors[field]),
+      'aria-describedby': [helperId, errors[field] && id + '-error'].filter(Boolean).join(' ') || undefined,
     };
+  }
 
+  function requestClose() {
+    if (saving.current) return;
+    if (dirty) setConfirmDiscard(true);
+    else onClose();
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving.current) return;
+    const { relationship, gender } = draft;
+    const fullName = draft.fullName.trim();
+    const dob = dateInputIso(draft.dob);
+    const nationalId = draft.nationalId.trim();
+    const phone = draft.phone?.trim();
+    const issues: FieldErrors = {};
+    if (!fullName) issues.fullName = 'Vui lòng nhập họ và tên.';
+    if (!relationship) issues.relationship = 'Vui lòng chọn mối quan hệ.';
+    if (!dob) issues.dob = draft.dob ? 'Nhập ngày sinh hợp lệ theo định dạng DD/MM/YYYY.' : 'Vui lòng nhập ngày sinh.';
+    else if (dob > latestBirthDate) issues.dob = 'Ngày sinh phải trước ngày hiện tại.';
+    if (!gender) issues.gender = 'Vui lòng chọn giới tính.';
+    if (!/^\d{12}$/.test(nationalId)) issues.nationalId = 'Mã định danh cá nhân phải gồm 12 chữ số.';
+    if (phone && !phonePattern.test(phone)) issues.phone = 'Nhập số điện thoại Việt Nam hợp lệ.';
+    setErrors(issues);
+    const first = Object.keys(issues)[0];
+    if (first) {
+      if (issues.phone) setOptionalOpen(true);
+      requestAnimationFrame(() => document.getElementById(formId + '-' + first)?.focus());
+      return;
+    }
+    if (!relationship || !gender) return;
+
+    saving.current = true;
     setBusy(true);
     setError('');
     try {
-      await onAdd(payload);
+      await onAdd({
+        fullName, relationship, gender, dob, nationalId, phone: phone || undefined,
+        bhytNumber: draft.bhytNumber?.trim() || undefined,
+        address: draft.address?.trim() || undefined,
+        note: showNote ? draft.note?.trim() || undefined : undefined,
+      });
       onClose();
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Không thể thêm hồ sơ người thân.');
+    } catch {
+      setError('Không thể lưu hồ sơ. Vui lòng kiểm tra lại thông tin hoặc thử lại.');
+      requestAnimationFrame(() => document.getElementById(formId + '-submit-error')?.focus());
     } finally {
+      saving.current = false;
       setBusy(false);
     }
-  };
+  }
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-lg max-h-[92vh] overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 bg-white/95 backdrop-blur-sm px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <UserPlus className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">Thêm người thân</h2>
-              <p className="text-xs text-slate-500">Thêm người nhà để đặt lịch khám. CCCD đã có sẽ dùng lại hồ sơ hiện có.</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            disabled={busy}
-            type="button"
-            className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+  const descriptionId = formId + '-description';
+  const identityHelpId = formId + '-identity-help';
+  const optionalId = formId + '-optional';
+
+  return <>
+    <Modal open={isOpen} onClose={requestClose} dismissible={!busy && !confirmDiscard}
+      aria-label="Thêm hồ sơ người thân" aria-describedby={descriptionId}
+      panelClassName="max-h-[calc(100dvh-2rem)] max-w-[550px] sm:max-h-[90dvh]">
+      <header className="flex shrink-0 items-start gap-3 border-b border-slate-200 px-4 py-4 sm:px-6 sm:py-5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700">
+          <UserRoundPlus aria-hidden="true" className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl font-semibold leading-snug text-slate-900 sm:text-2xl">Thêm hồ sơ người thân</h2>
+          <p id={descriptionId} className="mt-1 text-sm text-slate-600">Quản lý hồ sơ và đặt lịch khám cho người thân.</p>
+        </div>
+        <button type="button" aria-label="Đóng" onClick={requestClose} disabled={busy}
+          className="grid size-9 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600 enabled:cursor-pointer disabled:opacity-50">
+          <X aria-hidden="true" className="size-5" />
+        </button>
+      </header>
+
+      <form id={formId} noValidate aria-busy={busy} onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
+          {error && <p id={formId + '-submit-error'} role="alert" tabIndex={-1} className="mb-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p>}
+          <fieldset disabled={busy} className="min-w-0 space-y-5">
+            <section aria-labelledby={formId + '-personal'} className="space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 id={formId + '-personal'} className="text-base font-semibold text-slate-900">Thông tin cá nhân</h3>
+                <span className="text-xs text-slate-600"><span className="text-rose-600">*</span> Bắt buộc</span>
+              </div>
+              <FormField id={fieldProps('fullName').id} label="Họ và tên" required error={errors.fullName}>
+                <input {...fieldProps('fullName')} className={fieldClass} required autoComplete="off" maxLength={255}
+                  placeholder="VD: Trần Thị Mai" value={draft.fullName} onChange={event => update('fullName', event.target.value)} />
+              </FormField>
+              <FormField id={fieldProps('relationship').id} label="Quan hệ với chủ tài khoản" required error={errors.relationship}>
+                <select {...fieldProps('relationship')} required value={draft.relationship}
+                  className={fieldClass + (draft.relationship ? '' : ' text-slate-500')}
+                  onChange={event => update('relationship', event.target.value as FamilyDraft['relationship'])}>
+                  <option value="" disabled>Chọn mối quan hệ</option>
+                  {Object.entries(RELATIONSHIP_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </FormField>
+              <div className="grid gap-3 min-[480px]:grid-cols-2">
+                <FormField id={fieldProps('dob').id} label="Ngày sinh" required error={errors.dob}>
+                  <DateInput id={fieldProps('dob').id} purpose="birth-date" value={draft.dob} onChange={value => update('dob', value)}
+                    max={latestBirthDate} invalid={Boolean(errors.dob)} describedBy={fieldProps('dob')['aria-describedby']}
+                    className={fieldClass + ' pr-11'} />
+                </FormField>
+                <FormField id={fieldProps('gender').id} label="Giới tính" required error={errors.gender}>
+                  <select {...fieldProps('gender')} required value={draft.gender} className={fieldClass + (draft.gender ? '' : ' text-slate-500')}
+                    onChange={event => update('gender', event.target.value as FamilyDraft['gender'])}>
+                    <option value="" disabled>Chọn giới tính</option>
+                    <option value="MALE">Nam</option><option value="FEMALE">Nữ</option><option value="OTHER">Khác</option>
+                  </select>
+                </FormField>
+              </div>
+            </section>
+
+            <section aria-labelledby={formId + '-identity'} className="space-y-3 border-t border-slate-200 pt-5">
+              <h3 id={formId + '-identity'} className="text-base font-semibold text-slate-900">Thông tin định danh</h3>
+              <FormField id={fieldProps('nationalId').id} label="CCCD / Mã định danh cá nhân" required error={errors.nationalId}>
+                <input {...fieldProps('nationalId', identityHelpId)} className={fieldClass} required inputMode="numeric" maxLength={12}
+                  placeholder="Nhập 12 chữ số" value={draft.nationalId} onChange={event => update('nationalId', event.target.value)} />
+                <p id={identityHelpId} className="text-xs leading-5 text-slate-600">Trẻ em sử dụng mã định danh cá nhân trên giấy khai sinh.</p>
+              </FormField>
+              <p className="flex items-start gap-2 text-xs leading-5 text-slate-600">
+                <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                Mã định danh được dùng để đối chiếu với hồ sơ đã có trên hệ thống.
+              </p>
+            </section>
+
+            <section className="border-t border-slate-200 pt-3">
+              <h3>
+                <button type="button" aria-expanded={optionalOpen} aria-controls={optionalId}
+                  onClick={() => setOptionalOpen(open => !open)}
+                  className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md py-2 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 enabled:cursor-pointer">
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="text-base font-semibold text-slate-900">Thông tin bổ sung</span>
+                      <span className="text-xs font-normal text-slate-600">Không bắt buộc</span>
+                    </span>
+                    {!optionalOpen && <span className="mt-1 block text-xs font-normal leading-5 text-slate-600">Số điện thoại, mã thẻ BHYT và địa chỉ cư trú.</span>}
+                  </span>
+                  <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-slate-600 ${optionalOpen ? 'rotate-180' : ''}`} />
+                </button>
+              </h3>
+              <div id={optionalId} hidden={!optionalOpen} className="mt-3 space-y-3">
+                <div className="grid gap-3 min-[480px]:grid-cols-2">
+                  <FormField id={fieldProps('phone').id} label="Số điện thoại" error={errors.phone}>
+                    <input {...fieldProps('phone')} type="tel" className={fieldClass} placeholder="Nhập số điện thoại"
+                      value={draft.phone} onChange={event => update('phone', event.target.value)} />
+                  </FormField>
+                  <FormField id={fieldProps('bhytNumber').id} label="Mã thẻ BHYT">
+                    <input {...fieldProps('bhytNumber')} className={fieldClass} maxLength={20} placeholder="Nhập mã thẻ BHYT"
+                      value={draft.bhytNumber} onChange={event => update('bhytNumber', event.target.value.toUpperCase())} />
+                  </FormField>
+                </div>
+                <FormField id={fieldProps('address').id} label="Địa chỉ cư trú">
+                  <input {...fieldProps('address')} className={fieldClass} maxLength={300} placeholder="Nhập địa chỉ cư trú"
+                    value={draft.address} onChange={event => update('address', event.target.value)} />
+                </FormField>
+                {showNote && <FormField id={fieldProps('note').id} label="Tiền sử bệnh lý / Dị ứng thuốc">
+                  <textarea {...fieldProps('note')} rows={2} className={fieldClass} value={draft.note}
+                    onChange={event => update('note', event.target.value)} />
+                </FormField>}
+              </div>
+            </section>
+          </fieldset>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {error && (
-            <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-semibold flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
+        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
+          <button type="button" onClick={requestClose} disabled={busy} className={dismissClass}>Hủy</button>
+          <button type="submit" disabled={busy}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 enabled:cursor-pointer disabled:opacity-60">
+            {busy && <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />}
+            {busy ? 'Đang lưu…' : 'Lưu hồ sơ'}
+          </button>
+        </footer>
+      </form>
+    </Modal>
 
-          <fieldset disabled={busy} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Quan hệ với chủ tài khoản <span className="text-rose-500">*</span>
-              </label>
-              <select
-                value={relationship}
-                onChange={(e) => setRelationship(e.target.value as FamilyRelationship)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all font-semibold text-slate-800"
-              >
-                {Object.entries(RELATIONSHIP_LABELS).map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Họ và tên <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="VD: Trần Thị Mai"
-                maxLength={255}
-                value={fullName}
-                onChange={(e) => {
-                  setFullName(e.target.value);
-                  if (error) setError('');
-                }}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all text-slate-900"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Ngày sinh <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="date"
-                  value={dob}
-                  onChange={(e) => setDob(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all text-slate-900"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Giới tính <span className="text-rose-500">*</span>
-                </label>
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value as 'MALE' | 'FEMALE' | 'OTHER')}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all text-slate-900"
-                >
-                  <option value="MALE">Nam</option>
-                  <option value="FEMALE">Nữ</option>
-                  <option value="OTHER">Khác</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Số CCCD / Mã định danh cá nhân <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="12 chữ số trên CCCD hoặc Giấy khai sinh"
-                inputMode="numeric"
-                maxLength={12}
-                value={nationalId}
-                onChange={(e) => setNationalId(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all font-mono text-slate-900"
-              />
-              <p className="text-[11px] text-slate-400 mt-1">Trẻ em dùng mã số định danh trên Giấy khai sinh</p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Số điện thoại (nếu có)
-                </label>
-                <input
-                  type="tel"
-                  placeholder="0987xxxxxx"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all text-slate-900"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Mã thẻ BHYT (nếu có)
-                </label>
-                <input
-                  type="text"
-                  placeholder="VD: GD4010..."
-                  maxLength={20}
-                  value={bhytNumber}
-                  onChange={(e) => setBhytNumber(e.target.value.toUpperCase())}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all font-mono text-slate-900"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Địa chỉ cư trú
-              </label>
-              <input
-                type="text"
-                placeholder="Số nhà, đường, quận/huyện, tỉnh/thành"
-                maxLength={300}
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all text-slate-900"
-              />
-            </div>
-
-            {showNote && <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Tiền sử bệnh lý / Dị ứng thuốc (ghi chú)
-              </label>
-              <textarea
-                rows={2}
-                placeholder="VD: Dị ứng Penicillin, có tiền sử hen phế quản..."
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all text-slate-900 resize-none"
-              />
-            </div>}
-          </fieldset>
-
-          <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-            <button
-              onClick={onClose}
-              disabled={busy}
-              type="button"
-              className="px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
-            >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              disabled={busy}
-              className="px-6 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
-            >
-              {busy ? 'Đang lưu…' : 'Lưu hồ sơ'}
-            </button>
-          </div>
-        </form>
+    {confirmDiscard && <Modal open onClose={() => setConfirmDiscard(false)} size="md"
+      aria-label="Bỏ hồ sơ đang nhập?" aria-describedby={formId + '-discard-description'}>
+      <div className="space-y-3 p-5">
+        <h2 className="text-lg font-semibold text-slate-900">Bỏ hồ sơ đang nhập?</h2>
+        <p id={formId + '-discard-description'} className="text-sm text-slate-600">Thông tin bạn vừa nhập sẽ không được lưu.</p>
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" className={dismissClass} onClick={() => setConfirmDiscard(false)}>Tiếp tục nhập</button>
+          <PrimaryActionButton onClick={onClose}>Bỏ hồ sơ</PrimaryActionButton>
+        </div>
       </div>
-    </div>
-  );
+    </Modal>}
+  </>;
 }

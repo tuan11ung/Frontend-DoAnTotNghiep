@@ -1,7 +1,9 @@
 'use client';
 
+import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
 import { useSearchParams } from 'next/navigation';
 import { bookingApi } from './api/booking-api';
 import { serviceBookingApi, type ServiceSlot, type ServiceSpecialty } from './api/service-booking-api';
@@ -107,8 +109,9 @@ export function ServiceBookingFlow({ initialPatientId, onSwitchMode }: { initial
     } finally { submitting.current = false; setSaving(false); }
   }
 
-  return <main className="min-h-screen bg-slate-50/60 px-4 py-8"><div className="mx-auto max-w-5xl space-y-6">
-    <nav className="text-sm text-slate-500" aria-label="Đường dẫn"><Link href="/">Trang chủ</Link> / Đặt khám dịch vụ</nav>
+  return <main className="min-h-screen bg-slate-50/60">
+    <PatientBreadcrumb current="Đặt khám dịch vụ" />
+    <div className={`${publicContentWidth} space-y-6 py-6 sm:py-8`}>
     {error && step !== 3 && step !== 4 && <div role="alert" className="rounded-xl border border-rose-200 bg-white p-4 text-sm text-rose-700">{error} {!bootstrap && <><button type="button" className="ml-3 font-bold" onClick={() => setRevision(v => v + 1)}>Thử lại</button><Link href="/patient/login" className="ml-3 underline">Đăng nhập</Link></>}</div>}
     {!bootstrap && !error && <p role="status">Đang tải thông tin đặt khám…</p>}
     {bootstrap && <>

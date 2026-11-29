@@ -7,6 +7,8 @@ import { usePatientNavigation } from '@/src/features/auth/hooks/use-patient-navi
 import { getPatientAuthHref } from '@/src/features/auth/utils/booking-return';
 import { paymentsHref } from './payment.types';
 import { vnpayRequest, type VnpayReturnResult } from './vnpay-api';
+import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
+import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 
 export function VnpayReturnPage() {
   const params = useSearchParams(); const query = params.toString(); const auth = usePatientNavigation();
@@ -30,7 +32,10 @@ export function VnpayReturnPage() {
     void poll();
     return () => { controller.abort(); clearTimeout(timer); };
   }, [auth.isReady, auth.isAuthenticated, query, revision]);
-  return <section className="mx-auto my-12 max-w-xl space-y-5 rounded-xl border border-slate-200 bg-white p-6">
+  return <>
+    <PatientBreadcrumb current="Kết quả thanh toán VNPAY" parent={{ label: 'Hóa đơn & lịch sử thanh toán', href: '/patient/payments' }} />
+    <div className={`${publicContentWidth} py-6 sm:py-8`}>
+      <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-6">
     <h1 className="text-xl font-bold">Kết quả thanh toán VNPAY</h1>
     {!auth.isReady ? <p role="status">Đang tải phiên đăng nhập…</p> : !auth.isAuthenticated ? <p>Vui lòng <Link className="font-semibold text-blue-700 underline" href={getPatientAuthHref('login', `/patient/payments/vnpay/return?${query}`)}>đăng nhập</Link> để xem kết quả. Bạn sẽ được đưa trở lại trang này sau khi đăng nhập.</p> : <>
       {error && <p role="alert" className="text-rose-700">{error}</p>}
@@ -38,5 +43,7 @@ export function VnpayReturnPage() {
       {result && <Link className="inline-block rounded bg-blue-600 px-4 py-2 text-white" href={paymentsHref(String(result.patientId), { invoice: String(result.invoiceId) })}>Xem hóa đơn và khoản hoàn</Link>}
       <button type="button" className="ml-3 text-sm font-semibold text-blue-700" onClick={() => { setWaiting(true); setRevision(v => v + 1); }}>Kiểm tra lại</button>
     </>}
-  </section>;
+      </section>
+    </div>
+  </>;
 }

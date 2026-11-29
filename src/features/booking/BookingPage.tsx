@@ -1,6 +1,8 @@
 'use client';
 
+import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import Link from 'next/link';
+import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
 import {useRouter, useSearchParams} from 'next/navigation';
 import {useState} from 'react';
 import {toBookingTarget} from './models/booking-patient';
@@ -50,11 +52,9 @@ function BhytBookingFlow({initialPatientId, onSwitchMode}: {
         selectDate, selectSlot, continueToSchedule,
         continueToConfirmation, reset,
     } = useBhytBooking(initialPatientId, onSwitchMode);
-    return <div className="min-h-screen bg-slate-50/60 px-4 py-6 sm:px-6 sm:py-8">
-        <div className="mx-auto max-w-5xl space-y-6">
-            <nav aria-label="Đường dẫn" className="mb-6 text-sm text-slate-500"><Link href="/">Trang chủ</Link><span
-                className="mx-2">/</span><Link href="/booking">Đặt khám</Link><span className="mx-2">/</span><span
-                className="font-bold text-slate-800">Khám BHYT</span></nav>
+    return <div className="min-h-screen bg-slate-50/60">
+        <PatientBreadcrumb current="Khám BHYT" parent={{ label: 'Đặt khám', href: '/booking' }} />
+        <div className={`${publicContentWidth} space-y-6 py-6 sm:py-8`}>
             {!bootstrap.loaded &&
                 <p className="rounded-xl bg-white p-6 text-sm text-slate-500" role="status">Đang tải thông tin đặt
                     khám...</p>}

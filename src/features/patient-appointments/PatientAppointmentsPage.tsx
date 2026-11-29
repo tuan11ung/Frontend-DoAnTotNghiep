@@ -1,5 +1,6 @@
 'use client';
 
+import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import React, { useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
@@ -98,18 +99,13 @@ export function PatientAppointmentsPage() {
     };
   }, [appointments, selectedProfile, today]);
 
-  if (auth.isReady && !auth.isAuthenticated) return <main className="mx-auto max-w-5xl p-8 text-center"><h1 className="text-xl font-bold">Lịch khám của tôi</h1><p className="my-4">Vui lòng đăng nhập để xem lịch khám.</p><Link href="/patient/login" className="font-bold text-blue-700">Đăng nhập</Link></main>;
+  if (auth.isReady && !auth.isAuthenticated) return <div className="mx-auto max-w-5xl p-8 text-center"><h1 className="text-xl font-bold">Lịch khám của tôi</h1><p className="my-4">Vui lòng đăng nhập để xem lịch khám.</p><Link href="/patient/login" className="font-bold text-blue-700">Đăng nhập</Link></div>;
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-16">
-      {/* Breadcrumbs */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-          <PatientBreadcrumb current="Danh sách lịch khám" />
-        </div>
-      </div>
+      <PatientBreadcrumb current="Danh sách lịch khám" />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+      <div className={`${publicContentWidth} pt-6 sm:pt-8`}>
         {/* Banner Top */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
@@ -208,7 +204,7 @@ export function PatientAppointmentsPage() {
         )}
         </div>
         </section>
-      </main>
+      </div>
 
       {/* Toast Notification */}
       {toastMessage && (

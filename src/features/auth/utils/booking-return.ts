@@ -16,12 +16,17 @@ export function getPatientAuthHref(page: 'login' | 'register' | 'forgot-password
   return `/patient/${page}${destination ? `?${new URLSearchParams({ next: destination })}` : ''}`;
 }
 
-export function getPostLoginDestination(roles: string[], returnTo?: string | null): string {
+export function getStaffWorkspace(roles: readonly string[]): string | null {
   if (roles.includes('SUPER_ADMIN')) return '/admin/system';
   if (roles.includes('HOSPITAL_ADMIN')) return '/admin/facility';
   if (roles.includes('HOSPITAL_LEADER')) return '/leader/notable-encounters';
   if (roles.includes('RECEPTIONIST')) return '/reception';
   if (roles.includes('DOCTOR')) return '/doctor/queue';
   if (roles.includes('PARACLINICAL_TECHNICIAN')) return '/technician/queue';
-  return roles.includes('PATIENT') ? getBookingReturnTo(returnTo) || '/' : '/';
+  return null;
+}
+
+export function getPostLoginDestination(roles: readonly string[], returnTo?: string | null): string {
+  return getStaffWorkspace(roles)
+    ?? (roles.includes('PATIENT') ? getBookingReturnTo(returnTo) ?? '/patient/profile' : '/');
 }

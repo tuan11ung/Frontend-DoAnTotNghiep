@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Building2, CheckCircle2, ClipboardList, Clock3, FileCheck2, Stethoscope } from 'lucide-react';
+import { ArrowRight, Building2, CalendarDays, CheckCircle2, ClipboardList, Clock3, FileCheck2, Stethoscope } from 'lucide-react';
 import type { ResultEncounter, ResultPatient } from '../models/types/patient-results.types';
 import { availableEncounterText, formatResultDate, patientResultsHref } from '../utils/result-format';
 import { encounterStatuses, resultPanel, resultPrimary, statusBadge } from './patient-result-styles';
@@ -11,23 +11,38 @@ export function EncounterCard({ encounter, patient, detail = false, readOnly = f
   const href = patientResultsHref(encounter.patientId, encounter.id);
   const status = encounterStatuses[encounter.status];
   const facility = availableEncounterText(encounter.facilityName);
+  const visitDetails = [availableEncounterText(encounter.specialty), availableEncounterText(encounter.doctorName)].filter(Boolean);
 
   if (!readOnly) return <article data-encounter={encounter.id}
-    className={`${resultPanel} p-4 sm:p-5 ${!detail ? 'relative cursor-pointer transition-colors hover:border-blue-300 hover:bg-blue-50/40 active:bg-blue-50' : ''}`}>
-    <div className="flex flex-wrap items-start justify-between gap-2">
-      <h3 className="min-w-0 wrap-anywhere text-lg leading-snug font-bold text-slate-900">{facility || 'Lần khám'}</h3>
-      <span className={`${statusBadge} ${status.tone}`}>{status.label}</span>
+    className={`${resultPanel} p-4 sm:px-5 ${!detail ? 'relative transition-colors hover:border-blue-300 hover:bg-blue-50/40 active:bg-blue-50' : ''}`}>
+    <div className="flex items-start gap-3">
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700 sm:size-11">
+        <Building2 aria-hidden="true" className="size-5 sm:size-6" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5">
+          <h3 className="min-w-0 flex-1 basis-48 wrap-anywhere text-lg font-bold leading-snug text-slate-900 sm:text-2xl">{facility || 'Lần khám'}</h3>
+          <span className={`${statusBadge} shrink-0 ${status.tone}`}>{status.label}</span>
+        </div>
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-slate-600">
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays aria-hidden="true" className="size-3.5 shrink-0" />
+            <span className="sr-only">Ngày khám </span>
+            <time dateTime={encounter.visitDate} className="tabular-nums">{formattedDate}</time>
+          </span>
+          {visitDetails.length > 0 && <span className="min-w-0 wrap-anywhere"><span aria-hidden="true" className="mr-2 text-slate-400">·</span>{visitDetails.join(' · ')}</span>}
+        </div>
+      </div>
     </div>
-    {availableEncounterText(encounter.specialty) && <p className="mt-2 text-sm text-slate-600">{encounter.specialty}</p>}
-    <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm leading-6 text-slate-600">
-      <div><dt className="inline">Ngày khám: </dt><dd className="inline font-medium text-slate-700"><time dateTime={encounter.visitDate}>{formattedDate}</time></dd></div>
-      {availableEncounterText(encounter.doctorName) && <div><dt className="inline">Bác sĩ: </dt><dd className="inline font-medium text-slate-700">{encounter.doctorName}</dd></div>}
-    </dl>
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-      <p className="text-sm text-slate-600">{encounter.services.length > 0 ? <><strong className="text-slate-800">{readyCount}/{encounter.services.length}</strong> dịch vụ đã có kết quả</> :
-        encounter.cancelledServiceCount ? `${encounter.cancelledServiceCount} dịch vụ đã hủy` : 'Chưa có chỉ định cận lâm sàng'}</p>
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-slate-200 pt-3">
+      <p className={`inline-flex items-start gap-2 text-sm leading-6 ${readyCount > 0 ? 'text-emerald-800' : 'text-slate-600'}`}>
+        <FileCheck2 aria-hidden="true" className="mt-1 size-4 shrink-0" />
+        <span>{encounter.services.length > 0
+          ? <><strong>{readyCount}/{encounter.services.length}</strong> dịch vụ đã có kết quả</>
+          : encounter.cancelledServiceCount ? `${encounter.cancelledServiceCount} dịch vụ đã hủy` : 'Chưa có chỉ định cận lâm sàng'}</span>
+      </p>
       {!detail && <Link href={href} aria-label={`Xem chi tiết lần khám${facility ? ` tại ${facility}` : ''} ngày ${formattedDate}`}
-        className={`${resultPrimary} cursor-pointer after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-blue-600`}>
+        className={`${resultPrimary} ml-auto cursor-pointer after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-blue-600`}>
         Xem chi tiết<ArrowRight aria-hidden="true" className="size-4" />
       </Link>}
     </div>

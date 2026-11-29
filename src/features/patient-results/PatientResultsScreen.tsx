@@ -8,7 +8,7 @@ import type { BookingPatientProfile } from '@/src/features/booking/models/types/
 import { EncounterDetail } from './components/EncounterDetail';
 import { EncounterList } from './components/EncounterList';
 import { PatientClsOrders } from './components/PatientClsOrders';
-import { resultPanel, resultSecondary } from './components/patient-result-styles';
+import { resultPanel, resultRefresh, resultSecondary } from './components/patient-result-styles';
 import { loadPatientResults } from './api/patient-results-api';
 import { patientResultsHref, resultPatient } from './utils/result-format';
 
@@ -59,9 +59,9 @@ export function PatientResultsScreen({ profile, encounterId, tracking }: {
     <PatientClsOrders patientId={profile.id} encounterId={encounterId === null ? undefined : Number(encounterId)} tracking />
   </>;
 
-  const refreshAction = <button type="button" disabled={refreshing} onClick={refresh} className={resultSecondary}>
+  const refreshAction = <button type="button" disabled={refreshing} onClick={refresh} className={encounter ? resultSecondary : resultRefresh}>
     <RefreshCw aria-hidden="true" className={`size-4 ${refreshing ? 'motion-safe:animate-spin' : ''}`} />
-    {refreshing ? 'Đang tải…' : 'Làm mới dữ liệu'}
+    {refreshing ? 'Đang tải…' : 'Làm mới'}
   </button>;
 
   return <>

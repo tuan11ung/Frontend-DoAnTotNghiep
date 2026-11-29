@@ -1,5 +1,6 @@
 'use client';
 
+import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import { useState } from 'react';
 import Link from 'next/link';
 import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
@@ -32,10 +33,8 @@ function PaymentsWorkspace({ token }: { token: string }) {
   const profile = selector.profiles?.find(item => item.id === selector.selectedId);
   const tab = params.get('tab') === 'history' ? 'history' : 'invoices';
   return <div data-payments-workspace>
-    <div className="border-b border-slate-200 bg-white">
-      <PatientBreadcrumb current="Hóa đơn & lịch sử thanh toán" className="mx-auto w-full max-w-5xl px-4 py-3.5 sm:px-6" />
-    </div>
-    <div className="mx-auto w-full max-w-5xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+    <PatientBreadcrumb current="Hóa đơn & lịch sử thanh toán" />
+    <div className={`${publicContentWidth} space-y-5 py-6 sm:py-8`}>
       <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Hóa đơn &amp; lịch sử thanh toán</h1>
       <PatientProfileSelector {...selector} onChange={id => router.push(paymentsHref(id, { tab }))} />
       {profile && <PaymentsContent key={profile.id} token={token} profile={profile} />}

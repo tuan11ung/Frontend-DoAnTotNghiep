@@ -1,5 +1,6 @@
 'use client';
 
+import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -90,7 +91,7 @@ export function PublicHeader({ onSelectTab }: PublicHeaderProps) {
 
   return (
     <header className="sticky z-50 border-b border-slate-100 bg-white/95 shadow-sm backdrop-blur-md" style={{ top: demoClockOffset }} data-purpose="site-navigation-header">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
+      <div className={`${publicContentWidth} flex h-20 items-center justify-between gap-2 sm:gap-3`}>
         <Link aria-label="MedConnect Trang chủ" className="group flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 sm:gap-2.5" href="/" onClick={() => setMobileMenuOpen(false)}>
           <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-tr from-blue-600 to-sky-400 text-white shadow-md shadow-blue-500/20 transition-transform group-hover:scale-105 sm:size-10"><Activity className="size-5" /></span>
           <span className="hidden flex-col min-[400px]:flex"><span className="text-lg leading-none font-extrabold tracking-tight text-blue-600 sm:text-2xl">Med<span className="text-emerald-500">Connect</span></span><span className="mt-0.5 text-[9px] font-semibold tracking-wider text-slate-400 uppercase sm:text-[10px]">Y tế &amp; Sức khỏe</span></span>

@@ -11,7 +11,7 @@ import { paymentsHref } from '@/src/features/patient-payments/payment.types';
 import type { OrderedService } from '@/src/features/technician-queue/technician-api.types';
 import { loadAllPatientOrders, loadPatientOrders } from '../api/patient-results-api';
 import { formatResultDate, patientResultsHref } from '../utils/result-format';
-import { resultPanel, resultPrimary, resultSecondary, resultSectionTitle, statusBadge } from './patient-result-styles';
+import { resultFilter, resultPanel, resultPrimary, resultRefresh, resultSecondary, resultSectionTitle, statusBadge } from './patient-result-styles';
 
 const statuses = {
   ORDERED: { label: 'Chưa thực hiện', tone: 'text-slate-700 bg-slate-100' },
@@ -140,16 +140,16 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
     else batches.set(batch, [order]);
   }
 
-  return <section aria-labelledby="patient-orders-heading" className={resultPanel}>
-    <header className="border-b border-slate-200 px-4 py-4 sm:px-6">
+  return <section aria-labelledby="patient-orders-heading" className={tracking ? 'space-y-3' : resultPanel}>
+    <header className={tracking ? '' : 'border-b border-slate-200 px-4 py-4 sm:px-6'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 id="patient-orders-heading" className={resultSectionTitle}>Danh sách dịch vụ</h2>
-          {data && <p role="status" className="mt-1 text-sm text-slate-600">{total} dịch vụ</p>}
+        <div className={tracking ? 'flex flex-wrap items-baseline gap-x-2' : undefined}>
+          <h2 id="patient-orders-heading" className={tracking ? 'text-xl font-bold text-slate-900 sm:text-2xl' : resultSectionTitle}>Danh sách dịch vụ</h2>
+          {data && <p role="status" className="text-sm text-slate-600">{tracking ? `(${total})` : `${total} dịch vụ`}</p>}
         </div>
-        <button type="button" onClick={refresh} disabled={updating || (!data && !error)} className={resultSecondary}>
+        <button type="button" onClick={refresh} disabled={updating || (!data && !error)} className={tracking ? resultRefresh : resultSecondary}>
           <RefreshCw aria-hidden="true" className={`size-4 ${updating ? 'motion-safe:animate-spin' : ''}`} />
-          {updating ? 'Đang tải…' : 'Làm mới dữ liệu'}
+          {updating ? 'Đang tải…' : tracking ? 'Làm mới' : 'Làm mới dữ liệu'}
         </button>
       </div>
       <div role="group" aria-label="Lọc trạng thái dịch vụ" className="mt-3 flex flex-wrap gap-2">
@@ -161,7 +161,7 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
             setError('');
             setUpdating(false);
           }}
-          className={filter === item.id ? resultPrimary : resultSecondary}>{item.label}</button>)}
+          className={tracking ? resultFilter : filter === item.id ? resultPrimary : resultSecondary}>{item.label}</button>)}
       </div>
     </header>
     {error && <div role="alert" className="px-4 py-4 text-sm text-rose-800 sm:px-6">
@@ -171,7 +171,8 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
     {data && total === 0 && <p role="status" className="px-4 py-4 text-sm text-slate-600 sm:px-6">{filtered
       ? 'Không có dịch vụ ở trạng thái đã chọn.'
       : `Chưa có chỉ định cận lâm sàng ${encounterId ? 'cho lần khám này' : 'cho hồ sơ này'}.`}</p>}
-    {visibleOrders.length > 0 && <ScrollableTable ref={scrollRegion} label="Danh sách dịch vụ cận lâm sàng" stickyHeader={false}>
+    {visibleOrders.length > 0 && <ScrollableTable ref={scrollRegion} label="Danh sách dịch vụ cận lâm sàng" stickyHeader={false}
+      className={tracking ? resultPanel : undefined}>
       {[...batches.entries()].map(([batch, orders]) => {
         const payable = orders.find(order => order.invoiceId && order.paymentStatus === 'UNPAID' && order.status !== 'CANCELLED' && order.status !== 'COMPLETED');
         return <div key={batch} className="border-b border-slate-100 last:border-b-0">
@@ -188,6 +189,7 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
       })}
     </ScrollableTable>}
     {paginationTotal > 0 && <DataTablePagination pageIndex={currentPage} pageSize={pageSize} totalRecords={paginationTotal}
+      className={tracking ? 'bg-transparent px-0 sm:px-0' : undefined}
       disabled={updating || !data} recordLabel="dịch vụ" ariaLabel="Phân trang dịch vụ cận lâm sàng" onPageChange={setPage}
       onPageSizeChange={size => { setPage(0); setPageSize(size); }} />}
   </section>;
