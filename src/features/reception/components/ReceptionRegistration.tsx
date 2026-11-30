@@ -7,12 +7,11 @@ import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { RadioButton } from '@/src/shared/components/RadioButton';
 import { Modal } from '@/src/shared/components/Modal';
 import { ReceptionEmergencyAction } from '@/src/features/doctor-emergency/ReceptionEmergencyAction';
-import { UserCheck, UsersRound } from 'lucide-react';
+import { UsersRound } from 'lucide-react';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
 import { AdminTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
 import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
-import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
 import { PaginationBar } from '@/src/shared/components/pagination';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ReceptionBooking } from './ReceptionBooking';
@@ -100,7 +99,7 @@ export function ReceptionRegistration({ lookupOnly }: { lookupOnly: boolean }) {
     void searchPage(0, value);
   }, [searchPage]);
 
-  return <AdminListPanel title="Đăng ký tại quầy" headingLevel="h1" className="overflow-visible" icon={<UsersRound className="size-5" />} headerContent={!bookingVisible ? <div className="min-w-0 basis-full space-y-3">      <div role="tablist" aria-label="Hồ sơ bệnh nhân" className="flex flex-wrap gap-2">
+  return <AdminListPanel title="Đăng ký tại quầy" headingLevel="h1" className={bookingVisible ? "overflow-visible" : "reception-surface overflow-visible"} icon={<UsersRound className="size-5" />} headerContent={!bookingVisible ? <div className="min-w-0 basis-full space-y-3">      <div role="tablist" aria-label="Hồ sơ bệnh nhân" className="flex flex-wrap gap-2">
       {([{ id: 'search', label: 'Tìm hồ sơ bệnh nhân', selected: !creating }, { id: 'create', label: 'Tạo hồ sơ bệnh nhân mới', selected: creating }] as const).map(tab => (
         <button key={tab.id} id={`patient-${tab.id}-tab`} type="button" role="tab" aria-selected={tab.selected} aria-controls={`patient-${tab.id}-panel`} tabIndex={tab.selected ? 0 : -1}
           onClick={() => switchProfileTab(tab.id === 'create')}
@@ -152,13 +151,12 @@ export function ReceptionRegistration({ lookupOnly }: { lookupOnly: boolean }) {
     {results && <div className="border-t border-slate-200 pt-4"><h3 className="font-semibold">Kết quả tìm kiếm</h3></div>}
     {results?.length === 0 && <p role="status" className="text-sm text-slate-500">Không tìm thấy hồ sơ. Kiểm tra lại định danh hoặc tạo hồ sơ mới.</p>}
     {Boolean(results?.length) && <p role="status" className="text-sm text-slate-600">Tìm thấy {resultPage?.totalElements ?? results?.length} hồ sơ phù hợp.</p>}
-    {Boolean(results?.length) && <AdminTable stickyActions label="Danh sách hồ sơ bệnh nhân" maxHeight="min(55dvh, 36rem)"><table className="w-full min-w-[880px] text-left text-sm">
-      <AdminTableColumns fixedLastColumn widths={[240,150,180,150,80]} /><thead><tr>{['Bệnh nhân', 'Ngày sinh', 'CCCD', 'Điện thoại', 'Thao tác'].map(label => <th scope="col" key={label} className="whitespace-nowrap px-4 py-3">{label}</th>)}</tr></thead>
-      <tbody className="divide-y divide-slate-100">{results?.map(item => <AdminDetailRow key={item.id} title="Chi tiết hồ sơ bệnh nhân" disabled={busy}
-        fields={[["Họ tên", item.fullName], ["Mã bệnh nhân", item.patientCode], ["Ngày sinh", formatDisplayDate(item.dob)], ["Giới tính", item.gender === 'FEMALE' ? 'Nữ' : item.gender === 'MALE' ? 'Nam' : 'Khác'], ["CCCD", item.maskedNationalId], ["Điện thoại", item.maskedPhone], ["BHYT", item.insuranceNo], ["Địa chỉ", item.address]]}>
+    {Boolean(results?.length) && <AdminTable label="Danh sách hồ sơ bệnh nhân" maxHeight="min(55dvh, 36rem)"><table className="w-full min-w-[640px] text-left text-sm">
+      <AdminTableColumns widths={[240,150,180,150]} /><thead><tr>{['Bệnh nhân', 'Ngày sinh', 'CCCD', 'Điện thoại'].map(label => <th scope="col" key={label} className="whitespace-nowrap px-4 py-3">{label}</th>)}</tr></thead>
+      <tbody className="divide-y divide-slate-100">{results?.map(item => <AdminDetailRow key={item.id} title={`Chọn hồ sơ ${item.fullName} · ${item.patientCode}`} aria-haspopup={false} disabled={busy}
+        onOpen={() => { if (lookupOnly) router.push(href('registration', {patientCode: item.patientCode})); else confirmPatient(item); }}>
         <td className="px-4 py-4"><p className="font-semibold">{item.fullName || '-'}</p><p className="mt-1 text-xs text-slate-500">{item.patientCode || '-'}</p>{demo && <ReceptionEmergencyAction patientId={'patient-' + item.id} />}</td>
         <td className="px-4 py-4">{formatDisplayDate(item.dob) || '-'}</td><td className="px-4 py-4">{item.maskedNationalId || '-'}</td><td className="px-4 py-4">{item.maskedPhone || '-'}</td>
-        <td className="px-4 py-4 text-center"><AdminTableAction label="Chọn hồ sơ" icon={<UserCheck />} disabled={busy} onClick={() => { if (lookupOnly) router.push(href('registration', {patientCode: item.patientCode})); else confirmPatient(item); }} /></td>
       </AdminDetailRow>)}</tbody></table></AdminTable>}
     {resultPage && <PaginationBar ariaLabel="Phân trang hồ sơ bệnh nhân" currentPage={resultPage.page + 1} totalPages={Math.ceil(resultPage.totalElements / 20)} disabled={busy} onPrevious={() => void searchPage(resultPage.page - 1)} onNext={() => void searchPage(resultPage.page + 1)} />}
     {results?.length === 0 && <button type="button" className="text-sm font-bold text-blue-700" onClick={() => { setCreating(true); document.getElementById('patient-create-tab')?.focus(); }}>Tạo hồ sơ bệnh nhân mới</button>}

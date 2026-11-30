@@ -1,5 +1,7 @@
 'use client';
 
+import { ReceptionBilling } from './ReceptionBilling';
+
 import { formatQueueNumber } from '@/src/shared/utils/queue-number';
 
 
@@ -22,6 +24,7 @@ import {type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState
 import {
     type PendingAppointment,
     type ReceptionAppointment,
+    type ReceptionInvoice,
     type ReceptionSlot,
     type SpecialtyTransferQuote
 } from '../api/reception-api';
@@ -33,6 +36,7 @@ import {ReceptionCheckInResult} from './ReceptionCheckInResult';
 import {CarePaymentBadge, type CarePaymentStatus} from '@/src/shared/components/CarePaymentBadge';
 import {loadSearchPages} from '@/src/shared/lib/search-pagination';
 import {ReceptionSpecialtyChange} from './ReceptionSpecialtyChange';
+import { bookingToday } from '@/src/features/booking/utils/booking-dates';
 import {formatDisplayDate} from '@/src/shared/utils/date-format';
 import {AppointmentStatusBadge} from '@/src/shared/components/AppointmentStatusBadge';
 
@@ -46,8 +50,9 @@ function AppointmentPaymentStatus({
                                       appointmentId,
                                       appointmentCode,
                                       status,
-                                      price
-                                  }: Pick<ReceptionAppointment, 'appointmentId' | 'appointmentCode' | 'status' | 'price'>) {
+                                      price,
+                                      onOpenInvoice
+                                  }: Pick<ReceptionAppointment, 'appointmentId' | 'appointmentCode' | 'status' | 'price'> & { onOpenInvoice?: (id: number) => void }) {
     const {api, href} = useReceptionData();
     const [payment, setPayment] = useState<{
         status: CarePaymentStatus | 'error';
@@ -90,10 +95,9 @@ function AppointmentPaymentStatus({
             {payment?.status === 'UNPAID' && !checkedIn &&
                 <p className="basis-full text-xs text-slate-600">Cần check-in trước khi thu tiền.</p>}
         </div>
-        {checkedIn && payment?.invoiceId !== undefined && <Link className={`${receptionButton} ml-auto`}
-                                                                href={href('checkout', {invoiceId: String(payment.invoiceId)})}>
-            {payment.status === 'UNPAID' ? 'Thanh toán' : 'Xem hóa đơn'}
-        </Link>}
+        {checkedIn && payment?.invoiceId !== undefined && (onOpenInvoice
+          ? <button type="button" className={`${receptionButton} ml-auto`} onClick={() => onOpenInvoice(payment.invoiceId!)}>{payment.status === 'UNPAID' ? 'Thu tiền khám' : 'Xem hóa đơn'}</button>
+          : <Link className={`${receptionButton} ml-auto`} href={href('checkout', {invoiceId: String(payment.invoiceId)})}>{payment.status === 'UNPAID' ? 'Thanh toán' : 'Xem hóa đơn'}</Link>)}
     </div>;
 }
 
@@ -104,13 +108,19 @@ export function ReceptionAppointments({
                                           allowCheckIn = true,
                                           onUpdated,
                                           onBusyChange,
-                                          onDetailChange
+                                          onDetailChange,
+                                          onInvoiceChange,
+                                          onCloseDetail,
                                       }: {
     pending: boolean; initialReference?: string; detailOnly?: boolean; allowCheckIn?: boolean;
     onUpdated?: () => void; onBusyChange?: (busy: boolean) => void;
     onDetailChange?: (appointment: ReceptionAppointment) => void;
+    onInvoiceChange?: (invoice: ReceptionInvoice | null) => void;
+    onCloseDetail?: () => void;
 }) {
     const {api: receptionApi, demo, href} = useReceptionData();
+    const [paymentInvoiceId, setPaymentInvoiceId] = useState<number | null>(null);
+    const [paymentRevision, setPaymentRevision] = useState(0);
     const [reference, setReference] = useState('');
     const [appointment, setAppointment] = useState<ReceptionAppointment | null>(null);
     useEffect(() => {
@@ -134,14 +144,14 @@ export function ReceptionAppointments({
     const [lookingUp, setLookingUp] = useState(Boolean(initialReference));
     const [patientInfo, setPatientInfo] = useState<{ id: number; dob: string; insuranceNo?: string } | null>(null);
     useEffect(() => {
-        if (!appointment || !detailOnly || allowCheckIn) return;
+        if (!appointment || !detailOnly) return;
         const controller = new AbortController();
         receptionApi.patients(appointment.patientName, controller.signal).then(patients => {
             if (!controller.signal.aborted) setPatientInfo(patients.find(patient => patient.id === appointment.patientId) ?? null);
         }).catch(() => {
         });
         return () => controller.abort();
-    }, [appointment, detailOnly, allowCheckIn, receptionApi]);
+    }, [appointment, detailOnly, receptionApi]);
     const birthDate = patientInfo?.id === appointment?.patientId ? patientInfo?.dob : undefined;
     const birth = birthDate ? new Date(`${birthDate.slice(0, 10)}T00:00:00`) : null;
     const today = new Date();
@@ -290,6 +300,7 @@ export function ReceptionAppointments({
                 if (!appointment.qrToken) throw new Error('Lịch chưa có mã tiếp nhận hợp lệ.');
                 const accepted = await receptionApi.checkIn(appointment.qrToken);
                 setAppointment({...appointment, status: 'CHECKED_IN', displayStatus: null});
+
                 if (!detailOnly) {
                     setAcceptedCode(accepted.encounterCode);
                     setAcceptedPaymentStatus(accepted.consultationPaymentStatus);
@@ -300,6 +311,23 @@ export function ReceptionAppointments({
                 } catch { /* Keep the confirmed check-in if refreshing the detail fails. */
                 }
                 setNotice(`Đã check-in. Mã lượt khám: ${accepted.encounterCode}.`);
+                if (detailOnly && accepted.consultationPaymentStatus !== 'PAID') {
+                    try {
+                        let invoiceId = accepted.consultationInvoiceId;
+                        if (invoiceId == null) {
+                            const invoices = await loadSearchPages(page => receptionApi.invoices(appointment.appointmentCode, page));
+                            invoiceId = invoices.find(invoice =>
+                                (invoice.appointmentId === appointment.appointmentId || invoice.appointmentCode === appointment.appointmentCode)
+                                && invoice.kind !== 'PARACLINICAL' && invoice.status === 'UNPAID')?.id;
+                        }
+                        if (invoiceId != null) {
+                            const invoice = await receptionApi.invoice(invoiceId);
+                            if (invoice.invoice.status === 'UNPAID') setPaymentInvoiceId(invoiceId);
+                        }
+                    } catch {
+                        setError('Đã check-in thành công nhưng chưa tải được hóa đơn. Vui lòng mở lại phần viện phí để thử lại.');
+                    }
+                }
             }
         } catch (e) {
             setError(receptionError(e));
@@ -314,6 +342,26 @@ export function ReceptionAppointments({
         }
     }
 
+    if (detailOnly && paymentInvoiceId !== null) {
+        return <ReceptionBilling
+            embeddedInvoiceId={paymentInvoiceId}
+            onInvoiceChange={onInvoiceChange}
+            onBusyChange={onBusyChange}
+            onReturn={() => {
+                onBusyChange?.(false);
+                if (onCloseDetail) { onCloseDetail(); return; }
+                setPaymentInvoiceId(null);
+                setPaymentRevision(value => value + 1);
+            }}
+            onPaid={() => {
+                onBusyChange?.(false);
+                setPaymentInvoiceId(null);
+                setPaymentRevision(value => value + 1);
+                setNotice('Đã thanh toán tiền khám.');
+                onUpdated?.();
+            }}
+        />;
+    }
     if (!detailOnly && acceptedCode && appointment) return <ReceptionCheckInResult settlement={acceptedSettlement}
                                                                                    paymentStatus={acceptedPaymentStatus}
                                                                                    code={acceptedCode}
@@ -510,7 +558,7 @@ export function ReceptionAppointments({
             {pending && error && <p role="alert"
                                     className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
             <section id="reception-appointment-details" aria-label="Thông tin chi tiết lịch hẹn"
-                     className={pending || detailOnly ? "space-y-5" : "scroll-mt-6 space-y-5 border-t border-slate-200 pt-5"}>{detailOnly && !allowCheckIn ? <>
+                     className={pending || detailOnly ? "space-y-5" : "scroll-mt-6 space-y-5 border-t border-slate-200 pt-5"}>{detailOnly ? <>
                 <div className="grid gap-6 md:grid-cols-[2fr_3fr]">
                     <section aria-label="Thông tin bệnh nhân" className="space-y-3">
                         <h3 className="text-sm font-semibold leading-5 text-slate-900">Thông tin bệnh nhân</h3>
@@ -565,11 +613,11 @@ export function ReceptionAppointments({
                         <dt className="text-slate-500">{label}</dt>
                         <dd className="mt-1 break-words font-semibold">{value == null || value === '' ? '-' : value}</dd>
                     </div>)}</dl>
-            </>}{!(detailOnly && !allowCheckIn) &&
+            </>}{!(detailOnly) &&
                 <p className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">Lý do
                     khám: {appointment.appointReason}</p>}
-                {detailOnly && !allowCheckIn &&
-                    <AppointmentPaymentStatus key={appointment.appointmentId} appointmentId={appointment.appointmentId}
+                {detailOnly &&
+                    <AppointmentPaymentStatus key={`${appointment.appointmentId}:${paymentRevision}:${appointment.status}`} onOpenInvoice={setPaymentInvoiceId} appointmentId={appointment.appointmentId}
                                               appointmentCode={appointment.appointmentCode}
                                               status={appointment.status} price={appointment.price}/>}
                 {!pending && allowCheckIn && demo && appointment.status === 'BOOKED' &&
@@ -579,7 +627,7 @@ export function ReceptionAppointments({
                                                                                        className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900"
                                                                                        onClick={() => setChangingSpecialty(true)}>
                     Đặt sai chuyên khoa: đổi và tiếp nhận offline</button>}
-                {detailOnly && !allowCheckIn && <p className="text-xs text-slate-500">Mã lịch hẹn (test): <span
+                {detailOnly && <p className="text-xs text-slate-500">Mã lịch hẹn (test): <span
                     className="select-all">{appointment.appointmentCode}</span></p>}
                 <form onSubmit={act} className="space-y-4">{pending && appointment.status === 'PENDING_SPECIALTY' && <>
                     <label className="block text-sm font-bold">Phân chuyên khoa và phòng theo khung giờ đã đăng
@@ -596,12 +644,12 @@ export function ReceptionAppointments({
                         khoa và gửi email
                     </button>
                 </>}
-                    {!pending && allowCheckIn && <>
+                    {!pending && allowCheckIn && ['BOOKED', 'ABSENT'].includes(appointment.status) && <>
                         <p className="text-sm text-slate-500">Đối chiếu giấy tờ và thông tin lịch khám trước khi xác
                             nhận tiếp nhận.</p>
                         <div className="flex justify-end">
                             <button className={receptionButton} type="submit"
-                                    disabled={busy || !['BOOKED', 'ABSENT'].includes(appointment.status)}>
+                                    disabled={busy || !['BOOKED', 'ABSENT'].includes(appointment.status) || appointment.appointmentDate !== bookingToday()}>
                                 {busy ? 'Đang tiếp nhận…' : appointment.status === 'ABSENT' ? 'Check-in lại sau khi lỡ lượt' : 'Xác nhận check-in'}
                             </button>
                         </div>
@@ -611,7 +659,7 @@ export function ReceptionAppointments({
         </AppointmentDetailsContainer>}
     </div>;
     return detailOnly || pending ? content :
-        <AdminListPanel title="Check-in lịch hẹn" headingLevel="h1" className="overflow-visible"
+        <AdminListPanel title="Check-in lịch hẹn" headingLevel="h1" className="reception-surface overflow-visible"
                         headerContent={<div className="min-w-0 basis-full">{lookupControls}</div>}>
             <AdminPanelBody>{content}</AdminPanelBody>
         </AdminListPanel>;

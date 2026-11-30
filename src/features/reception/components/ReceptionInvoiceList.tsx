@@ -67,7 +67,7 @@ export function ReceptionInvoiceList({ initialKeyword, revision, busy, selectedI
     setPage(0);
   }, []);
 
-  return <AdminListPanel title="Danh sách hóa đơn" headingLevel="h1" headingId="reception-invoice-list-title" aria-label="Tra cứu hóa đơn" className="overflow-visible"
+  return <AdminListPanel title="Danh sách hóa đơn" headingLevel="h1" headingId="reception-invoice-list-title" aria-label="Tra cứu hóa đơn" className="reception-surface overflow-visible"
     icon={<ReceiptText className="size-5" />}
     actions={<button type="button" disabled={busy || loading} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50" onClick={() => setRefresh(value => value + 1)}>
       <RefreshCw aria-hidden="true" className="size-4" />Làm mới danh sách

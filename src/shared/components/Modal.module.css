@@ -1,0 +1,32 @@
+.dialog[open] > .panel,
+.dialog[open]::backdrop {
+    animation: fade-in 150ms ease-out both;
+}
+
+.dialog[open][data-state='closing'] > .panel,
+.dialog[open][data-state='closing']::backdrop {
+    animation: fade-out 100ms ease-in both;
+}
+
+.dialog[data-state='closing'] > * {
+    pointer-events: none;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dialog[open] > .panel,
+    .dialog[open]::backdrop,
+    .dialog[open][data-state='closing'] > .panel,
+    .dialog[open][data-state='closing']::backdrop {
+        animation: none;
+    }
+}
