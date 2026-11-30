@@ -1,0 +1,69 @@
+'use client';
+
+import { useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { Modal } from '../Modal';
+
+export type DetailField = readonly [label: string, value: ReactNode];
+
+interface AdminDetailRowProps extends Omit<ComponentPropsWithoutRef<'tr'>, 'onClick'> {
+  title: string;
+  fields?: readonly DetailField[];
+  loadFields?: () => Promise<readonly DetailField[]>;
+  onOpen?: () => void;
+  disabled?: boolean;
+}
+
+/** Opt-in row activation; nested controls retain their own actions and semantics. */
+export function AdminDetailRow({ title, fields = [], loadFields, onOpen, disabled = false, className = '', children, ...props }: AdminDetailRowProps) {
+  const trigger = useRef<HTMLTableRowElement>(null);
+  const [open, setOpen] = useState(false);
+  const [result, setResult] = useState<readonly DetailField[] | null>(null);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  // Capture the loader for this opening rather than refetching on parent renders.
+  const loader = useRef(loadFields);
+  useEffect(() => {
+    if (!open || !loader.current) return;
+    let active = true;
+    loader.current().then(value => { if (active) setResult(value); }).catch(reason => {
+      if (active) setError(reason instanceof Error ? reason.message : 'Không tải được chi tiết.');
+    });
+    return () => { active = false; };
+  }, [open, attempt]);
+
+  function activate() {
+    if (disabled) return;
+    trigger.current?.focus({ preventScroll: true });
+    if (onOpen) { onOpen(); return; }
+    loader.current = loadFields;
+    setResult(null);
+    setError('');
+    setOpen(true);
+  }
+
+  return <>
+    <tr {...props} ref={trigger} tabIndex={disabled ? undefined : 0} aria-label={title} aria-haspopup="dialog" aria-disabled={disabled || undefined}
+      className={`${className} ${disabled ? '' : 'cursor-pointer hover:bg-blue-50/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600'}`}
+      onClick={event => {
+        if ((event.target as Element).closest('button, a, input, select, textarea, label, summary, [role="button"], [role="switch"], [role="checkbox"], [contenteditable="true"], [data-row-action]')) return;
+        if (window.getSelection()?.toString()) return;
+        activate();
+      }}
+      onKeyDown={event => {
+        if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+        event.preventDefault();
+        activate();
+      }}>{children}</tr>
+    {open && createPortal(<Modal open aria-label={title} onClose={() => setOpen(false)} size="2xl">
+      <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+        <h2 className="text-lg font-bold text-slate-900">{title}</h2>
+        <button type="button" onClick={() => setOpen(false)} className="min-h-10 shrink-0 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600">Đóng</button>
+      </div>
+      <div className="min-h-0 overflow-y-auto p-5">
+        {loadFields && !result && !error ? <p role="status">Đang tải chi tiết…</p> : error ? <div role="alert" className="space-y-3 text-sm text-rose-700"><p>{error}</p><button type="button" className="rounded px-2 py-2 underline focus-visible:outline-2" onClick={() => { setError(''); setAttempt(value => value + 1); }}>Thử lại</button></div> :
+          <dl className="grid gap-4 text-sm sm:grid-cols-2">{(result ?? fields).map(([label, value]) => <div key={label} className="min-w-0"><dt className="font-semibold text-slate-600">{label}</dt><dd className="mt-1 whitespace-pre-wrap text-slate-900 [overflow-wrap:anywhere]">{value == null || value === '' ? '-' : value}</dd></div>)}</dl>}
+      </div>
+    </Modal>, document.body)}
+  </>;
+}

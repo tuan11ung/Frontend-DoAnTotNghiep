@@ -1,3 +1,4 @@
+import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
 import { useState } from 'react';
 import { DoorOpen, Lock, Plus } from 'lucide-react';
 import { DropdownOption } from '@/src/shared/components/DropdownOptions';
@@ -88,7 +89,15 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
             )))}</tr>
           </thead>
           <tbody>{rooms.map(room => (
-            <tr key={room.roomId}>
+            <AdminDetailRow key={room.roomId} title={`Lịch phân công ${room.name}`} disabled={disabled} fields={[
+              ['Phòng', room.name], ['Mã phòng', room.code], ['Trạng thái phòng', room.active ? 'Đang hoạt động' : 'Ngừng hoạt động'],
+              ...indexedDays.map(day => [scheduleDateLabel(day.date, true), sessions.map(session => {
+                const base = day.byCell.get(`${room.roomId}:${session}`);
+                const cell = base ? displayedCell(base, day.date, edits) : null;
+                const status = getScheduleStatus(cell, Boolean(edits[cellKey(room.roomId, day.date, session)]));
+                return `${session === 'MORNING' ? 'Sáng' : 'Chiều'}: ${cell?.doctorName ?? 'Chưa phân công'}${status ? ` (${status.label})` : ''}`;
+              }).join('\n')] as const),
+            ]}>
               <th className={`sticky left-0 z-10 border-b border-r border-slate-200 bg-white px-3 py-2 ${roomDividerClass}`} id={`schedule-room-${room.roomId}`} scope="row">
                 <span className="block text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">{room.name}</span>
                 {room.roomType === 'EXAM' && <span className={`mt-1 inline-flex rounded-md px-1.5 py-0.5 text-[11px] font-medium ${room.serviceType === 'BHYT' ? 'bg-emerald-50 text-emerald-700' : room.serviceType === 'SERVICE' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
@@ -144,7 +153,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                   </td>
                 );
               }))}
-            </tr>
+            </AdminDetailRow>
           ))}</tbody>
         </table>
       </ScrollableTable>

@@ -1,4 +1,5 @@
 'use client';
+import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 
 import Link from 'next/link';
 import { useState } from 'react';
@@ -18,16 +19,20 @@ export function ClinicalServiceList({ encounter, initialGroup, initialStatus, hr
   const [expanded, setExpanded] = useState<Set<string>>(new Set(validGroup !== 'ALL' ? [validGroup] : validStatus !== 'ALL' ? SERVICE_GROUPS.map((group) => group.id) : []));
   const visible = services.filter((service) => (groupFilter === 'ALL' || service.kind === groupFilter) && (statusFilter === 'ALL' || service.status === statusFilter));
   const groups = SERVICE_GROUPS.filter((group) => visible.some((service) => service.kind === group.id));
-  const selectStyle = 'h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 pr-9 pl-3 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
+
 
   function reset() { setGroupFilter('ALL'); setStatusFilter('ALL'); setExpanded(new Set()); }
 
   return <section aria-label="Danh sách chỉ định cận lâm sàng">
     <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <div className="mb-5 flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-sm font-bold text-slate-800"><Filter className="size-4 text-blue-700" />Bộ lọc dịch vụ</h2>{(groupFilter !== 'ALL' || statusFilter !== 'ALL') && <button type="button" onClick={reset} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-50"><RotateCcw className="size-3" />Đặt lại</button>}</div>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="relative"><label htmlFor="result-service-kind" className="absolute -top-2 left-3 z-10 bg-white px-1 text-[10px] text-slate-500">Loại dịch vụ</label><select id="result-service-kind" value={groupFilter} onChange={(event) => { const value = event.target.value as typeof groupFilter; setGroupFilter(value); setExpanded(new Set(value === 'ALL' ? [] : [value])); }} className={selectStyle}><option value="ALL">Tất cả</option>{SERVICE_GROUPS.filter((group) => services.some((service) => service.kind === group.id)).map((group) => <option key={group.id} value={group.id}>{group.label}</option>)}</select><ChevronDown aria-hidden="true" className="pointer-events-none absolute top-4 right-3 size-4 text-slate-400" /></div>
-        <div className="relative"><label htmlFor="result-service-status" className="absolute -top-2 left-3 z-10 bg-white px-1 text-[10px] text-slate-500">Trạng thái</label><select id="result-service-status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value as typeof statusFilter); setExpanded(new Set(SERVICE_GROUPS.map((group) => group.id))); }} className={selectStyle}><option value="ALL">Tất cả</option>{Object.entries(SERVICE_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><ChevronDown aria-hidden="true" className="pointer-events-none absolute top-4 right-3 size-4 text-slate-400" /></div>
+      <div className="flex flex-wrap items-center gap-3">
+        <AdminListFilter compact allValue="ALL" label="Loại dịch vụ" value={groupFilter}
+          options={[{value:'ALL',label:'Tất cả dịch vụ'},...SERVICE_GROUPS.filter(group=>services.some(service=>service.kind===group.id)).map(group=>({value:group.id,label:group.label}))]}
+          onChange={value => { const next = value as typeof groupFilter; setGroupFilter(next); setExpanded(new Set(next === 'ALL' ? [] : [next])); }} />
+        <AdminListFilter compact allValue="ALL" label="Trạng thái" value={statusFilter}
+          options={[{value:'ALL',label:'Tất cả trạng thái'},...Object.entries(SERVICE_STATUS_LABELS).map(([value,label])=>({value,label}))]}
+          onChange={value => { setStatusFilter(value as typeof statusFilter); setExpanded(new Set(SERVICE_GROUPS.map(group=>group.id))); }} />
       </div>
     </div>
     <div className="mb-3 flex items-center justify-between gap-2 px-1"><p className="text-xs font-semibold text-slate-600">{visible.length} chỉ định · {groups.length} nhóm dịch vụ</p><button type="button" onClick={() => setExpanded(expanded.size ? new Set() : new Set(groups.map((group) => group.id)))} className="rounded-lg px-2 py-1.5 text-[11px] font-semibold text-blue-700 hover:bg-white/70">{expanded.size ? 'Thu gọn tất cả' : 'Mở tất cả'}</button></div>

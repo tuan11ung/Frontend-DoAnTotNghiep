@@ -1,5 +1,7 @@
 'use client';
 
+import { FormSelect } from '@/src/shared/components/FormSelect';
+
 import { useState, type FormEvent } from 'react';
 import { BadgeDollarSign, Building2, DoorOpen, Save, Stethoscope, UserPlus, X } from 'lucide-react';
 import { Modal } from '@/src/shared/components/Modal';
@@ -53,7 +55,7 @@ const STAFF_ROLES: StaffRole[] = [
   'HOSPITAL_ADMIN',
 ];
 
-const inputClass = 'h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100';
+const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 text-sm hover:enabled:border-slate-400 text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100';
 
 const labelClass = 'mb-1.5 block text-sm font-semibold text-slate-700';
 
@@ -230,17 +232,17 @@ export function EntityEditorModal({
             {kind !== 'specialty' && <label><span className={labelClass}>{kind === 'staff' ? 'Họ và tên' : `Tên ${meta.singular}`} <span className="text-rose-600">*</span></span><input className={inputClass} maxLength={255} onChange={(event) => update(kind === 'staff' ? 'fullName' : 'name', event.target.value)} required value={String(form[kind === 'staff' ? 'fullName' : 'name'])} /></label>}
 
             {kind === 'department' && (
-              <><label><span className={labelClass}>Loại khoa <span className="text-rose-600">*</span></span><select className={inputClass} onChange={(event) => update('type', event.target.value)} value={String(form.type)}><option value="CLINICAL">Lâm sàng</option><option value="PARACLINICAL">Cận lâm sàng</option><option value="EMERGENCY">Cấp cứu</option><option value="ADMINISTRATIVE">Hành chính</option></select></label><label className="sm:col-span-2"><span className={labelClass}>Mô tả</span><textarea className={`${inputClass} min-h-24 py-3`} onChange={(event) => update('description', event.target.value)} value={String(form.description)} /></label></>
+              <><label><span className={labelClass}>Loại khoa <span className="text-rose-600">*</span></span><FormSelect label="Loại khoa" className={inputClass} onChange={(event) => update('type', event.target.value)} value={String(form.type)}><option value="CLINICAL">Lâm sàng</option><option value="PARACLINICAL">Cận lâm sàng</option><option value="EMERGENCY">Cấp cứu</option><option value="ADMINISTRATIVE">Hành chính</option></FormSelect></label><label className="sm:col-span-2"><span className={labelClass}>Mô tả</span><textarea className={`${inputClass} min-h-24 py-3`} onChange={(event) => update('description', event.target.value)} value={String(form.description)} /></label></>
             )}
 
             {kind === 'specialty' && (
               <>
                 {isEditing ? <label className="sm:col-span-2">
                   <span className={labelClass}>Danh mục chuyên khoa chung <span className="text-rose-600">*</span></span>
-                  <select className={inputClass} onChange={(event) => update('specialtyId', event.target.value)} required value={String(form.specialtyId)}>
+                  <FormSelect label="Danh mục chuyên khoa chung" className={inputClass} onChange={(event) => update('specialtyId', event.target.value)} required value={String(form.specialtyId)}>
                     <option value="">Chọn chuyên khoa</option>
                     {specialtyCatalog.map((item) => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}
-                  </select>
+                  </FormSelect>
                 </label> : (
                   <SearchableDropdown
                     className="sm:col-span-2"
@@ -264,11 +266,11 @@ export function EntityEditorModal({
 
             {kind === 'room' && (
               <>
-                <label><span className={labelClass}>Loại phòng <span className="text-rose-600">*</span></span><select className={inputClass} onChange={(event) => update('type', event.target.value)} value={String(form.type)}>{Object.entries(ROOM_TYPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+                <label><span className={labelClass}>Loại phòng <span className="text-rose-600">*</span></span><FormSelect label="Loại phòng" className={inputClass} onChange={(event) => update('type', event.target.value)} value={String(form.type)}>{Object.entries(ROOM_TYPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</FormSelect></label>
                 <label><span className={labelClass}>Vị trí</span><input className={inputClass} maxLength={255} onChange={(event) => update('location', event.target.value)} placeholder="VD: Tầng 2 · Khu A" value={String(form.location)} /></label>
                 <label><span className={labelClass}>Thời lượng mỗi khung (phút)</span><input className={inputClass} max={120} min={5} onChange={(event) => update('slotMinutes', event.target.value)} type="number" value={String(form.slotMinutes)} /></label>
-                <label><span className={labelClass}>Chuyên khoa{form.type === 'EXAM' && ' *'}</span><select name="specialtyId" className={inputClass} onChange={(event) => update('specialtyId', event.target.value)} required={form.type === 'EXAM'} value={String(form.specialtyId)}><option value="">Chọn chuyên khoa</option>{specialties.filter((item) => item.active || item.specialtyId === Number(form.specialtyId)).map((item) => <option disabled={!item.active} key={item.specialtyId} value={item.specialtyId}>{item.name}{!item.active && ' (tạm ngừng)'}</option>)}</select></label>
-                {form.type === 'EXAM' && <label><span className={labelClass}>Loại khám *</span><select name="serviceType" className={inputClass} onChange={(event) => update('serviceType', event.target.value)} required value={String(form.serviceType)}><option value="BHYT">Bảo hiểm y tế</option><option value="SERVICE">Dịch vụ</option></select></label>}
+                <label><span className={labelClass}>Chuyên khoa{form.type === 'EXAM' && ' *'}</span><FormSelect label="Chuyên khoa" name="specialtyId" className={inputClass} onChange={(event) => update('specialtyId', event.target.value)} required={form.type === 'EXAM'} value={String(form.specialtyId)}><option value="">Chọn chuyên khoa</option>{specialties.filter((item) => item.active || item.specialtyId === Number(form.specialtyId)).map((item) => <option disabled={!item.active} key={item.specialtyId} value={item.specialtyId}>{item.name}{!item.active && ' (tạm ngừng)'}</option>)}</FormSelect></label>
+                {form.type === 'EXAM' && <label><span className={labelClass}>Loại khám *</span><FormSelect label="Loại khám" name="serviceType" className={inputClass} onChange={(event) => update('serviceType', event.target.value)} required value={String(form.serviceType)}><option value="BHYT">Bảo hiểm y tế</option><option value="SERVICE">Dịch vụ</option></FormSelect></label>}
                 <p className="sm:col-span-2 text-xs leading-5 text-slate-500">Sức chứa mỗi khung dùng cấu hình chung của bệnh viện. Để trống thời lượng để dùng khung giờ mặc định của bệnh viện.</p>
                 {entity && (
                   <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 sm:col-span-2">
@@ -287,9 +289,9 @@ export function EntityEditorModal({
             {kind === 'staff' && (
               <>
                 <label><span className={labelClass}>Email cơ quan <span className="text-rose-600">*</span></span><input className={inputClass} maxLength={255} onChange={(event) => update('email', event.target.value)} required type="email" value={String(form.email)} /><span className="mt-1 block text-xs text-slate-400">Backend không chấp nhận địa chỉ @gmail.com.</span></label>
-                <label><span className={labelClass}>Giới tính <span className="text-rose-600">*</span></span><select className={inputClass} onChange={(event) => update('gender', event.target.value)} value={String(form.gender)}><option value="MALE">Nam</option><option value="FEMALE">Nữ</option><option value="OTHER">Khác</option></select></label>
-                <label><span className={labelClass}>Chức danh bác sĩ</span><select className={inputClass} onChange={(event) => update('rankId', event.target.value)} value={String(form.rankId)}><option value="">Không áp dụng</option>{rankCatalog.map((item) => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</select></label>
-                <label><span className={labelClass}>Chuyên khoa bác sĩ{(form.roles as string[]).includes('DOCTOR') && ' *'}</span><select name="specialtyId" className={inputClass} onChange={(event) => update('specialtyId', event.target.value)} required={(form.roles as string[]).includes('DOCTOR')} value={String(form.specialtyId)}><option value="">Chọn chuyên khoa</option>{specialties.filter((item) => item.active || item.specialtyId === Number(form.specialtyId)).map((item) => <option disabled={!item.active} key={item.specialtyId} value={item.specialtyId}>{item.name}{!item.active && ' (tạm ngừng)'}</option>)}</select></label>
+                <label><span className={labelClass}>Giới tính <span className="text-rose-600">*</span></span><FormSelect label="Giới tính" className={inputClass} onChange={(event) => update('gender', event.target.value)} value={String(form.gender)}><option value="MALE">Nam</option><option value="FEMALE">Nữ</option><option value="OTHER">Khác</option></FormSelect></label>
+                <label><span className={labelClass}>Chức danh bác sĩ</span><FormSelect label="Chức danh bác sĩ" className={inputClass} onChange={(event) => update('rankId', event.target.value)} value={String(form.rankId)}><option value="">Không áp dụng</option>{rankCatalog.map((item) => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</FormSelect></label>
+                <label><span className={labelClass}>Chuyên khoa bác sĩ{(form.roles as string[]).includes('DOCTOR') && ' *'}</span><FormSelect label="Chuyên khoa bác sĩ" name="specialtyId" className={inputClass} onChange={(event) => update('specialtyId', event.target.value)} required={(form.roles as string[]).includes('DOCTOR')} value={String(form.specialtyId)}><option value="">Chọn chuyên khoa</option>{specialties.filter((item) => item.active || item.specialtyId === Number(form.specialtyId)).map((item) => <option disabled={!item.active} key={item.specialtyId} value={item.specialtyId}>{item.name}{!item.active && ' (tạm ngừng)'}</option>)}</FormSelect></label>
                 <fieldset className="sm:col-span-2"><legend className={labelClass}>Vai trò <span className="text-rose-600">*</span></legend><div className="grid gap-2 sm:grid-cols-2">{STAFF_ROLES.map((role) => <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700" key={role}><input checked={(form.roles as string[]).includes(role)} className="h-4 w-4 accent-blue-700" onChange={() => toggleRole(role)} type="checkbox" />{STAFF_ROLE_LABELS[role]}</label>)}</div></fieldset>
                 {!isEditing && <label className="sm:col-span-2"><span className={labelClass}>Mật khẩu ban đầu <span className="text-rose-600">*</span></span><input autoComplete="new-password" className={inputClass} minLength={8} onChange={(event) => update('initialPassword', event.target.value)} pattern="(?=.*[A-Za-z])(?=.*\d).{8,}" required type="password" value={String(form.initialPassword)} /><span className="mt-1 block text-xs text-slate-400">Tối thiểu 8 ký tự, có ít nhất một chữ cái và một chữ số.</span></label>}
               </>
@@ -299,13 +301,13 @@ export function EntityEditorModal({
               <>
                 <label className="sm:col-span-2">
                   <span className={labelClass}>Loại phòng thực hiện <span className="text-rose-600">*</span></span>
-                  <select className={inputClass} onChange={(event) => update('roomType', event.target.value)} required value={String(form.roomType)}>
+                  <FormSelect label="Loại phòng thực hiện" className={inputClass} onChange={(event) => update('roomType', event.target.value)} required value={String(form.roomType)}>
                     <option value="">Chọn loại phòng</option>
                     {Object.entries(SERVICE_ROOM_TYPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                  </select>
+                  </FormSelect>
                   <span className="mt-1 block text-xs text-slate-500">Chọn loại phòng thực hiện dịch vụ. Dịch vụ chưa cấu hình cần được chọn loại phòng trước khi lưu.</span>
                 </label>
-                <label className="sm:col-span-2"><span className={labelClass}>Nhóm dịch vụ <span className="text-rose-600">*</span></span><select className={inputClass} onChange={(event) => update('serviceCategoryId', event.target.value)} required value={String(form.serviceCategoryId)}><option value="">Chọn nhóm dịch vụ</option>{serviceCategories.map((item) => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</select></label>
+                <label className="sm:col-span-2"><span className={labelClass}>Nhóm dịch vụ <span className="text-rose-600">*</span></span><FormSelect label="Nhóm dịch vụ" className={inputClass} onChange={(event) => update('serviceCategoryId', event.target.value)} required value={String(form.serviceCategoryId)}><option value="">Chọn nhóm dịch vụ</option>{serviceCategories.map((item) => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</FormSelect></label>
                 <label><span className={labelClass}>Giá niêm yết (VNĐ) <span className="text-rose-600">*</span></span><input className={inputClass} max={999999999999} min={0} onChange={(event) => update('price', event.target.value)} required step={1} type="number" value={String(form.price)} /></label>
                 <label className="sm:col-span-2"><span className={labelClass}>Mô tả</span><textarea className={`${inputClass} min-h-24 py-3`} onChange={(event) => update('description', event.target.value)} value={String(form.description)} /></label>
               </>

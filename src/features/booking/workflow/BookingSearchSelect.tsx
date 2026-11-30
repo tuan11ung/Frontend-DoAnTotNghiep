@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { Check, ChevronDown, Search } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
+
+import { DropdownOption, DropdownResults } from '@/src/shared/components/DropdownOptions';
 
 interface BookingSearchSelectProps<T extends { id: string | number; name: string; address?: string; description?: string }> {
   options: T[];
@@ -56,7 +58,7 @@ export function BookingSearchSelect<T extends { id: string | number; name: strin
         aria-labelledby={`${id}-label ${id}-value`}
         aria-expanded={open}
         aria-controls={open ? `${id}-options` : undefined}
-        className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60"
+        className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white transition-colors hover:enabled:border-slate-400 px-4 py-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60"
         onClick={() => {
           setQuery('');
           setOpen(!open);
@@ -71,15 +73,15 @@ export function BookingSearchSelect<T extends { id: string | number; name: strin
         <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
       </button>
       {open && (
-        <div id={`${id}-options`} className="absolute inset-x-0 top-full z-30 mt-1 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+        <DropdownResults id={`${id}-options`} placement="overlay" maxHeight="none" className="p-2">
           {searchLabel && <div className="relative">
-            <Search aria-hidden="true" className="pointer-events-none absolute top-2.5 left-3 size-4 text-slate-400" />
+            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 size-4 text-slate-400" />
             <input
               ref={searchInput}
               type="search"
               aria-label={searchLabel}
               placeholder={searchLabel}
-              className="w-full rounded-lg border border-slate-200 py-2 pr-3 pl-9 text-sm focus-visible:outline-2 focus-visible:outline-blue-600"
+              className="w-full rounded-lg border border-slate-300 transition-colors hover:enabled:border-slate-400 py-2 pr-3 pl-9 text-base sm:text-sm min-h-11 focus-visible:outline-2 focus-visible:outline-blue-600"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -87,26 +89,17 @@ export function BookingSearchSelect<T extends { id: string | number; name: strin
           <ul className={`max-h-[min(16rem,40dvh)] overflow-y-auto overscroll-contain ${searchLabel ? 'mt-2' : ''}`}>
             {matches.map((option) => (
               <li key={option.id}>
-                <button
-                  type="button"
-                  aria-pressed={option.id === selectedId}
-                  className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50 aria-pressed:bg-blue-50"
+                <DropdownOption label={option.name} description={option.description ?? option.address}
+                  selected={option.id === selectedId}
                   onClick={() => {
                     if (option.id !== selectedId) onSelect(option.id);
                     close();
-                  }}
-                >
-                  <span>
-                    <span className="block font-semibold">{option.name}</span>
-                    {(option.description ?? option.address) && <span className="block text-xs text-slate-500">{option.description ?? option.address}</span>}
-                  </span>
-                  {option.id === selectedId && <Check aria-hidden="true" className="size-4 shrink-0 text-blue-600" />}
-                </button>
+                  }} />
               </li>
             ))}
           </ul>
           {!matches.length && <p role="status" className="px-3 py-2 text-sm text-slate-500">{emptyMessage}</p>}
-        </div>
+        </DropdownResults>
       )}
     </div>
   );

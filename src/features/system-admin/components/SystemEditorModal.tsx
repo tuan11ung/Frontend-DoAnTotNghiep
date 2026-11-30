@@ -1,4 +1,6 @@
 'use client';
+
+import { FormSelect } from '@/src/shared/components/FormSelect';
 import { DropdownOption, DropdownResults } from '@/src/shared/components/DropdownOptions';
 import { searchIngredients } from '../api/system-admin-api';
 
@@ -43,7 +45,7 @@ const SECTION_TITLES: Record<EditableSection, { create: string; edit: string }> 
   articles: { create: 'Viết bài sức khỏe', edit: 'Biên tập bài viết' },
 };
 
-const inputClass = 'h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-500';
+const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm hover:enabled:border-slate-400 text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-500';
 const textareaClass = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100';
 
 function Field({ children, label, required = false, wide = false }: { children: ReactNode; label: string; required?: boolean; wide?: boolean }) {
@@ -56,7 +58,7 @@ function HospitalFields({ item }: { item?: SystemResource }) {
     <>
       <Field label="Mã cơ sở" required><input className={inputClass} defaultValue={hospital?.code ?? ''} disabled={Boolean(hospital)} maxLength={20} name="code" placeholder="VD: BVCR" required /></Field>
       <Field label="Tên cơ sở" required><input className={inputClass} defaultValue={hospital?.name ?? ''} maxLength={255} name="name" required /></Field>
-      <Field label="Tuyến bệnh viện" required><select className={inputClass} defaultValue={hospital?.level ?? 'PROVINCIAL'} name="level" required><option value="CENTRAL">Trung ương</option><option value="PROVINCIAL">Tuyến tỉnh</option><option value="DISTRICT">Tuyến xã</option></select></Field>
+      <Field label="Tuyến bệnh viện" required><FormSelect label="Tuyến bệnh viện" className={inputClass} defaultValue={hospital?.level ?? 'PROVINCIAL'} name="level" required><option value="CENTRAL">Trung ương</option><option value="PROVINCIAL">Tuyến tỉnh</option><option value="DISTRICT">Tuyến xã</option></FormSelect></Field>
       <Field label="Tỉnh / Thành phố"><input className={inputClass} defaultValue={hospital?.province ?? ''} maxLength={100} name="province" /></Field>
       <Field label="Địa chỉ" wide><input className={inputClass} defaultValue={hospital?.address ?? ''} maxLength={300} name="address" /></Field>
       <Field label="Hotline"><input className={inputClass} defaultValue={hospital?.hotline ?? ''} maxLength={20} name="hotline" /></Field>
@@ -146,7 +148,7 @@ function MedicineIngredients({ medicine, error }: { medicine?: MedicineItem; err
       <input type="hidden" name="ingredientId" value={row.id} />
       <p className="self-center break-words text-sm font-semibold text-slate-900">{row.name || 'Hoạt chất #' + row.id}</p>
       <label className="block text-sm font-semibold text-slate-700">Hàm lượng<input className={inputClass + ' mt-1.5'} name="ingredientStrength" value={row.strength} placeholder="VD: 500mg" onChange={event => setRows(items => items.map(entry => entry.key === row.key ? { ...entry, strength: event.target.value } : entry))} /></label>
-      <button type="button" aria-label={'Gỡ hoạt chất ' + (row.name || index + 1)} className="h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50" onClick={() => setRows(items => items.filter(entry => entry.key !== row.key))}>Gỡ</button>
+      <button type="button" aria-label={'Gỡ hoạt chất ' + (row.name || index + 1)} className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm hover:enabled:border-slate-400 font-semibold text-rose-700 hover:bg-rose-50" onClick={() => setRows(items => items.filter(entry => entry.key !== row.key))}>Gỡ</button>
     </div>)}
     {error && <p id="medicine-ingredients-error" role="alert" className="text-sm text-rose-700">{error}</p>}
   </section>;
@@ -168,7 +170,7 @@ function SectionFields({ section, item, serviceCategories, specialties, ingredie
   }
   if (section === 'service-categories') {
     const value = item as ServiceCategoryItem | undefined;
-    return <><Field label="Mã nhóm" required><input className={inputClass} defaultValue={value?.code ?? ''} maxLength={20} name="code" required /></Field><Field label="Tên nhóm" required><input className={inputClass} defaultValue={value?.name ?? ''} maxLength={255} name="name" required /></Field><Field label="Nhóm cha" wide><select className={inputClass} defaultValue={value?.parentId ?? ''} name="parentId"><option value="">— Danh mục gốc —</option>{serviceCategories.filter((entry) => entry.id !== value?.id).map((entry) => <option key={entry.id} value={entry.id}>{entry.code} · {entry.name}</option>)}</select></Field></>;
+    return <><Field label="Mã nhóm" required><input className={inputClass} defaultValue={value?.code ?? ''} maxLength={20} name="code" required /></Field><Field label="Tên nhóm" required><input className={inputClass} defaultValue={value?.name ?? ''} maxLength={255} name="name" required /></Field><Field label="Nhóm cha" wide><FormSelect label="Nhóm cha" className={inputClass} defaultValue={value?.parentId ?? ''} name="parentId"><option value="">— Danh mục gốc —</option>{serviceCategories.filter((entry) => entry.id !== value?.id).map((entry) => <option key={entry.id} value={entry.id}>{entry.code} · {entry.name}</option>)}</FormSelect></Field></>;
   }
   if (section === 'icd10') {
     const value = item as { code?: string; name?: string } | undefined;
@@ -183,7 +185,7 @@ function SectionFields({ section, item, serviceCategories, specialties, ingredie
     return <><Field label="Mã thuốc" required><input className={inputClass} defaultValue={value?.code ?? ''} maxLength={30} name="code" required /></Field><Field label="Tên thuốc" required><input className={inputClass} defaultValue={value?.name ?? ''} maxLength={255} name="name" required /></Field><Field label="Hàm lượng tổng"><input className={inputClass} defaultValue={value?.strength ?? ''} maxLength={50} name="strength" /></Field><Field label="Đường dùng"><input className={inputClass} defaultValue={value?.route ?? ''} maxLength={30} name="route" placeholder="Uống, tiêm, bôi..." /></Field><MedicineIngredients medicine={value} error={ingredientError} /><Field label="Trạng thái" wide><label className="flex h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700"><input className="h-4 w-4 accent-emerald-600" defaultChecked={value?.active ?? true} name="active" type="checkbox" /> Cho phép sử dụng thuốc</label></Field></>;
   }
   const value = item as ArticleItem | undefined;
-  return <><Field label="Tiêu đề" required wide><input className={inputClass} defaultValue={value?.title ?? ''} maxLength={255} name="title" required /></Field><Field label="Chuyên khoa"><select className={inputClass} defaultValue={value?.specialtyId ?? ''} name="specialtyId"><option value="">— Tin sức khỏe chung —</option>{specialties.map((entry) => <option key={entry.id} value={entry.id}>{entry.code} · {entry.name}</option>)}</select></Field><Field label="Ảnh đại diện JPEG"><input accept="image/jpeg" className={`${inputClass} py-2`} name="thumbnailFile" type="file" /><p className="mt-1.5 text-xs text-slate-500">Tối đa 5 MB. Bỏ trống để giữ ảnh hiện tại.</p></Field><Field label="Tóm tắt" wide><input className={inputClass} defaultValue={value?.summary ?? ''} maxLength={500} name="summary" /></Field><Field label="Nội dung bài viết" required wide><textarea className={textareaClass} defaultValue={value?.content ?? ''} name="content" required rows={12} /></Field></>;
+  return <><Field label="Tiêu đề" required wide><input className={inputClass} defaultValue={value?.title ?? ''} maxLength={255} name="title" required /></Field><Field label="Chuyên khoa"><FormSelect label="Chuyên khoa" className={inputClass} defaultValue={value?.specialtyId ?? ''} name="specialtyId"><option value="">— Tin sức khỏe chung —</option>{specialties.map((entry) => <option key={entry.id} value={entry.id}>{entry.code} · {entry.name}</option>)}</FormSelect></Field><Field label="Ảnh đại diện JPEG"><input accept="image/jpeg" className={`${inputClass} py-2`} name="thumbnailFile" type="file" /><p className="mt-1.5 text-xs text-slate-500">Tối đa 5 MB. Bỏ trống để giữ ảnh hiện tại.</p></Field><Field label="Tóm tắt" wide><input className={inputClass} defaultValue={value?.summary ?? ''} maxLength={500} name="summary" /></Field><Field label="Nội dung bài viết" required wide><textarea className={textareaClass} defaultValue={value?.content ?? ''} name="content" required rows={12} /></Field></>;
 }
 
 function optionalText(form: FormData, key: string) {
@@ -236,7 +238,7 @@ function HospitalAdminFields({ hospital, preview = false }: { hospital: Hospital
       <Field label="Họ và tên" required><input autoComplete="name" className={inputClass} maxLength={100} name="fullName" required /></Field>
       <Field label="Email cơ quan" required><input autoComplete="off" className={inputClass} maxLength={100} name="corporateEmail" placeholder="admin@benhvien.vn" required type="email" /><span className="mt-1.5 block text-xs text-slate-500">Dùng để đăng nhập. Không sử dụng Gmail.</span></Field>
       <Field label="Mã nhân viên" required><input autoComplete="off" className={inputClass} maxLength={20} name="staffCode" placeholder="VD: ADMIN001" required /></Field>
-      <Field label="Giới tính" required><select className={inputClass} defaultValue="" name="gender" required><option disabled value="">Chọn giới tính</option><option value="MALE">Nam</option><option value="FEMALE">Nữ</option><option value="OTHER">Khác</option></select></Field>
+      <Field label="Giới tính" required><FormSelect label="Giới tính" className={inputClass} defaultValue="" name="gender" required><option disabled value="">Chọn giới tính</option><option value="MALE">Nam</option><option value="FEMALE">Nữ</option><option value="OTHER">Khác</option></FormSelect></Field>
       <div className="sm:col-span-2">
         <label className="mb-1.5 block text-sm font-semibold text-slate-700" htmlFor="hospital-admin-password">Mật khẩu ban đầu <span className="text-rose-600">*</span></label>
         <div className="relative">

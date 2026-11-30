@@ -46,23 +46,40 @@
 }
 
 @media (max-width: 639px) {
-  .medconnect-admin-table[data-sticky-actions='end'] > table > colgroup > col:last-child {
+  .medconnect-admin-table[data-sticky-actions='end']:not([data-compact-actions]) > table > colgroup > col:last-child {
     width: 160px !important;
   }
 
-  .medconnect-admin-table[data-sticky-actions='end'] > table > tbody > tr > td:last-child:not([colspan]) {
+  .medconnect-admin-table[data-sticky-actions='end']:not([data-compact-actions]) > table > tbody > tr > td:last-child:not([colspan]) {
     padding-right: 12px;
     padding-left: 12px;
   }
 
-  .medconnect-admin-table[data-sticky-actions='end'] > table > tbody > tr > td:last-child > div {
+  .medconnect-admin-table[data-sticky-actions='end']:not([data-compact-actions]) > table > tbody > tr > td:last-child > div {
     flex-wrap: wrap;
   }
 
-  .medconnect-admin-table[data-sticky-actions='end'] > table > tbody > tr > td:last-child button {
+  .medconnect-admin-table[data-sticky-actions='end']:not([data-compact-actions]) > table > tbody > tr > td:last-child button {
     max-width: 100%;
     white-space: normal;
     height: auto;
     min-height: 32px;
   }
+}
+
+/* Opt-in alignment for compact action columns; business controls stay intact. */
+.medconnect-admin-table[data-compact-actions] > table > :is(thead, tbody) > tr > :is(th, td):last-child:not([colspan]) {
+  text-align: center;
+  white-space: nowrap;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+.medconnect-admin-table[data-compact-actions] > table > tbody > tr > td:last-child:not([colspan]) > div {
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.medconnect-admin-table[data-compact-actions] > table > tbody > tr > td:last-child:not([colspan]) > div > * {
+  flex-shrink: 0;
 }

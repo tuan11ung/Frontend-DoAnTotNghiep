@@ -1,3 +1,4 @@
+import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
 import { ArrowRight } from 'lucide-react';
 import { AdminTable } from '@/src/shared/components/admin-table/AdminTable';
 import { DataTablePagination } from '@/src/shared/components/pagination';
@@ -95,7 +96,7 @@ export function DashboardAssignmentsPreview({ date, schedules, pageIndex, pageSi
               )) : preview.map(schedule => {
                 const badge = publication[schedule.status] ?? unconfirmed;
                 return (
-                  <tr key={schedule.id}>
+                  <AdminDetailRow key={schedule.id} title="Chi tiết phân công" disabled={loading} fields={[["Ngày", scheduleDateLabel(date, true)], ["Phòng", schedule.roomName], ["Mã phòng", schedule.roomCode], ["Bác sĩ", schedule.doctorName], ["Chuyên khoa", schedule.specialtyName], ["Ca", sessionLabels[schedule.session]], ["Thời gian", `${schedule.startTime} – ${schedule.endTime}`], ["Trạng thái", badge.label]]}>
                     <td className="px-4 sm:px-5">
                       <p className="font-semibold text-slate-900 [overflow-wrap:anywhere]">{schedule.roomName?.trim() || '-'}</p>
                       {schedule.roomCode && <p className="mt-0.5 text-xs text-slate-600 [overflow-wrap:anywhere]">{schedule.roomCode}</p>}
@@ -111,7 +112,7 @@ export function DashboardAssignmentsPreview({ date, schedules, pageIndex, pageSi
                     <td className="px-4 sm:px-5">
                       <span className={`inline-block whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold ${badge.tone}`}>{badge.label}</span>
                     </td>
-                  </tr>
+                  </AdminDetailRow>
                 );
               })}
             </tbody>

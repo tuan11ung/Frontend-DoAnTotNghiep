@@ -1,5 +1,7 @@
 'use client';
 
+import { FormSelect } from '@/src/shared/components/FormSelect';
+
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useReceptionData } from '../ReceptionDataProvider';
 import type { ReceptionAppointment, ReceptionSlot, ReceptionSpecialtyChangeResult, SpecialtyTransferQuote } from '../api/reception-api';
@@ -57,8 +59,8 @@ export function ReceptionSpecialtyChange({ appointment, onClose, onChanged }: {
       {!slots && !error && <p role="status" className="text-sm text-slate-500">Đang tìm phòng còn tiếp nhận trong ca hiện tại…</p>}
       {slots?.length === 0 && <p role="status" className="text-sm text-amber-800">Chưa có chuyên khoa khác cùng hình thức khám còn chỗ offline trong ca đang tiếp nhận. Lịch hiện tại vẫn được giữ.</p>}
       <fieldset disabled={busy || !slots?.length} className="space-y-4">
-        <label className="block text-sm font-semibold">Chuyên khoa đúng<select required className={receptionField} value={specialtyId} onChange={event => { setSpecialtyId(event.target.value); setSlotId(''); }}><option value="">Chọn chuyên khoa</option>{specialties.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
-        <label className="block text-sm font-semibold">Bác sĩ, phòng và khung giờ<select required className={receptionField} value={slotId} onChange={event => setSlotId(event.target.value)}><option value="">Chọn phòng còn chỗ</option>{slots?.filter(slot => String(slot.specialtyId) === specialtyId).map(slot => <option key={slot.timeSlotId} value={slot.timeSlotId}>{[slot.rankName, slot.doctorName].filter(Boolean).join(' ')} · {slot.roomName} · {slot.startTime.slice(0, 5)}–{slot.endTime.slice(0, 5)} · Còn {slot.remainingCapacity} chỗ</option>)}</select></label>
+        <label className="block text-sm font-semibold">Chuyên khoa đúng<FormSelect label="Chuyên khoa đúng" required className={receptionField} value={specialtyId} onChange={event => { setSpecialtyId(event.target.value); setSlotId(''); }}><option value="">Chọn chuyên khoa</option>{specialties.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</FormSelect></label>
+        <label className="block text-sm font-semibold">Bác sĩ, phòng và khung giờ<FormSelect label="Bác sĩ, phòng và khung giờ" required className={receptionField} value={slotId} onChange={event => setSlotId(event.target.value)}><option value="">Chọn phòng còn chỗ</option>{slots?.filter(slot => String(slot.specialtyId) === specialtyId).map(slot => <option key={slot.timeSlotId} value={slot.timeSlotId}>{[slot.rankName, slot.doctorName].filter(Boolean).join(' ')} · {slot.roomName} · {slot.startTime.slice(0, 5)}–{slot.endTime.slice(0, 5)} · Còn {slot.remainingCapacity} chỗ</option>)}</FormSelect></label>
         {choice && <dl className="rounded-lg bg-blue-50 p-3 text-sm"><dt className="text-slate-500">Phòng tiếp nhận</dt><dd className="font-semibold">{choice.roomName} · {choice.roomLocation}</dd><dt className="mt-2 text-slate-500">Phí khám dự kiến</dt><dd className="font-semibold">{choice.price == null ? 'Chưa xác định' : money(choice.price)}</dd></dl>}
         {choice && <CareCostBreakdown cost={choice} estimated />}
         {choice && !quote && <p role="status" className="text-sm">Đang tính chênh lệch phí…</p>}

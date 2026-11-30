@@ -8,7 +8,7 @@ import { formatDisplayDate } from '@/src/shared/utils/date-format';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarDays, LoaderCircle, RefreshCw, X } from 'lucide-react';
+import { CalendarDays, RefreshCw, X } from 'lucide-react';
 import { logoutAccount } from '../auth/api/auth-api';
 import { clearStoredAuthSession, getStoredAuthSession } from '../auth/auth-storage';
 import {
@@ -151,7 +151,7 @@ function HospitalAdminPreview() {
           <p className="mb-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">Dữ liệu mẫu. Chọn “Cấp tài khoản quản trị” tại bệnh viện đang hoạt động để xem form và thử thao tác.</p>
           <SystemResourceView section="hospitals" items={PREVIEW_HOSPITALS} loading={false} page={0} size={20} totalElements={PREVIEW_HOSPITALS.length} totalPages={1}
             onCreateHospitalAdmin={(item) => { if (item.status === 'ACTIVE') { setNotice(''); setHospital(item); } }}
-            onAdd={unavailable} onEdit={unavailable} onToggle={unavailable} onRefresh={() => setNotice('Đang hiển thị dữ liệu bệnh viện mẫu.')}
+            onAdd={unavailable} onEdit={unavailable} onToggle={unavailable}
             onPageChange={unavailable} onPageSizeChange={unavailable} />
           {<ToastMessage message={notice} onDismiss={()=>setNotice('')}/>}
         </main>
@@ -470,7 +470,12 @@ function SystemAdminLiveScreen() {
     }
   };
 
-  if (!ready) return <div className="flex min-h-screen items-center justify-center bg-slate-50"><LoaderCircle className="h-8 w-8 animate-spin text-blue-700" /></div>;
+  if (!ready) return <div className="min-h-screen bg-slate-50">
+    <SystemAdminSidebar activeSection={activeSection} mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} onLogout={() => void logout()} onOpenMobile={() => setMobileOpen(true)} onSelect={setActiveSection} />
+    <div className="lg:pl-[280px]"><WorkspaceHeader workspace="Quản trị hệ thống" section={SECTION_TITLES[activeSection]} />
+      <main className="p-4 sm:p-6 lg:p-8"><section aria-busy="true" aria-label={SECTION_TITLES[activeSection]} className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-lg font-bold">{SECTION_TITLES[activeSection]}</h1><p role="status" className="py-12 text-center text-sm text-slate-600">Đang tải dữ liệu…</p></section></main>
+    </div>
+  </div>;
 
   const today = formatDisplayDate(new Date());
   const resourceSection: ResourceSection | null = activeSection !== 'overview' && activeSection !== 'system-logs' ? activeSection : null;
@@ -489,8 +494,8 @@ function SystemAdminLiveScreen() {
           {error && <div className="mb-5 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700" role="alert"><span className="flex-1">{error}</span><button aria-label="Đóng thông báo lỗi" onClick={() => setError('')} type="button"><X className="h-4 w-4" /></button></div>}
           {activeSection === 'overview' && loadingSection === 'overview' && !overviewLoaded ? <div className="flex min-h-[55vh] items-center justify-center"><RefreshCw className="h-7 w-7 animate-spin text-blue-700" /></div> : null}
           {activeSection === 'overview' && (overviewLoaded || loadingSection !== 'overview') && <SystemOverview onNavigate={setActiveSection} stats={stats} />}
-          {resourceSection && <SystemResourceView initialQuery={resourceFilters.current[resourceSection]?.keyword} initialStatus={resourceFilters.current[resourceSection]?.status} onSearch={(query, status) => searchResource(resourceSection, query, status)} onCreateHospitalAdmin={openHospitalAdmin} onDeleteRank={rank => void removeRank(rank)} items={resources[resourceSection]} key={resourceSection} loading={loadingSection === resourceSection} onAdd={(section) => void openCreate(section)} onEdit={(section, item) => void openEdit(section, item)} onPageChange={(page) => void changeResourcePage(resourceSection, page)} onPageSizeChange={(size) => void changeResourcePage(resourceSection, 0, size)} onRefresh={() => void refreshSection(resourceSection)} onToggle={(section, item) => void toggleResource(section, item)} page={resourcePagination[resourceSection].page} section={resourceSection} size={resourcePagination[resourceSection].size} totalElements={resourcePagination[resourceSection].totalElements} totalPages={resourcePagination[resourceSection].totalPages} />}
-          {activeSection === 'system-logs' && <SystemLogView items={logs} loading={loadingSection === 'system-logs'} onExport={downloadLogs} onPageChange={(page) => filterLogs(logFilters, page, logPagination.size)} onPageSizeChange={(size) => filterLogs(logFilters, 0, size)} onSearch={filterLogs} page={logPagination.page} size={logPagination.size} totalElements={logPagination.totalElements} totalPages={logPagination.totalPages} />}
+          {resourceSection && <SystemResourceView initialQuery={resourceFilters.current[resourceSection]?.keyword} initialStatus={resourceFilters.current[resourceSection]?.status} onSearch={(query, status) => searchResource(resourceSection, query, status)} onCreateHospitalAdmin={openHospitalAdmin} onDeleteRank={rank => void removeRank(rank)} items={resources[resourceSection]} key={resourceSection} loading={loadingSection === resourceSection} onAdd={(section) => void openCreate(section)} onEdit={(section, item) => void openEdit(section, item)} onPageChange={(page) => void changeResourcePage(resourceSection, page)} onPageSizeChange={(size) => void changeResourcePage(resourceSection, 0, size)} onToggle={(section, item) => void toggleResource(section, item)} page={resourcePagination[resourceSection].page} section={resourceSection} size={resourcePagination[resourceSection].size} totalElements={resourcePagination[resourceSection].totalElements} totalPages={resourcePagination[resourceSection].totalPages} />}
+          {activeSection === 'system-logs' && <SystemLogView initialFilters={logFilters} items={logs} loading={loadingSection === 'system-logs'} onExport={downloadLogs} onPageChange={(page) => filterLogs(logFilters, page, logPagination.size)} onPageSizeChange={(size) => filterLogs(logFilters, 0, size)} onSearch={filterLogs} page={logPagination.page} size={logPagination.size} totalElements={logPagination.totalElements} totalPages={logPagination.totalPages} />}
         </main>
       </div>
 

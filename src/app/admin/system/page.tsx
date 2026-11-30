@@ -18,5 +18,5 @@ async function SystemAdminContent({ searchParams }: SystemPageProps) {
 }
 
 export default function SystemAdminPage(props: SystemPageProps) {
-  return <Suspense fallback={<p className="p-6 text-sm text-slate-500">Đang tải trang quản trị...</p>}><SystemAdminContent {...props} /></Suspense>;
+  return <Suspense fallback={<SystemAdminFeaturePage />}><SystemAdminContent {...props} /></Suspense>;
 }

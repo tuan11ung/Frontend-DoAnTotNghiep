@@ -89,7 +89,6 @@ export function DashboardOverview({ onNavigate }: Props) {
             <DateInput id="facility-overview-date" value={dateText} onChange={changeDate} required={false}
               className="h-10 w-40 rounded-lg border border-slate-300 bg-white py-2 pr-10 pl-3 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-blue-600" />
           </div>
-          <button type="button" className="rounded-lg border bg-white px-4 py-2 text-sm font-bold" onClick={refresh}>Làm mới</button>
         </div>
       </div>
 

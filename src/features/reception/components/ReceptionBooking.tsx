@@ -7,7 +7,8 @@ import { CareCostBreakdown } from '@/src/shared/components/CareCostBreakdown';
 import { BookingStep1Mode } from '@/src/features/booking/components/BookingStep1Mode';
 import { BookingScheduleStep } from '@/src/features/booking/components/BookingScheduleStep';
 import { ProgressiveBookingSection } from '@/src/features/booking/components/ProgressiveBookingSection';
-import { BookingSearchSelect } from '@/src/features/booking/workflow/BookingSearchSelect';
+import { SearchableDropdown } from '@/src/shared/components/SearchableDropdown';
+import { DropdownOption, DropdownResults } from '@/src/shared/components/DropdownOptions';
 import { matchesBookingQuery } from '@/src/features/booking/workflow/hospital-search';
 import { bookingBackClass, bookingButtonClass } from '@/src/features/booking/components/booking-styles';
 import type { BookingMode } from '@/src/features/booking/types';
@@ -16,7 +17,7 @@ import { businessNow } from '@/src/shared/lib/business-time';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import type { ReceptionPatient, ReceptionSlot } from '../api/reception-api';
 import { useReceptionData } from '../ReceptionDataProvider';
-import { receptionCard, receptionField, receptionError } from './reception-ui';
+import { receptionField, receptionError } from './reception-ui';
 
 const businessTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
@@ -175,16 +176,23 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
   }
 
   return <section hidden={!visible} ref={panelRef} tabIndex={-1} aria-labelledby="reception-booking-title" className="scroll-mt-6 space-y-6 outline-none">
-    <div className={receptionCard}>
+    <div className="space-y-4 border-b border-slate-200 pb-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-emerald-700">Đã chọn hồ sơ bệnh nhân</p>
+          <p className="text-sm font-semibold text-blue-700">Hồ sơ đăng ký khám</p>
           <h2 id="reception-booking-title" className="mt-1 break-words text-xl font-bold">{patient.fullName}</h2>
-          <p className="mt-1 text-sm text-slate-700">Ngày sinh: {formatDisplayDate(patient.dob)} · Giới tính: {patient.gender === 'MALE' ? 'Nam' : patient.gender === 'FEMALE' ? 'Nữ' : 'Khác'} · CCCD: {patient.maskedNationalId || 'Chưa cập nhật'}</p>
-          <p className="mt-1 break-all text-sm text-slate-600">Mã bệnh nhân: {patient.patientCode}</p>
         </div>
         <button type="button" disabled={busy} className={bookingBackClass} onClick={onChangePatient}>Đổi bệnh nhân</button>
       </div>
+      <dl className="grid gap-x-6 gap-y-3 border-t border-slate-200 pt-4 text-sm sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          ['Mã bệnh nhân', patient.patientCode], ['Ngày sinh', formatDisplayDate(patient.dob)],
+          ['Giới tính', patient.gender === 'MALE' ? 'Nam' : patient.gender === 'FEMALE' ? 'Nữ' : 'Khác'],
+          ['CCCD', patient.maskedNationalId],
+        ].map(([label, value]) => <div key={label} className="min-w-0">
+          <dt className="text-slate-600">{label}</dt><dd className="mt-1 break-words font-semibold text-slate-900">{value || 'Chưa cập nhật'}</dd>
+        </div>)}
+      </dl>
     </div>
 
     <ProgressiveBookingSection label="Hình thức khám" active={step === 1} busy={busy} scroll={false}>
@@ -198,16 +206,30 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
       }} onContinue={() => setStep(2)} />
     </ProgressiveBookingSection>
     {step >= 2 && <ProgressiveBookingSection label="Chuyên khoa" active={step === 2} busy={busy}>
-      <section className={receptionCard}>
+      <section className="space-y-4 border-t border-slate-200 pt-5">
         <h3 className="text-xl font-bold text-slate-900">Chọn chuyên khoa</h3>
         {specialtyError && <p role="alert" className="text-sm text-rose-700">{specialtyError}{' '}
           <button type="button" className="font-semibold underline" onClick={() => setSpecialtyRevision(value => value + 1)}>Thử lại</button>
         </p>}
         {specialties === null && !specialtyError && <p role="status" className="text-sm text-slate-600">Đang tải chuyên khoa…</p>}
-        <BookingSearchSelect label="Chuyên khoa" options={specialties ?? []} selectedId={specialtyId}
-          onSelect={chooseSpecialty} disabled={specialties === null}
-          placeholder="Chọn chuyên khoa" searchLabel="Tìm chuyên khoa" emptyMessage="Chưa có chuyên khoa tại cơ sở."
-          matchesQuery={(option, query) => matchesBookingQuery(option.name, query)} />
+        <SearchableDropdown label="Chuyên khoa"
+          options={(specialties ?? []).map(option => ({ value: String(option.id), label: option.name }))}
+          value={specialtyId == null ? '' : String(specialtyId)}
+          onChange={value => chooseSpecialty(Number(value))} disabled={specialties === null}
+          placement="overlay" placeholder="Chọn chuyên khoa" searchPlaceholder="Tìm chuyên khoa"
+          renderResults={(query, close) => {
+            const matches = (specialties ?? []).filter(option => matchesBookingQuery(option.name, query));
+            return <DropdownResults className="mt-1 border-0 shadow-none" maxHeight="min(16rem, 40dvh)">
+              {matches.map(option => <DropdownOption key={option.id} label={option.name} selected={option.id === specialtyId}
+                onClick={() => {
+                  close();
+                  if (option.id !== specialtyId) chooseSpecialty(option.id);
+                }} />)}
+              {!matches.length && <p role="status" className="px-3 py-2 text-sm text-slate-500">
+                {specialties?.length ? 'Không tìm thấy chuyên khoa phù hợp.' : 'Chưa có chuyên khoa tại cơ sở.'}
+              </p>}
+            </DropdownResults>;
+          }} />
       </section>
     </ProgressiveBookingSection>}
     {step >= 3 && <ProgressiveBookingSection label="Ngày và khung giờ khám" active={step === 3} busy={busy} scroll={autoSlotId === undefined}>
@@ -250,7 +272,7 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
       </div>
     </ProgressiveBookingSection>}
     {step === 4 && <ProgressiveBookingSection label="Xác nhận đăng ký khám" active busy={busy}>
-      <form className={receptionCard} onSubmit={event => { event.preventDefault(); void submit(); }}>
+      <form className="space-y-4 border-t border-slate-200 pt-5" onSubmit={event => { event.preventDefault(); void submit(); }}>
         <h3 className="text-xl font-bold text-slate-900">Xác nhận đăng ký khám</h3>
         {choice ? <>
           <dl className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm sm:grid-cols-2">{[

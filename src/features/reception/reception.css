@@ -25,6 +25,10 @@
   outline: none;
 }
 
+.reception-portal .reception-input:enabled:hover {
+  border-color: var(--color-slate-400);
+}
+
 .reception-portal .reception-input:focus {
   border-color: var(--color-blue-400);
   box-shadow: 0 0 0 3px var(--color-blue-50);

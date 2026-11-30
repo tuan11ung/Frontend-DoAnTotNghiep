@@ -22,11 +22,12 @@ interface SearchableDropdownProps {
   className?: string;
   disabled?: boolean;
   placement?: 'inline' | 'overlay';
+  hideLabel?: boolean;
   /** Optional remote results, retaining the dropdown's search and focus handling. */
   renderResults?: (query: string, close: () => void) => ReactNode;
 }
 
-const fieldClass = 'h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100';
+const fieldClass = 'h-11 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition-colors hover:enabled:border-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100';
 
 function focusSearch(input: HTMLInputElement | null) {
   input?.focus();
@@ -43,6 +44,7 @@ export function SearchableDropdown({
   className,
   disabled = false,
   placement = 'inline',
+  hideLabel = false,
   renderResults,
 }: SearchableDropdownProps) {
   const id = useId();
@@ -75,7 +77,7 @@ export function SearchableDropdown({
         }
       }}
     >
-      <span className="mb-1.5 block text-sm font-bold text-slate-700" id={id + '-label'}>{label}</span>
+      <span className={hideLabel ? "sr-only" : "mb-1.5 block text-sm font-bold text-slate-700"} id={id + '-label'}>{label}</span>
       <button
         id={id + '-trigger'}
         disabled={disabled}

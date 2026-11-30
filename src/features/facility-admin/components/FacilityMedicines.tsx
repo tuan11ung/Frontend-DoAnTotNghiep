@@ -1,8 +1,11 @@
 'use client';
 
+import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
+
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, Pencil, Pill, Plus } from 'lucide-react';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
+import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
 import { AdminTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
 import { AdminTableText } from '@/src/shared/components/admin-table/AdminTableText';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
@@ -41,7 +44,7 @@ export function FacilityMedicines() {
   const lock = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const editorTrigger = useRef<HTMLButtonElement>(null);
-  const widths = catalog ? [320, 180, 160] : [320, 180, 120, 160];
+  const widths = catalog ? [320, 180, 80] : [320, 180, 120, 80];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -126,20 +129,20 @@ export function FacilityMedicines() {
   const editorTitle = catalog ? 'Thêm thuốc vào cơ sở' : 'Điều chỉnh tồn kho';
 
   return (
-    <AdminListPanel title={catalog ? 'Danh mục thuốc dùng chung' : 'Quản lý thuốc của cơ sở'}
+    <AdminListPanel className="overflow-visible" title={catalog ? 'Danh mục thuốc dùng chung' : 'Quản lý thuốc của cơ sở'}
       description={catalog ? 'Chọn thuốc để thêm vào danh mục của cơ sở.' : 'Quản lý danh mục thuốc và số lượng tồn kho.'}
       icon={<Pill className="size-5" />} headingLevel="h1" headingRef={heading}
       actions={<button type="button" className={catalog ? secondary : primary} onClick={() => switchCatalog(!catalog)} disabled={busy}>
         {catalog ? <><ArrowLeft aria-hidden="true" className="size-4" /> Về thuốc cơ sở</> : <><Plus aria-hidden="true" className="size-4" /> Thêm thuốc</>}
       </button>}>
-      <AdminListToolbar>
-        <AutoSearchBar className="w-full sm:max-w-md sm:flex-1" aria-label="Tìm thuốc" placeholder="Tìm theo mã hoặc tên thuốc"
+      <AdminListToolbar disabled={busy || (!rows && !listError)} compact>
+        <AutoSearchBar className="min-w-0 flex-1 basis-48 sm:min-w-48" aria-label="Tìm thuốc" placeholder="Tìm theo mã hoặc tên thuốc"
           maxLength={255} value={keyword} appliedValue={query} onValueChange={setKeyword} onSearch={applySearch} />
       </AdminListToolbar>
 
-      <AdminTable stickyActions label={catalog ? 'Danh mục thuốc dùng chung' : 'Danh sách thuốc của cơ sở'} maxHeight="none" key={`${catalog}:${page}:${pageSize}:${query}`}>
+      <AdminTable compactActions stickyActions label={catalog ? 'Danh mục thuốc dùng chung' : 'Danh sách thuốc của cơ sở'} maxHeight="none" key={`${catalog}:${page}:${pageSize}:${query}`}>
         <table className="w-full text-left text-sm" style={{ minWidth: widths.reduce((total, width) => total + width, 0) }}>
-          <AdminTableColumns widths={widths} />
+          <AdminTableColumns fixedLastColumn widths={widths} />
           <thead className="bg-slate-50">
             <tr>
               <th scope="col" className="px-5 py-3">Thuốc</th>
@@ -150,26 +153,25 @@ export function FacilityMedicines() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {rows?.content.map(medicine => (
-              <tr key={medicine.medicineId} className="hover:bg-blue-50/20">
+              <AdminDetailRow title={`Chi tiết thuốc ${medicine.name}`} disabled={busy} fields={[["Tên thuốc", medicine.name], ["Mã thuốc", medicine.code], ["Hàm lượng", medicine.strength], ["Dạng bào chế", medicine.form], ...(!catalog ? [["Tồn kho", medicine.total] as const] : [])]} key={medicine.medicineId} className="hover:bg-blue-50/20">
                 <td className="px-5 py-4">
-                  <p className="font-bold text-slate-900"><AdminTableText text={[medicine.name, medicine.strength].filter(Boolean).join(' ')} /></p>
-                  <p className="mt-1 font-mono text-xs text-slate-500"><AdminTableText text={medicine.code} lines={1} /></p>
+                  <p className="font-bold text-slate-900"><AdminTableText plain text={[medicine.name, medicine.strength].filter(Boolean).join(' ')} /></p>
+                  <p className="mt-1 font-mono text-xs text-slate-500"><AdminTableText plain text={medicine.code} lines={1} /></p>
                 </td>
-                <td className="px-4 py-4 text-slate-700"><AdminTableText text={medicine.form} /></td>
+                <td className="px-4 py-4 text-slate-700"><AdminTableText plain text={medicine.form} /></td>
                 {!catalog && <td className="px-4 py-4 text-right font-semibold text-slate-800">{medicine.total ?? '-'}</td>}
                 <td className="px-5 py-4 text-right">
                   <div className="flex justify-end">
-                    <button type="button" className={secondary} aria-label={`${catalog ? 'Thêm' : 'Điều chỉnh tồn kho'} ${medicine.name}`}
+                    <AdminTableAction tooltip={catalog ? "Thêm thuốc" : "Chỉnh sửa"} icon={catalog ? <Plus /> : <Pencil />} label={`${catalog ? 'Thêm' : 'Điều chỉnh tồn kho'} ${medicine.name}`}
                       disabled={busy} onClick={event => {
                         editorTrigger.current = event.currentTarget;
                         setSaveError('');
                         setEditor(medicine);
-                      }}>
-                      {catalog ? <><Plus aria-hidden="true" className="size-4" /> Thêm</> : <><Pencil aria-hidden="true" className="size-4" /> Điều chỉnh</>}
-                    </button>
+                      }} />
+
                   </div>
                 </td>
-              </tr>
+              </AdminDetailRow>
             ))}
           </tbody>
         </table>

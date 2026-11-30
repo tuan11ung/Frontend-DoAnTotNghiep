@@ -6,19 +6,20 @@ type AdminListPanelProps = ComponentProps<'section'> & {
   description?: string;
   icon?: ReactNode;
   actions?: ReactNode;
+  headerContent?: ReactNode;
   headingLevel?: 'h1' | 'h2';
   headingId?: string;
   headingRef?: Ref<HTMLHeadingElement>;
 };
 
 export function AdminListPanel({
-  children, title, description, icon, actions, headingLevel: Heading = 'h2', headingId, headingRef, className, ...props
+  children, title, description, icon, actions, headerContent, headingLevel: Heading = 'h2', headingId, headingRef, className, ...props
 }: AdminListPanelProps) {
   return <section {...props} className={twMerge(
     'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm [&>footer]:shrink-0',
     className,
   )}>
-    <header className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-5 py-5 sm:px-6">
+    <header className={`flex shrink-0 flex-wrap items-center justify-between border-b border-slate-100 px-5 sm:px-6 ${headerContent ? 'gap-3 py-4' : 'gap-4 py-5'}`}>
       <div className="flex min-w-0 items-center gap-3">
         {icon && <div aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
           {icon}
@@ -29,18 +30,26 @@ export function AdminListPanel({
         </div>
       </div>
       {actions}
+      {headerContent}
     </header>
     {children}
   </section>;
 }
 
-export function AdminListToolbar({ children, className, onSubmit }: {
+export function AdminListToolbar({ children, className, onSubmit, compact = false, disabled = false }: {
   children: ReactNode;
   className?: string;
   onSubmit?: FormEventHandler<HTMLFormElement>;
+  compact?: boolean;
+  disabled?: boolean;
 }) {
-  const layout = twMerge('flex shrink-0 flex-wrap items-end gap-3 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6', className);
+  const layout = twMerge('flex shrink-0 flex-wrap items-end gap-3 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6', compact && 'items-center gap-2 py-3 [&_input]:hover:border-slate-400', className);
   return onSubmit
-    ? <form className={layout} onSubmit={onSubmit}>{children}</form>
-    : <div className={layout}>{children}</div>;
+    ? <form className={layout} onSubmit={event => { if (disabled) event.preventDefault(); else onSubmit(event); }}><fieldset disabled={disabled} inert={disabled} className="contents">{children}</fieldset></form>
+    : <fieldset disabled={disabled} inert={disabled} className={twMerge(layout, 'min-w-0')}>{children}</fieldset>;
+}
+
+/** Content spacing for workflow/form pages sharing the list-panel shell. */
+export function AdminPanelBody({ className, ...props }: ComponentProps<'div'>) {
+  return <div {...props} className={twMerge('min-w-0 space-y-5 p-4 sm:p-5 lg:p-6', className)} />;
 }

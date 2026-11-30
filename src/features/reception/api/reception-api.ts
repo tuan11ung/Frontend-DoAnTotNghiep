@@ -45,6 +45,7 @@ export interface ReceptionAppointmentListItem {
 }
 export interface ReceptionAppointmentSearch {
   appointmentDate: string; keyword?: string; status?: ReceptionAppointmentListItem['status'];
+  serviceType?: 'BHYT' | 'SERVICE';
   session?: ReceptionAppointmentListItem['session']; pageable: { page: number; size: number };
 }
 

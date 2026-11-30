@@ -1,13 +1,18 @@
 'use client';
+import { Children, isValidElement } from 'react';
+
+import { resourceDetailFields } from './resource-detail-fields';
+
+import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { AddButton } from '@/src/shared/components/AddButton';
+import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
 import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
 import { AdminTable as ScrollableTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
 import { AdminTableText } from '@/src/shared/components/admin-table/AdminTableText';
-import { ToggleSwitch } from '@/src/shared/components/ToggleSwitch';
 import { searchResourcePage } from '../api/resource-search';
 import type { PageResponse } from '../api/admin-api-client';
 import { DataTablePagination } from '@/src/shared/components/pagination';
@@ -17,6 +22,8 @@ import {
   Building2,
   DoorOpen,
   Pencil,
+  PauseCircle,
+  PlayCircle,
   Search,
   Stethoscope,
   UsersRound,
@@ -89,7 +96,7 @@ const SECTION_META = {
 } satisfies Record<EntityKind, { title: string; subtitle: string; addLabel: string; search: string; icon: typeof Building2 }>;
 
 const statusOptions = [
-  { value: 'ALL', label: 'Tất cả' },
+  { value: 'ALL', label: 'Tất cả trạng thái' },
   { value: 'ACTIVE', label: 'Đang hoạt động' },
   { value: 'INACTIVE', label: 'Tạm ngừng' },
 ] as const;
@@ -113,15 +120,11 @@ function StaffStatusBadge({ status }: { status: StaffAccount['status'] }) {
 }
 
 function Toggle({ active, disabled = false, label, onClick }: { active: boolean; disabled?: boolean; label: string; onClick: () => void }) {
-  return <ToggleSwitch checked={active} disabled={disabled} label={label} onChange={onClick} />;
+  return <AdminTableAction disabled={disabled} label={`${active ? 'Tạm ngừng' : 'Kích hoạt'} — ${label}`} icon={active ? <PauseCircle /> : <PlayCircle />} onClick={onClick} />;
 }
 
 function ActionButton({ children, label, onClick }: { children: React.ReactNode; label: string; onClick: () => void }) {
-  return (
-    <button aria-label={label} className="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700" onClick={onClick} type="button">
-      {children}
-    </button>
-  );
+  return <AdminTableAction tooltip="Chỉnh sửa" label={label} icon={Children.toArray(children).find(isValidElement)} onClick={onClick} />;
 }
 
 export function ResourceListView({ kind, items, specialties, staff, defaultSlotMinutes, onAdd, onEdit, onToggle }: ResourceListViewProps) {
@@ -154,7 +157,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
   const meta = SECTION_META[kind];
   const SectionIcon = meta.icon;
   const specialtyOptions = [
-    { value: 'ALL', label: 'Tất cả' },
+    { value: 'ALL', label: 'Tất cả chuyên khoa' },
     { value: 'NONE', label: 'Chưa gán chuyên khoa' },
     ...specialties.map(item => ({ value: String(item.specialtyId), label: item.active ? item.name : `${item.name} (tạm ngừng)` })),
   ];
@@ -199,73 +202,72 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
     .map((item) => item.fullName);
 
   return (
-    <AdminListPanel title={meta.title} description={meta.subtitle} icon={<SectionIcon className="size-5" />}
-      actions={<AddButton onClick={() => onAdd(kind)}>{meta.addLabel}</AddButton>} aria-busy={!local && !remote && !error}>
-      <AdminListToolbar>
-        <AutoSearchBar className="w-full sm:max-w-md sm:flex-1" aria-label={meta.search} placeholder={meta.search}
+    <AdminListPanel className="overflow-visible" title={meta.title} description={meta.subtitle} icon={<SectionIcon className="size-5" />}
+      actions={<AddButton disabled={!local && !remote && !error} onClick={() => onAdd(kind)}>{meta.addLabel}</AddButton>} aria-busy={!local && !remote && !error}>
+      <AdminListToolbar disabled={!local && !remote && !error} compact>
+        <AutoSearchBar className="min-w-0 flex-1 basis-48 sm:min-w-48" aria-label={meta.search} placeholder={meta.search}
           value={searchInput} appliedValue={query} onValueChange={setSearchInput} onSearch={applySearch} />
-        {kind === 'room' && <AdminListFilter label="Chuyên khoa" value={specialtyFilter} options={specialtyOptions}
+        {kind === 'room' && <AdminListFilter compact allValue="ALL" label="Chuyên khoa" value={specialtyFilter} options={specialtyOptions}
           onChange={value => { setSpecialtyFilter(value); changePage(0); }} />}
-        {kind === 'staff' && <AdminListFilter label="Vai trò" value={roleFilter}
+        {kind === 'staff' && <AdminListFilter compact allValue="ALL" label="Vai trò" value={roleFilter}
           options={[{ value: 'ALL', label: 'Tất cả vai trò' }, ...Object.entries(STAFF_ROLE_LABELS).map(([value, label]) => ({ value: value as StaffRole, label }))]}
           onChange={value => { setRoleFilter(value); changePage(0); }} />}
-        <AdminListFilter label="Trạng thái" value={status} options={statusOptions}
+        <AdminListFilter compact allValue="ALL" label="Trạng thái" value={status} options={statusOptions}
           onChange={value => { setStatus(value); changePage(0); }} />
       </AdminListToolbar>
 
-      <ScrollableTable stickyActions={kind === 'room' ? 'start' : true} label={`Danh sách ${meta.title.toLocaleLowerCase('vi')}`} maxHeight="none" key={`${page}:${pageSize}:${query}:${status}:${specialtyFilter}:${roleFilter}`}>
+      <ScrollableTable stickyActions compactActions label={`Danh sách ${meta.title.toLocaleLowerCase('vi')}`} maxHeight="none" key={`${page}:${pageSize}:${query}:${status}:${specialtyFilter}:${roleFilter}`}>
         {kind === 'department' && (
-          <table className="w-full text-left text-sm" style={{ minWidth: 1300 }}><AdminTableColumns widths={[280, 160, 220, 280, 170, 190]} />
-            <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr><th className="px-5 py-3">Khoa</th><th className="px-4 py-3">Loại khoa</th><th className="px-4 py-3">Trưởng khoa</th><th className="px-4 py-3">Mô tả</th><th className="px-4 py-3">Trạng thái</th><th className="px-5 py-3 text-right">Thao tác</th></tr></thead>
+          <table className="w-full text-left text-sm" style={{ minWidth: 1246 }}><AdminTableColumns fixedLastColumn widths={[280, 160, 220, 280, 170, 120]} />
+            <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr><th scope="col" className="px-5 py-3">Khoa</th><th scope="col" className="px-4 py-3">Loại khoa</th><th scope="col" className="px-4 py-3">Trưởng khoa</th><th scope="col" className="px-4 py-3">Mô tả</th><th scope="col" className="px-4 py-3">Trạng thái</th><th scope="col" className="px-5 py-3 text-right">Thao tác</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {(filteredItems as Department[]).map((item) => (
-                <tr className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
-                  <td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={item.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText text={item.code} lines={1} /></p></td>
+                <AdminDetailRow title={`Chi tiết ${"fullName" in item ? item.fullName : item.name}`} fields={resourceDetailFields(item, specialties, staff, defaultSlotMinutes)} className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
+                  <td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText plain text={item.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText plain text={item.code} lines={1} /></p></td>
                   <td className="px-4 py-4"><span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{DEPARTMENT_TYPE_LABELS[item.type]}</span></td>
-                  <td className="px-4 py-4"><AdminTableText text={departmentHeadNames(item.id).join(', ')} /></td>
-                  <td className="max-w-sm px-4 py-4 text-slate-600"><AdminTableText text={item.description} /></td>
+                  <td className="px-4 py-4"><AdminTableText plain text={departmentHeadNames(item.id).join(', ')} /></td>
+                  <td className="max-w-sm px-4 py-4 text-slate-600"><AdminTableText plain text={item.description} /></td>
                   <td className="px-4 py-4"><StatusBadge active={item.active} /></td>
-                  <td className="px-5 py-4"><div className="flex items-center justify-end gap-2"><ActionButton label={`Sửa ${item.name}`} onClick={() => onEdit('department', item.id)}><Pencil className="h-3.5 w-3.5" /> Sửa</ActionButton><Toggle active={item.active} label={`Đổi trạng thái ${item.name}`} onClick={() => void onToggle('department', item.id)} /></div></td>
-                </tr>
+                  <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><ActionButton label={`Sửa ${item.name}`} onClick={() => onEdit('department', item.id)}><Pencil className="h-3.5 w-3.5" /> Sửa</ActionButton><Toggle active={item.active} label={`Đổi trạng thái ${item.name}`} onClick={() => void onToggle('department', item.id)} /></div></td>
+                </AdminDetailRow>
               ))}
             </tbody>
           </table>
         )}
 
         {kind === 'specialty' && (
-          <table className="w-full text-left text-sm" style={{ minWidth: 760 }}><AdminTableColumns widths={[220, 330, 140, 70]} />
-            <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr><th className="px-5 py-3">Chuyên khoa</th><th className="px-4 py-3">Mô tả</th><th className="px-4 py-3">Trạng thái</th><th className="px-5 py-3 text-right">Thao tác</th></tr></thead>
+          <table className="w-full text-left text-sm" style={{ minWidth: 794 }}><AdminTableColumns fixedLastColumn widths={[220, 330, 140, 80]} />
+            <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr><th scope="col" className="px-5 py-3">Chuyên khoa</th><th scope="col" className="px-4 py-3">Mô tả</th><th scope="col" className="px-4 py-3">Trạng thái</th><th scope="col" className="px-5 py-3 text-right">Thao tác</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {(filteredItems as Specialty[]).map((item) => (
-                <tr className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
-                  <td className="px-5 py-4 font-bold text-slate-900"><AdminTableText text={item.name} /></td>
-                  <td className="max-w-md px-4 py-4 text-slate-600"><AdminTableText text={item.description} /></td>
+                <AdminDetailRow title={`Chi tiết ${"fullName" in item ? item.fullName : item.name}`} fields={resourceDetailFields(item, specialties, staff, defaultSlotMinutes)} className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
+                  <td className="px-5 py-4 font-bold text-slate-900"><AdminTableText plain text={item.name} /></td>
+                  <td className="max-w-md px-4 py-4 text-slate-600"><AdminTableText plain text={item.description} /></td>
                   <td className="px-4 py-4"><StatusBadge active={item.active} /></td>
-                  <td className="px-5 py-4"><div className="flex items-center justify-end gap-2"><Toggle active={item.active} label={`Đổi trạng thái ${item.name}`} onClick={() => void onToggle('specialty', item.id)} /></div></td>
-                </tr>
+                  <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><Toggle active={item.active} label={`Đổi trạng thái ${item.name}`} onClick={() => void onToggle('specialty', item.id)} /></div></td>
+                </AdminDetailRow>
               ))}
             </tbody>
           </table>
         )}
 
         {kind === 'room' && (
-          <table className="w-full text-left text-sm" style={{ minWidth: 1174 }}><AdminTableColumns widths={[104, 280, 230, 160, 230, 170]} />
+          <table className="w-full text-left text-sm" style={{ minWidth: 1150 }}><AdminTableColumns fixedLastColumn widths={[280, 230, 160, 230, 170, 80]} />
             <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr>
-                <th className="px-3 py-3 text-center">Thao tác</th>
-                <th className="px-5 py-3">Phòng</th>
-                <th className="px-4 py-3">Loại & vị trí</th>
-                <th className="px-4 py-3">Loại dịch vụ</th>
-                <th className="px-4 py-3">Năng lực tiếp nhận</th>
-                <th className="px-4 py-3">Trạng thái</th>
+                <th scope="col" className="px-5 py-3">Phòng</th>
+                <th scope="col" className="px-4 py-3">Loại & vị trí</th>
+                <th scope="col" className="px-4 py-3">Loại dịch vụ</th>
+                <th scope="col" className="px-4 py-3">Năng lực tiếp nhận</th>
+                <th scope="col" className="px-4 py-3">Trạng thái</th>
+                <th scope="col" className="px-3 py-3 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {(filteredItems as Room[]).map((item) => (
-                <tr className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
-                  <td className="px-3 py-4 text-center"><ActionButton label={`Sửa ${item.name}`} onClick={() => onEdit('room', item.id)}><Pencil className="h-3.5 w-3.5" /> Sửa</ActionButton></td>
-                  <td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={item.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText text={item.code} lines={1} /></p></td>
-                  <td className="px-4 py-4"><p className="font-semibold text-slate-700">{ROOM_TYPE_LABELS[item.type]}</p><p className="mt-1 text-xs text-slate-500"><AdminTableText text={item.location} /></p></td>
+                <AdminDetailRow title={`Chi tiết ${"fullName" in item ? item.fullName : item.name}`} fields={resourceDetailFields(item, specialties, staff, defaultSlotMinutes)} className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
+                  <td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText plain text={item.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText plain text={item.code} lines={1} /></p></td>
+                  <td className="px-4 py-4"><p className="font-semibold text-slate-700">{ROOM_TYPE_LABELS[item.type]}</p><p className="mt-1 text-xs text-slate-500"><AdminTableText plain text={item.location} /></p></td>
                   <td className="px-4 py-4 text-slate-700">{item.serviceType === 'SERVICE' ? 'Dịch vụ' : item.serviceType ?? '-'}</td>
                   <td className="px-4 py-4">
                     <p className="font-semibold text-slate-700">{(item.slotMinutes ?? defaultSlotMinutes) != null ? `${item.slotMinutes ?? defaultSlotMinutes} phút` : '-'}</p>
@@ -273,42 +275,43 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
                     {(item.slotMinutes == null || item.maxPatients == null) && <p className="mt-1 text-xs text-slate-500">Theo cấu hình bệnh viện</p>}
                   </td>
                   <td className="px-4 py-4"><StatusBadge active={item.active} /></td>
-                </tr>
+                  <td className="px-3 py-4 text-right"><ActionButton label={`Sửa ${item.name}`} onClick={() => onEdit('room', item.id)}><Pencil className="h-3.5 w-3.5" /> Sửa</ActionButton></td>
+                </AdminDetailRow>
               ))}
             </tbody>
           </table>
         )}
 
         {kind === 'staff' && (
-          <table className="w-full text-left text-sm" style={{ minWidth: 1380 }}>
-            <AdminTableColumns widths={[245, 190, 145, 170, 260, 170, 200]} />
+          <table className="w-full text-left text-sm" style={{ minWidth: 1316 }}>
+            <AdminTableColumns fixedLastColumn widths={[245, 190, 145, 170, 260, 170, 120]} />
             <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr>
-                <th className="px-5 py-3">Nhân viên</th>
-                <th className="px-4 py-3">Vai trò</th>
-                <th className="px-4 py-3">Chuyên khoa</th>
-                <th className="px-4 py-3">Chức danh</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Trạng thái</th>
-                <th className="px-5 py-3 text-right">Thao tác</th>
+                <th scope="col" className="px-5 py-3">Nhân viên</th>
+                <th scope="col" className="px-4 py-3">Vai trò</th>
+                <th scope="col" className="px-4 py-3">Chuyên khoa</th>
+                <th scope="col" className="px-4 py-3">Chức danh</th>
+                <th scope="col" className="px-4 py-3">Email</th>
+                <th scope="col" className="px-4 py-3">Trạng thái</th>
+                <th scope="col" className="px-5 py-3 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {(filteredItems as StaffAccount[]).map((item) => {
                 const specialtyName = specialties.find(specialty => specialty.specialtyId === item.specialtyId)?.name;
                 return (
-                  <tr className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
+                  <AdminDetailRow title={`Chi tiết ${item.fullName}`} fields={resourceDetailFields(item, specialties, staff, defaultSlotMinutes)} className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
                     <td className="px-5 py-4">
-                      <p className="font-bold text-slate-900"><AdminTableText text={item.fullName} /></p>
-                      <p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText text={item.staffCode} lines={1} /></p>
+                      <p className="font-bold text-slate-900"><AdminTableText plain text={item.fullName} /></p>
+                      <p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText plain text={item.staffCode} lines={1} /></p>
                     </td>
-                    <td className="px-4 py-4"><div className="flex max-w-xs flex-wrap gap-1.5">{!item.roles.length && <AdminTableText />}{item.roles.map((role) => <span className="rounded-md bg-violet-50 px-2 py-1 text-xs font-bold text-violet-700" key={role}>{STAFF_ROLE_LABELS[role]}</span>)}</div></td>
-                    <td className="px-4 py-4 text-slate-700"><AdminTableText text={specialtyName} /></td>
-                    <td className="px-4 py-4 text-slate-700"><AdminTableText text={item.rankName} /></td>
-                    <td className="px-4 py-4 font-medium text-slate-700"><AdminTableText text={item.email} lines={1} /></td>
+                    <td className="px-4 py-4"><div className="flex max-w-xs flex-wrap gap-1.5">{!item.roles.length && <AdminTableText plain />}{item.roles.map((role) => <span className="rounded-md bg-violet-50 px-2 py-1 text-xs font-bold text-violet-700" key={role}>{STAFF_ROLE_LABELS[role]}</span>)}</div></td>
+                    <td className="px-4 py-4 text-slate-700"><AdminTableText plain text={specialtyName} /></td>
+                    <td className="px-4 py-4 text-slate-700"><AdminTableText plain text={item.rankName} /></td>
+                    <td className="px-4 py-4 font-medium text-slate-700"><AdminTableText plain text={item.email} lines={1} /></td>
                     <td className="px-4 py-4"><StaffStatusBadge status={item.status} /></td>
-                    <td className="px-5 py-4"><div className="flex items-center justify-end gap-2"><ActionButton label={`Sửa ${item.fullName}`} onClick={() => onEdit('staff', item.id)}><Pencil className="h-3.5 w-3.5" /> Sửa</ActionButton><span className="inline-flex flex-col items-end gap-1"><Toggle active={item.active} disabled={item.status === 'DEACTIVATED' || item.roles.includes('HOSPITAL_ADMIN')} label={`Đổi trạng thái ${item.fullName}`} onClick={() => void onToggle('staff', item.id)} /></span></div></td>
-                  </tr>
+                    <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><ActionButton label={`Sửa ${item.fullName}`} onClick={() => onEdit('staff', item.id)}><Pencil className="h-3.5 w-3.5" /> Sửa</ActionButton><span className="inline-flex flex-col items-end gap-1"><Toggle active={item.active} disabled={item.status === 'DEACTIVATED' || item.roles.includes('HOSPITAL_ADMIN')} label={`Đổi trạng thái ${item.fullName}`} onClick={() => void onToggle('staff', item.id)} /></span></div></td>
+                  </AdminDetailRow>
                 );
               })}
             </tbody>
@@ -316,19 +319,19 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
         )}
 
         {kind === 'service' && (
-          <table className="w-full text-left text-sm" style={{ minWidth: 1500 }}><AdminTableColumns widths={[300, 200, 190, 280, 170, 170, 190]} />
-            <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr><th className="px-5 py-3">Dịch vụ</th><th className="px-4 py-3">Nhóm dịch vụ</th><th className="px-4 py-3">Loại phòng thực hiện</th><th className="px-4 py-3">Mô tả</th><th className="px-4 py-3 text-right">Giá niêm yết</th><th className="px-4 py-3">Trạng thái</th><th className="px-5 py-3 text-right">Thao tác</th></tr></thead>
+          <table className="w-full text-left text-sm" style={{ minWidth: 1446 }}><AdminTableColumns fixedLastColumn widths={[300, 200, 190, 280, 170, 170, 120]} />
+            <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr><th scope="col" className="px-5 py-3">Dịch vụ</th><th scope="col" className="px-4 py-3">Nhóm dịch vụ</th><th scope="col" className="px-4 py-3">Loại phòng thực hiện</th><th scope="col" className="px-4 py-3">Mô tả</th><th scope="col" className="px-4 py-3 text-right">Giá niêm yết</th><th scope="col" className="px-4 py-3">Trạng thái</th><th scope="col" className="px-5 py-3 text-right">Thao tác</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {(filteredItems as MedicalService[]).map((item) => (
-                <tr className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
-                  <td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText text={item.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText text={item.code} lines={1} /></p></td>
-                  <td className="px-4 py-4"><span className="block max-w-full rounded-md bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700"><AdminTableText text={item.serviceCategoryName} lines={1} /></span></td>
-                  <td className="whitespace-nowrap px-4 py-4 text-slate-700">{item.roomType ? <AdminTableText text={SERVICE_ROOM_TYPE_LABELS[item.roomType] ?? item.roomType} lines={1} /> : <AdminTableText />}</td>
-                  <td className="max-w-sm px-4 py-4 text-slate-600"><AdminTableText text={item.description} /></td>
+                <AdminDetailRow title={`Chi tiết ${"fullName" in item ? item.fullName : item.name}`} fields={resourceDetailFields(item, specialties, staff, defaultSlotMinutes)} className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
+                  <td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText plain text={item.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText plain text={item.code} lines={1} /></p></td>
+                  <td className="px-4 py-4"><span className="block max-w-full rounded-md bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700"><AdminTableText plain text={item.serviceCategoryName} lines={1} /></span></td>
+                  <td className="whitespace-nowrap px-4 py-4 text-slate-700">{item.roomType ? <AdminTableText plain text={SERVICE_ROOM_TYPE_LABELS[item.roomType] ?? item.roomType} lines={1} /> : <AdminTableText plain />}</td>
+                  <td className="max-w-sm px-4 py-4 text-slate-600"><AdminTableText plain text={item.description} /></td>
                   <td className="px-4 py-4 whitespace-nowrap text-right text-sm font-semibold text-slate-900">{new Intl.NumberFormat('vi-VN').format(item.price)} ₫</td>
                   <td className="px-4 py-4"><StatusBadge active={item.active} /></td>
-                  <td className="px-5 py-4"><div className="flex items-center justify-end gap-2"><ActionButton label={`Sửa ${item.name}`} onClick={() => onEdit('service', item.id)}><Pencil className="h-3.5 w-3.5" /> Sửa</ActionButton><Toggle active={item.active} label={`Đổi trạng thái ${item.name}`} onClick={() => void onToggle('service', item.id)} /></div></td>
-                </tr>
+                  <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><ActionButton label={`Sửa ${item.name}`} onClick={() => onEdit('service', item.id)}><Pencil className="h-3.5 w-3.5" /> Sửa</ActionButton><Toggle active={item.active} label={`Đổi trạng thái ${item.name}`} onClick={() => void onToggle('service', item.id)} /></div></td>
+                </AdminDetailRow>
               ))}
             </tbody>
           </table>

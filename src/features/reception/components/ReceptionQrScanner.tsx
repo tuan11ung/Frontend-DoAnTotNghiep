@@ -1,5 +1,7 @@
 'use client';
 
+import { FormSelect } from '@/src/shared/components/FormSelect';
+
 import { useEffect, useRef, useState } from 'react';
 import type { IScannerControls } from '@zxing/browser';
 import { ReceptionDialog } from './ReceptionDialog';
@@ -106,11 +108,11 @@ export function ReceptionQrScanner({ onScan, onClose }: { onScan: (value: string
   return <ReceptionDialog title="Quét QR lịch hẹn bằng camera" onClose={onClose}>
     <p className="mb-4 text-sm text-slate-600">Đưa QR lịch hẹn trên điện thoại hoặc phiếu giấy trước webcam. Sau khi đọc mã, hệ thống chỉ tra cứu lịch; lễ tân vẫn cần đối chiếu và xác nhận check-in.</p>
     {cameras.length > 1 && <label className="mb-3 block text-sm font-medium text-slate-700">Camera
-      <select className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" value={cameraId}
+      <FormSelect label="Camera" className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" value={cameraId}
         onChange={event => { setReady(false); setError(''); setHint(''); setCameraId(event.target.value); }}>
         <option value="">Tự động chọn camera</option>
         {cameras.map((camera, index) => <option key={camera.deviceId || index} value={camera.deviceId}>{camera.label || 'Camera ' + (index + 1)}</option>)}
-      </select>
+      </FormSelect>
     </label>}
     <video key={attempt + ':' + cameraId} ref={videoRef} autoPlay playsInline muted aria-label="Hình ảnh webcam quét QR lịch hẹn" className="aspect-video w-full rounded-xl bg-slate-950 object-contain" />
     <p role="status" className="mt-3 text-sm text-slate-600">{ready ? 'Đang tìm QR lịch hẹn…' : error ? 'Camera chưa sẵn sàng.' : 'Đang khởi động camera…'}</p>

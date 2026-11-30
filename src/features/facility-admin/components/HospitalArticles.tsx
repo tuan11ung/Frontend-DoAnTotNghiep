@@ -1,5 +1,11 @@
 'use client';
 
+import { FormSelect } from '@/src/shared/components/FormSelect';
+
+import { Pencil, EyeOff, Check, Trash2 } from 'lucide-react';
+import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
+import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
+
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { adminRequest, type PageResponse } from '../api/admin-api-client';
 import { DataTablePagination } from '@/src/shared/components/pagination';
@@ -84,7 +90,7 @@ export function HospitalArticles({ specialties }: { specialties: Specialty[] }) 
         {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
         <fieldset disabled={busy} className="space-y-4">
           <label className="block text-sm font-bold">Đường dẫn bài viết<input name="url" type="url" required maxLength={2048} className={field} placeholder="https://..." /></label>
-          <label className="block text-sm font-bold">Chuyên khoa<select name="specialtyId" className={field}><option value="">Thông tin chung</option>{specialties.filter(s => s.active).map(s => <option key={s.specialtyId} value={s.specialtyId}>{s.name}</option>)}</select></label>
+          <label className="block text-sm font-bold">Chuyên khoa<FormSelect label="Chuyên khoa" name="specialtyId" className={field}><option value="">Thông tin chung</option>{specialties.filter(s => s.active).map(s => <option key={s.specialtyId} value={s.specialtyId}>{s.name}</option>)}</FormSelect></label>
           <button className={button}>{busy ? 'Đang xử lý…' : 'Lấy về bản nháp'}</button>
         </fieldset>
       </form>
@@ -101,37 +107,36 @@ export function HospitalArticles({ specialties }: { specialties: Specialty[] }) 
             <label className="block text-sm font-bold">Tiêu đề<input name="title" required maxLength={255} className={field} defaultValue={editor.title} /></label>
             <label className="block text-sm font-bold">Tóm tắt<textarea name="summary" maxLength={500} className={field} defaultValue={editor.summary ?? ''} /></label>
             <label className="block text-sm font-bold">Nội dung<textarea name="content" required rows={12} className={field} defaultValue={editor.content ?? ''} /></label>
-            <label className="block text-sm font-bold">Chuyên khoa<select name="specialtyId" className={field} defaultValue={editor.specialtyId ?? ''}><option value="">Thông tin chung</option>{specialties.map(s => <option key={s.specialtyId} value={s.specialtyId}>{s.name}</option>)}</select></label>
+            <label className="block text-sm font-bold">Chuyên khoa<FormSelect label="Chuyên khoa" name="specialtyId" className={field} defaultValue={editor.specialtyId ?? ''}><option value="">Thông tin chung</option>{specialties.map(s => <option key={s.specialtyId} value={s.specialtyId}>{s.name}</option>)}</FormSelect></label>
             <button className={button}>{busy ? 'Đang lưu…' : editor.id ? 'Lưu nội dung' : 'Lưu bản nháp'}</button>
           </fieldset>
         </form>
       </>}
     </Modal>
-    <AdminListPanel title="Bài viết của cơ sở">
-      <AdminListToolbar onSubmit={event => { event.preventDefault(); setPage(0); setData(null); setQuery(keyword.trim()); setRevision(value => value + 1); }}>
-        <SearchBarInput aria-label="Tìm bài viết" placeholder="Tìm theo tiêu đề hoặc nội dung" className="w-full sm:max-w-md sm:flex-1"
+    <AdminListPanel className="overflow-visible" title="Bài viết của cơ sở">
+      <AdminListToolbar disabled={busy || (!data && !error)} compact onSubmit={event => { event.preventDefault(); setPage(0); setData(null); setQuery(keyword.trim()); setRevision(value => value + 1); }}>
+        <SearchBarInput aria-label="Tìm bài viết" placeholder="Tìm theo tiêu đề hoặc nội dung" className="min-w-0 flex-1 basis-48 sm:min-w-48"
           maxLength={255} value={keyword} onChange={event => setKeyword(event.target.value)} />
-        <AdminListFilter label="Trạng thái" value={status} disabled={busy}
-          options={[{ value: 'ALL', label: 'Tất cả' }, { value: 'DRAFT', label: 'Bản nháp' }, { value: 'PUBLISHED', label: 'Đã đăng' }]}
+        <AdminListFilter compact allValue="ALL" label="Trạng thái" value={status} disabled={busy}
+          options={[{ value: 'ALL', label: 'Tất cả trạng thái' }, { value: 'DRAFT', label: 'Bản nháp' }, { value: 'PUBLISHED', label: 'Đã đăng' }]}
           onChange={next => { setStatus(next); setPage(0); setData(null); }} />
         <button type="submit" className={`${button} min-h-11`} disabled={busy}>Tìm kiếm</button>
-        <button type="button" className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-          disabled={busy} onClick={refresh}>Làm mới</button>
       </AdminListToolbar>
-      {!data && !error && <p role="status" className="px-5 py-3 text-sm text-slate-500">Đang tải bài viết…</p>}
-      <ScrollableTable stickyActions maxHeight="none" label="Danh sách bài viết của cơ sở" key={`${page}:${pageSize}:${query}:${status}`}>
-        <table className="w-full text-left text-sm" style={{ minWidth: 1040 }}><AdminTableColumns widths={[540,160,340]} />
-          <thead className="bg-slate-50"><tr><th className="p-3">Bài viết</th><th className="p-3">Trạng thái</th><th className="p-3">Thao tác</th></tr></thead>
-          <tbody className="divide-y">{data?.content.map(article => <tr key={article.id}>
-            <td className="max-w-xl p-3"><strong><AdminTableText text={article.title} /></strong><p className="mt-1 text-sm text-slate-600"><AdminTableText text={article.summary} /></p>{article.sourceUrl && <a className="break-all text-xs text-blue-700 underline" href={article.sourceUrl} target="_blank" rel="noreferrer">Xem nguồn</a>}</td>
+
+      <ScrollableTable compactActions stickyActions maxHeight="none" label="Danh sách bài viết của cơ sở" key={`${page}:${pageSize}:${query}:${status}`}>
+        <table className="w-full text-left text-sm" style={{ minWidth: 852 }}><AdminTableColumns fixedLastColumn widths={[540,160,152]} />
+          <thead className="bg-slate-50"><tr><th scope="col" className="p-3">Bài viết</th><th scope="col" className="p-3">Trạng thái</th><th scope="col" className="p-3">Thao tác</th></tr></thead>
+          <tbody className="divide-y">{data?.content.map(article => <AdminDetailRow key={article.id} title={`Chi tiết bài viết ${article.title}`} disabled={busy} loadFields={async () => { const item = await adminRequest<Article>("articles/detail", { articleId: article.id }); return [["Tiêu đề", item.title], ["Tóm tắt", item.summary], ["Nội dung", item.content], ["Chuyên khoa", specialties.find(s => s.specialtyId === item.specialtyId)?.name], ["Trạng thái", item.published ? "Đã đăng" : "Bản nháp"], ["Nguồn", item.sourceUrl]]; }}>
+            <td className="max-w-xl p-3"><strong><AdminTableText plain text={article.title} /></strong><p className="mt-1 text-sm text-slate-600"><AdminTableText plain text={article.summary} /></p>{article.sourceUrl && <a className="break-all text-xs text-blue-700 underline" href={article.sourceUrl} target="_blank" rel="noreferrer">Xem nguồn</a>}</td>
             <td className="whitespace-nowrap p-3">{article.published ? 'Đã đăng' : 'Bản nháp'}</td>
             <td className="p-3">        <div className="flex flex-nowrap items-center gap-4 whitespace-nowrap text-sm font-bold">
-          <button type="button" disabled={busy} onClick={() => void run(async () => { setEditor(await adminRequest<Article>('articles/detail', { articleId: article.id })); })}>Chỉnh sửa</button>
-          <button type="button" disabled={busy} className="text-blue-700" onClick={() => { if (window.confirm(article.published ? 'Ẩn bài viết này khỏi trang công khai?' : 'Đã kiểm tra nội dung và muốn duyệt đăng bài viết này?')) void run(async () => { await adminRequest('articles/publication', { articleId: article.id, published: !article.published }); refresh(); setNotice(article.published ? 'Đã ẩn bài viết.' : 'Đã duyệt đăng bài viết.'); }); }}>{article.published ? 'Ẩn bài' : 'Duyệt đăng'}</button>
-          <button type="button" disabled={busy} className="text-rose-700" onClick={() => { if (window.confirm('Xóa bài viết này khỏi cơ sở?')) void run(async () => { await adminRequest('articles/delete', { articleId: article.id }); if (editor?.id === article.id) setEditor(null); refresh(); setNotice('Đã xóa bài viết.'); }); }}>Xóa bài</button>
+          <AdminTableAction tooltip="Chỉnh sửa" icon={<Pencil />} label={`Chỉnh sửa ${article.title}`} disabled={busy} onClick={() => void run(async () => { setEditor(await adminRequest<Article>('articles/detail', { articleId: article.id })); })} />
+          <AdminTableAction tooltip={article.published ? "Ẩn bài" : "Duyệt đăng"} icon={article.published ? <EyeOff /> : <Check />} tone="primary" label={`${article.published ? 'Ẩn bài' : 'Duyệt đăng'} ${article.title}`} disabled={busy} onClick={() => { if (window.confirm(article.published ? 'Ẩn bài viết này khỏi trang công khai?' : 'Đã kiểm tra nội dung và muốn duyệt đăng bài viết này?')) void run(async () => { await adminRequest('articles/publication', { articleId: article.id, published: !article.published }); refresh(); setNotice(article.published ? 'Đã ẩn bài viết.' : 'Đã duyệt đăng bài viết.'); }); }} />
+          <AdminTableAction tooltip="Xóa" icon={<Trash2 />} tone="danger" label={`Xóa bài ${article.title}`} disabled={busy} onClick={() => { if (window.confirm('Xóa bài viết này khỏi cơ sở?')) void run(async () => { await adminRequest('articles/delete', { articleId: article.id }); if (editor?.id === article.id) setEditor(null); refresh(); setNotice('Đã xóa bài viết.'); }); }} />
         </div></td>
-          </tr>)}</tbody>
+          </AdminDetailRow>)}</tbody>
         </table>
+      {!data && !error && <p role="status" className="px-5 py-3 text-sm text-slate-500">Đang tải bài viết…</p>}
       </ScrollableTable>
       {data?.totalElements === 0 && <p className="px-5 py-3 text-sm text-slate-500">Chưa có bài viết phù hợp.</p>}
       <DataTablePagination pageIndex={page} pageSize={pageSize} totalRecords={data?.totalElements ?? 0} disabled={busy || !data || Boolean(error)} ariaLabel="Phân trang bài viết" onPageChange={next => { setData(null); setPage(next); }} onPageSizeChange={size => { setData(null); setPage(0); setPageSize(size); }} />

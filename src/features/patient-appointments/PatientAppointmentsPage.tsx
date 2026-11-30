@@ -1,4 +1,5 @@
 'use client';
+import { PatientProfileDropdown } from '@/src/shared/components/PatientProfileDropdown';
 
 import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import React, { useState, useMemo, useRef } from 'react';
@@ -7,7 +8,6 @@ import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcr
 import { useSearchParams } from 'next/navigation';
 import {
   CalendarClock,
-  Users,
   AlertCircle,
   PlusCircle,
 } from 'lucide-react';
@@ -31,6 +31,13 @@ export function PatientAppointmentsPage() {
   // Filters state
   const [currentTab, setCurrentTab] = useState<AppointmentFilterTab>(searchParams.get('tab') === 'ongoing' ? 'ONGOING' : 'UPCOMING');
   const [selectedProfile, setSelectedProfile] = useState<string>(initialTarget);
+  const profileChoices = [
+    {id:'ALL',name:'Toàn bộ gia đình',relationship:'Tất cả hồ sơ'},
+    {id:'SELF',name:profiles.find(profile=>profile.relationship==='SELF')?.fullName || 'Bản thân',relationship:'Bản thân'},
+    ...profiles.filter(profile=>profile.relationship!=='SELF').map(profile=>({
+      id:String(profile.id), name:profile.fullName, relationship:relationshipLabels[profile.relationship] ?? 'Người thân',
+    })),
+  ];
 
   // Workflow Dialogs
   const [qrAppointmentId, setQrAppointmentId] = useState<string | null>(null);
@@ -121,30 +128,17 @@ export function PatientAppointmentsPage() {
           </div>
         </div>
 
-        <section aria-label="Quản lý lịch khám" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section aria-label="Quản lý lịch khám" className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-3 border-b border-slate-200 px-4 py-3 sm:px-5 lg:grid-cols-[minmax(0,1fr)_auto]">
             <AppointmentFilterTabs
               currentTab={currentTab}
               onTabChange={setCurrentTab}
               counts={tabCounts}
             />
-            <div className="flex items-center gap-2.5 w-full shrink-0 sm:max-w-xs lg:w-72 lg:justify-self-end">
-              <Users className="w-4 h-4 text-blue-600 shrink-0" />
-              <label htmlFor="appointment-profile" className="text-xs font-bold text-slate-700 whitespace-nowrap">Hồ sơ khám:</label>
-              <select
-                id="appointment-profile"
-                value={selectedProfile}
-                onChange={(e) => setSelectedProfile(e.target.value)}
-                className="min-w-0 flex-1 px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 focus:outline-none transition-all text-slate-800"
-              >
-                <option value="ALL">Toàn bộ gia đình</option>
-                <option value="SELF">Bản thân{profiles.find(p => p.relationship === 'SELF')?.fullName ? ` (${profiles.find(p => p.relationship === 'SELF')?.fullName})` : ''}</option>
-                {(profiles.filter(p => p.relationship !== 'SELF').map(p => ({ id: String(p.id), fullName: p.fullName, relationship: p.relationship }))).map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.fullName} ({relationshipLabels[m.relationship] ?? 'Người thân'})
-                  </option>
-                ))}
-              </select>
+            <div className="w-full min-w-0 lg:max-w-sm lg:justify-self-end">
+              <PatientProfileDropdown label="Hồ sơ khám"
+                options={profileChoices} currentTarget={profileChoices.find(profile=>profile.id===selectedProfile)}
+                onSelectTarget={profile => setSelectedProfile(profile.id)} />
             </div>
           </div>
 

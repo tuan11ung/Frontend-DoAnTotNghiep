@@ -1,3 +1,4 @@
+import { ReceptionPendingScreen } from '@/src/features/reception/ReceptionPendingScreen';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { ReceptionScreen } from '@/src/features/reception/ReceptionScreen';
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function ReceptionAppointmentsPage() {
-  return <Suspense fallback={<p role="status" className="p-8 text-center">Đang tải danh sách lịch hẹn…</p>}>
+  return <Suspense fallback={<ReceptionPendingScreen section="appointments" />}>
     <ReceptionScreen section="appointments" />
   </Suspense>;
 }

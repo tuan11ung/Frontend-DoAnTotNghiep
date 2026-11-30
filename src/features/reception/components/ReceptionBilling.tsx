@@ -1,4 +1,6 @@
 'use client';
+
+import { FormSelect } from '@/src/shared/components/FormSelect';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { Modal } from '@/src/shared/components/Modal';
 import { PriceInput } from '@/src/shared/components/PriceInput';
@@ -226,12 +228,12 @@ export function ReceptionBilling() {
               <h3 className="font-semibold">Thu tiền</h3>
               <p className="text-sm text-slate-600">Đối chiếu thông tin bệnh nhân và số tiền trước khi thu.</p>
               {demo && <label className="block text-sm font-bold">Phương thức thanh toán
-                <select className={receptionField} value={method} disabled={busy} onChange={event => {
+                <FormSelect label="Phương thức thanh toán" className={receptionField} value={method} disabled={busy} onChange={event => {
                   setMethod(event.target.value as typeof method);
                   setRequest(null);
                 }}>
                   {['Tiền mặt', 'VietQR', 'Ứng dụng'].map(option => <option key={option}>{option}</option>)}
-                </select>
+                </FormSelect>
               </label>}
               {demo && method !== 'Tiền mặt' && <div className="space-y-3">
                 <button type="button" className={receptionButton} disabled={busy} onClick={() => void createDemoRequest()}>

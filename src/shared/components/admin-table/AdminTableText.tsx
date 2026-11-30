@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Modal } from '../Modal';
 
 /** Full text remains available by hover, keyboard, and touch without expanding rows. */
-export function AdminTableText({ text, lines = 2 }: { text?: string | null; lines?: 1 | 2 }) {
+export function AdminTableText({ text, lines = 2, plain = false }: { text?: string | null; lines?: 1 | 2; plain?: boolean }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   function close() {
@@ -12,6 +12,8 @@ export function AdminTableText({ text, lines = 2 }: { text?: string | null; line
     requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
   }
   if (!text?.trim()) return <span className="text-slate-500">-</span>;
+  // Clickable detail rows handle activation; retain truncation without a competing button.
+  if (plain) return <span title={text} className={lines === 1 ? 'block truncate' : 'line-clamp-2 break-words'}>{text}</span>;
   return <>
     <button ref={trigger} type="button" title={text} aria-label={`Xem đầy đủ: ${text}`} onClick={() => setOpen(true)}
       className="block w-full min-w-0 rounded text-left text-inherit hover:text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">

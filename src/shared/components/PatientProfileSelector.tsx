@@ -1,10 +1,8 @@
 'use client';
 
-import { useId } from 'react';
 import Link from 'next/link';
-import { UserRound, Users } from 'lucide-react';
-import { DropdownMenu } from './DropdownMenu';
-import { DropdownOption } from './DropdownOptions';
+import { UserRound } from 'lucide-react';
+import { PatientProfileDropdown } from './PatientProfileDropdown';
 
 export interface PatientProfileOption {
   id: string;
@@ -22,9 +20,7 @@ export function PatientProfileSelector({ profiles = [], selectedId, loading, err
   onChange: (id: string) => void;
   compact?: boolean;
 }) {
-  const id = useId();
   const selected = profiles.find(profile => profile.id === selectedId);
-  const maskedId = selected?.nationalId && /[*•]/.test(selected.nationalId) ? selected.nationalId : undefined;
   const onlyCurrentProfile = profiles.length === 1 && Boolean(selected);
   const showFamilyLink = !loading && !error && profiles.length <= 1;
 
@@ -38,8 +34,7 @@ export function PatientProfileSelector({ profiles = [], selectedId, loading, err
         <p className="text-xs font-medium text-slate-600">Hồ sơ đang xem{compact && selected && ` · ${selected.relationship}`}</p>
         {selected ? <>
           <p className={`mt-1 wrap-anywhere font-bold text-slate-900 ${compact ? 'text-lg leading-snug' : 'text-base'}`}>{selected.name}</p>
-          {compact ? maskedId && <p className="mt-0.5 text-xs text-slate-600">CCCD: {maskedId}</p>
-            : <p className="mt-0.5 text-sm text-slate-600">{selected.relationship}{maskedId && <> · CCCD: {maskedId}</>}</p>}
+          {!compact && <p className="mt-0.5 text-sm text-slate-600">{selected.relationship}</p>}
         </> : error ? <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm">
           <p role="alert" className="text-rose-800">{error}</p>
           {onRetry && <button type="button" onClick={onRetry} className="min-h-11 font-semibold text-blue-700 underline">Thử lại</button>}
@@ -48,31 +43,11 @@ export function PatientProfileSelector({ profiles = [], selectedId, loading, err
         </p>}
       </div>
     </div>
-    {compact ? profiles.length > 0 && !onlyCurrentProfile && <div className="w-full shrink-0 sm:w-auto">
-      <DropdownMenu label="Chọn hồ sơ bệnh nhân" value="Đổi hồ sơ" disabled={Boolean(loading || error)} radioMenu showShadow={false}
-        icon={<Users aria-hidden="true" className="size-4 shrink-0 text-slate-600" />}
-        triggerClassName="enabled:cursor-pointer enabled:hover:bg-slate-50" resultsClassName="sm:inset-x-auto sm:right-0 sm:w-64">
-        {close => profiles.map(profile => {
-          const current = profile.id === selectedId;
-          return <DropdownOption key={profile.id} role="menuitemradio" aria-checked={current} aria-pressed={undefined}
-            selected={current} label={profile.name}
-            description={[profile.relationship, profile.nationalId && /[*•]/.test(profile.nationalId) ? `CCCD: ${profile.nationalId}` : undefined].filter(Boolean).join(' · ')}
-            onClick={() => { close(); if (!current) onChange(profile.id); }} />;
-        })}
-      </DropdownMenu>
-    </div> : (profiles.length > 0 || showFamilyLink) ? <div className="w-full shrink-0 sm:w-64">
-      {profiles.length > 0 && <>
-        <label htmlFor={id} className="mb-1 block text-sm font-semibold text-slate-700">Đổi hồ sơ</label>
-        <select id={id} value={selected?.id ?? ''} disabled={onlyCurrentProfile}
-          onChange={event => onChange(event.target.value)}
-          className="min-h-11 w-full rounded-lg border border-blue-200 bg-blue-50 px-3 text-sm text-slate-900 enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 disabled:border-slate-200 disabled:bg-slate-50">
-          {!selected && <option value="" disabled>Chọn hồ sơ</option>}
-          {profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.relationship}: {profile.name}</option>)}
-        </select>
-      </>}
-      {showFamilyLink && <Link href="/patient/profile?tab=family" className="inline-flex min-h-8 items-center rounded-md text-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600">
-        Quản lý hồ sơ gia đình
-      </Link>}
-    </div> : null}
+    {((compact && profiles.length > 0 && !onlyCurrentProfile) || (!compact && (profiles.length > 0 || showFamilyLink))) && <div className="w-full shrink-0 sm:w-72">
+      {profiles.length > 0 && <PatientProfileDropdown label="Đổi hồ sơ" options={profiles}
+        currentTarget={selected} disabled={Boolean(loading || error || onlyCurrentProfile)}
+        onSelectTarget={profile => onChange(profile.id)} />}
+      {!compact && showFamilyLink && <Link href="/patient/profile?tab=family" className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600">Quản lý hồ sơ gia đình</Link>}
+    </div>}
   </section>;
 }

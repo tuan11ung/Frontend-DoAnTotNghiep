@@ -1,3 +1,4 @@
+import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
 import { useState } from 'react';
 import { AdminTable } from '@/src/shared/components/admin-table/AdminTable';
 import { money, paymentDate } from '@/src/features/patient-payments/payment.types';
@@ -89,10 +90,10 @@ export function ReceptionInvoiceDetails({ detail, demo }: { detail: ReceptionInv
               <th scope="col" className="rounded-r-md px-2.5 py-2 text-right text-xs font-semibold">{demo ? 'Chi phí dịch vụ' : 'Bệnh nhân chi trả'}</th>
             </tr></thead>
             <tbody className="divide-y divide-slate-100">
-              {lines.map((line, index) => <tr key={index}>
+              {lines.map((line, index) => <AdminDetailRow key={index} title="Chi tiết dịch vụ" fields={[["Dịch vụ", line.name], [demo ? "Chi phí dịch vụ" : "Bệnh nhân chi trả", formatAmount(line.amount, "-")], ["Trạng thái", line.cancelled ? "Đã hủy" : "Đang áp dụng"]]}>
                 <td className="px-2.5 py-2.5 align-top [overflow-wrap:anywhere]">{line.name}{line.cancelled && <span className="mt-1 block text-xs text-slate-600">Đã hủy</span>}</td>
                 <td className="px-2.5 py-2.5 text-right align-top font-medium whitespace-nowrap tabular-nums">{formatAmount(line.amount, '-')}</td>
-              </tr>)}
+              </AdminDetailRow>)}
               {!lines.length && <tr><td colSpan={2} className="px-3 py-3 text-slate-600">Chưa có chi tiết dịch vụ.</td></tr>}
             </tbody>
           </table>

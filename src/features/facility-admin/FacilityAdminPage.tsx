@@ -9,7 +9,7 @@ import {WorkspaceLayout} from '@/src/shared/components/layout/WorkspaceLayout';
 
 import {useCallback, useEffect, useState} from 'react';
 import {usePathname, useRouter, useSearchParams} from 'next/navigation';
-import {CircleAlert, LoaderCircle, RefreshCw} from 'lucide-react';
+import {CircleAlert, RefreshCw} from 'lucide-react';
 import {clearStoredAuthSession, getStoredAuthSession} from '../auth/auth-storage';
 import {WorkScheduleScreen} from '../work-schedules/WorkScheduleScreen';
 import {AdminApiError} from './api/admin-api-client';
@@ -253,16 +253,10 @@ export function FacilityAdminPage() {
         router.replace('/patient/login');
     };
 
-    if (loading) {
-        return (
-            <div
-                className="flex min-h-screen flex-col items-center justify-center bg-[#f4f7f7] px-5 text-center text-slate-600">
-                <LoaderCircle className="h-9 w-9 animate-spin text-blue-700"/>
-                <p className="mt-4 font-bold text-slate-800">Đang tải dữ liệu cơ sở y tế</p>
-                <p className="mt-1 text-sm">Thông tin được đồng bộ từ hệ thống quản lý bệnh viện.</p>
-            </div>
-        );
-    }
+    if (loading) return <WorkspaceLayout workspace="Quản trị cơ sở" section={SECTION_CONTENT[activeSection].title}
+      sidebar={<AdminSidebar activeSection={activeSection} facility={facility} mobileOpen={mobileNavOpen} onCloseMobile={() => setMobileNavOpen(false)} onOpenMobile={() => setMobileNavOpen(true)} onLogout={handleLogout} onSelect={navigateToSection} />}>
+      <section aria-busy="true" className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-lg font-bold">{SECTION_CONTENT[activeSection].title}</h1><p role="status" className="py-12 text-center text-sm text-slate-600">Đang tải dữ liệu cơ sở y tế…</p></section>
+    </WorkspaceLayout>;
 
     if (loadError) {
         return (

@@ -22,8 +22,8 @@ export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, { label: strin
   },
   CHECKED_IN: {
     label: 'Đã check-in',
-    colorClass: 'text-emerald-700',
-    bgClass: 'bg-emerald-50 border-emerald-200',
+    colorClass: 'text-violet-800',
+    bgClass: 'bg-violet-50 border-violet-200',
   },
   IN_PROGRESS: {
     label: 'Đang khám',
@@ -33,17 +33,17 @@ export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, { label: strin
   COMPLETED: {
     label: 'Hoàn thành',
     colorClass: 'text-emerald-800',
-    bgClass: 'bg-emerald-100/70 border-emerald-300',
+    bgClass: 'bg-emerald-50 border-emerald-200',
   },
   CANCELLED: {
     label: 'Đã hủy',
-    colorClass: 'text-rose-700',
-    bgClass: 'bg-rose-50 border-rose-200',
+    colorClass: 'text-red-800',
+    bgClass: 'bg-red-50 border-red-200',
   },
   NO_SHOW: {
     label: 'Vắng mặt',
-    colorClass: 'text-slate-600',
-    bgClass: 'bg-slate-100 border-slate-300',
+    colorClass: 'text-slate-700',
+    bgClass: 'bg-slate-50 border-slate-200',
   },
 };
 

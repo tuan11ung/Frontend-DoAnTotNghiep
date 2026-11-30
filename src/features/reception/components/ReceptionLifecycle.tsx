@@ -1,7 +1,15 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ClipboardCheck } from 'lucide-react';
+import { AdminListPanel } from '@/src/shared/components/admin-table/AdminListPanel';
+import { AdminTable } from '@/src/shared/components/admin-table/AdminTable';
+import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
+import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
+import { AppointmentStatusBadge } from '@/src/shared/components/AppointmentStatusBadge';
+import { PaginationBar } from '@/src/shared/components/pagination';
+import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import { clinicalRequest, type ApiPage } from '@/src/shared/lib/clinical-api';
-import { receptionButton, receptionCard, receptionError, receptionField } from './reception-ui';
+import { receptionButton, receptionError, receptionField } from './reception-ui';
 
 export function AssistedPatientAccount({ patientId }: { patientId: number }) {
  const [hasAccount,setHasAccount]=useState<boolean|null>(null),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
@@ -24,8 +32,15 @@ export function ReceptionOverdue(){
  const [data,setData]=useState<ApiPage<Overdue>|null>(null),[page,setPage]=useState(0),[revision,setRevision]=useState(0),[error,setError]=useState(''),[selected,setSelected]=useState<Overdue|null>(null),[reason,setReason]=useState(''),[busy,setBusy]=useState(false);const lock=useRef(false);
  useEffect(()=>{const c=new AbortController();clinicalRequest<ApiPage<Overdue>>('reception/appointments/overdue/search',{pageable:{page,size:20}},c.signal).then(d=>{if(!c.signal.aborted){setData(d);setError('');}}).catch(e=>{if(!c.signal.aborted)setError(receptionError(e));});return()=>c.abort();},[page,revision]);
  async function close(e:FormEvent){e.preventDefault();if(!selected||lock.current)return;lock.current=true;setBusy(true);setError('');try{await clinicalRequest('reception/appointments/overdue/close',{appointmentId:selected.appointmentId,reason:reason.trim()});setSelected(null);setReason('');setPage(0);setRevision(v=>v+1);}catch(e){setError(receptionError(e));}finally{lock.current=false;setBusy(false);}}
- return <section className={receptionCard}><p className="text-sm text-slate-600">Chỉ hiển thị lịch đã hết thời gian khám và chưa check-in. Lịch chưa phân khoa được đóng với lý do cơ sở chưa phân công; không quy thành bệnh nhân vắng. Người đã check-in được giữ nguyên để bác sĩ điều phối.</p><button type="button" onClick={()=>setRevision(v=>v+1)} className="font-bold text-blue-700">Làm mới</button>
- {error&&<p role="alert" className="text-rose-700">{error}</p>}{!data&&!error&&<p>Đang tải lịch…</p>}<ul className="divide-y">{data?.content.map(a=><li key={a.appointmentId} className="flex flex-wrap justify-between gap-3 py-4"><div><strong>{a.patientName} · {a.appointmentCode}</strong><p className="text-sm">{a.appointmentDate} · {a.status==='PENDING_SPECIALTY'?'Chưa được phân chuyên khoa':'Chưa check-in'}</p></div><button type="button" disabled={busy} className="font-bold text-blue-700" onClick={()=>{setSelected(a);setReason('');}}>Đối soát và đóng lịch</button></li>)}</ul>{data?.totalElements===0&&<p>Không còn lịch quá hạn cần đối soát.</p>}
- {data&&<div className="flex gap-4 text-sm"><button disabled={!page} onClick={()=>setPage(p=>p-1)}>Trang trước</button><span>{page+1}/{Math.max(1,data.totalPages)}</span><button disabled={data.last} onClick={()=>setPage(p=>p+1)}>Trang sau</button></div>}
- {selected&&<form onSubmit={close} className="space-y-3 rounded-xl border p-4"><p className="font-bold">{selected.appointmentCode}: {selected.status==='PENDING_SPECIALTY'?'Đóng lịch chưa được cơ sở phân công và thu hồi chỗ giữ':'Xác nhận bệnh nhân không đến, đóng lịch và thu hồi suất'}</p><label className="block text-sm font-bold">Lý do đối soát<textarea required maxLength={500} className={receptionField} value={reason} onChange={e=>setReason(e.target.value)}/></label><div className="flex gap-4"><button disabled={busy||!reason.trim()} className={receptionButton}>Xác nhận đóng lịch</button><button type="button" disabled={busy} onClick={()=>setSelected(null)}>Hủy</button></div></form>}</section>;
+ return <AdminListPanel title="Đối soát lịch quá hạn" className="overflow-visible" description="Chỉ đối soát lịch đã hết thời gian khám và chưa check-in. Lịch chưa phân khoa được đóng với lý do cơ sở chưa phân công; không quy thành bệnh nhân vắng."
+   actions={<button type="button" disabled={busy} onClick={()=>{setData(null);setRevision(v=>v+1);}} className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-semibold hover:border-slate-400">Làm mới</button>}>
+ {error&&<p role="alert" className="px-5 py-3 text-rose-700">{error}</p>}
+ <AdminTable stickyActions label="Lịch quá hạn cần đối soát" maxHeight="min(55dvh, 36rem)"><table className="w-full min-w-[800px] text-left text-sm"><thead><tr>{['Bệnh nhân','Mã lịch hẹn','Ngày hẹn','Trạng thái','Thao tác'].map(label=><th scope="col" key={label} className="whitespace-nowrap px-4 py-3">{label}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">
+ {!data&&!error&&<tr><td colSpan={5} className="p-10 text-center"><span role="status">Đang tải lịch…</span></td></tr>}
+ {data?.content.map(a=><AdminDetailRow key={a.appointmentId} title="Chi tiết lịch quá hạn" disabled={busy} fields={[["Bệnh nhân",a.patientName],["Mã lịch hẹn",a.appointmentCode],["Ngày hẹn",formatDisplayDate(a.appointmentDate)],["Trạng thái",<AppointmentStatusBadge key="status" status={a.status}/>]]}>
+ <td className="px-4 py-4 font-semibold">{a.patientName||'-'}</td><td className="px-4 py-4">{a.appointmentCode||'-'}</td><td className="px-4 py-4">{formatDisplayDate(a.appointmentDate)}</td><td className="px-4 py-4"><AppointmentStatusBadge status={a.status}/></td><td className="px-4 py-4 text-center"><AdminTableAction label="Đối soát và đóng lịch" icon={<ClipboardCheck/>} disabled={busy} onClick={()=>{setSelected(a);setReason('');}}/></td></AdminDetailRow>)}
+ {data?.totalElements===0&&<tr><td colSpan={5} className="p-10 text-center text-slate-500">Không còn lịch quá hạn cần đối soát.</td></tr>}
+ </tbody></table></AdminTable>
+ {data&&<PaginationBar className="px-4 py-3" ariaLabel="Phân trang lịch quá hạn" currentPage={page+1} totalPages={data.totalPages} disabled={busy} onPrevious={()=>{setData(null);setPage(p=>p-1);}} onNext={()=>{setData(null);setPage(p=>p+1);}}/>}
+ {selected&&<form onSubmit={close} className="space-y-3 rounded-xl border p-4"><p className="font-bold">{selected.appointmentCode}: {selected.status==='PENDING_SPECIALTY'?'Đóng lịch chưa được cơ sở phân công và thu hồi chỗ giữ':'Xác nhận bệnh nhân không đến, đóng lịch và thu hồi suất'}</p><label className="block text-sm font-bold">Lý do đối soát<textarea required maxLength={500} className={receptionField} value={reason} onChange={e=>setReason(e.target.value)}/></label><div className="flex gap-4"><button disabled={busy||!reason.trim()} className={receptionButton}>Xác nhận đóng lịch</button><button type="button" disabled={busy} onClick={()=>setSelected(null)}>Hủy</button></div></form>}</AdminListPanel>;
 }

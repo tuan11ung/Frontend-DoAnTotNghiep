@@ -1,9 +1,16 @@
 'use client';
 
+import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
+import { DateInput, dateInputIso } from '@/src/shared/components/DateInput';
+import { formatDisplayDate } from '@/src/shared/utils/date-format';
+import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
+
+import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
+
 import { formatDisplayDateTime } from '@/src/shared/utils/date-format';
 
-import { useState, type FormEvent } from 'react';
-import { ClipboardList, Filter, Search, ShieldAlert } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { ClipboardList, Search, ShieldAlert } from 'lucide-react';
 import type { SystemLogFilters } from '../api/system-admin-api';
 import type { SystemLogEventType, SystemLogItem } from '../types';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
@@ -12,6 +19,7 @@ import { AdminTableText } from '@/src/shared/components/admin-table/AdminTableTe
 import { SystemPagination } from './SystemPagination';
 
 interface SystemLogViewProps {
+  initialFilters?: SystemLogFilters;
   items: SystemLogItem[];
   loading: boolean;
   page: number;
@@ -32,65 +40,58 @@ const EVENT_OPTIONS: Array<{ value: SystemLogEventType; label: string }> = [
   { value: 'NOTABLE_RECORD_ACCESSED', label: 'Xem phiên đáng chú ý' },
 ];
 
-const inputClass = 'h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100';
+const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 hover:enabled:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600';
 
-function formFilters(form: HTMLFormElement): SystemLogFilters {
-  const data = new FormData(form);
-  const eventType = String(data.get('eventType') ?? '') as SystemLogEventType | '';
-  const encounterId = String(data.get('encounterId') ?? '').trim();
-  const accountId = String(data.get('accountId') ?? '').trim();
-  const from = String(data.get('loggedFrom') ?? '');
-  const to = String(data.get('loggedTo') ?? '');
-  return {
-    eventType: eventType || undefined,
-    encounterId: encounterId ? Number(encounterId) : undefined,
-    accountId: accountId ? Number(accountId) : undefined,
-    loggedFrom: from ? new Date(`${from}T00:00:00`).toISOString() : undefined,
-    loggedTo: to ? new Date(`${to}T23:59:59.999`).toISOString() : undefined,
-  };
-}
-
-export function SystemLogView({ items, loading, page, size, totalElements, totalPages, onPageChange, onPageSizeChange, onSearch }: SystemLogViewProps) {
+export function SystemLogView({ initialFilters = {}, items, loading, page, size, totalElements, totalPages, onPageChange, onPageSizeChange, onSearch }: SystemLogViewProps) {
   const [dateError, setDateError] = useState('');
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const values = new FormData(form);
-    const from = String(values.get('loggedFrom') ?? '');
-    const to = String(values.get('loggedTo') ?? '');
-    if (from && to && from > to) {
-      setDateError('Ngày kết thúc phải từ ngày bắt đầu trở đi.');
-      form.querySelector<HTMLInputElement>('[name="loggedTo"]')?.focus();
-      return;
-    }
+  const [filters, setFilters] = useState<SystemLogFilters>(initialFilters);
+  const [encounter, setEncounter] = useState(initialFilters.encounterId == null ? '' : String(initialFilters.encounterId));
+  const [account, setAccount] = useState(initialFilters.accountId == null ? '' : String(initialFilters.accountId));
+  const [appliedEncounter, setAppliedEncounter] = useState(encounter);
+  const [appliedAccount, setAppliedAccount] = useState(account);
+  const [from, setFrom] = useState(initialFilters.loggedFrom ? formatDisplayDate(initialFilters.loggedFrom) : '');
+  const [to, setTo] = useState(initialFilters.loggedTo ? formatDisplayDate(initialFilters.loggedTo) : '');
+  const apply = useCallback((next: SystemLogFilters) => { setFilters(next); void onSearch(next); }, [onSearch]);
+  const searchEncounter = useCallback((next: string) => {
+    if (next && (!/^\d+$/.test(next) || Number(next) < 1)) return;
+    setAppliedEncounter(next); apply({ ...filters, encounterId: next ? Number(next) : undefined });
+  }, [filters, apply]);
+  const searchAccount = useCallback((next: string) => {
+    if (next && (!/^\d+$/.test(next) || Number(next) < 1)) return;
+    setAppliedAccount(next); apply({ ...filters, accountId: next ? Number(next) : undefined });
+  }, [filters, apply]);
+  function changeDates(nextFrom: string, nextTo: string) {
+    setFrom(nextFrom); setTo(nextTo);
+    const fromIso = dateInputIso(nextFrom), toIso = dateInputIso(nextTo);
+    if ((nextFrom && !fromIso) || (nextTo && !toIso)) { setDateError('Nhập ngày hợp lệ theo định dạng DD/MM/YYYY.'); return; }
+    if (fromIso && toIso && fromIso > toIso) { setDateError('Ngày kết thúc phải từ ngày bắt đầu trở đi.'); return; }
     setDateError('');
-    const filters = formFilters(form);
-    await onSearch(filters);
-  };
-
+    apply({ ...filters, loggedFrom: fromIso ? new Date(`${fromIso}T00:00:00`).toISOString() : undefined, loggedTo: toIso ? new Date(`${toIso}T23:59:59.999`).toISOString() : undefined });
+  }
 
   return (
     <AdminListPanel title="Nhật ký hệ thống"
       description="Giám sát hoạt động truy cập dữ liệu y khoa phục vụ kiểm tra."
-      icon={<ClipboardList className="size-5" />}>
-
-      <AdminListToolbar className="grid max-h-[35dvh] overflow-y-auto sm:grid-cols-2 md:max-h-none xl:grid-cols-6" onSubmit={submit}>
-        <label><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Loại sự kiện</span><select className={inputClass} name="eventType"><option value="">Tất cả sự kiện</option>{EVENT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-        <label><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">ID lượt khám</span><input className={inputClass} min={1} name="encounterId" placeholder="Tất cả" type="number" /></label>
-        <label><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">ID tài khoản</span><input className={inputClass} min={1} name="accountId" placeholder="Tất cả" type="number" /></label>
-        <label><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Từ ngày</span><input className={inputClass} name="loggedFrom" type="date" onChange={() => setDateError('')} /></label>
-        <label><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">Đến ngày</span><input className={inputClass} name="loggedTo" type="date" onChange={() => setDateError('')} aria-invalid={Boolean(dateError)} aria-describedby={dateError ? 'system-log-date-error' : undefined} />{dateError && <span id="system-log-date-error" role="alert" className="mt-1.5 block text-xs text-rose-700">{dateError}</span>}</label>
-        <button className="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-bold text-white hover:bg-blue-800" type="submit"><Filter className="h-4 w-4" /> Lọc dữ liệu</button>
-      </AdminListToolbar>
+      icon={<ClipboardList className="size-5" />} className="overflow-visible"
+      headerContent={<AdminListToolbar compact disabled={loading} className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0">
+        <AdminListFilter compact label="Loại sự kiện" value={filters.eventType ?? ''} options={[{value: '', label: 'Tất cả sự kiện'}, ...EVENT_OPTIONS]}
+          onChange={eventType => apply({ ...filters, eventType: eventType as SystemLogEventType || undefined })} />
+        <div className="min-w-0 flex-1 basis-44"><AutoSearchBar aria-label="ID lượt khám" placeholder="ID lượt khám" value={encounter} appliedValue={appliedEncounter} onValueChange={setEncounter} onSearch={searchEncounter} inputMode="numeric" disabled={loading} aria-describedby={encounter && (!/^\d+$/.test(encounter) || Number(encounter) < 1) ? 'log-encounter-error' : undefined} />
+          {encounter && (!/^\d+$/.test(encounter) || Number(encounter) < 1) && <p id="log-encounter-error" className="mt-1 text-xs text-red-700">Nhập ID là số nguyên dương.</p>}</div>
+        <div className="min-w-0 flex-1 basis-44"><AutoSearchBar aria-label="ID tài khoản" placeholder="ID tài khoản" value={account} appliedValue={appliedAccount} onValueChange={setAccount} onSearch={searchAccount} inputMode="numeric" disabled={loading} aria-describedby={account && (!/^\d+$/.test(account) || Number(account) < 1) ? 'log-account-error' : undefined} />
+          {account && (!/^\d+$/.test(account) || Number(account) < 1) && <p id="log-account-error" className="mt-1 text-xs text-red-700">Nhập ID là số nguyên dương.</p>}</div>
+        <div className="min-w-0 flex-1 basis-40"><label htmlFor="system-log-from" className="sr-only">Từ ngày</label><DateInput id="system-log-from" required={false} className={inputClass + ' pr-11'} value={from} onChange={value => changeDates(value, to)} invalid={Boolean(from && !dateInputIso(from))} describedBy={dateError ? 'system-log-date-error' : undefined} /></div>
+        <div className="min-w-0 flex-1 basis-40"><label htmlFor="system-log-to" className="sr-only">Đến ngày</label><DateInput id="system-log-to" required={false} className={inputClass + ' pr-11'} value={to} onChange={value => changeDates(from, value)} invalid={Boolean(dateError)} describedBy={dateError ? 'system-log-date-error' : undefined} /></div>
+        {dateError && <p id="system-log-date-error" role="alert" className="basis-full text-xs text-red-700">{dateError}</p>}
+      </AdminListToolbar>}>
 
       <ScrollableTable label="Nhật ký hệ thống" maxHeight="none" key={`${page}:${size}`}>
         <table className="w-full text-left text-sm" style={{ minWidth: 1400 }}><AdminTableColumns widths={[200,240,260,180,360,160]} />
           <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr><th className="px-5 py-3">Thời gian</th><th className="px-4 py-3">Sự kiện</th><th className="px-4 py-3">Tài khoản</th><th className="px-4 py-3">Lượt khám</th><th className="px-4 py-3">Chi tiết</th><th className="px-5 py-3 text-right">Mã log</th></tr></thead>
           <tbody className="divide-y divide-slate-100">
-            {items.map((item) => {
+            {!loading && items.map((item) => {
               const denied = item.eventType === 'RECORD_ACCESS_DENIED';
-              return <tr className={denied ? 'bg-rose-50/40' : 'hover:bg-blue-50/20'} key={item.id}><td className="whitespace-nowrap px-5 py-4 font-medium text-slate-600">{formatDisplayDateTime(item.loggedDate, true)}</td><td className="px-4 py-4"><span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${denied ? 'bg-rose-100 text-rose-700' : 'bg-blue-50 text-blue-700'}`}>{denied && <ShieldAlert className="h-3.5 w-3.5" />}{item.eventLabel}</span></td><td className="px-4 py-4"><p className="font-semibold text-slate-800">{item.accountName?.trim() || '-'}</p><p className="mt-1 font-mono text-xs text-slate-400">{item.accountId ? `#${item.accountId}` : '-'}</p></td><td className="px-4 py-4 font-mono text-xs text-slate-500">{item.encounterId ? `#${item.encounterId}` : '-'}</td><td className="max-w-md px-4 py-4"><AdminTableText text={Object.keys(item.detail).length ? JSON.stringify(item.detail) : null} /></td><td className="px-5 py-4 text-right font-mono text-xs text-slate-400">#{item.id}</td></tr>;
+              return <AdminDetailRow title={`Chi tiết log #${item.id}`} disabled={loading} fields={[["Thời gian", formatDisplayDateTime(item.loggedDate, true)], ["Sự kiện", item.eventLabel], ["Tài khoản", item.accountName], ["Mã tài khoản", item.accountId], ["Lượt khám", item.encounterId], ["Chi tiết", JSON.stringify(item.detail, null, 2)], ["Mã log", item.id]]} className={denied ? 'bg-rose-50/40' : 'hover:bg-blue-50/20'} key={item.id}><td className="whitespace-nowrap px-5 py-4 font-medium text-slate-600">{formatDisplayDateTime(item.loggedDate, true)}</td><td className="px-4 py-4"><span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${denied ? 'bg-rose-100 text-rose-700' : 'bg-blue-50 text-blue-700'}`}>{denied && <ShieldAlert className="h-3.5 w-3.5" />}{item.eventLabel}</span></td><td className="px-4 py-4"><p className="font-semibold text-slate-800">{item.accountName?.trim() || '-'}</p><p className="mt-1 font-mono text-xs text-slate-400">{item.accountId ? `#${item.accountId}` : '-'}</p></td><td className="px-4 py-4 font-mono text-xs text-slate-500">{item.encounterId ? `#${item.encounterId}` : '-'}</td><td className="max-w-md px-4 py-4"><AdminTableText plain text={Object.keys(item.detail).length ? JSON.stringify(item.detail) : null} /></td><td className="px-5 py-4 text-right font-mono text-xs text-slate-400">#{item.id}</td></AdminDetailRow>;
             })}
           </tbody>
         </table>

@@ -16,7 +16,7 @@ export function SearchBarInput({ className, ...props }: Omit<ComponentPropsWitho
   return <div className={`relative ${className ?? ''}`}>
     <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
     <input {...props} type="search"
-      className="min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:bg-slate-100" />
+      className="min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm placeholder:text-slate-500 transition-colors hover:enabled:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:bg-slate-100" />
   </div>;
 }
 
