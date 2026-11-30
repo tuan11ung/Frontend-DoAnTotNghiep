@@ -1,0 +1,164 @@
+@startuml cong-benh-nhan
+left to right direction
+title Cổng công khai, tài khoản và bệnh nhân
+actor "Khách" as K
+actor "Người dùng" as U
+actor "Bệnh nhân / người đặt hộ" as P
+actor "VNPAY" as V
+rectangle "MedConnect" {
+  usecase "UC01 · Tra cứu cơ sở, bác sĩ và dịch vụ" as UC01
+  usecase "UC02 · Xem bài viết và hướng dẫn sức khỏe" as UC02
+  usecase "UC03 · Hỏi trợ lý AI" as UC03
+  usecase "UC04 · Đăng ký và xác minh tài khoản" as UC04
+  usecase "UC05 · Đăng nhập và quản lý phiên" as UC05
+  usecase "UC06 · Khôi phục và đổi mật khẩu" as UC06
+  usecase "UC07 · Quản lý hồ sơ cá nhân và người thân" as UC07
+  usecase "UC08 · Quản lý dị ứng và tiền sử" as UC08
+  usecase "UC09 · Quản lý quyền đọc bệnh sử" as UC09
+  usecase "UC10 · Đặt khám dịch vụ online" as UC10
+  usecase "UC11 · Đặt khám BHYT online" as UC11
+  usecase "UC12 · Theo dõi, xem chi tiết và hủy lịch" as UC12
+  usecase "UC13 · Thanh toán phí khám hoặc CLS online" as UC13
+  usecase "UC14 · Xem lịch sử thanh toán" as UC14
+  usecase "UC15 · Xem và đánh dấu thông báo" as UC15
+  usecase "UC16 · Xem kết quả, chỉ định CLS và đơn thuốc" as UC16
+}
+K -- UC01
+K -- UC02
+K -- UC03
+K -- UC04
+U -- UC05
+U -- UC06
+P -- UC07
+P -- UC08
+P -- UC09
+P -- UC10
+P -- UC11
+P -- UC12
+P -- UC13
+V -- UC13
+P -- UC14
+P -- UC15
+P -- UC16
+@enduml
+
+@startuml tiep-nhan-kham
+left to right direction
+title Lễ tân, bác sĩ và lãnh đạo
+actor "Lễ tân" as R
+actor "Bác sĩ" as D
+actor "Bệnh nhân / người đặt hộ" as P
+actor "Khách" as K
+actor "Lãnh đạo" as L
+rectangle "MedConnect" {
+  usecase "UC17 · Tra cứu, tạo hồ sơ và hỗ trợ tài khoản" as UC17
+  usecase "UC18 · Đăng ký khám tại quầy" as UC18
+  usecase "UC19 · Tra cứu lịch và check-in" as UC19
+  usecase "UC20 · Phân chuyên khoa cho lịch BHYT đang chờ" as UC20
+  usecase "UC21 · Chuyển lịch online đặt sai chuyên khoa" as UC21
+  usecase "UC22 · Tra cứu và thu viện phí tiền mặt" as UC22
+  usecase "UC23 · Xử lý hoàn tiền và lịch quá hạn" as UC23
+  usecase "UC24 · Xem lịch làm việc và điều tiết tiếp nhận" as UC24
+  usecase "UC25 · Theo dõi hàng chờ, gọi và xử lý vắng mặt" as UC25
+  usecase "UC26 · Đọc hồ sơ và cập nhật tiền sử khi khám" as UC26
+  usecase "UC27 · Ghi nhận lâm sàng và quản lý chẩn đoán" as UC27
+  usecase "UC28 · Tạo, xem và hủy chỉ định CLS" as UC28
+  usecase "UC29 · Xem kết quả CLS và tiếp tục chẩn đoán" as UC29
+  usecase "UC30 · Kê thuốc, lưu kết luận và hoàn tất" as UC30
+  usecase "UC31 · Cấp và sử dụng quyền truy cập khẩn cấp" as UC31
+  usecase "UC36 · Xem ca khám đáng chú ý" as UC36
+  usecase "UC55 · Xem và xử lý lịch hẹn quá ngày" as UC55
+}
+R -- UC17
+R -- UC18
+R -- UC19
+R -- UC20
+R -- UC21
+R -- UC22
+R -- UC23
+D -- UC24
+D -- UC25
+P -- UC25
+K -- UC25
+D -- UC26
+D -- UC27
+D -- UC28
+D -- UC29
+D -- UC30
+R -- UC31
+D -- UC31
+L -- UC36
+P -- UC55
+R -- UC55
+@enduml
+
+@startuml can-lam-sang
+left to right direction
+title Kỹ thuật viên cận lâm sàng
+actor "KTV CLS" as T
+rectangle "MedConnect" {
+  usecase "UC32 · Xem hàng chờ CLS theo phòng phụ trách" as UC32
+  usecase "UC33 · Gọi, đánh vắng, xác nhận quay lại và tiếp nhận CLS" as UC33
+  usecase "UC34 · Thực hiện và lưu tệp kết quả CLS" as UC34
+  usecase "UC35 · Công bố kết quả CLS" as UC35
+}
+T -- UC32
+T -- UC33
+T -- UC34
+T -- UC35
+@enduml
+
+@startuml quan-tri-co-so
+left to right direction
+title Quản trị cơ sở
+actor "Quản trị cơ sở" as A
+rectangle "MedConnect" {
+  usecase "UC37 · Xem tổng quan và cập nhật cơ sở" as UC37
+  usecase "UC38 · Quản lý chuyên khoa, phòng và liên kết dịch vụ" as UC38
+  usecase "UC39 · Lập, nhập và công bố lịch tuần" as UC39
+  usecase "UC40 · Quản lý nhân sự cơ sở" as UC40
+  usecase "UC41 · Cấu hình giá khám theo trình độ" as UC41
+  usecase "UC42 · Quản lý dịch vụ, nhóm áp dụng và giá CLS" as UC42
+  usecase "UC43 · Quản lý chỉ số xét nghiệm" as UC43
+  usecase "UC44 · Quản lý thuốc và tồn kho tại cơ sở" as UC44
+  usecase "UC45 · Soạn, nhập URL và xuất bản bài viết cơ sở" as UC45
+}
+A -- UC37
+A -- UC38
+A -- UC39
+A -- UC40
+A -- UC41
+A -- UC42
+A -- UC43
+A -- UC44
+A -- UC45
+@enduml
+
+@startuml quan-tri-he-thong
+left to right direction
+title Quản trị hệ thống và tích hợp
+actor "Quản trị hệ thống" as S
+actor "Tác vụ tự động BE" as B
+actor "VNPAY" as V
+rectangle "MedConnect" {
+  usecase "UC46 · Xem tổng quan hệ thống" as UC46
+  usecase "UC47 · Quản lý cơ sở và quản trị viên cơ sở" as UC47
+  usecase "UC48 · Quản lý danh mục chuyên khoa và ICD-10" as UC48
+  usecase "UC49 · Quản lý hoạt chất và danh mục thuốc" as UC49
+  usecase "UC50 · Quản lý nhóm dịch vụ và trình độ bác sĩ" as UC50
+  usecase "UC51 · Quản lý bài viết sức khỏe hệ thống" as UC51
+  usecase "UC52 · Tra cứu và xuất nhật ký hoạt động" as UC52
+  usecase "UC53 · Gửi thông báo qua API quản trị" as UC53
+  usecase "UC54 · Đối soát, cập nhật hàng chờ và theo dõi vòng đời" as UC54
+}
+S -- UC46
+S -- UC47
+S -- UC48
+S -- UC49
+S -- UC50
+S -- UC51
+S -- UC52
+S -- UC53
+B -- UC54
+V -- UC54
+@enduml
