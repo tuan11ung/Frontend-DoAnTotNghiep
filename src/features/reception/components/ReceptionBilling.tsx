@@ -4,7 +4,7 @@ import { FormSelect } from '@/src/shared/components/FormSelect';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { Modal } from '@/src/shared/components/Modal';
 import { PriceInput } from '@/src/shared/components/PriceInput';
-import { Info, Printer, RefreshCw, UserRound, X } from 'lucide-react';
+import { Info, Printer, RefreshCw, X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { type ReceptionInvoiceDetail } from '../api/reception-api';
 import Link from 'next/link';
@@ -14,7 +14,6 @@ import { requestPreviewPayment, RECEPTION_PREVIEW_KEY, type PreviewPayment } fro
 import { useReceptionData } from '../ReceptionDataProvider';
 import { ReceptionInvoiceList } from './ReceptionInvoiceList';
 import { ReceptionInvoiceDetails } from './ReceptionInvoiceDetails';
-import { ReceptionInvoiceStatus } from './ReceptionInvoiceStatus';
 import { money } from '@/src/features/patient-payments/payment.types';
 import { CarePaymentBadge } from '@/src/shared/components/CarePaymentBadge';
 import { PaymentRefunds } from '@/src/features/patient-payments/components/PaymentRefunds';
@@ -54,8 +53,7 @@ export function ReceptionBilling() {
   const checkedIn = detail?.invoice.encounterId != null;
   const canCollect = checkedIn && detail?.invoice.status === 'UNPAID' && validTotal && !pendingPayment;
   const currentConsultationId = detail?.consultationPayment?.invoiceId;
-  const patientName = detail?.context?.patientName || detail?.invoice.patientName;
-  const patientCode = detail?.context?.patientCode || detail?.invoice.patientCode;
+  const appointmentCode = detail?.context?.appointmentCode || detail?.invoice.appointmentCode;
   const guidance = detail?.invoice.status === 'PAID' ? paidGuidance(detail) : null;
   const cashValid = given !== null && given <= MAX_CASH_AMOUNT && given >= (totalAmount ?? 0);
   useEffect(() => {
@@ -181,37 +179,24 @@ export function ReceptionBilling() {
               {detail.invoice.kindLabel && <span>· {detail.invoice.kindLabel}</span>}
             </p>}
           </div>
-          {detail && <div className="hidden pt-1 sm:block"><ReceptionInvoiceStatus invoice={detail.invoice} /></div>}
           <button type="button" aria-label="Đóng chi tiết hóa đơn" disabled={busy} onClick={close} className="grid size-10 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600">
             <X aria-hidden="true" className="size-5" />
           </button>
         </div>
-        {detail && <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-          <div className="flex min-w-0 flex-1 basis-36 items-start gap-2">
-            <UserRound aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-slate-500" />
-            <div className="min-w-0 text-sm [overflow-wrap:anywhere]">
-              <span className="block text-base font-semibold leading-5">{patientName || 'Chưa có tên bệnh nhân'}</span>
-              {patientCode && <span className="block text-xs text-slate-600">{patientCode}</span>}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="sm:hidden"><ReceptionInvoiceStatus invoice={detail.invoice} /></div>
-            {detail.invoice.status === 'UNPAID' && pendingPayment &&
-              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">Giao dịch chờ xác nhận</span>}
-            <button type="button" disabled={busy} onClick={() => void refresh()} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-slate-600 hover:enabled:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60">
-              <RefreshCw aria-hidden="true" className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-              {refreshing ? 'Đang làm mới…' : 'Làm mới trạng thái'}
-            </button>
-          </div>
-        </div>}
       </header>
       <div key={selectedId} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 [overflow-wrap:anywhere] sm:px-6">
         {busy && !detail && <p role="status" className="text-sm text-slate-500">Đang tải chi tiết hóa đơn…</p>}
         {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
         {error && !detail && selectedId !== undefined && <button type="button" className={receptionButton} onClick={() => void open(selectedId)}>Thử lại</button>}
         <ToastMessage message={notice} onDismiss={() => setNotice('')} />
-        {detail && <div className="space-y-4">
-          <ReceptionInvoiceDetails detail={detail} demo={demo} />
+        {detail && <ReceptionInvoiceDetails detail={detail} demo={demo}
+          paymentActions={<div className="flex flex-wrap items-center justify-between gap-2">
+            {detail.invoice.status === 'UNPAID' && pendingPayment && <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">Giao dịch chờ xác nhận</span>}
+            <button type="button" disabled={busy} onClick={() => void refresh()} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-slate-600 hover:enabled:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60">
+              <RefreshCw aria-hidden="true" className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+              {refreshing ? 'Đang làm mới…' : 'Làm mới trạng thái'}
+            </button></div>}
+          paymentContent={<div className="space-y-4">
           {!demo && detail.invoice.kind !== 'PARACLINICAL' && detail.consultationPayment &&
             (currentConsultationId !== detail.invoice.id || detail.consultationPayment.status !== detail.invoice.status) && (
             <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
@@ -225,7 +210,7 @@ export function ReceptionBilling() {
           )}
           {canCollect && (
             <section className="space-y-3 border-t border-slate-200 pt-4">
-              <h3 className="font-semibold">Thu tiền</h3>
+              <h4 className="text-sm font-bold">Thu tiền tại quầy</h4>
               <p className="text-sm text-slate-600">Đối chiếu thông tin bệnh nhân và số tiền trước khi thu.</p>
               {demo && <label className="block text-sm font-bold">Phương thức thanh toán
                 <FormSelect label="Phương thức thanh toán" className={receptionField} value={method} disabled={busy} onChange={event => {
@@ -287,9 +272,12 @@ export function ReceptionBilling() {
               setBusy(false);
             }
           }} />
-        </div>}
+        </div>} />}
       </div>
-      <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-200 px-4 py-3 sm:px-6">
+      <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200 px-4 py-3 sm:px-6">
+        {appointmentCode && <p className="mr-auto min-w-0 max-w-[28rem] text-xs text-slate-500 [overflow-wrap:anywhere]">
+          Mã lịch hẹn (test): <span className="select-all font-mono">{appointmentCode}</span>
+        </p>}
         <button type="button" onClick={close} disabled={busy} className={secondaryButton}>Đóng</button>
         {detail?.invoice.status === 'PAID' && <button type="button" onClick={() => window.print()} disabled={busy} className={`${receptionButton} inline-flex items-center gap-2`}>
           <Printer aria-hidden="true" className="size-4" />In biên lai

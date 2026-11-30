@@ -1,5 +1,8 @@
 'use client';
 
+import { formatQueueNumber } from '@/src/shared/utils/queue-number';
+
+
 import { useEffect, useRef, useState } from 'react';
 import { RefreshCw, Users, X } from 'lucide-react';
 import type { PatientAppointment } from '@/src/shared/types/appointment';
@@ -53,7 +56,7 @@ function usePatientQueue(appointmentId: string) {
   return { data: snapshot.id === appointmentId ? snapshot.data : null, error: snapshot.id === appointmentId ? snapshot.error : '', retry: () => setRevision(value => value + 1) };
 }
 
-const ticketLabel = (number: number) => String(number).padStart(3, '0');
+
 const statusLabel = (status: Ticket['status']) => ({ WAITING: 'Đang chờ', CALLED: 'Đang được gọi', IN_PROGRESS: 'Đang khám', WAITING_PAYMENT: 'Chờ thanh toán tiền khám' })[status];
 
 function QueueProgress({ data }: { data: Queue }) {
@@ -70,7 +73,7 @@ function QueueProgress({ data }: { data: Queue }) {
               : data.status === 'BOOKED' ? 'Bạn chưa check-in tại quầy tiếp đón'
                 : data.sessionState === 'UPCOMING' ? 'Ca khám chưa bắt đầu' : 'Đang chờ đến lượt';
   return <section aria-live="polite" aria-label="Tiến độ hàng chờ" className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs leading-relaxed">
-    <p className="font-bold text-slate-800">Số phiếu {ticketLabel(data.number)} · {title}</p>
+    <p className="font-bold text-slate-800">Số phiếu {formatQueueNumber(data.number)} · {title}</p>
     {data.aheadCount != null && !['COMPLETED','WAITING_PAYMENT'].includes(data.status) && !['ENDED', 'CANCELLED'].includes(data.sessionState) && <p className="mt-2 flex items-center gap-2 text-blue-800"><Users className="size-4 shrink-0" /><span>Còn <strong>{data.aheadCount}</strong> người trước bạn{data.aheadCount === 0 && own?.status === 'WAITING' ? ' — sắp đến lượt, hãy ở gần phòng khám.' : '.'}</span></p>}
     {data.missed && data.status !== 'COMPLETED' && !ongoing(data.status) && <p className="mt-2 text-amber-800">Bạn đã lỡ lượt. Sau khi check-in và thanh toán tiền khám, bạn được xếp theo thứ tự đến trong nhóm muộn; khi có đủ hai nhóm, phòng khám xen kẽ 2 lượt thường và 1 lượt muộn.{data.remainingNormalTurns > 0 ? ` Còn ${data.remainingNormalTurns} lượt thường để hoàn tất mức lùi hiện tại.` : ''}</p>}
     {['WAITING_CLS', 'RETURN_READY'].includes(data.status) && <p className="mt-2 text-slate-600">Bạn tiếp tục cùng lượt khám và số phiếu cũ sau CLS, không cần check-in lại. Phòng có thể khám người khác trong lúc bạn chờ kết quả; người đã được gọi hoặc đang khám được giữ lượt.</p>}
@@ -104,8 +107,8 @@ export function PatientQueueDialogLive({ appointment, onClose }: { appointment: 
       {data && <>
         <QueueProgress data={data} />
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span>Cập nhật {new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(data.updatedAt))}</span><button type="button" onClick={retry} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 font-semibold"><RefreshCw className="size-3.5" />Làm mới</button></div>
-        <section aria-label="Danh sách tại phòng" className="overflow-hidden rounded-xl border border-slate-200"><h3 className="bg-slate-50 px-4 py-3 text-sm font-bold text-slate-800">Thứ tự phục vụ dự kiến</h3><ol className="divide-y divide-slate-100">{data.tickets.map(ticket => <li key={ticket.number} data-own={ticket.own} className={`flex items-center gap-3 px-4 py-3 text-xs ${ticket.own ? 'bg-blue-50 text-blue-800' : 'text-slate-600'}`}><strong className="min-w-10 text-base tabular-nums">{ticketLabel(ticket.number)}</strong><span className="flex-1">{ticket.own ? 'Bạn / hồ sơ đang xem' : 'Bệnh nhân'}</span><span className="font-medium">{statusLabel(ticket.status)}</span></li>)}</ol>{!data.tickets.length && <p className="p-5 text-xs text-slate-500">Chưa có người đã check-in trong hàng chờ.</p>}</section>
-        {!!data.continuations?.length && <section aria-label="Đang thực hiện hoặc chờ quay lại sau CLS" className="rounded-xl border border-slate-200 p-4"><h3 className="text-sm font-bold text-slate-800">Đang thực hiện / chờ quay lại sau CLS</h3><ul className="mt-3 space-y-2">{data.continuations.map(ticket => <li key={ticket.number} className={`flex flex-wrap items-center justify-between gap-2 text-xs ${ticket.own ? 'font-bold text-blue-700' : 'text-slate-600'}`}><span>{ticketLabel(ticket.number)} · {ticket.own ? 'Bạn / hồ sơ đang xem' : 'Bệnh nhân'}</span><span>{ticket.status === 'WAITING_CLS' ? 'Đang thực hiện / chờ kết quả' : 'Chờ bác sĩ tiếp tục khám'}</span></li>)}</ul></section>}
+        <section aria-label="Danh sách tại phòng" className="overflow-hidden rounded-xl border border-slate-200"><h3 className="bg-slate-50 px-4 py-3 text-sm font-bold text-slate-800">Thứ tự phục vụ dự kiến</h3><ol className="divide-y divide-slate-100">{data.tickets.map(ticket => <li key={ticket.number} data-own={ticket.own} className={`flex items-center gap-3 px-4 py-3 text-xs ${ticket.own ? 'bg-blue-50 text-blue-800' : 'text-slate-600'}`}><strong className="min-w-10 text-base tabular-nums">{formatQueueNumber(ticket.number)}</strong><span className="flex-1">{ticket.own ? 'Bạn / hồ sơ đang xem' : 'Bệnh nhân'}</span><span className="font-medium">{statusLabel(ticket.status)}</span></li>)}</ol>{!data.tickets.length && <p className="p-5 text-xs text-slate-500">Chưa có người đã check-in trong hàng chờ.</p>}</section>
+        {!!data.continuations?.length && <section aria-label="Đang thực hiện hoặc chờ quay lại sau CLS" className="rounded-xl border border-slate-200 p-4"><h3 className="text-sm font-bold text-slate-800">Đang thực hiện / chờ quay lại sau CLS</h3><ul className="mt-3 space-y-2">{data.continuations.map(ticket => <li key={ticket.number} className={`flex flex-wrap items-center justify-between gap-2 text-xs ${ticket.own ? 'font-bold text-blue-700' : 'text-slate-600'}`}><span>{formatQueueNumber(ticket.number)} · {ticket.own ? 'Bạn / hồ sơ đang xem' : 'Bệnh nhân'}</span><span>{ticket.status === 'WAITING_CLS' ? 'Đang thực hiện / chờ kết quả' : 'Chờ bác sĩ tiếp tục khám'}</span></li>)}</ul></section>}
         <p className="text-xs leading-relaxed text-slate-500">Cập nhật trực tiếp khi hàng chờ thay đổi. Danh sách chỉ tính người đã check-in, gồm người đang khám. Thứ tự có thể thay đổi khi có người check-in hoặc được điều phối; người đã được gọi được giữ lượt. Thông tin cá nhân của người khác được ẩn.</p>
       </>}
     </div>

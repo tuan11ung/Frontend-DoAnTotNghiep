@@ -1,5 +1,6 @@
 import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { ReceptionInvoiceStatus } from './ReceptionInvoiceStatus';
 import { AdminTable } from '@/src/shared/components/admin-table/AdminTable';
 import { money, paymentDate } from '@/src/features/patient-payments/payment.types';
 import { Banknote, Copy, CreditCard, ReceiptText, Wallet } from 'lucide-react';
@@ -13,13 +14,21 @@ const transactionStyle = {
 
 const transactionIcons = { CASH: Banknote, VNPAY: CreditCard, MOMO: Wallet };
 
-export function ReceptionInvoiceDetails({ detail, demo }: { detail: ReceptionInvoiceDetail; demo: boolean }) {
+export function ReceptionInvoiceDetails({ detail, demo, paymentActions, paymentContent }: {
+  detail: ReceptionInvoiceDetail;
+  demo: boolean;
+  paymentActions?: ReactNode;
+  paymentContent?: ReactNode;
+}) {
   const { context, invoice, transactions } = detail;
   const patientFields = [
+    ['Họ tên', context?.patientName || invoice.patientName],
+    ['Mã bệnh nhân', context?.patientCode || invoice.patientCode],
     ['CCCD', context?.maskedNationalId],
+  ];
+  const encounterFields = [
     ['Cơ sở y tế', context?.hospitalName],
-    ['Mã lịch hẹn', context?.appointmentCode ?? invoice.appointmentCode],
-    ['Mã lượt khám', context?.encounterCode ?? invoice.encounterCode],
+    ['Mã lượt khám', context?.encounterCode || invoice.encounterCode],
   ];
   const lines = detail.lines ?? [
     { name: 'Tiền khám', amount: detail.consultationAmount, cancelled: false },
@@ -47,15 +56,28 @@ export function ReceptionInvoiceDetails({ detail, demo }: { detail: ReceptionInv
   const highlight = paidInFull ? 'paid' : invoice.status === 'UNPAID' ? 'due' : null;
 
   return <>
-    <section aria-label="Thông tin đối chiếu bệnh nhân" className="border-b border-slate-100 pb-3 text-sm">
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 lg:grid-cols-4">{patientFields.map(([label, value]) => <div key={label} className="min-w-0">
-        <dt className="text-xs text-slate-600">{label}</dt>
-        <dd className="mt-1 font-medium">{value || 'Chưa cập nhật'}</dd>
-      </div>)}</dl>
-    </section>
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
-      <section className="min-w-0 rounded-xl bg-slate-50 p-4 lg:col-start-2 lg:row-start-1">
-        <h3 className="font-semibold">Tổng hợp thanh toán</h3>
+    <div className="grid gap-6 border-b border-slate-200 pb-5 md:grid-cols-2">
+      <section aria-labelledby="invoice-patient-title" className="min-w-0 space-y-3">
+        <h3 id="invoice-patient-title" className="text-sm font-bold text-slate-900">Thông tin bệnh nhân</h3>
+        <dl className="grid gap-x-4 gap-y-3 text-sm sm:grid-cols-2">{patientFields.map(([label, value], index) => <div key={label} className={index === 0 ? 'min-w-0 sm:col-span-2' : 'min-w-0'}>
+          <dt className="text-xs text-slate-500">{label}</dt><dd className={`mt-1 ${index === 0 ? 'text-base font-semibold' : 'font-medium'}`}>{value || '-'}</dd>
+        </div>)}</dl>
+      </section>
+      <section aria-labelledby="invoice-encounter-title" className="min-w-0 space-y-3 md:border-l md:border-slate-200 md:pl-6">
+        <h3 id="invoice-encounter-title" className="text-sm font-bold text-slate-900">Thông tin lượt khám</h3>
+        <dl className="grid gap-3 text-sm">{encounterFields.map(([label, value]) => <div key={label} className="min-w-0">
+          <dt className="text-xs text-slate-500">{label}</dt><dd className="mt-1 font-medium">{value || '-'}</dd>
+        </div>)}</dl>
+      </section>
+    </div>
+    <div className="grid items-start gap-6 pt-5 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-1">
+      <section aria-labelledby="invoice-payment-title" className="space-y-4 rounded-xl bg-slate-50 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="invoice-payment-title" className="text-sm font-bold text-slate-900">Thanh toán</h3>
+          <ReceptionInvoiceStatus invoice={invoice} />
+        </div>
+        {paymentActions}
         <dl className="mt-2 space-y-2 text-sm">
           {highlight && <div className="mb-3 border-b border-slate-200 pb-3">
             <dt className="text-slate-600">{highlight === 'paid' ? 'Đã thanh toán' : 'Còn phải thu'}</dt>
@@ -78,16 +100,19 @@ export function ReceptionInvoiceDetails({ detail, demo }: { detail: ReceptionInv
             <dt>Còn phải thu</dt><dd className="shrink-0 text-right font-medium whitespace-nowrap tabular-nums">{formatAmount(due, 'Chưa xác định')}</dd>
           </div>}
         </dl>
+        {paymentContent}
       </section>
-      <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
+      <ReceptionTransactionHistory transactions={transactions} />
+      </div>
+      <div className="min-w-0 lg:col-start-1 lg:row-start-1">
         <section aria-label="Chi tiết dịch vụ" className="space-y-2">
           <h3 className="font-semibold">Chi tiết dịch vụ</h3>
-          <AdminTable label="Bảng chi tiết dịch vụ" className="rounded-lg border border-slate-200" maxHeight="none" stickyHeader={false}>
+          <AdminTable label="Bảng chi tiết dịch vụ" className="border border-slate-200" maxHeight="none" stickyHeader={false}>
           <table className="w-full min-w-[240px] text-left text-sm">
             <colgroup><col /><col className="w-32" /></colgroup>
             <thead className="bg-slate-50"><tr>
-              <th scope="col" className="rounded-l-md px-2.5 py-2 text-xs font-semibold">Tên dịch vụ</th>
-              <th scope="col" className="rounded-r-md px-2.5 py-2 text-right text-xs font-semibold">{demo ? 'Chi phí dịch vụ' : 'Bệnh nhân chi trả'}</th>
+              <th scope="col" className="px-2.5 py-2 text-xs font-semibold">Tên dịch vụ</th>
+              <th scope="col" className="px-2.5 py-2 text-right text-xs font-semibold">{demo ? 'Chi phí dịch vụ' : 'Bệnh nhân chi trả'}</th>
             </tr></thead>
             <tbody className="divide-y divide-slate-100">
               {lines.map((line, index) => <AdminDetailRow key={index} title="Chi tiết dịch vụ" fields={[["Dịch vụ", line.name], [demo ? "Chi phí dịch vụ" : "Bệnh nhân chi trả", formatAmount(line.amount, "-")], ["Trạng thái", line.cancelled ? "Đã hủy" : "Đang áp dụng"]]}>
@@ -99,7 +124,6 @@ export function ReceptionInvoiceDetails({ detail, demo }: { detail: ReceptionInv
           </table>
           </AdminTable>
         </section>
-        <ReceptionTransactionHistory transactions={transactions} />
       </div>
     </div>
   </>;
@@ -135,8 +159,8 @@ function TransactionReference({ code }: { code: string }) {
 }
 
 function ReceptionTransactionHistory({ transactions }: { transactions: ReceptionInvoiceDetail['transactions'] }) {
-  return <section className="space-y-2">
-    <h3 className="font-semibold">Lịch sử giao dịch</h3>
+  return <section aria-label="Lịch sử giao dịch" className="space-y-2 border-t border-slate-200 pt-4">
+    <h3 className="text-sm font-bold text-slate-900">Lịch sử giao dịch</h3>
     {!transactions.length ? <p className="text-sm text-slate-600">Chưa có giao dịch thanh toán.</p> : (
       <ul className="divide-y divide-slate-100">
         {transactions.map(transaction => {

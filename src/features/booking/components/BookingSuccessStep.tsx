@@ -1,5 +1,8 @@
 'use client';
 
+import { formatQueueNumber } from '@/src/shared/utils/queue-number';
+
+
 import Link from 'next/link';
 import { useRef } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
@@ -66,7 +69,7 @@ export function BookingSuccessStep({ appointment, specialtyName, onReset, servic
 
       <aside aria-label="Thông tin tiếp nhận" className="min-w-0 space-y-3 text-center md:row-span-2">
         <p className={labelClass}>Số thứ tự của bạn</p>
-        <p className="text-2xl font-bold tabular-nums text-blue-800">{appointment.queueNumber != null ? String(appointment.queueNumber).padStart(3, '0') : 'Chưa cấp'}</p>
+        <p className="text-2xl font-bold tabular-nums text-blue-800">{appointment.queueNumber != null ? formatQueueNumber(appointment.queueNumber) : 'Chưa cấp'}</p>
         {hasQr && appointment.qrToken && <>
           <QRCodeCanvas ref={qrCanvas} role="img" aria-label="Mã QR để đối chiếu lịch hẹn tại quầy" className="mx-auto" style={{ width: '100%', maxWidth: 230, height: 'auto' }} level="M" marginSize={4} size={460} value={appointment.qrToken} />
           <button type="button" onClick={downloadQr} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-50 px-4 text-sm font-semibold text-blue-700 hover:bg-blue-100">

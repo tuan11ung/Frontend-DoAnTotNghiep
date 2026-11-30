@@ -1,3 +1,4 @@
+import { formatQueueNumber } from '@/src/shared/utils/queue-number';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import type { ReceptionEncounter, ReceptionPatient } from '../models/reception.types';
 
@@ -7,7 +8,7 @@ export const receptionSearch = (value: string) => value.toLocaleLowerCase('vi-VN
 export const maskNationalId = (value: string) => `${value.slice(0, 3)}••••••${value.slice(-3)}`;
 export const maskPhone = (value: string) => `•••••••${value.slice(-3)}`;
 export const patientGender = (patient: ReceptionPatient) => ({ MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' })[patient.gender];
-export const queueLabel = (prefix: string, value: number) => `${prefix}.${String(value).padStart(3, '0')}`;
+export const queueLabel = (prefix: string, value: number) => `${prefix}.${formatQueueNumber(value)}`;
 
 export function billTotals(encounter: ReceptionEncounter) {
   const subtotal = encounter.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
