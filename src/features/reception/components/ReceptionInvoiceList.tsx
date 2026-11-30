@@ -85,7 +85,7 @@ export function ReceptionInvoiceList({ initialKeyword, revision, busy, selectedI
           maxLength={100}
         />
         <ReceptionAdvancedFilters disabled={busy} activeCount={status ? 1 : 0} onReset={() => { setStatus(''); setPage(0); }}>
-        <AdminListFilter stackedLabel label="Trạng thái hóa đơn" value={status} options={statuses} disabled={busy}
+        <AdminListFilter floatingResults stackedLabel label="Trạng thái hóa đơn" value={status} options={statuses} disabled={busy}
           onChange={value => { setStatus(value); setPage(0); }} />
         </ReceptionAdvancedFilters>
     </AdminListToolbar>}>

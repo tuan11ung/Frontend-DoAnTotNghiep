@@ -395,13 +395,13 @@ Lưu ý:
 - Tiêu đề và toolbar nằm trong cùng header flex của `AdminListPanel`, sử dụng `headerContent`.
 - Không có đường phân cách, nền riêng hoặc khoảng trống lớn giữa tiêu đề và vùng tìm kiếm. Có thể giữ đường phân cách giữa header và bảng.
 - Dùng `AdminListToolbar compact` với `className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0"`.
-- `AutoSearchBar` dùng `className="min-w-0 flex-1"`: chiếm toàn bộ chiều ngang còn lại. Nút icon Filter nằm bên phải, không để dropdown chia nhỏ thanh tìm kiếm trên cùng hàng.
+- `AutoSearchBar` dùng `className="min-w-0 flex-1"`: chiếm toàn bộ chiều ngang còn lại. Riêng danh sách lịch hẹn, ô Ngày khám rộng 176 px gốc (140.8 px ở scale 80%) nằm sau searchbar và trước nút Filter, cùng hàng và cùng chiều cao. Các dropdown còn lại nằm trong panel nâng cao.
 - Không có nút “Tìm kiếm”. Dùng debounce 300 ms và xử lý IME/Enter có sẵn của `AutoSearchBar`.
 - Dùng `src/features/reception/components/ReceptionAdvancedFilters.tsx` cho panel lọc ở các danh sách lễ tân đang áp dụng mẫu. Panel dùng native popover để không bị cắt bởi vùng cuộn bảng.
 - Panel mở cạnh nút Filter, căn về bên phải; tự chọn vị trí trên/dưới phù hợp vùng nhìn thấy. Có tiêu đề, nút đóng, các filter với label phía trên và nút “Đặt lại”.
 - Lựa chọn filter tự áp dụng ngay, không có nút gửi tìm kiếm trong panel. Đổi filter hoặc từ khóa đưa phân trang về trang đầu, giữ nguyên page size.
 - Nút Filter hiển thị số lựa chọn khác mặc định. Panel mở hoặc có filter khác mặc định dùng màu blue để nhận biết.
-- Lịch hẹn: gom đủ **ngày khám, trạng thái, ca khám, hình thức** vào panel. Mặc định ngày khám là `bookingToday()`; “Đặt lại” đưa ngày về hôm nay và xóa ba filter còn lại, không xóa từ khóa tìm kiếm. Dòng chú thích ngày khám vẫn hiện dưới thanh tìm kiếm.
+- Lịch hẹn: **Ngày khám nằm ngoài panel**, cùng cấp với searchbar và nút Bộ lọc nâng cao; mặc định là `bookingToday()`. Panel chứa **trạng thái, ca khám, hình thức**. “Đặt lại” trong panel chỉ xóa ba filter nâng cao, giữ ngày khám và từ khóa tìm kiếm. Số báo trên nút Filter chỉ đếm ba filter nâng cao. Không lặp lại dòng chú thích ngày dưới toolbar; lỗi ngày hiển thị ngay dưới hàng control.
 - Hóa đơn: gom filter **trạng thái hóa đơn** vào panel. “Đặt lại” trả về tất cả trạng thái, không xóa từ khóa.
 - Các màn chỉ có tìm kiếm, chưa có filter được API hỗ trợ, không tự thêm filter giả hoặc suy diễn nghiệp vụ mới.
 - Dropdown trong panel tái sử dụng `AdminListFilter stackedLabel` và các component dropdown có sẵn. Trường ngày dùng `DateInput`; validation ở gần trường.
@@ -441,3 +441,23 @@ Khi tái sử dụng mẫu:
 - [ ] Chạy ESLint, TypeScript và `git diff --check` khi sửa code; báo rõ phần chỉ kiểm tra với dữ liệu mẫu và phần chưa kiểm thử backend thực tế.
 
 Trạng thái kiểm chứng: đã kiểm tra giao diện danh sách/filter với dữ liệu mẫu trên desktop; mẫu panel scale 80% đã được kiểm tra vị trí popover trong trình duyệt. Chưa coi đây là kiểm thử end-to-end bằng tài khoản thật cho mọi phân hệ. Việc cập nhật mục này chỉ thay đổi tài liệu.
+
+
+### Dropdown trong bộ lọc nâng cao — tránh cuộn lồng nhau
+
+- Nguyên nhân lỗi cũ: danh sách lựa chọn dùng `position: absolute` bên trong panel `overflow-y: auto`, làm tăng vùng cuộn của popup cha hoặc bị cắt ở mép popup. Chỉ tăng `z-index` không giải quyết được clipping/overflow.
+- Giải pháp hiện hành: `DropdownMenu` có tùy chọn `floatingResults` (mặc định `false`); `AdminListFilter` chuyển tiếp tùy chọn này. Chỉ bật tại các filter trong `ReceptionAdvancedFilters` của danh sách lịch hẹn và hóa đơn lễ tân.
+- Dùng `<AdminListFilter floatingResults stackedLabel ... />`. Danh sách lựa chọn dùng native popover ở top layer, neo theo ô dropdown và có chiều cao giới hạn/vùng cuộn riêng; không làm tăng chiều cao hoặc tạo scrollbar mới cho panel cha.
+- Vẫn giữ vùng cuộn của panel cha khi chính số lượng trường lọc vượt chiều cao viewport. Không bỏ giới hạn chiều cao popup để che lỗi.
+- Tọa độ lớp nổi có xử lý CSS zoom 80%, đổi vị trí theo resize/scroll, tự mở lên trên nếu thiếu chỗ phía dưới.
+- Giữ DOM và keyboard model của dropdown chung: mũi tên/Home/End, chọn giá trị, focus lại trigger, click ngoài và Escape. Escape đóng dropdown con trước, panel nâng cao vẫn mở.
+- Không bật `floatingResults` mặc định cho toàn hệ thống, không sửa logic lọc hoặc API. Kiểm tra mẫu: popup cha giữ nguyên `clientHeight`/`scrollHeight` khi mở dropdown; chỉ danh sách lựa chọn cuộn.
+
+
+### Layout trigger dropdown trong bộ lọc nâng cao
+
+- Lỗi chevron nằm giữa xuất phát từ giới hạn `sm:max-w-60` của text trong `DropdownMenu` và wrapper `sm:w-44` ở `AdminListFilter`; `DropdownOptions` chỉ dựng danh sách lựa chọn, không phải trigger.
+- Với `floatingResults`, wrapper và trigger rộng 100%; trigger cao 44 px gốc, dùng flex/items-center/justify-between, padding ngang 12 px mỗi phía.
+- Text dùng min-w-0/flex-1/truncate, căn trái; bỏ giới hạn max-width cũ. Chevron 16 px gốc, shrink-0, căn giữa dọc và sát padding phải.
+- Chevron xoay từ 0 độ (đóng, hướng xuống) sang 180 độ (mở, hướng lên), transition-transform 200 ms ease-out. Tắt transition khi prefers-reduced-motion; vẫn thể hiện hướng theo trạng thái mở/đóng.
+- Sửa tại shared DropdownMenu/AdminListFilter theo tùy chọn floatingResults, không ghi đè từng trang và không thay mặc định các dropdown ngoài phạm vi. Không đổi options, callbacks hoặc nghiệp vụ lọc.

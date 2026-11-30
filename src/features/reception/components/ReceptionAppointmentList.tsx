@@ -102,32 +102,31 @@ export function ReceptionAppointmentList() {
                                className="min-w-0 flex-1"
                                value={query} appliedValue={keyword} onValueChange={setQuery} onSearch={search}
                                maxLength={255}/>
-                <ReceptionAdvancedFilters disabled={busy} activeCount={Number(Boolean(status)) + Number(Boolean(session)) + Number(Boolean(serviceType)) + Number(date !== bookingToday())}
-                  onReset={() => { setDateText(formatDisplayDate(bookingToday())); setStatus(''); setSession(''); setServiceType(''); setPage(0); }}>
-                <div className="w-full"><label htmlFor="appointment-list-date"
-                                                       className="mb-1.5 block text-sm font-semibold text-slate-700">Ngày khám</label>
+                <div className="w-44 shrink-0"><label htmlFor="appointment-list-date"
+                                                       className="sr-only">Ngày khám</label>
                     <DateInput id="appointment-list-date" value={dateText} onChange={v => {
                         setDateText(v);
                         setPage(0);
                     }}
                                className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-11 text-sm hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600"
                                invalid={!date} describedBy={!date ? 'appointment-list-date-error' : undefined}/>
-                    {!date && <p id="appointment-list-date-error" role="status" className="mt-1 text-xs text-red-700">Nhập ngày hợp lệ theo định dạng DD/MM/YYYY.</p>}
                 </div>
-                <AdminListFilter stackedLabel label="Trạng thái" value={status} options={statuses} onChange={v => {
+                <ReceptionAdvancedFilters disabled={busy} activeCount={Number(Boolean(status)) + Number(Boolean(session)) + Number(Boolean(serviceType))}
+                  onReset={() => { setStatus(''); setSession(''); setServiceType(''); setPage(0); }}>
+                <AdminListFilter floatingResults stackedLabel label="Trạng thái" value={status} options={statuses} onChange={v => {
                     setStatus(v);
                     setPage(0);
                 }}/>
-                <AdminListFilter stackedLabel label="Ca khám" value={session} options={sessions} onChange={v => {
+                <AdminListFilter floatingResults stackedLabel label="Ca khám" value={session} options={sessions} onChange={v => {
                     setSession(v);
                     setPage(0);
                 }}/>
-                <AdminListFilter stackedLabel label="Hình thức" value={serviceType} options={serviceTypes} onChange={value => {
+                <AdminListFilter floatingResults stackedLabel label="Hình thức" value={serviceType} options={serviceTypes} onChange={value => {
                     setServiceType(value);
                     setPage(0);
                 }}/>
                 </ReceptionAdvancedFilters>
-                <p className="basis-full text-xs text-slate-500">Ngày khám: {date ? formatDisplayDate(date) : 'Chưa hợp lệ'}</p>
+                {!date && <p id="appointment-list-date-error" role="status" className="basis-full text-xs text-red-700">Nhập ngày hợp lệ theo định dạng DD/MM/YYYY.</p>}
             </AdminListToolbar>}>
             {current?.error && <div role="alert" className="space-y-2 p-5 text-sm text-rose-700"><p>{current.error}</p>
                 <button type="button" className="font-semibold underline" onClick={() => setRevision(v => v + 1)}>Thử
