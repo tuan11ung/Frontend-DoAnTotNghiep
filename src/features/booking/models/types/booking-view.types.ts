@@ -14,6 +14,7 @@ export interface BookingSummaryData extends CareCost {
   patient: BookingPatientProfile;
   hospitalName: string;
   specialtyName: string;
+  pendingSpecialty?: boolean;
   window: BhytBookingWindow;
   timeLabel: string;
   assignmentNote?: string;

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, ShieldCheck } from 'lucide-react';
 import { AppointmentTabType } from '@/src/types/medical';
@@ -113,6 +114,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
                   Tim mạch
                 </button>
               </div>
+              <Link href="/guides/quy-trinh-dat-kham" className="mt-5 inline-flex min-h-10 items-center text-sm font-semibold text-white underline underline-offset-4 hover:text-blue-100 focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                Xem quy trình đặt khám – khám bệnh
+              </Link>
             </div>
           </div>
 

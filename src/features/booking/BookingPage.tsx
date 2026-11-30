@@ -118,10 +118,10 @@ function BhytBookingFlow({initialPatientId, onSwitchMode}: {
                                       onContinue={continueToConfirmation}/></ProgressiveBookingSection>}
 
                 {step === 4 && patient && hospital && specialtyName && selectedSlot && <ProgressiveBookingSection active label="Xác nhận đặt khám" scroll>
-                    <BookingConfirmStep title="Xác nhận thông tin đặt khám BHYT"
+                    <BookingConfirmStep title="Xác nhận đặt khám BHYT"
                         summary={toBhytSummary(patient, hospital, specialtyName, pendingSpecialty, selectedSlot)}
                         reason={reason} onReason={setReason} saving={saving} error={error || undefined}
-                        note={!pendingSpecialty ? 'Lễ tân sẽ kiểm tra thông tin BHYT khi bạn đến check-in tại bệnh viện.' : undefined}
+                        note="Mức chi trả thực tế sẽ được xác định sau khi kiểm tra thông tin BHYT tại bệnh viện."
                         submitLabel={pendingSpecialty ? 'Gửi yêu cầu đặt khám' : 'Xác nhận đặt lịch'} onSubmit={submit} />
                 </ProgressiveBookingSection>}
 

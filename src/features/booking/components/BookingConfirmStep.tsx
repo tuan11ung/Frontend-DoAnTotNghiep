@@ -21,17 +21,28 @@ interface BookingConfirmStepProps {
 
 export function BookingConfirmStep({ title, summary, reason, saving, error, note, submitLabel,
   savingLabel = 'Đang gửi...', onReason, onBack, onSubmit }: BookingConfirmStepProps) {
-  return <form className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" onSubmit={onSubmit}>
-    <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{title}</h1>
-    <BookingSummary data={summary} />
-    <label className="block"><span className="mb-2 block text-sm font-bold">Lý do khám / triệu chứng <span className="text-rose-600">*</span></span>
-      <textarea className="min-h-28 w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
-        disabled={saving} maxLength={500} onChange={event => onReason(event.target.value)} placeholder="Nhập triệu chứng hoặc lý do cần khám" required rows={4} value={reason} />
-      <span className="mt-1 block text-right text-xs text-slate-500">{reason.length}/500</span>
-    </label>
-    {note && <p className="text-sm text-slate-500">{note}</p>}
-    {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
-    <div className={`flex gap-3 ${onBack ? 'justify-between' : 'justify-end'}`}>{onBack && <button type="button" className={bookingBackClass} disabled={saving} onClick={onBack}>Quay lại</button>}
-      <button type="submit" className={bookingButtonClass} disabled={saving || !reason.trim()}>{saving ? savingLabel : submitLabel}</button></div>
+  const isBhyt = summary.pendingSpecialty !== undefined;
+  return <form className={`rounded-2xl border border-slate-200 bg-white shadow-sm ${isBhyt ? 'space-y-5 overflow-hidden pb-5' : 'space-y-6 p-5 sm:p-7'}`} onSubmit={onSubmit}>
+    <header className={isBhyt ? 'bg-blue-50 px-5 py-5 text-center sm:px-7' : ''}>
+      <h1 className={isBhyt ? 'text-2xl font-bold text-slate-900 sm:text-3xl' : 'text-xl font-bold text-slate-900 sm:text-2xl'}>{title}</h1>
+      {isBhyt && <p className="mt-1 text-sm text-slate-600">Vui lòng kiểm tra thông tin trước khi tiếp tục đặt lịch.</p>}
+    </header>
+    <div className={isBhyt ? 'px-5 sm:px-7' : ''}><BookingSummary data={summary} note={isBhyt ? note : undefined} /></div>
+    <div className={isBhyt ? 'px-5 sm:px-7' : ''}>
+      <label htmlFor="booking-reason" className="block text-sm font-semibold text-slate-900">Lý do khám / triệu chứng <span className="text-rose-600">*</span></label>
+      {isBhyt && <p id="booking-reason-help" className="mt-1 text-sm text-slate-500">{summary.pendingSpecialty
+        ? 'Mô tả triệu chứng và thời gian xuất hiện để nhân viên tiếp đón hỗ trợ phân chuyên khoa.'
+        : 'Mô tả triệu chứng, thời gian xuất hiện hoặc vấn đề sức khỏe bạn cần thăm khám.'}</p>}
+      <textarea id="booking-reason" aria-describedby={isBhyt ? 'booking-reason-help booking-reason-count' : 'booking-reason-count'}
+        className="mt-2 min-h-28 w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+        disabled={saving} maxLength={500} onChange={event => onReason(event.target.value)} placeholder={isBhyt ? 'Ví dụ: Đau bụng âm ỉ trong 2 ngày gần đây...' : 'Nhập triệu chứng hoặc lý do cần khám'} required rows={4} value={reason} />
+      <p id="booking-reason-count" className="mt-1 text-right text-xs text-slate-500">{reason.length}/500</p>
+    </div>
+    {!isBhyt && note && <p className="text-sm text-slate-500">{note}</p>}
+    {error && <p role="alert" className={`rounded-lg bg-rose-50 p-3 text-sm text-rose-700 ${isBhyt ? 'mx-5 sm:mx-7' : ''}`}>{error}</p>}
+    <div className={`flex gap-3 ${isBhyt ? 'mx-5 flex-col border-t border-slate-200 pt-5 sm:mx-7 sm:flex-row sm:items-center' : ''} ${onBack ? 'justify-between' : 'justify-end'}`}>
+      {isBhyt && !reason.trim() && !saving && <p className="text-sm text-slate-500 sm:mr-auto">Vui lòng nhập lý do khám để tiếp tục.</p>}
+      {onBack && <button type="button" className={bookingBackClass} disabled={saving} onClick={onBack}>Quay lại</button>}
+      <button type="submit" className={`${bookingButtonClass} ${isBhyt ? 'w-full sm:w-auto' : ''}`} disabled={saving || !reason.trim()}>{saving ? savingLabel : submitLabel}</button></div>
   </form>;
 }

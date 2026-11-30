@@ -10,11 +10,11 @@ export interface HomeGuide {
 export const HOME_GUIDES: HomeGuide[] = [
   {
     slug: 'bat-dau-dat-kham', title: 'Đặt khám trên MedConnect: bắt đầu từ đâu?',
-    excerpt: 'Tìm bác sĩ, chọn cơ sở và xem lại thông tin lịch hẹn trong một hành trình.',
+    excerpt: 'Chọn bệnh viện, khung giờ check-in và theo dõi lịch hẹn trong một hành trình.',
     image: '/images/home/patient-guide.svg',
     sections: [
-      { title: 'Tìm cơ sở hoặc bác sĩ phù hợp', body: 'Từ trang chủ, chọn Đặt khám Bác sĩ hoặc Đặt khám Bệnh viện. Bạn cũng có thể dùng ô tìm kiếm để tra cứu theo tên, chuyên khoa hoặc cơ sở y tế.' },
-      { title: 'Kiểm tra trước khi xác nhận', body: 'Trong trang đặt khám, chọn đúng hồ sơ người bệnh, cơ sở, bác sĩ và khung giờ. Kiểm tra phí dự kiến cùng chính sách được cơ sở công bố trước khi xác nhận lịch hẹn.' },
+      { title: 'Tìm cơ sở phù hợp', body: 'Từ trang chủ, chọn Đặt lịch hoặc mở danh sách Bệnh viện. Bạn có thể tra cứu theo tên, chuyên khoa hoặc cơ sở y tế trước khi đặt lịch.' },
+      { title: 'Kiểm tra trước khi xác nhận', body: 'Trong trang đặt khám, chọn đúng hồ sơ người bệnh, cơ sở, chuyên khoa và khung giờ dự kiến check-in. Kiểm tra phí dự kiến cùng chính sách được cơ sở công bố trước khi xác nhận lịch hẹn.' },
       { title: 'Theo dõi lịch của mình', body: 'Khi đã đăng nhập, mở menu Tài khoản và chọn Lịch khám. Tại đây bạn có thể xem lại thông tin lịch hẹn và phiếu khám. Khả năng hủy lịch phụ thuộc vào trạng thái lịch và chính sách của từng cơ sở.' },
     ],
     action: { label: 'Bắt đầu đặt khám', href: '/booking' },

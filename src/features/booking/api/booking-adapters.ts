@@ -14,11 +14,11 @@ export function toServiceSlotOption(slot: ServiceSlot): BookingSlotOption {
 
 export function toBhytSummary(patient: BookingPatientProfile, hospital: BookingHospital,
   specialtyName: string, pendingSpecialty: boolean, slot: BhytSlot): BookingSummaryData {
-  return { patient, hospitalName: hospital.name, specialtyName, window: slot.window,
+  return { patient, hospitalName: hospital.name, specialtyName, pendingSpecialty, window: slot.window,
     price: slot.price, originalPrice: slot.originalPrice, insuranceDiscountAmount: slot.insuranceDiscountAmount, insuranceDiscountPercent: slot.insuranceDiscountPercent,
-    timeLabel: pendingSpecialty ? 'Khung giờ mong muốn' : 'Dự kiến check-in',
+    timeLabel: pendingSpecialty ? 'Thời gian check-in mong muốn' : 'Thời gian dự kiến check-in',
     assignmentNote: pendingSpecialty
-      ? 'Lễ tân sẽ xem lý do khám trước khi phân chuyên khoa và xác nhận lịch.'
+      ? 'Nhân viên tiếp đón sẽ xem lý do khám, hỗ trợ phân chuyên khoa và xác nhận lịch.'
       : 'Phòng khám sẽ được phân tự động khi đặt lịch thành công.' };
 }
 

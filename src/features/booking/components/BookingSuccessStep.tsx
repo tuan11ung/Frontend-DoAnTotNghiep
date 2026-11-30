@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRef } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
-import { CalendarDays, CircleCheck, Clock3, Download, Info } from 'lucide-react';
+import { CircleCheck, Clock3, Download, Info } from 'lucide-react';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import { money, paymentsHref } from '@/src/features/patient-payments/payment.types';
 import type { BookedAppointment } from '../models/types/bhyt.types';
@@ -42,18 +42,25 @@ export function BookingSuccessStep({ appointment, specialtyName, onReset, servic
     </header>
 
     <div className="grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,1fr)_260px]">
-      <section className="min-w-0 break-words">
-        <h2 className="text-xl font-bold leading-tight sm:text-2xl">{appointment.hospitalName || 'Chưa cập nhật cơ sở'}</h2>
-        <dl className="my-4 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2">
-          <dt className={labelClass}>Chuyên khoa</dt><dd className="font-semibold">{specialtyName || (pending ? 'Chờ phân chuyên khoa' : 'Chưa cập nhật')}</dd>
-          <dt className={labelClass}>Phòng khám</dt><dd className="font-semibold">{appointment.roomName || (pending ? 'Chờ phân phòng' : 'Chưa cập nhật')}{appointment.roomLocation && <span className="block text-sm font-normal text-slate-600">{appointment.roomLocation}</span>}</dd>
-        </dl>
-        <div className="flex gap-3 rounded-xl bg-blue-50 p-4 text-blue-950">
-          <CalendarDays aria-hidden="true" className="mt-1 size-5 shrink-0" />
-          <div><p className="text-sm">{pending ? 'Khung giờ mong muốn' : 'Khung giờ check-in dự kiến'}</p>
-            <p className="my-1 text-xl font-bold tabular-nums">{time || 'Chưa cập nhật'}</p>
-            <p>Ngày {formatDisplayDate(appointment.appointmentDate)}</p>
+      <section className="min-w-0 space-y-4 rounded-xl bg-slate-50 p-4 sm:p-5" aria-label="Thông tin lịch hẹn">
+        <h2 className="text-lg font-semibold text-slate-900">Thông tin lịch hẹn</h2>
+        <div className="min-w-0 space-y-1">
+          <p className="break-words text-lg font-semibold leading-snug text-slate-900">{appointment.hospitalName || 'Chưa cập nhật cơ sở'}</p>
+          <p className="break-words text-sm text-slate-600">{specialtyName || (pending ? 'Chờ phân chuyên khoa' : 'Chưa cập nhật chuyên khoa')}</p>
+        </div>
+        <dl className="space-y-3 text-sm">
+          <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
+            <dt className={labelClass}>Phòng khám</dt>
+            <dd className="min-w-0 break-words text-right font-medium text-slate-900">{appointment.roomName || (pending ? 'Chờ phân phòng' : 'Chưa cập nhật')}{appointment.roomLocation && <span className="block font-normal text-slate-600">{appointment.roomLocation}</span>}</dd>
           </div>
+        </dl>
+        <div className="border-t border-slate-200 pt-3">
+          <p className={labelClass}>{pending ? 'Khung giờ check-in mong muốn' : 'Thời gian dự kiến check-in'}</p>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <p className="text-xl font-semibold tabular-nums text-blue-700">{time || 'Chưa cập nhật'}</p>
+            <p className="text-sm font-medium text-slate-900">{formatDisplayDate(appointment.appointmentDate)}</p>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">Thời gian dự kiến có mặt tại bệnh viện, không phải giờ bắt đầu khám.</p>
         </div>
       </section>
 
@@ -70,13 +77,16 @@ export function BookingSuccessStep({ appointment, specialtyName, onReset, servic
         <p className="text-sm leading-relaxed text-slate-600">{pending ? 'Bạn sẽ nhận thông báo khi lịch được phân chuyên khoa.' : hasQr ? 'Xuất trình mã QR tại quầy tiếp nhận để nhân viên đối chiếu lịch hẹn.' : 'Chưa có mã QR để check-in.'}</p>
       </aside>
 
-      <section className="min-w-0 break-words border-t border-slate-200 pt-4">
-        <h2 className={headingClass}>Thông tin người khám</h2>
-        <p className="font-bold">{appointment.patientName || 'Chưa cập nhật'}</p>
-        <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-          {[['CCCD', appointment.patientMaskedNationalId], ['Điện thoại', appointment.patientMaskedPhone], ['Giới tính', appointment.patientGender && genderLabels[appointment.patientGender]]].map(([label, value]) =>
-            <div key={label}><dt className={labelClass}>{label}</dt><dd>{value || 'Chưa cập nhật'}</dd></div>)}
-          <div className="sm:col-span-2"><dt className={labelClass}>Lý do khám / triệu chứng</dt><dd className="whitespace-pre-wrap">{appointment.appointReason || 'Chưa cập nhật'}</dd></div>
+      <section className="min-w-0 space-y-4 rounded-xl bg-slate-50 p-4 sm:p-5" aria-label="Thông tin người khám">
+        <h2 className="text-lg font-semibold text-slate-900">Thông tin người khám</h2>
+        <div className="min-w-0">
+          <p className="break-words text-lg font-semibold text-slate-900">{appointment.patientName || 'Chưa cập nhật'}</p>
+          <p className="mt-1 text-sm text-slate-600">{appointment.patientGender ? genderLabels[appointment.patientGender] : 'Chưa cập nhật giới tính'}</p>
+        </div>
+        <dl className="grid min-w-0 gap-3 text-sm min-[400px]:grid-cols-2">
+          {[['CCCD', appointment.patientMaskedNationalId], ['Điện thoại', appointment.patientMaskedPhone]].map(([label, value]) =>
+            <div className="min-w-0" key={label}><dt className={labelClass}>{label}</dt><dd className="mt-1 break-words font-medium text-slate-900">{value || 'Chưa cập nhật'}</dd></div>)}
+          <div className="min-w-0 min-[400px]:col-span-2"><dt className={labelClass}>Lý do khám / triệu chứng</dt><dd className="mt-1 whitespace-pre-wrap break-words leading-relaxed text-slate-900">{appointment.appointReason || 'Chưa cập nhật'}</dd></div>
         </dl>
       </section>
     </div>

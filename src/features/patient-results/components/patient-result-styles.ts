@@ -1,5 +1,7 @@
+import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
+
 export const resultPanel = 'rounded-xl border border-slate-200 bg-white';
-export const resultsContentWidth = 'mx-auto w-full max-w-[1120px] px-4 sm:px-6';
+export const resultsContentWidth = publicContentWidth;
 export const resultTitle = 'text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl';
 export const resultSectionTitle = 'text-lg font-bold text-slate-900';
 export const resultButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50';

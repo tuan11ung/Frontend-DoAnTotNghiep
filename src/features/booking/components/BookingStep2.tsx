@@ -1,5 +1,7 @@
 'use client';
 
+import { ExternalLink, MapPin } from 'lucide-react';
+import { getGoogleMapsDirectionsHref } from '@/src/shared/lib/google-maps';
 import { BookingSearchSelect } from '../workflow/BookingSearchSelect';
 import { matchesBookingQuery, matchesHospital } from '../workflow/hospital-search';
 import { doctorQualifications, isDoctorQualification, type DoctorQualification } from '../models/doctor-qualification';
@@ -31,6 +33,8 @@ export function BookingStep2<H extends string | number, S extends string | numbe
 }: BookingStep2Props<H, S>) {
   const hasHospital = hospitals.some((hospital) => hospital.id === hospitalId);
   const hasSpecialty = specialties.some((specialty) => specialty.id === specialtyId);
+  const selectedHospital = hospitals.find((hospital) => hospital.id === hospitalId);
+  const directionsHref = selectedHospital && getGoogleMapsDirectionsHref(selectedHospital.address, selectedHospital.name);
 
   return (
     <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
@@ -38,17 +42,32 @@ export function BookingStep2<H extends string | number, S extends string | numbe
         <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Chọn cơ sở y tế và chuyên khoa</h1>
         {patientName && <p className="mt-2 text-sm text-slate-500">Người khám: {patientName}</p>}
       </div>
-      <BookingSearchSelect
-        label="Cơ sở y tế"
-        options={hospitals}
-        selectedId={hospitalId}
-        onSelect={onSelectHospital}
-        placeholder="Chọn cơ sở y tế"
-        searchLabel="Tìm theo tên, địa chỉ hoặc mã cơ sở"
-        emptyMessage="Không tìm thấy cơ sở y tế phù hợp."
-        disabled={!hospitals.length}
-        matchesQuery={matchesHospital}
-      />
+      <div className="space-y-2">
+        <BookingSearchSelect
+          label="Cơ sở y tế"
+          options={hospitals}
+          selectedId={hospitalId}
+          onSelect={onSelectHospital}
+          placeholder="Chọn cơ sở y tế"
+          searchLabel="Tìm theo tên, địa chỉ hoặc mã cơ sở"
+          emptyMessage="Không tìm thấy cơ sở y tế phù hợp."
+          disabled={!hospitals.length}
+          matchesQuery={matchesHospital}
+        />
+        {selectedHospital && directionsHref && (
+          <a
+            className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-800 hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            href={directionsHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Chỉ đường đến ${selectedHospital.name} trên Google Maps (mở trong tab mới)`}
+          >
+            <MapPin aria-hidden="true" className="size-4" />
+            Chỉ đường trên Google Maps
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+          </a>
+        )}
+      </div>
       {!hospitals.length && <p className="text-sm text-slate-500">Chưa có cơ sở y tế có thể đặt khám.</p>}
       <BookingSearchSelect
         key={hospitalId}
