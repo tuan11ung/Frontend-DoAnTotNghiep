@@ -1,3 +1,4 @@
+import { formatQueueNumber } from '@/src/shared/utils/queue-number';
 import { Ticket } from 'lucide-react';
 import type { PatientAppointment } from '../models/types/appointment.types';
 import type { VisitQueueRoom } from '@/src/features/appointment-tracking/types';
@@ -10,8 +11,8 @@ export function AppointmentTicketNumber({ appointment, room, queueError = false,
     : undefined;
   const number = own?.number ?? appointment.queueNumber;
   const label = queueError ? 'Chưa tải được số thứ tự'
-    : number != null ? String(number).padStart(3, '0')
-    : own ? String(own.number).padStart(3, '0')
+    : number != null ? formatQueueNumber(number)
+    : own ? formatQueueNumber(own.number)
     : appointment.status === 'BOOKED' ? 'Chưa cấp số thứ tự'
     : 'Chưa có dữ liệu số thứ tự';
 

@@ -17,7 +17,7 @@ import {appointmentStatusConfig} from '@/src/shared/types/appointment';
 import {AppointmentStatusBadge} from '@/src/shared/components/AppointmentStatusBadge';
 import {bookingToday} from '@/src/features/booking/utils/booking-dates';
 import type {ApiPage} from '@/src/shared/lib/clinical-api';
-import type {ReceptionAppointmentListItem} from '../api/reception-api';
+import type {ReceptionAppointment, ReceptionAppointmentListItem} from '../api/reception-api';
 import {useReceptionData} from '../ReceptionDataProvider';
 import {ReceptionAppointments} from './ReceptionAppointments';
 import {ReceptionDialog} from './ReceptionDialog';
@@ -50,6 +50,7 @@ export function ReceptionAppointmentList() {
     const [revision, setRevision] = useState(0);
     const [result, setResult] = useState<Result | null>(null);
     const [selected, setSelected] = useState<{ code: string; checkIn: boolean } | null>(null);
+    const [appointmentHeader, setAppointmentHeader] = useState<ReceptionAppointment | null>(null);
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState('');
     const returnFocus = useRef<HTMLElement | null>(null);
@@ -163,7 +164,7 @@ export function ReceptionAppointmentList() {
                         const showDetails = a.status === 'CHECKED_IN' || a.status === 'COMPLETED';
                         const actionLabel = showDetails ? 'Xem chi tiết' : 'Check-in';
                         const ActionIcon = showDetails ? Eye : LogIn;
-                        return <AdminDetailRow key={a.appointmentId} title={`Chi tiết lịch hẹn ${a.appointmentCode}`} disabled={busy || loading} onOpen={() => { returnFocus.current = document.activeElement as HTMLElement; setSelected({code: a.appointmentCode, checkIn: false}); }} className="hover:bg-slate-50">
+                        return <AdminDetailRow key={a.appointmentId} title={`Chi tiết lịch hẹn ${a.appointmentCode}`} disabled={busy || loading} onOpen={() => { returnFocus.current = document.activeElement as HTMLElement; setSelected({code: a.appointmentCode, checkIn: false}); }}>
                             <td className="min-w-40 max-w-56 px-4 py-4 font-semibold [overflow-wrap:anywhere]">
                                 {a.patientName?.trim() || '-'}
                             </td>
@@ -201,10 +202,10 @@ export function ReceptionAppointmentList() {
                                           className="mt-4 rounded-none border-t-0 px-0! py-0!"/>}
             </div>
         </AdminListPanel>
-        {selected && <ReceptionDialog title={selected.checkIn ? 'Đối chiếu và check-in lịch hẹn' : 'Chi tiết lịch hẹn'}
+        {selected && <ReceptionDialog headerBadge={!selected.checkIn && appointmentHeader?.appointmentCode === selected.code ? <AppointmentStatusBadge status={appointmentHeader.status} displayStatus={appointmentHeader.displayStatus} /> : undefined} wide={!selected.checkIn} title={selected.checkIn ? 'Đối chiếu và check-in lịch hẹn' : 'Chi tiết lịch hẹn'}
                                       onClose={close}>
             <ReceptionAppointments key={selected.code} pending={false} initialReference={selected.code} detailOnly
-                                   allowCheckIn={selected.checkIn}
+                                   allowCheckIn={selected.checkIn} onDetailChange={setAppointmentHeader}
                                    onBusyChange={setBusy} onUpdated={() => {
                 setSelected(value => value && {...value, checkIn: false});
                 setRevision(v => v + 1);

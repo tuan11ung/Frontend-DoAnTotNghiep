@@ -29,7 +29,7 @@
   [data-sticky-actions='start'] > table > tbody > tr:hover > :is(th, td):first-child,
   [data-sticky-actions='end'] > table > tbody > tr:hover > :is(th, td):last-child
 ):not([colspan]) {
-    background-color: #f8fafc;
+    background-color: inherit;
 }
 
 /* Draw the separator independently of collapsed table-cell shadows. */
