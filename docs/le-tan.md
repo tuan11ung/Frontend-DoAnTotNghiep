@@ -369,11 +369,15 @@ Người dùng đã duyệt kích cỡ của **Danh sách lịch hẹn lễ tân
 | Padding ngang badge | 10 px mỗi phía | 8 px mỗi phía |
 | Padding dọc ô dữ liệu | 14 px mỗi phía | 11.2 px mỗi phía |
 | Padding ngang ô dữ liệu thông thường | 16 px mỗi phía | 12.8 px mỗi phía |
-| Padding dọc header khi có bộ lọc | 16 px mỗi phía | 12.8 px mỗi phía |
+| Padding trên header lịch hẹn | 16 px (`pt-4`) | 12.8 px |
+| Padding dưới header lịch hẹn | 8 px (`pb-2`) | 6.4 px |
+| Padding trên wrapper bảng | 0 px | 0 px |
+| Khoảng cách bảng → pagination | 16 px (`mt-4`) | 12.8 px |
 | Padding ngang header desktop | 24 px mỗi phía | 19.2 px mỗi phía |
 | Khoảng cách giữa các hàng header | 12 px | 9.6 px |
 | Khoảng cách giữa các control trong toolbar | 8 px | 6.4 px |
-| Bo góc panel | 16 px | 12.8 px |
+| Bo góc panel trắng bên ngoài | 16 px | 12.8 px |
+| Bo góc khung bảng và pagination | 0 px | 0 px |
 | Bo góc input, dropdown, button | 8 px | 6.4 px |
 | Border | 1 px | 0.8 px |
 | Focus outline | 2 px | 1.6 px |
@@ -393,7 +397,7 @@ Lưu ý:
 ### Bố cục tìm kiếm và bộ lọc nâng cao
 
 - Tiêu đề và toolbar nằm trong cùng header flex của `AdminListPanel`, sử dụng `headerContent`.
-- Không có đường phân cách, nền riêng hoặc khoảng trống lớn giữa tiêu đề và vùng tìm kiếm. Có thể giữ đường phân cách giữa header và bảng.
+- Không có đường phân cách, nền riêng hoặc khoảng trống lớn giữa tiêu đề và vùng tìm kiếm. Riêng Danh sách lịch hẹn, bỏ cả đường phân cách giữa header và vùng bảng bằng `headerDivider={false}`.
 - Dùng `AdminListToolbar compact` với `className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0"`.
 - `AutoSearchBar` dùng `className="min-w-0 flex-1"`: chiếm toàn bộ chiều ngang còn lại. Riêng danh sách lịch hẹn, ô Ngày khám rộng 176 px gốc (140.8 px ở scale 80%) nằm sau searchbar và trước nút Filter, cùng hàng và cùng chiều cao. Các dropdown còn lại nằm trong panel nâng cao.
 - Không có nút “Tìm kiếm”. Dùng debounce 300 ms và xử lý IME/Enter có sẵn của `AutoSearchBar`.
@@ -433,7 +437,7 @@ Khi tái sử dụng mẫu:
 - [ ] Đọc AGENTS.md, tài liệu này và `docs/mau-giao-dien-danh-sach-lich-hen.md`; ưu tiên quy định styling hiện hành tại mục này khi khác với ghi chép lịch sử.
 - [ ] Xác định đúng màn và vùng áp dụng; không tự scale cả workspace/sidebar/dialog hoặc phân hệ khác.
 - [ ] Trình duyệt ở zoom 100%, panel scale 80%, không thu nhỏ hai lần.
-- [ ] Searchbar tràn phần chiều ngang còn lại, Filter bên phải; đầy đủ filter hiện có nằm trong panel nâng cao.
+- [ ] Searchbar tràn phần chiều ngang còn lại; Ngày khám nằm sau searchbar, nút Filter bên phải. Trạng thái/Ca khám/Hình thức nằm trong panel nâng cao.
 - [ ] Tự tìm/lọc, reset đúng mặc định, quay về trang đầu và giữ page size; không đổi API/business.
 - [ ] Popover căn đúng nút ở mức scale 80%; không bị cắt khi mở dropdown hoặc cuộn trang.
 - [ ] Kiểm tra click dòng, nút thao tác độc lập, tooltip ngắn, bàn phím, focus và validation.
@@ -461,3 +465,93 @@ Trạng thái kiểm chứng: đã kiểm tra giao diện danh sách/filter vớ
 - Text dùng min-w-0/flex-1/truncate, căn trái; bỏ giới hạn max-width cũ. Chevron 16 px gốc, shrink-0, căn giữa dọc và sát padding phải.
 - Chevron xoay từ 0 độ (đóng, hướng xuống) sang 180 độ (mở, hướng lên), transition-transform 200 ms ease-out. Tắt transition khi prefers-reduced-motion; vẫn thể hiện hướng theo trạng thái mở/đóng.
 - Sửa tại shared DropdownMenu/AdminListFilter theo tùy chọn floatingResults, không ghi đè từng trang và không thay mặc định các dropdown ngoài phạm vi. Không đổi options, callbacks hoặc nghiệp vụ lọc.
+
+
+### Căn lề ngang khối bảng lịch hẹn
+
+- Header và wrapper ngoài của khối bảng dùng cùng `px-5 sm:px-6` (20 px gốc, desktop 24 px gốc). Toolbar trong header không có padding ngang riêng.
+- Không dùng `mx-8` cho bảng: khoảng lề 32 px này làm bảng thụt sâu hơn header/searchbar. Không dùng negative margin hoặc tọa độ để bù.
+- Wrapper ngoài dùng `px-5 pb-4 sm:px-6`, không có padding trên. Khối trong chỉ chứa AdminTable, giữ border và overflow-hidden nhưng **không bo góc**. Pagination là phần tử cùng cấp ngay sau khung bảng, không nằm trong khung border/overflow-hidden. Không cộng thêm padding ngang vào vùng cuộn bảng.
+- Giữ nguyên padding trong th/td, sticky header, stickyActions, kích thước cột và cơ chế cuộn. Không đổi mặc định shared component vì nguyên nhân nằm ở wrapper riêng của màn lịch hẹn.
+
+
+### Header gọn, khung bảng vuông và pagination tách riêng — chuẩn hiện hành
+
+Các quy định dưới đây đã được áp dụng riêng tại `src/features/reception/components/ReceptionAppointmentList.tsx`. Không tự thay đổi mặc định của mọi panel/bảng trong hệ thống khi tái sử dụng mẫu.
+
+#### Header và khoảng cách đến bảng
+
+- Truyền `headerDivider={false}` vào `AdminListPanel` để bỏ đường phân cách dưới header. Không xóa border ngoài của panel hoặc border của khung bảng để xử lý đường này.
+- Truyền `compactHeaderBottom` để giảm padding dưới header mà giữ nguyên padding trên.
+- Với `headerContent`: dùng `gap-3 pt-4 pb-2` thay cho `gap-3 py-4`.
+- Không có `headerContent`: khi bật tùy chọn, dùng `gap-4 pt-5 pb-3` thay cho `gap-4 py-5`.
+- `gap-3`/`gap-4` chỉ điều khiển khoảng cách giữa các hàng/thành phần trong header flex; không phải khoảng cách từ header đến bảng.
+- Lỗi khoảng trống cũ do padding dưới header 16 px cộng padding trên wrapper bảng 16 px, tổng 32 px. Chuẩn mới: header dưới 8 px + wrapper trên 0 px = **8 px gốc, hiển thị 6.4 px ở scale 80%**.
+- Wrapper vùng bảng dùng `px-5 pb-4 sm:px-6`, không dùng `py-4` hoặc thêm `pt-*` gây cộng dồn.
+- Shared `AdminListPanel.tsx` giữ mặc định `headerDivider = true`, `compactHeaderBottom = false`; chỉ các màn bật tùy chọn mới thay đổi.
+
+#### Khung bảng không bo góc
+
+- Khung bao trực tiếp AdminTable dùng `overflow-hidden border border-slate-200`, không có `rounded-xl`, `rounded-lg` hoặc bo góc khác.
+- Pagination dùng `rounded-none`.
+- Panel trắng lớn bên ngoài vẫn giữ `rounded-2xl`; input, button, dropdown và badge giữ bo góc hiện có.
+- `src/shared/components/scrollable-table.css` không định nghĩa border radius. Nếu nhìn thấy bảng còn bo góc, kiểm tra wrapper/class của caller trước; không thêm CSS toàn hệ thống để che bo góc của phần tử cha.
+
+#### Pagination là footer độc lập
+
+- Đặt `DataTablePagination` **ngoài khung border/overflow-hidden của bảng**, cùng cấp với khung đó trong wrapper chung.
+- Chỉ vùng AdminTable/ScrollableTable cuộn ngang và dọc. Pagination không đi theo cuộn bảng và không đặt bên trong table/tbody.
+- Khoảng cách phía trên pagination: `mt-4` = 16 px gốc, hiển thị 12.8 px ở scale 80%.
+- Dùng `className="mt-4 rounded-none border-t-0 px-0! py-0!"` để bỏ border trên và padding riêng của pagination. Các override padding là tường minh vì DataTablePagination đang nối className, không dùng twMerge.
+- Hai mép ngoài của pagination, khung bảng và toolbar phải thẳng hàng. Không dùng negative margin hoặc hardcode tọa độ để căn.
+- Bên trái: khoảng bản ghi đang hiển thị / tổng bản ghi. Bên phải: chuyển trang và chọn số dòng mỗi trang, giữ component shared.
+- Giữ page size, tổng số, callback chuyển trang, callback chọn page size và điều kiện disabled/loading hiện có. Đổi filter/từ khóa vẫn về trang đầu.
+
+Cấu trúc JSX tham chiếu (lược bỏ dữ liệu và callback):
+
+```tsx
+<AdminListPanel
+  title="Danh sách lịch hẹn"
+  className="overflow-visible [zoom:0.8]"
+  headerDivider={false}
+  compactHeaderBottom
+  headerContent={
+    <AdminListToolbar
+      compact
+      className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0"
+    >
+      {/* AutoSearchBar flex-1 → DateInput w-44 → ReceptionAdvancedFilters */}
+    </AdminListToolbar>
+  }
+>
+  <div className="flex min-h-0 min-w-0 flex-1 flex-col px-5 pb-4 sm:px-6">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-slate-200">
+      <AdminTable stickyActions label="Bảng lịch hẹn của cơ sở">
+        {/* Giữ table, colgroup, thead, tbody và padding ô hiện có. */}
+      </AdminTable>
+    </div>
+    {/* DataTablePagination với dữ liệu/callback hiện có và className:
+        mt-4 rounded-none border-t-0 px-0! py-0! */}
+  </div>
+</AdminListPanel>
+```
+
+#### Đường phân cách dòng và hover: vị trí chỉnh, chưa chuẩn hóa toàn hệ thống
+
+- Danh sách lịch hẹn hiện dùng `divide-y divide-slate-200` ở tbody. Tăng/giảm sắc độ qua `divide-slate-*`; chỉ dùng `divide-y-2` khi có yêu cầu tăng độ dày đường kẻ, không nhầm độ đậm màu với độ dày.
+- Màu hover đang đến từ class tại caller và mặc định của `AdminDetailRow.tsx`. Cột sticky có background hover riêng trong `scrollable-table.css`.
+- **Chưa triển khai đồng nhất hover toàn hệ thống.** Hướng tập trung đã trao đổi: gắn class chung tại ScrollableTable, khai báo một biến màu hover trong scrollable-table.css, áp đồng màu cho các ô thường và ô sticky, rồi dọn các hover:bg-* riêng gây xung đột.
+- Chỉ sửa admin-table.css sẽ không bao phủ bảng bệnh nhân hoặc các bảng không dùng AdminTable. Khi có yêu cầu triển khai toàn hệ thống, cần rà bảng chưa dùng ScrollableTable và phân biệt bảng thao tác với bảng báo cáo/in/màn hình gọi số.
+- Không áp hiệu ứng hover lên dòng loading/empty/error hoặc dòng bị vô hiệu hóa một cách máy móc. Không đổi state nghiệp vụ hoặc dữ liệu khi hover.
+
+#### Checklist bổ sung cho chuẩn layout mới
+
+- [ ] Header lịch hẹn bật headerDivider={false} và compactHeaderBottom.
+- [ ] Padding trên header giữ nguyên; không cộng padding trên wrapper bảng; khoảng cách header → bảng là 8 px gốc.
+- [ ] Header/toolbar, khung bảng và pagination cùng lề ngang px-5 sm:px-6; không có mx-8 hoặc padding lồng gây lệch.
+- [ ] Khung bảng và pagination vuông góc; panel ngoài vẫn giữ bo góc.
+- [ ] Pagination ở ngoài khung cuộn/border của bảng, có khoảng cách mt-4, không border trên hoặc padding ngang riêng.
+- [ ] Không đổi padding th/td, sticky header, stickyActions, colgroup, page size hoặc luồng API.
+- [ ] Kiểm tra desktop ở browser zoom 100% với panel scale 80%; kiểm tra cuộn ngang và focus của phân trang.
+
+Trạng thái: đã áp dụng các thay đổi layout trên và chạy ESLint/TypeScript cùng kiểm tra diff thành công. Không coi việc sửa tài liệu là xác nhận đã nghiệm thu mọi phân hệ hoặc đã triển khai hover chung toàn hệ thống.

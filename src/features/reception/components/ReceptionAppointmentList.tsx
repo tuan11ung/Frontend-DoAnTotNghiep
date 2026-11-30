@@ -90,7 +90,7 @@ export function ReceptionAppointmentList() {
     }
 
     return <>
-        <AdminListPanel title="Danh sách lịch hẹn" headingLevel="h1" aria-label="Danh sách lịch hẹn"
+        <AdminListPanel title="Danh sách lịch hẹn" headingLevel="h1" aria-label="Danh sách lịch hẹn" headerDivider={false} compactHeaderBottom
                         className="overflow-visible [zoom:0.8]" icon={<CalendarDays className="size-5"/>}
                         actions={<button type="button" disabled={loading || !date}
                                          onClick={() => setRevision(v => v + 1)}
@@ -133,6 +133,8 @@ export function ReceptionAppointmentList() {
                     tải lại
                 </button>
             </div>}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col px-5 pb-4 sm:px-6">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-slate-200">
             <AdminTable stickyActions label="Bảng lịch hẹn của cơ sở" maxHeight="min(55dvh, 36rem)"
                         className="lg:min-h-32 lg:max-h-none!" aria-busy={loading}>
                 <table className="w-full min-w-[1095px] text-left text-sm">
@@ -142,7 +144,7 @@ export function ReceptionAppointmentList() {
                         <th key={label} scope="col"
                             className={`whitespace-nowrap py-3 font-semibold ${label === 'Thao tác' ? 'px-2 text-center' : 'px-4'}`}>{label}</th>)}</tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-200">
                     {loading && <tr>
                         <td colSpan={8} className="p-10 text-center text-slate-500"><span role="status">Đang tải lịch hẹn…</span>
                         </td>
@@ -189,13 +191,15 @@ export function ReceptionAppointmentList() {
                     </tbody>
                 </table>
             </AdminTable>
+            </div>
             {data && <DataTablePagination pageIndex={page} pageSize={size} totalRecords={data.totalElements}
                                           disabled={loading} onPageChange={setPage} onPageSizeChange={value => {
                 setSize(value);
                 setPage(0);
             }}
                                           recordLabel="lịch hẹn" ariaLabel="Phân trang lịch hẹn"
-                                          className="rounded-b-2xl"/>}
+                                          className="mt-4 rounded-none border-t-0 px-0! py-0!"/>}
+            </div>
         </AdminListPanel>
         {selected && <ReceptionDialog title={selected.checkIn ? 'Đối chiếu và check-in lịch hẹn' : 'Chi tiết lịch hẹn'}
                                       onClose={close}>

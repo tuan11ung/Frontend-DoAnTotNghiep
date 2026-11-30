@@ -23,7 +23,7 @@ export interface WorkspaceSidebarProps<S extends string> {
   showBrandHeader?: boolean;
   navigationLabel: string;
   groups: readonly WorkspaceNavigationGroup<S>[];
-  context: { title: string; description?: ReactNode; avatar?: ReactNode };
+  context?: { title: string; description?: ReactNode; avatar?: ReactNode };
   account?: ReactNode;
   accountAvatar?: ReactNode;
   roleLabel?: string;
@@ -73,7 +73,7 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
         {closeMobileButton}
       </div>}
 
-      <div className="border-b border-white/10 px-4 py-4">
+      {context && <div className="border-b border-white/10 px-4 py-4">
         <div className="flex items-center gap-3 rounded-xl bg-white/7 px-3 py-3 ring-1 ring-white/10">
           {context.avatar != null && <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-200 text-sm font-extrabold text-emerald-950">
             {context.avatar}
@@ -84,7 +84,7 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
           </div>
           {!showBrandHeader && closeMobileButton}
         </div>
-      </div>
+      </div>}
 
       <nav aria-label={navigationLabel} className="custom-scrollbar-hide flex-1 space-y-6 overflow-y-auto px-3 py-5">
         {groups.map((group) => (

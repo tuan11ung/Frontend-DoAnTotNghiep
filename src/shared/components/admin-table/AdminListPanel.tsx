@@ -7,19 +7,21 @@ type AdminListPanelProps = ComponentProps<'section'> & {
   icon?: ReactNode;
   actions?: ReactNode;
   headerContent?: ReactNode;
+  headerDivider?: boolean;
+  compactHeaderBottom?: boolean;
   headingLevel?: 'h1' | 'h2';
   headingId?: string;
   headingRef?: Ref<HTMLHeadingElement>;
 };
 
 export function AdminListPanel({
-  children, title, description, icon, actions, headerContent, headingLevel: Heading = 'h2', headingId, headingRef, className, ...props
+  children, title, description, icon, actions, headerContent, headerDivider = true, compactHeaderBottom = false, headingLevel: Heading = 'h2', headingId, headingRef, className, ...props
 }: AdminListPanelProps) {
   return <section {...props} className={twMerge(
     'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm [&>footer]:shrink-0',
     className,
   )}>
-    <header className={`flex shrink-0 flex-wrap items-center justify-between border-b border-slate-100 px-5 sm:px-6 ${headerContent ? 'gap-3 py-4' : 'gap-4 py-5'}`}>
+    <header className={`flex shrink-0 flex-wrap items-center justify-between px-5 sm:px-6 ${headerDivider ? 'border-b border-slate-100' : ''} ${headerContent ? (compactHeaderBottom ? 'gap-3 pt-4 pb-2' : 'gap-3 py-4') : (compactHeaderBottom ? 'gap-4 pt-5 pb-3' : 'gap-4 py-5')}`}>
       <div className="flex min-w-0 items-center gap-3">
         {icon && <div aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
           {icon}
