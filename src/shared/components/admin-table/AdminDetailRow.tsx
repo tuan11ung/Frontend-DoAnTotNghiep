@@ -59,7 +59,7 @@ export function AdminDetailRow({
     }
 
     return <>
-        <tr {...props} ref={trigger} tabIndex={disabled ? undefined : 0} aria-label={title} aria-haspopup="dialog"
+        <tr {...props} ref={trigger} tabIndex={disabled ? undefined : 0} aria-label={title} aria-haspopup={props['aria-haspopup'] ?? 'dialog'}
             aria-disabled={disabled || undefined}
             className={`${className} ${disabled ? '' : 'cursor-pointer hover:bg-blue-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600'}`}
             onClick={event => {

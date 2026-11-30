@@ -3,42 +3,38 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BhytBookingCalendar } from '@/src/features/booking/components/BhytBookingCalendar';
 import { getStoredAuthSession } from '@/src/features/auth/auth-storage';
-import { CareCostBreakdown } from '@/src/shared/components/CareCostBreakdown';
-import { BookingStep1Mode } from '@/src/features/booking/components/BookingStep1Mode';
-import { BookingScheduleStep } from '@/src/features/booking/components/BookingScheduleStep';
-import { ProgressiveBookingSection } from '@/src/features/booking/components/ProgressiveBookingSection';
-import { SearchableDropdown } from '@/src/shared/components/SearchableDropdown';
-import { DropdownOption, DropdownResults } from '@/src/shared/components/DropdownOptions';
 import { matchesBookingQuery } from '@/src/features/booking/workflow/hospital-search';
 import { bookingBackClass, bookingButtonClass } from '@/src/features/booking/components/booking-styles';
 import type { BookingMode } from '@/src/features/booking/types';
 import { bookingToday } from '@/src/features/booking/utils/booking-dates';
+import { groupReceptionSlots, isBookable } from '../utils/reception-slot-windows';
 import { businessNow } from '@/src/shared/lib/business-time';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import type { ReceptionPatient, ReceptionSlot } from '../api/reception-api';
 import { useReceptionData } from '../ReceptionDataProvider';
-import { receptionField, receptionError } from './reception-ui';
+import { receptionError } from './reception-ui';
+
+import { BookingStep1Mode } from '@/src/features/booking/components/BookingStep1Mode';
+import { BookingScheduleStep } from '@/src/features/booking/components/BookingScheduleStep';
+import { BookingConfirmStep } from '@/src/features/booking/components/BookingConfirmStep';
+import { BookingSearchSelect } from '@/src/features/booking/workflow/BookingSearchSelect';
 
 const businessTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
 });
-
-function isBookable(slot: ReceptionSlot) {
-  return slot.remainingCapacity > 0 && slot.bookable !== false;
-}
 
 export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }: {
   patient: ReceptionPatient; visible: boolean; onChangePatient: () => void; onBooked: (patientName: string) => void;
 }) {
   const { api } = useReceptionData();
   const panelRef = useRef<HTMLElement>(null);
-  const scheduleRef = useRef<HTMLDivElement>(null);
+  const [direction, setDirection] = useState(1);
   const submitting = useRef(false);
   const [step, setStep] = useState(1);
   const [mode, setMode] = useState<BookingMode | null>(null);
   const [specialtyId, setSpecialtyId] = useState<number | null>(null);
   const [requestedDate, setRequestedDate] = useState('');
-  const [slotId, setSlotId] = useState<string | null>(null);
+  const [windowKey, setWindowKey] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [revision, setRevision] = useState(0);
   const [specialtyRevision, setSpecialtyRevision] = useState(0);
@@ -81,9 +77,8 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
 
   useEffect(() => {
     if (!visible) return;
-    panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     panelRef.current?.focus({ preventScroll: true });
-  }, [visible]);
+  }, [visible, step]);
 
   useEffect(() => {
     if (!visible) return;
@@ -132,34 +127,30 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
     && (date !== today || slot.endTime.slice(0, 8) > currentTime);
   const isCurrent = (slot: ReceptionSlot) => date === today
     && slot.startTime.slice(0, 8) <= currentTime && currentTime < slot.endTime.slice(0, 8);
-  const autoSlotId = step === 3 && slotId === null
-    ? [...slots].filter(canChoose).sort((a, b) => a.startTime.localeCompare(b.startTime)
-      || a.timeSlotId - b.timeSlotId).find(slot => isCurrent(slot) || date !== today || slot.startTime.slice(0, 8) > currentTime)?.timeSlotId : undefined;
-  const selectedId = slotId ?? (autoSlotId === undefined ? null : String(autoSlotId));
-  const choice = !windowError && !daySchedule?.error
-    ? slots.find(slot => canChoose(slot) && String(slot.timeSlotId) === selectedId) : undefined;
+  const windows = groupReceptionSlots(slots);
+  const firstAvailable = windows.find(window => window.room && canChoose(window.room));
+  const selectedWindow = windowKey === null ? firstAvailable : windows.find(window => window.key === windowKey);
+  const room = selectedWindow?.room;
+  const choice = !windowError && room && canChoose(room) ? room : undefined;
+  const [reviewedSlot, setReviewedSlot] = useState<ReceptionSlot | null>(null);
+  const reviewed = choice && choice.timeSlotId === reviewedSlot?.timeSlotId && choice.price === reviewedSlot.price;
   const specialtyName = specialties?.find(item => item.id === specialtyId)?.name;
 
-  useEffect(() => {
-    if (!visible || autoSlotId === undefined) return;
-    const frame = requestAnimationFrame(() => {
-      const selectedSlot = scheduleRef.current?.querySelector<HTMLButtonElement>('button[data-booking-slot][aria-pressed="true"]');
-      selectedSlot?.focus({ preventScroll: true });
-      selectedSlot?.scrollIntoView({ block: 'nearest' });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [autoSlotId, visible]);
+  function navigate(next: number) {
+    setDirection(next < step ? -1 : 1);
+    setError('');
+    setStep(next);
+  }
 
   function chooseSpecialty(id: number) {
+    if (specialtyId === id) return;
     setSpecialtyId(id);
     setRequestedDate('');
-    setSlotId(null);
-    setError('');
-    setStep(3);
+    setWindowKey(null);
   }
 
   async function submit() {
-    if (submitting.current || !choice || !reason.trim()) return;
+    if (submitting.current || !choice || !reviewed || !reason.trim()) return;
     submitting.current = true;
     setBusy(true);
     setError('');
@@ -167,6 +158,8 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
       await api.createBooking(patient.id, choice.timeSlotId, reason.trim());
       onBooked(patient.fullName);
     } catch (cause) {
+      navigate(3);
+      setSchedule(undefined);
       setError(receptionError(cause));
       setRevision(value => value + 1);
     } finally {
@@ -195,104 +188,52 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
       </dl>
     </div>
 
-    <ProgressiveBookingSection label="Hình thức khám" active={step === 1} busy={busy} scroll={false}>
-      <BookingStep1Mode selectedMode={mode} onSelectMode={value => {
-        if (value === mode) return;
-        setMode(value);
-        setSpecialtyId(null);
-        setSlotId(null);
-        setError('');
-        setStep(1);
-      }} onContinue={() => setStep(2)} />
-    </ProgressiveBookingSection>
-    {step >= 2 && <ProgressiveBookingSection label="Chuyên khoa" active={step === 2} busy={busy}>
-      <section className="space-y-4 border-t border-slate-200 pt-5">
-        <h3 className="text-xl font-bold text-slate-900">Chọn chuyên khoa</h3>
-        {specialtyError && <p role="alert" className="text-sm text-rose-700">{specialtyError}{' '}
-          <button type="button" className="font-semibold underline" onClick={() => setSpecialtyRevision(value => value + 1)}>Thử lại</button>
-        </p>}
-        {specialties === null && !specialtyError && <p role="status" className="text-sm text-slate-600">Đang tải chuyên khoa…</p>}
-        <SearchableDropdown label="Chuyên khoa"
-          options={(specialties ?? []).map(option => ({ value: String(option.id), label: option.name }))}
-          value={specialtyId == null ? '' : String(specialtyId)}
-          onChange={value => chooseSpecialty(Number(value))} disabled={specialties === null}
-          placement="overlay" placeholder="Chọn chuyên khoa" searchPlaceholder="Tìm chuyên khoa"
-          renderResults={(query, close) => {
-            const matches = (specialties ?? []).filter(option => matchesBookingQuery(option.name, query));
-            return <DropdownResults className="mt-1 border-0 shadow-none" maxHeight="min(16rem, 40dvh)">
-              {matches.map(option => <DropdownOption key={option.id} label={option.name} selected={option.id === specialtyId}
-                onClick={() => {
-                  close();
-                  if (option.id !== specialtyId) chooseSpecialty(option.id);
-                }} />)}
-              {!matches.length && <p role="status" className="px-3 py-2 text-sm text-slate-500">
-                {specialties?.length ? 'Không tìm thấy chuyên khoa phù hợp.' : 'Chưa có chuyên khoa tại cơ sở.'}
-              </p>}
-            </DropdownResults>;
-          }} />
-      </section>
-    </ProgressiveBookingSection>}
-    {step >= 3 && <ProgressiveBookingSection label="Ngày và khung giờ khám" active={step === 3} busy={busy} scroll={autoSlotId === undefined}>
-      <div ref={scheduleRef}>
-        <BookingScheduleStep title="Chọn ngày và khung giờ khám" description={specialtyName}
-          calendar={bookingWindow && <BhytBookingCalendar key={`${specialtyId}/${mode}`}
-            hospitalId={getStoredAuthSession()?.hospitalId ?? 0} specialtyId={specialtyId}
-            date={date} minDate={today} maxDate={bookingWindow.latestDate}
-            loadDates={loadDates} autoSelectDate={false}
-            onDate={value => {
-                if (busy || value === date) return;
-                setRequestedDate(value);
-                setSlotId(null);
-                setError('');
-                setStep(3);
-              }} />}
-          calendarNote={!windowError && !daySchedule?.error && daySchedule && slotId === null
-            ? <span role="status">{choice
-              ? isCurrent(choice)
-                ? 'Đã tự chọn khung giờ đang diễn ra còn chỗ. Bạn có thể đổi khung giờ khác.'
-                : `Đã tự chọn khung giờ còn chỗ gần nhất: ${choice.startTime.slice(0, 5)}–${choice.endTime.slice(0, 5)}. Bạn có thể đổi khung giờ khác.`
-              : date === today
-                ? 'Hôm nay không còn khung giờ tiếp nhận khả dụng. Vui lòng chọn ngày khác trên lịch.'
-                : 'Ngày này không còn khung giờ tiếp nhận khả dụng. Vui lòng chọn ngày khác trên lịch.'}</span>
-            : undefined}
-          date={date} minDate={today} maxDate={bookingWindow?.latestDate ?? today} capacityMode="offline" compactSlots
-          loading={!daySchedule && !windowError} error={windowError || daySchedule?.error}
-          onRetry={() => setRevision(value => value + 1)}
-          emptyMessage="Ngày này chưa có khung giờ tiếp nhận cho chuyên khoa và hình thức đã chọn. Vui lòng chọn ngày khác."
-          slots={slots.map(slot => ({
-            id: String(slot.timeSlotId), appointmentDate: slot.appointmentDate,
-            startTime: slot.startTime, endTime: slot.endTime,
-            session: Number(slot.startTime.slice(0, 2)) < 12 ? 'MORNING' : 'AFTERNOON',
-            remainingCapacity: slot.remainingCapacity, current: isCurrent(slot), disabled: !canChoose(slot),
-            detail: [slot.rankName, slot.doctorName, slot.roomName].filter(Boolean).join(' · '),
-          }))}
-          selectedSlotId={selectedId} continueDisabled={!choice}
-          onSlot={id => { setSlotId(id); setStep(3); setError(''); }}
-          onContinue={() => { if (choice) { setSlotId(String(choice.timeSlotId)); setStep(4); } }} />
+    <p className="text-xs font-semibold text-slate-600" aria-live="polite">Bước {step}/4</p>
+    <div key={step} className="reception-booking-step" data-back={direction < 0}>
+    {step === 1 && <BookingStep1Mode selectedMode={mode} onSelectMode={value => {
+      if (value === mode) return;
+      setMode(value); setSpecialtyId(null); setRequestedDate(''); setWindowKey(null);
+    }} onContinue={() => navigate(2)} />}
+    {step === 2 && <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+      <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">Chọn chuyên khoa</h2>
+      <BookingSearchSelect label="Chuyên khoa" options={specialties ?? []} selectedId={specialtyId}
+        onSelect={chooseSpecialty} placeholder={specialties === null ? 'Đang tải chuyên khoa...' : 'Chọn chuyên khoa'}
+        searchLabel="Tìm theo tên chuyên khoa" emptyMessage="Không tìm thấy chuyên khoa phù hợp."
+        disabled={!specialties?.length} matchesQuery={(item, query) => matchesBookingQuery(item.name, query)} />
+      {specialtyError && <p role="alert">{specialtyError}{' '}<button type="button" className="underline"
+        onClick={() => setSpecialtyRevision(v => v + 1)}>Thử lại</button></p>}
+      <div className="flex justify-between gap-3">
+        <button type="button" className={bookingBackClass} onClick={() => navigate(1)}>Quay lại</button>
+        <button type="button" className={bookingButtonClass} disabled={!specialtyId} onClick={() => navigate(3)}>Tiếp tục</button>
       </div>
-    </ProgressiveBookingSection>}
-    {step === 4 && <ProgressiveBookingSection label="Xác nhận đăng ký khám" active busy={busy}>
-      <form className="space-y-4 border-t border-slate-200 pt-5" onSubmit={event => { event.preventDefault(); void submit(); }}>
-        <h3 className="text-xl font-bold text-slate-900">Xác nhận đăng ký khám</h3>
-        {choice ? <>
-          <dl className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm sm:grid-cols-2">{[
-            ['Người khám', patient.fullName], ['Hình thức', mode === 'bhyt' ? 'Khám BHYT' : 'Khám theo yêu cầu'],
-            ['Chuyên khoa', choice.specialtyName], ['Bác sĩ', [choice.rankName, choice.doctorName].filter(Boolean).join(' ')],
-            ['Ngày và khung giờ', `${formatDisplayDate(choice.appointmentDate)} · ${choice.startTime.slice(0, 5)}–${choice.endTime.slice(0, 5)}`],
-            ['Phòng khám', [choice.roomName, choice.roomLocation].filter(Boolean).join(' · ')],
-          ].map(([label, value]) => <div key={label}><dt className="text-slate-500">{label}</dt><dd className="mt-1 font-semibold text-slate-900">{value}</dd></div>)}</dl>
-          <CareCostBreakdown cost={choice} estimated />
-        </> : <p role="status" className="text-sm text-amber-800">Khung giờ đã chọn không còn khả dụng. Vui lòng chọn lại khung giờ.</p>}
-        <label className="block text-sm font-semibold">Lý do khám
-          <textarea required maxLength={500} rows={3} disabled={busy} className={`${receptionField} h-auto py-3`}
-            value={reason} onChange={event => setReason(event.target.value)} />
-        </label>
-        {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
-        <div className="flex justify-between gap-3">
-          <button type="button" className={bookingBackClass} disabled={busy} onClick={() => { setStep(3); setError(''); }}>Quay lại</button>
-          <button type="submit" className={bookingButtonClass} disabled={busy || !choice || !reason.trim()}>{busy ? 'Đang đăng ký…' : 'Đăng ký khám'}</button>
-        </div>
-      </form>
-    </ProgressiveBookingSection>}
+    </section>}
+    {step === 3 && <BookingScheduleStep title={mode === 'bhyt' ? 'Chọn lịch khám BHYT' : 'Chọn lịch khám dịch vụ'}
+      description={specialtyName} capacityMode="offline" date={date} minDate={today} maxDate={bookingWindow?.latestDate ?? today}
+      calendar={bookingWindow && <BhytBookingCalendar hospitalId={getStoredAuthSession()?.hospitalId ?? 0} specialtyId={specialtyId}
+        date={date} minDate={today} maxDate={bookingWindow.latestDate} loadDates={loadDates} autoSelectDate={false}
+        onDate={value => { setRequestedDate(value); setWindowKey(null); setError(''); }} />}
+      loading={!daySchedule && !windowError} error={windowError || daySchedule?.error} bookingError={error}
+      onRetry={() => setRevision(v => v + 1)} slots={windows.map(group => {
+        const [startTime, endTime] = group.key.split('/');
+        const available = group.room && canChoose(group.room);
+        return { id: group.key, appointmentDate: date, startTime, endTime,
+          session: Number(startTime.slice(0, 2)) < 12 ? 'MORNING' : 'AFTERNOON',
+          remainingCapacity: available ? group.remaining : undefined, current: group.room && isCurrent(group.room),
+          disabled: !available, detail: available ? undefined : group.closed ? 'Ngừng nhận' : 'Hết chỗ' };
+      })}
+      selectedSlotId={choice ? selectedWindow?.key ?? null : null} continueDisabled={!choice}
+      onBack={() => navigate(2)} onSlot={key => { setWindowKey(key); setError(''); }}
+      onContinue={() => { if (choice && selectedWindow) { setWindowKey(selectedWindow.key); setReviewedSlot(choice); navigate(4); } }} />}
+    {step === 4 && (choice && reviewed ? <BookingConfirmStep
+      title={mode === 'bhyt' ? 'Xác nhận lịch khám BHYT' : 'Xác nhận lịch khám dịch vụ'}
+      summary={{ ...choice, patient: { ...patient, relationship: '—', status: '' },
+        hospitalName: 'Cơ sở đang tiếp nhận', pendingSpecialty: mode === 'bhyt' ? false : undefined,
+        window: { ...choice, session: Number(choice.startTime.slice(0, 2)) < 12 ? 'MORNING' : 'AFTERNOON' },
+        timeLabel: 'Ngày và khung giờ', doctorName: [choice.rankName, choice.doctorName].filter(Boolean).join(' ') }}
+      reason={reason} onReason={setReason} saving={busy} error={error} submitLabel="Đăng ký khám"
+      onBack={() => navigate(3)} onSubmit={event => { event.preventDefault(); void submit(); }} />
+      : <div role="status" className="space-y-3"><p>Suất khám đã thay đổi. Vui lòng kiểm tra lại phòng và phí khám.</p>
+        <button type="button" className={bookingBackClass} onClick={() => navigate(3)}>Quay lại</button></div>)}
+    </div>
   </section>;
 }

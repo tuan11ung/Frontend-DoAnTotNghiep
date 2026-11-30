@@ -1,11 +1,13 @@
 'use client';
 
-import {type ReactNode, useEffect, useRef} from 'react';
+import {type ReactNode, useEffect, useRef, useState} from 'react';
 import {twMerge} from 'tailwind-merge';
+import styles from './Modal.module.css';
 
 interface ModalProps {
     open: boolean;
     onClose: () => void;
+    onAfterClose?: () => void;
     children: ReactNode;
     'aria-label': string;
     'aria-describedby'?: string;
@@ -29,13 +31,20 @@ let previousOverflow = '';
 
 /** Native modal semantics provide focus containment and restore focus on close. */
 export function Modal({
-                          open, onClose, children, 'aria-label': label, 'aria-describedby': descriptionId, size = '2xl',
+                          open, onClose, onAfterClose, children, 'aria-label': label, 'aria-describedby': descriptionId, size = '2xl',
                           panelClassName, closeOnBackdrop = false, closeOnEscape = true, dismissible = true,
                       }: ModalProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
+    const afterCloseRef = useRef(onAfterClose);
+    const [present, setPresent] = useState(open);
+
+    useEffect(() => { afterCloseRef.current = onAfterClose; }, [onAfterClose]);
+
+    // Mount before opening, but keep the dialog mounted until its exit finishes.
+    if (open && !present) setPresent(true);
 
     useEffect(() => {
-        if (!open) return;
+        if (!present) return;
         const dialog = dialogRef.current;
         if (!dialog) return;
 
@@ -48,9 +57,25 @@ export function Modal({
             dialog.close();
             if (--scrollLocks === 0) document.body.style.overflow = previousOverflow;
         };
-    }, [open]);
+    }, [present]);
 
-    if (!open) return null;
+    useEffect(() => {
+        if (open || !present) return;
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+
+        const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 0
+            : Number.parseFloat(getComputedStyle(dialog.firstElementChild!).animationDuration) * 1000;
+        const timeout = window.setTimeout(() => {
+            dialog.close();
+            setPresent(false);
+            afterCloseRef.current?.();
+        }, duration);
+        return () => window.clearTimeout(timeout);
+    }, [open, present]);
+
+    if (!present) return null;
 
     return (
         <dialog
@@ -58,17 +83,18 @@ export function Modal({
             aria-label={label}
             aria-describedby={descriptionId}
             aria-modal="true"
-            className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-transparent p-4 text-inherit outline-none open:flex open:items-center open:justify-center backdrop:bg-black/60 animate-in fade-in"
+            data-state={open ? 'open' : 'closing'}
+            className={twMerge('fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 bg-transparent p-4 text-inherit outline-none open:flex open:items-center open:justify-center backdrop:bg-black/60', styles.dialog)}
             onCancel={(event) => {
                 event.preventDefault();
-                if (dismissible && closeOnEscape) onClose();
+                if (open && dismissible && closeOnEscape) onClose();
             }}
             onClick={(event) => {
-                if (event.target === event.currentTarget && dismissible && closeOnBackdrop) onClose();
+                if (open && event.target === event.currentTarget && dismissible && closeOnBackdrop) onClose();
             }}
         >
             <div
-                className={twMerge('flex max-h-[85vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl', widths[size], panelClassName)}>
+                className={twMerge('flex max-h-[85vh] w-full flex-col overflow-hidden rounded-lg bg-white shadow-2xl', widths[size], panelClassName, styles.panel)}>
                 {children}
             </div>
         </dialog>

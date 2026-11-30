@@ -110,7 +110,7 @@ function getDayClasses(state: CalendarDayState, isOutOfMonth: boolean): string {
   return `${base} border-slate-100 bg-slate-50 ${isSubdued ? 'text-slate-300' : 'text-slate-400'} cursor-not-allowed`;
 }
 
-export function BhytBookingCalendar({ hospitalId, specialtyId, date, minDate, maxDate, onDate, loadDates, autoSelectDate = true }: {
+export function BhytBookingCalendar({ hospitalId, specialtyId, date, minDate, maxDate, onDate, loadDates, autoSelectDate = true, flat = false }: {
   hospitalId: number;
   specialtyId: number | null;
   date: string;
@@ -119,6 +119,7 @@ export function BhytBookingCalendar({ hospitalId, specialtyId, date, minDate, ma
   onDate: (date: string) => void;
   loadDates?: (fromDate: string, toDate: string, signal: AbortSignal) => Promise<string[]>;
   autoSelectDate?: boolean;
+  flat?: boolean;
 }) {
   const firstMonth = minDate.slice(0, 7);
   const lastMonth = maxDate.slice(0, 7);
@@ -191,7 +192,7 @@ export function BhytBookingCalendar({ hospitalId, specialtyId, date, minDate, ma
   }
 
   return (
-    <div className="space-y-1 rounded-xl border border-slate-200 p-2 sm:p-4">
+    <div className={flat ? "max-w-xl space-y-1" : "space-y-1 rounded-xl border border-slate-200 p-2 sm:p-4"}>
       {/* Thông báo ngắn khi hôm nay không khả dụng */}
       {showTodayUnavailableNotice && (
         <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
