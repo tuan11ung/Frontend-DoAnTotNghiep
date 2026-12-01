@@ -34,7 +34,7 @@ const columns = [
     'Bệnh nhân',
     'Trạng thái',
     'Bệnh nhân chi trả',
-    'Thời gian tạo hóa đơn',
+    'Thời gian tạo khoản thu',
     'Thao tác',
 ] as const;
 
@@ -119,10 +119,10 @@ export function ReceptionInvoiceList({
     return (
         <AdminListPanel
             appointmentListLayout
-            title="Danh sách hóa đơn"
+            title="Danh sách khoản thu"
             headingLevel="h1"
             headingId="reception-invoice-list-title"
-            aria-label="Tra cứu hóa đơn"
+            aria-label="Tra cứu khoản thu"
             icon={<ReceiptText className="size-5" />}
             headerContent={
                 <AdminListToolbar
@@ -131,8 +131,8 @@ export function ReceptionInvoiceList({
                     className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0"
                 >
                     <AutoSearchBar
-                        aria-label="Tìm kiếm hóa đơn"
-                        placeholder="Tìm theo mã hóa đơn, mã lịch hẹn hoặc mã lượt khám"
+                        aria-label="Tìm kiếm khoản thu"
+                        placeholder="Tìm theo mã khoản thu, mã lịch hẹn hoặc mã lượt khám"
                         className="min-w-0 flex-1"
                         value={query}
                         appliedValue={keyword}
@@ -153,7 +153,7 @@ export function ReceptionInvoiceList({
                         <AdminListFilter
                             floatingResults
                             stackedLabel
-                            label="Trạng thái hóa đơn"
+                            label="Trạng thái thanh toán"
                             value={status}
                             options={statuses}
                             disabled={busy}
@@ -188,7 +188,7 @@ export function ReceptionInvoiceList({
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-slate-200">
                     <AdminTable
                         stickyActions
-                        label="Bảng hóa đơn của cơ sở"
+                        label="Danh sách khoản thu của cơ sở"
                         maxHeight="min(55dvh, 36rem)"
                         className="lg:min-h-32 lg:max-h-none!"
                         aria-busy={loading}
@@ -225,7 +225,7 @@ export function ReceptionInvoiceList({
                                             className="p-10 text-center text-slate-500"
                                         >
                                             <span role="status">
-                                                Đang tải hóa đơn…
+                                                Đang tải danh sách khoản thu…
                                             </span>
                                         </td>
                                     </tr>
@@ -240,7 +240,7 @@ export function ReceptionInvoiceList({
                                                 className="p-10 text-center text-slate-500"
                                             >
                                                 <span role="status">
-                                                    Không tìm thấy hóa đơn phù hợp.
+                                                    Không tìm thấy khoản thu phù hợp.
                                                     Vui lòng kiểm tra lại mã hoặc
                                                     bộ lọc trạng thái.
                                                 </span>
@@ -251,7 +251,7 @@ export function ReceptionInvoiceList({
                                 {data?.content.map(invoice => (
                                     <AdminDetailRow
                                         key={invoice.id}
-                                        title={`Chi tiết hóa đơn ${invoice.invoiceCode}`}
+                                        title={`Chi tiết khoản thu ${invoice.invoiceCode}`}
                                         disabled={busy || loading}
                                         onOpen={() => onSelect(invoice.id)}
                                         className={
@@ -287,12 +287,14 @@ export function ReceptionInvoiceList({
                                                 : money(invoice.totalAmount)}
                                         </td>
 
-                                        {/* Thời gian tạo hóa đơn */}
+                                        {/* Thời gian tạo khoản thu */}
                                         <td className="whitespace-nowrap px-4 py-4 tabular-nums">
                                             {invoice.createdAt
-                                                ? formatDisplayDateTime(
-                                                      invoice.createdAt
-                                                  )
+                                                ? formatDisplayDateTime(invoice.createdAt)
+                                                    .replace(
+                                                        /^(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2})$/,
+                                                        '$2 $1'
+                                                    )
                                                 : '-'}
                                         </td>
 
@@ -327,8 +329,8 @@ export function ReceptionInvoiceList({
                             setSize(value);
                             setPage(0);
                         }}
-                        recordLabel="hóa đơn"
-                        ariaLabel="Phân trang hóa đơn"
+                        recordLabel="khoản thu"
+                        ariaLabel="Phân trang khoản thu"
                         className="mt-4 rounded-none border-t-0 px-0! py-0!"
                     />
                 )}
