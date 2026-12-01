@@ -9,41 +9,27 @@ export type AppointmentStatus =
 
 export type AppointmentApiStatus = Exclude<AppointmentStatus, 'NO_SHOW'> | 'ABSENT';
 
-export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, { label: string; colorClass: string; bgClass: string }> = {
+export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, { label: string }> = {
   PENDING_SPECIALTY: {
     label: 'Chờ phân chuyên khoa',
-    colorClass: 'text-amber-800',
-    bgClass: 'bg-amber-50 border-amber-200',
   },
   BOOKED: {
     label: 'Đã đặt lịch',
-    colorClass: 'text-blue-700',
-    bgClass: 'bg-blue-50 border-blue-200',
   },
   CHECKED_IN: {
     label: 'Đã check-in',
-    colorClass: 'text-violet-800',
-    bgClass: 'bg-violet-50 border-violet-200',
   },
   IN_PROGRESS: {
     label: 'Đang khám',
-    colorClass: 'text-amber-700',
-    bgClass: 'bg-amber-50 border-amber-200',
   },
   COMPLETED: {
     label: 'Hoàn thành',
-    colorClass: 'text-emerald-800',
-    bgClass: 'bg-emerald-50 border-emerald-200',
   },
   CANCELLED: {
     label: 'Đã hủy',
-    colorClass: 'text-red-800',
-    bgClass: 'bg-red-50 border-red-200',
   },
   NO_SHOW: {
     label: 'Vắng mặt',
-    colorClass: 'text-slate-700',
-    bgClass: 'bg-slate-50 border-slate-200',
   },
 };
 
@@ -57,8 +43,6 @@ export function appointmentStatusConfig(status: string, displayStatus?: Appointm
   if (key) return APPOINTMENT_STATUS_LABELS[key];
   return {
     label: status,
-    colorClass: 'text-slate-700',
-    bgClass: 'bg-slate-100 border-slate-200',
   };
 }
 

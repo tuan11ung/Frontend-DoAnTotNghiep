@@ -12,6 +12,8 @@ import {
   isAppointmentExpired,
 } from '@/src/features/appointment-tracking/utils/appointment-tracking';
 import { DISPLAY_TIME_ZONE } from '@/src/shared/utils/date-format';
+import { appointmentBadgeTone } from '@/src/shared/components/AppointmentStatusBadge';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import { AppointmentQrCode } from '../components/AppointmentQrCode';
 import { AppointmentTicketNumber } from '../components/AppointmentTicketNumber';
 import type { PatientAppointment } from '../models/types/appointment.types';
@@ -85,7 +87,7 @@ export function AppointmentQrDialog({ isOpen, appointment, onClose, queueRoom, q
         <div className="min-w-0 pt-1">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <h2 id="appointment-detail-title" className="text-xl leading-tight font-bold text-slate-900 sm:text-[22px]">Chi tiết lịch hẹn</h2>
-            <span className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${status.bgClass} ${status.colorClass}`}>{status.label}</span>
+            <StatusBadge tone={appointmentBadgeTone(isAppointmentExpired(appointment) ? 'NO_SHOW' : appointment.status)}>{status.label}</StatusBadge>
           </div>
           <p className="mt-1 text-sm text-slate-600">
             Mã lịch hẹn <span className="font-mono font-medium text-slate-700 [overflow-wrap:anywhere]">{appointment.code}</span>

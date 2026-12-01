@@ -7,19 +7,20 @@ import { watchExamQueue } from '@/src/shared/lib/exam-queue-events';
 import { DataTablePagination } from '@/src/shared/components/pagination';
 import { ScrollableTable } from '@/src/shared/components/ScrollableTable';
 import { CareCostBreakdown } from '@/src/shared/components/CareCostBreakdown';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import { paymentsHref } from '@/src/features/patient-payments/payment.types';
 import type { OrderedService } from '@/src/features/technician-queue/technician-api.types';
 import { loadAllPatientOrders, loadPatientOrders } from '../api/patient-results-api';
 import { formatResultDate, patientResultsHref } from '../utils/result-format';
-import { resultFilter, resultPanel, resultPrimary, resultRefresh, resultSecondary, resultSectionTitle, statusBadge } from './patient-result-styles';
+import { resultFilter, resultPanel, resultPrimary, resultRefresh, resultSecondary, resultSectionTitle } from './patient-result-styles';
 
 const statuses = {
-  ORDERED: { label: 'Chưa thực hiện', tone: 'text-slate-700 bg-slate-100' },
-  IN_PROGRESS: { label: 'Đang thực hiện', tone: 'text-blue-800 bg-blue-50' },
-  WAITING_RESULT: { label: 'Đang chờ kết quả', tone: 'text-amber-900 bg-amber-50' },
-  COMPLETED: { label: 'Đã có kết quả', tone: 'text-emerald-800 bg-emerald-50' },
-  CANCELLED: { label: 'Đã hủy', tone: 'text-slate-600 bg-slate-100' },
-};
+  ORDERED: { label: 'Chưa thực hiện', tone: 'neutral' },
+  IN_PROGRESS: { label: 'Đang thực hiện', tone: 'info' },
+  WAITING_RESULT: { label: 'Đang chờ kết quả', tone: 'warning' },
+  COMPLETED: { label: 'Đã có kết quả', tone: 'success' },
+  CANCELLED: { label: 'Đã hủy', tone: 'neutral' },
+} as const;
 const filters = [
   { id: 'ALL', label: 'Tất cả' },
   { id: 'WAITING_RESULT', label: statuses.WAITING_RESULT.label },
@@ -41,9 +42,9 @@ function ServiceRow({ order, tracking, profileScope }: { order: OrderedService; 
   return <li className="min-w-0 px-4 py-4 sm:px-6">
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
       <h3 className="min-w-0 flex-1 basis-48 wrap-anywhere text-base font-semibold leading-6 text-slate-900">{order.serviceName}</h3>
-      <span className={`${statusBadge} ${state?.tone ?? 'bg-slate-100 text-slate-700'}`}>
+      <StatusBadge tone={state?.tone ?? 'neutral'} wrap>
         {state?.label ?? order.statusLabel}
-      </span>
+      </StatusBadge>
     </div>
     <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm leading-6 text-slate-600">
       <div><dt className="inline">Ngày chỉ định </dt><dd className="inline font-medium text-slate-800"><time dateTime={order.orderedDate}>{formatResultDate(order.orderedDate)}</time></dd></div>

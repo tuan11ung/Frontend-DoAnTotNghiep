@@ -20,30 +20,78 @@ const errorText=(e:unknown)=>e instanceof Error?e.message:'Không thể xử lý
 interface Price { id: number; rankId: number; price: number }
 const MAX_RANK_PRICE = 999999999999;
 
-function RankPriceForm({ rank, configuredPrice, busy, onSave }: {
+function RankPriceForm({ rank, configuredPrice, busy, saving, onSave }: {
   rank: RankCatalogItem;
   configuredPrice?: Price;
   busy: boolean;
+  saving: boolean;
   onSave: (rankId: number, price: number, id?: number) => Promise<void>;
 }) {
   const id = useId();
-  const [price, setPrice] = useState<number | null>(configuredPrice?.price ?? null);
+  const originalPrice = configuredPrice?.price ?? null;
+  const [price, setPrice] = useState<number | null>(originalPrice);
+  const isDirty = price !== originalPrice;
+  const isValid = price !== null && price >= 1 && price <= MAX_RANK_PRICE;
+  const canSave = !busy && isDirty && isValid;
+
   return (
-    <form className="space-y-1.5 border-t border-slate-200 py-4" onSubmit={event => {
-      event.preventDefault();
-      if (price !== null && price >= 1 && price <= MAX_RANK_PRICE) void onSave(rank.id, price, configuredPrice?.id);
-    }}>
-      <label htmlFor={id} className="block text-sm font-semibold">
-        {rank.name}
-        {!configuredPrice && <span className="ml-2 text-xs font-normal text-amber-800">Chưa cấu hình</span>}
-      </label>
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <PriceInput id={id} aria-describedby="rank-price-unit" className={`${field} min-h-10`} required
-            value={price} onValueChange={setPrice} min={1} max={MAX_RANK_PRICE} disabled={busy} />
-        </div>
-        <button type="submit" disabled={busy} className={`${button} mt-1 min-h-10 shrink-0`}>Lưu giá</button>
+    <form
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-4 lg:grid-cols-[minmax(0,1fr)_220px_100px] lg:gap-4"
+      onSubmit={event => {
+        event.preventDefault();
+        if (canSave && price !== null) {
+          void onSave(rank.id, price, configuredPrice?.id);
+        }
+      }}
+    >
+      <div className="col-span-2 min-w-0 lg:col-span-1">
+        <label htmlFor={id} className="block text-sm font-medium text-slate-900 [overflow-wrap:anywhere]">
+          {rank.name}
+        </label>
+        {!configuredPrice && (
+          <p className="mt-1 text-xs text-amber-800">Chưa cấu hình</p>
+        )}
       </div>
+
+      <div className="min-w-0">
+        <div className="relative">
+          <PriceInput
+            id={id}
+            unit="vnd"
+            aria-label={`Giá khám (VNĐ) - ${rank.name}`}
+            aria-describedby={isDirty && !isValid ? `${id}-error` : undefined}
+            aria-invalid={isDirty && !isValid ? true : undefined}
+            className="block h-10 w-full rounded-lg border border-slate-300 bg-white py-2 pl-3 pr-9 text-sm tabular-nums text-slate-900 focus-visible:border-blue-600 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-slate-50"
+            placeholder="Nhập giá"
+            required
+            value={price}
+            onValueChange={setPrice}
+            min={1}
+            max={MAX_RANK_PRICE}
+            disabled={busy}
+          />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500">
+            ₫
+          </span>
+        </div>
+        {isDirty && !isValid && (
+          <p id={`${id}-error`} className="mt-1 text-xs text-rose-700">
+            {price === null
+              ? 'Vui lòng nhập giá khám.'
+              : `Nhập giá từ 1 đến ${MAX_RANK_PRICE.toLocaleString('vi-VN')} ₫.`}
+          </p>
+        )}
+      </div>
+
+      <button
+        type="submit"
+        disabled={!canSave}
+        aria-label={`Lưu giá - ${rank.name}`}
+        aria-busy={saving}
+        className="h-10 min-w-24 shrink-0 self-start whitespace-nowrap rounded-lg bg-blue-700 px-3 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 disabled:hover:bg-slate-100"
+      >
+        {saving ? 'Đang lưu…' : 'Lưu giá'}
+      </button>
     </form>
   );
 }
@@ -51,48 +99,104 @@ function RankPriceForm({ rank, configuredPrice, busy, onSave }: {
 export function RankPrices({ ranks }: { ranks: RankCatalogItem[] }) {
   const [prices, setPrices] = useState<Price[] | null>(null);
   const [revision, setRevision] = useState(0);
+  const [loadedRevision, setLoadedRevision] = useState(-1);
+  const [loadError, setLoadError] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [savingRankId, setSavingRankId] = useState<number | null>(null);
   const lock = useRef(false);
+  const refreshing = loadedRevision !== revision;
+  const busy = savingRankId !== null || refreshing;
 
   useEffect(() => {
     let active = true;
     loadAdminPages<Price>('rank-prices/search', { keyword: null })
-      .then(items => { if (active) setPrices(items); })
-      .catch(cause => { if (active) setError(errorText(cause)); });
+      .then(items => {
+        if (!active) return;
+        setPrices(items);
+        setLoadedRevision(revision);
+        setLoadError('');
+      })
+      .catch(cause => {
+        if (active) setLoadError(errorText(cause));
+      });
     return () => { active = false; };
   }, [revision]);
 
   async function save(rankId: number, price: number, id?: number) {
-    if (lock.current) return;
+    if (lock.current || refreshing) return;
     lock.current = true;
-    setBusy(true);
+    setSavingRankId(rankId);
     setError('');
     setNotice('');
     try {
       await adminRequest('rank-prices/save', { id, rankId, price });
       setNotice('Đã lưu giá khám dịch vụ. Lịch của trình độ này sẽ có thể đặt khi đủ điều kiện.');
+      // Reload authoritative prices (including the ID of newly configured rows).
       setRevision(value => value + 1);
     } catch (cause) {
       setError(errorText(cause));
     } finally {
       lock.current = false;
-      setBusy(false);
+      setSavingRankId(null);
     }
   }
 
   return (
-    <section className="min-h-0 flex-1 space-y-3 overflow-y-auto rounded-2xl border bg-white p-5">
-      <p className="text-sm text-slate-600">Giá khám dịch vụ theo trình độ bác sĩ. Chưa có giá thì lịch dịch vụ của trình độ đó không được mở đặt.</p>
-      <p id="rank-price-unit" className="text-sm text-slate-600">Nhập theo nghìn đồng. Ví dụ nhập 100 để đặt giá 100.000đ.</p>
-      {error && <p role="alert" className="text-rose-700">{error}</p>}
-      {notice && <p role="status" className="text-emerald-800">{notice}</p>}
-      {!prices && !error && <p role="status">Đang tải bảng giá…</p>}
-      {prices && ranks.map(rank => {
-        const configuredPrice = prices.find(item => item.rankId === rank.id);
-        return <RankPriceForm key={`${rank.id}:${configuredPrice?.price}`} rank={rank} configuredPrice={configuredPrice} busy={busy} onSave={save} />;
-      })}
+    <section className="min-h-0 w-full max-w-5xl self-start space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <div className="space-y-1">
+        <h2 className="text-base font-semibold text-slate-900">Cấu hình giá khám</h2>
+        <p className="text-sm text-slate-600">Thiết lập giá khám dịch vụ tương ứng với từng trình độ bác sĩ.</p>
+      </div>
+
+      <p className="rounded-lg bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-600">
+        Cần thiết lập giá khám cho trình độ bác sĩ tương ứng trước khi mở đặt lịch khám dịch vụ.
+      </p>
+
+      {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+      {notice && <p role="status" className="text-sm text-emerald-800">{notice}</p>}
+      {loadError && (
+        <AdminListLoadError
+          message={loadError}
+          onRetry={() => {
+            setLoadError('');
+            setRevision(value => value + 1);
+          }}
+        />
+      )}
+      {refreshing && !loadError && (
+        <p role="status" className="text-sm text-slate-500">
+          {prices === null ? 'Đang tải bảng giá…' : 'Đang cập nhật bảng giá…'}
+        </p>
+      )}
+
+      {prices && ranks.length === 0 && (
+        <p className="py-4 text-sm text-slate-500">Chưa có trình độ bác sĩ để cấu hình giá khám.</p>
+      )}
+      {prices && ranks.length > 0 && (
+        <div aria-busy={busy}>
+          <div className="hidden grid-cols-[minmax(0,1fr)_220px_100px] gap-4 border-b border-slate-200 pb-3 text-xs font-medium text-slate-500 lg:grid">
+            <span>Trình độ bác sĩ</span>
+            <span>Giá khám (VNĐ)</span>
+            <span aria-hidden="true" />
+          </div>
+          <div className="divide-y divide-slate-200">
+            {ranks.map(rank => {
+              const configuredPrice = prices.find(item => item.rankId === rank.id);
+              return (
+                <RankPriceForm
+                  key={`${rank.id}:${configuredPrice?.id ?? 'new'}:${configuredPrice?.price ?? ''}`}
+                  rank={rank}
+                  configuredPrice={configuredPrice}
+                  busy={busy}
+                  saving={savingRankId === rank.id}
+                  onSave={save}
+                />
+              );
+            })}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Activity, RotateCcw, Save, Stethoscope } from 'lucide-react';
@@ -51,7 +52,7 @@ function ClinicalExamEditor({ initial, scope, onReload, onDirtyChange }: { initi
   }
   const inputClass = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 aria-invalid:border-rose-400';
   return <form noValidate onSubmit={submit} className="space-y-5" aria-label="Phiếu khám lâm sàng">
-    <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><Stethoscope className="size-5 text-blue-700" />Khám lâm sàng</h2><p className="mt-1.5 text-xs leading-6 text-slate-500">Ghi nhận triệu chứng và các chỉ số đo tại lần khám này.</p></div><span className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${dirty ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>{dirty ? 'Có thay đổi chưa lưu' : saved ? 'Bản nháp đã lưu' : 'Chưa có bản nháp'}</span></div>
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><Stethoscope className="size-5 text-blue-700" />Khám lâm sàng</h2><p className="mt-1.5 text-xs leading-6 text-slate-500">Ghi nhận triệu chứng và các chỉ số đo tại lần khám này.</p></div><StatusBadge tone={dirty ? 'warning' : saved ? 'success' : 'neutral'}>{dirty ? 'Có thay đổi chưa lưu' : saved ? 'Bản nháp đã lưu' : 'Chưa có bản nháp'}</StatusBadge></div>
     <fieldset disabled={busy} className="space-y-5 disabled:opacity-60">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         {values.symptoms.trim() && <div className="mb-4 rounded-lg bg-slate-50 p-3 text-sm">

@@ -73,7 +73,7 @@ Tài liệu quy định mẫu giao diện danh sách dựa trên màn **Danh sá
 
 ## 8. Badge trạng thái lịch hẹn
 
-Khi màn trong phạm vi hiển thị trạng thái lịch hẹn, dùng `AppointmentStatusBadge.tsx` và mapping trong `src/shared/types/appointment.ts`; không hardcode label/màu tại từng trang.
+Khi màn trong phạm vi hiển thị trạng thái lịch hẹn, dùng `AppointmentStatusBadge.tsx`: nhãn lấy từ `src/shared/types/appointment.ts`, màu và kiểu pill lấy từ `StatusBadge.tsx`. Không hardcode nhãn hoặc màu tại từng trang.
 
 | Trạng thái | Hệ màu |
 | --- | --- |

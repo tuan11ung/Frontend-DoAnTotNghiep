@@ -48,6 +48,7 @@ import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFi
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
 import { AdminTable as ScrollableTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
 import { AdminTableText } from '@/src/shared/components/admin-table/AdminTableText';
+import { StatusBadge as BaseStatusBadge } from '@/src/shared/components/StatusBadge';
 import { RankActions } from './RankActions';
 import { SystemPagination } from './SystemPagination';
 
@@ -116,12 +117,7 @@ function getActive(item: SystemResource): boolean | undefined {
 }
 
 function StatusBadge({ active, activeLabel = 'Đang hoạt động', inactiveLabel = 'Tạm ngừng' }: { active: boolean; activeLabel?: string; inactiveLabel?: string }) {
-  return (
-    <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-      {active ? activeLabel : inactiveLabel}
-    </span>
-  );
+  return <BaseStatusBadge tone={active ? 'success' : 'neutral'}>{active ? activeLabel : inactiveLabel}</BaseStatusBadge>;
 }
 
 function StatusAction({ active, section, onClick }: { active: boolean; section: EditableSection; item: SystemResource; onClick: () => void }) {

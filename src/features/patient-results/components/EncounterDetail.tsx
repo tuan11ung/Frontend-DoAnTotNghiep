@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, ClipboardList, FileClock, MapPin, ShieldCheck } from 'lucide-react';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import type { ResultEncounter, ResultPatient, ResultDetailHref } from '../models/types/patient-results.types';
 import { ClinicalServiceList } from './ClinicalServiceList';
 import { EncounterCard } from './EncounterCard';
@@ -13,7 +14,7 @@ import { EncounterBillingLink } from '@/src/features/patient-payments/components
 import { EncounterPrescription, EncounterRecordSections, PatientEncounterPrescription, PatientEncounterRecord } from './EncounterRecordSections';
 import { EncounterAiQuestion } from './EncounterAiQuestion';
 import { PatientClsOrders } from './PatientClsOrders';
-import { encounterStatuses, resultPanel, statusBadge } from './patient-result-styles';
+import { encounterStatuses, resultPanel } from './patient-result-styles';
 
 const tabs = [
   { id: 'overview', label: 'Tổng quan' }, { id: 'services', label: 'Dịch vụ' },
@@ -70,7 +71,7 @@ function PatientEncounterDetail({ encounter, patient, tab, href, refreshAction }
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="wrap-anywhere font-bold text-slate-900">{encounter.facilityName || 'Lần khám'}</p>
-            <span className={`${statusBadge} ${status.tone}`}>{status.label}</span>
+            <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
           </div>
           {tab !== 'overview' && <p className="mt-1 wrap-anywhere text-sm leading-6 text-slate-600">
             <time dateTime={encounter.visitDate}>{formatResultDate(encounter.visitDate)}</time>

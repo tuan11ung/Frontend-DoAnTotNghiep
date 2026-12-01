@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import {
   Building2,
   Clock3,
@@ -377,7 +378,7 @@ export function FacilityInfoView({ facility, onSave, onSaveFailure, onUploadLogo
       </section>
 
       <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-6">
-        {dirty && <span className="mr-auto rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">Có thay đổi chưa lưu</span>}
+        {dirty && <StatusBadge className="mr-auto" tone="warning">Có thay đổi chưa lưu</StatusBadge>}
         <button className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50" disabled={!dirty || saving} onClick={() => { setDraft(facility); setSettingsErrors({}); }} type="button">
           <RotateCcw className="h-4 w-4" /> Hủy
         </button>

@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { ArrowRight, Building2, CalendarDays, CheckCircle2, ClipboardList, Clock3, FileCheck2, Stethoscope } from 'lucide-react';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import type { ResultEncounter, ResultPatient } from '../models/types/patient-results.types';
 import { availableEncounterText, formatResultDate, patientResultsHref } from '../utils/result-format';
-import { encounterStatuses, resultPanel, resultPrimary, statusBadge } from './patient-result-styles';
+import { encounterStatuses, resultPanel, resultPrimary } from './patient-result-styles';
 
 export function EncounterCard({ encounter, patient, detail = false, readOnly = false }: { encounter: ResultEncounter; patient: ResultPatient; detail?: boolean; readOnly?: boolean }) {
   const completed = encounter.status === 'COMPLETED';
@@ -22,7 +23,7 @@ export function EncounterCard({ encounter, patient, detail = false, readOnly = f
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5">
           <h3 className="min-w-0 flex-1 basis-48 wrap-anywhere text-lg font-bold leading-snug text-slate-900 sm:text-xl">{facility || 'Lần khám'}</h3>
-          <span className={`${statusBadge} shrink-0 ${status.tone}`}>{status.label}</span>
+          <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
         </div>
         <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-slate-600">
           <span className="inline-flex items-center gap-1.5">
@@ -59,7 +60,7 @@ export function EncounterCard({ encounter, patient, detail = false, readOnly = f
             <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-slate-500"><Building2 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-slate-400" />{encounter.facilityName}</p>
             <p className="mt-1.5 break-all font-mono text-[10px] text-slate-400">{encounter.code}</p>
           </div>
-          <span className={`inline-flex w-fit items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-[11px] font-bold ${completed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>{completed ? <CheckCircle2 aria-hidden="true" className="size-3.5" /> : <Clock3 aria-hidden="true" className="size-3.5" />}{completed ? 'Hoàn thành' : 'Đang thực hiện'}</span>
+          <StatusBadge tone={completed ? 'success' : 'warning'}>{completed ? <CheckCircle2 aria-hidden="true" className="size-3.5" /> : <Clock3 aria-hidden="true" className="size-3.5" />}{completed ? 'Hoàn thành' : 'Đang thực hiện'}</StatusBadge>
         </div>
       </div>
       <dl className="mt-5 grid gap-x-6 gap-y-3 text-xs leading-relaxed text-slate-600 sm:grid-cols-2">

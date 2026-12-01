@@ -9,7 +9,8 @@ import { encounterTabs, icdCatalog, initialServices } from './data/encounter-dem
 import type { Diagnosis, EncounterTab, OrderedService, PrescriptionItem } from './types';
 import { DiagnosisPanel, HistoryPanel, OverviewPanel, PrescriptionPanel, SummaryPanel } from './components/ClinicalPanels';
 import { OrdersPanel, ResultsPanel } from './components/ParaclinicalPanels';
-import { EncounterBadge, EncounterButton } from './components/EncounterControls';
+import { EncounterButton } from './components/EncounterControls';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import { PatientQueueDialog } from './components/PatientQueueDialog';
 
 export function EncounterPage() {
@@ -42,7 +43,7 @@ export function EncounterPage() {
       <section aria-label="Thông tin bệnh nhân" className="mb-4 rounded-[14px] border border-slate-200 bg-white px-5 py-[18px] shadow-sm md:sticky md:top-16 md:z-20">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-3"><h1 className="text-xl font-extrabold">Nguyễn Văn A</h1><EncounterBadge tone="green">● Đang khám</EncounterBadge></div>
+            <div className="flex flex-wrap items-center gap-3"><h1 className="text-xl font-extrabold">Nguyễn Văn A</h1><StatusBadge tone="activeCare">● Đang khám</StatusBadge></div>
             <p className="mt-1 text-xs text-slate-500">BN00124 · Nam, 54 tuổi · 07/11/2026, 09:15</p>
           </div>
           <EncounterButton variant="danger" className="ml-auto" onClick={() => setNotice('Minh họa đánh dấu chú ý cho lượt khám. Chưa lưu dữ liệu lên máy chủ.')}>

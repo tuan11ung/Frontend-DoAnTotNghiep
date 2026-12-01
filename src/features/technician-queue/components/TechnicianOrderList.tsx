@@ -1,15 +1,16 @@
 import { SearchX, Users } from 'lucide-react';
 import { ScrollableTable } from '@/src/shared/components/ScrollableTable';
+import { StatusBadge, type StatusBadgeTone } from '@/src/shared/components/StatusBadge';
 import type { OrderedServiceStatus, TechnicianOrderGroup } from '../technician-api.types';
 
 export const TECHNICIAN_STATUS_LABELS: Record<OrderedServiceStatus, string> = {
   ORDERED: 'Chưa thực hiện', IN_PROGRESS: 'Đang thực hiện', WAITING_RESULT: 'Chờ kết quả', COMPLETED: 'Đã có kết quả', CANCELLED: 'Đã hủy',
 };
-const statusClasses: Record<OrderedServiceStatus, string> = {
-  ORDERED: 'bg-blue-50 text-blue-700', IN_PROGRESS: 'bg-violet-50 text-violet-700', WAITING_RESULT: 'bg-amber-50 text-amber-800', COMPLETED: 'bg-emerald-50 text-emerald-700', CANCELLED: 'bg-slate-100 text-slate-500',
+const statusTones: Record<OrderedServiceStatus, StatusBadgeTone> = {
+  ORDERED: 'info', IN_PROGRESS: 'checkedIn', WAITING_RESULT: 'warning', COMPLETED: 'success', CANCELLED: 'neutral',
 };
 export function TechnicianStatusBadge({ status }: { status: OrderedServiceStatus }) {
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${statusClasses[status]}`}>{TECHNICIAN_STATUS_LABELS[status]}</span>;
+  return <StatusBadge tone={statusTones[status]} wrap>{TECHNICIAN_STATUS_LABELS[status]}</StatusBadge>;
 }
 export const TECHNICIAN_QUEUE_LABELS = { WAITING: 'Đang chờ', CALLED: 'Đang gọi', ABSENT: 'Vắng mặt', IN_PROGRESS: 'Đang thực hiện', WAITING_RESULT: 'Chờ kết quả', COMPLETED: 'Hoàn thành', CANCELLED: 'Đã hủy' };
 export function TechnicianOrderList({ groups, filtered, pending, nextIds, onReturn, onOpen, onReset }: {

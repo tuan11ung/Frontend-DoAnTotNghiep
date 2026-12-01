@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import Image from 'next/image';
 import { CreditCard, ChevronDown, ChevronUp, CheckCircle2, MapPin, Clock, Sun, Sunset, CalendarDays, Flame, AlertCircle, ShieldCheck, Headphones, Phone, PhoneCall, CalendarCheck2, ArrowRight } from 'lucide-react';
 import { HospitalDetail } from '../types';
@@ -170,10 +171,10 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
               <Clock className="w-5 h-5 text-blue-600" />
               <span>Giờ làm việc</span>
             </h2>
-            <span className="bg-emerald-50 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-emerald-200">
+            <StatusBadge tone="success">
               <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
               <span>Đang tiếp nhận khám</span>
-            </span>
+            </StatusBadge>
           </div>
 
           <div className="space-y-3 text-sm">

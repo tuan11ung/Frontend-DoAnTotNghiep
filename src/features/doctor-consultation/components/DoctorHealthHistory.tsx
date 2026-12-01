@@ -5,6 +5,7 @@ import {businessNow} from '@/src/shared/lib/business-time';
 import {Modal} from '@/src/shared/components/Modal';
 import {X} from 'lucide-react';
 import {ToastMessage} from '@/src/shared/components/ToastMessage';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import {type FormEvent, useEffect, useRef, useState} from 'react';
 import {type ClinicalAllergy, type ClinicalCondition, consultationApi} from '../api/consultation-api';
 import {clinicalButton, clinicalEmpty, clinicalField, clinicalGhostButton} from './clinical-ui';
@@ -216,9 +217,9 @@ export function DoctorHealthHistory({
     const locked = !editable || busy || editor !== null;
     const sourceLabel = (s?: string) => s === 'DOCTOR' ? 'Bác sĩ ghi nhận' : s === 'PATIENT' ? 'Người bệnh khai báo' : s;
     const badge = (verified?: boolean, source?: string) => <>
-        <span className={'inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ' + (verified ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800')}>
+        <StatusBadge tone={verified ? 'success' : 'warning'}>
             {verified ? '✓ Đã xác minh' : 'Chưa xác minh'}
-        </span>
+        </StatusBadge>
         {source && <span className="text-xs text-slate-500">{sourceLabel(source)}</span>}
     </>;
     const scrollArea = 'h-[22rem] lg:h-[34rem] pr-1 [scrollbar-gutter:stable]';

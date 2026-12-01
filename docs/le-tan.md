@@ -428,7 +428,7 @@ Khi tái sử dụng mẫu:
 - Dòng bản ghi dùng `AdminDetailRow`: click ô dữ liệu hoặc Enter/Space mở chi tiết. Nút/link/control trong dòng giữ hành động riêng, không đồng thời mở chi tiết.
 - Cột thao tác dùng icon, tooltip chỉ có tên hành động: **Chỉnh sửa**, **Check-in**, **Xem chi tiết**, **Xóa**… Không ghép tên bệnh nhân, mã hoặc thông tin bản ghi vào tooltip.
 - Giữ `stickyActions`, accessible label của vùng cuộn, phân trang shared, trạng thái loading/error/empty/disabled và ký hiệu `-` cho ô thiếu dữ liệu.
-- Badge lịch hẹn dùng `AppointmentStatusBadge` và mapping chung: Amber chờ phân chuyên khoa, Blue đã đặt lịch, Violet đã check-in, Emerald hoàn thành, Red đã hủy, Slate vắng mặt. Giữ kiểu subtle: nền nhạt, chữ đậm, border cùng hệ màu.
+- Badge lịch hẹn dùng `AppointmentStatusBadge` và mapping chung: Amber chờ phân chuyên khoa, Blue đã đặt lịch, Violet đã check-in, Emerald hoàn thành, Red đã hủy, Slate vắng mặt. Kiểu hiển thị lấy từ `StatusBadge`: pill, nền nhạt, chữ đậm, không có viền hoặc bóng mặc định.
 - Không có nút Làm mới ở admin bệnh viện và superadmin. Quy định này không đồng nghĩa bỏ hành động cập nhật trạng thái thanh toán hoặc nút Thử lại khi lỗi.
 - Dashboard tổng quan tiếp tục nằm ngoài đợt chuẩn hóa bố cục danh sách, trừ thay đổi riêng được người dùng yêu cầu.
 

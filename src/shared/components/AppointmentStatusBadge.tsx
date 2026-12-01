@@ -1,21 +1,26 @@
-import { appointmentStatusConfig, type AppointmentApiStatus } from '@/src/shared/types/appointment';
-import { StatusBadge } from './StatusBadge';
+import { appointmentStatusConfig, normalizeAppointmentStatus, type AppointmentApiStatus, type AppointmentStatus } from '@/src/shared/types/appointment';
+import { StatusBadge, type StatusBadgeTone } from './StatusBadge';
 
-export function AppointmentStatusBadge({ status, displayStatus, soft = false }: {
+const statusTones: Record<AppointmentStatus, StatusBadgeTone> = {
+  PENDING_SPECIALTY: 'warning',
+  BOOKED: 'info',
+  CHECKED_IN: 'checkedIn',
+  IN_PROGRESS: 'warning',
+  COMPLETED: 'success',
+  CANCELLED: 'danger',
+  NO_SHOW: 'neutral',
+};
+
+export function appointmentBadgeTone(status: string, displayStatus?: AppointmentApiStatus | null): StatusBadgeTone {
+  const key = (displayStatus && normalizeAppointmentStatus(displayStatus)) || normalizeAppointmentStatus(status);
+  return key ? statusTones[key] : 'neutral';
+}
+
+export function AppointmentStatusBadge({ status, displayStatus }: {
   status: string;
   displayStatus?: AppointmentApiStatus | null;
   soft?: boolean;
 }) {
   const config = appointmentStatusConfig(status, displayStatus);
-
-  if (soft) {
-    const background = config.bgClass.split(' ').filter(value => !value.startsWith('border-')).join(' ');
-    return <StatusBadge className={`${background} ${config.colorClass}`}>{config.label}</StatusBadge>;
-  }
-
-  return (
-    <span className={`inline-flex h-[26px] shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold leading-4 ${config.bgClass} ${config.colorClass}`}>
-      {config.label}
-    </span>
-  );
+  return <StatusBadge tone={appointmentBadgeTone(status, displayStatus)} wrap>{config.label}</StatusBadge>;
 }

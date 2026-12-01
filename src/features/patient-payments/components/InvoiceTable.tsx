@@ -1,4 +1,5 @@
 import {ScrollableTable} from '@/src/shared/components/ScrollableTable';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import {useState} from 'react';
 import {DataTablePagination} from '@/src/shared/components/pagination';
 import {paginationModel} from '@/src/shared/components/pagination/pagination-model';
@@ -8,9 +9,9 @@ import {formatDisplayDate} from '@/src/shared/utils/date-format';
 import {type Invoice, money, paymentsHref} from '../payment.types';
 
 export function InvoiceStatus({invoice}: { invoice: Invoice }) {
-    return <span
-        className={`inline-flex whitespace-nowrap rounded border px-2 py-1 text-[11px] font-medium
-        ${invoice.status === 'PAID' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-600'}`}>{invoice.status === 'PAID' ? 'Đã thanh toán đủ' : invoice.status === 'CANCELLED' ? 'Đã hủy' : 'Chưa thanh toán'}</span>;
+    return <StatusBadge tone={invoice.status === 'PAID' ? 'success' : invoice.status === 'CANCELLED' ? 'neutral' : 'warning'}>
+        {invoice.status === 'PAID' ? 'Đã thanh toán đủ' : invoice.status === 'CANCELLED' ? 'Đã hủy' : 'Chưa thanh toán'}
+    </StatusBadge>;
 }
 
 export function InvoiceTable({invoices, profileId, encounterId, appointmentId, pageIndex, setPageIndex}: {

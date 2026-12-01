@@ -1,4 +1,5 @@
 import { AccountName } from '@/src/shared/components/layout/AccountName';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import { ArrowLeft, CalendarDays, Check, ClipboardList, Clock3, DoorOpen, Info, MapPin, Stethoscope } from 'lucide-react';
 import { DOCTOR_SCHEDULE_SESSIONS } from '../doctor-schedule.constants';
 import type { DoctorScheduleShift } from '../doctor-schedule.types';
@@ -13,7 +14,7 @@ export function ScheduleShiftDetail({ shift, today }: { shift: DoctorScheduleShi
         {shift && session ? (
           <div className="p-5">
             <div className="mb-4 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700"><Check aria-hidden="true" className="h-3 w-3" />Đã phân công</span>
+              <StatusBadge tone="success"><Check aria-hidden="true" className="h-3 w-3" />Đã phân công</StatusBadge>
               {shift.date === today && <span className="text-[10px] font-bold text-[#0b5754]">Hôm nay</span>}
             </div>
             <div className="flex items-center gap-3"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100"><DoorOpen aria-hidden="true" className="h-5 w-5" /></span><div><h3 className="text-base font-extrabold text-slate-900">{shift.room}</h3><p className="mt-1 text-xs text-slate-500">{shift.specialty}</p></div></div>

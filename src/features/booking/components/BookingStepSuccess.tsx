@@ -1,6 +1,7 @@
 'use client';
 
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -210,10 +211,10 @@ export const BookingStepSuccess: React.FC<BookingStepSuccessProps> = ({
             <span className="text-xs text-slate-500 uppercase tracking-wider font-semibold">
               Thông tin chi tiết
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+            <StatusBadge tone="success">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
               Đã xác thực
-            </span>
+            </StatusBadge>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 py-1">
@@ -281,10 +282,10 @@ export const BookingStepSuccess: React.FC<BookingStepSuccessProps> = ({
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pt-1 border-t border-slate-200">
             <span className="text-xs text-slate-500">Thanh toán</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-semibold border border-amber-200">
+            <StatusBadge tone="warning" wrap>
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
               Chờ thanh toán tại quầy lễ tân
-            </span>
+            </StatusBadge>
           </div>
         </div>
 

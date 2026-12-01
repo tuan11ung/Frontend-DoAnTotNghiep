@@ -1,5 +1,6 @@
 import { CalendarDays, Check, DoorOpen } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import type { QueueShift, QueueWorkspaceCopy } from '../types';
 
 interface QueueShiftSummaryProps {
@@ -42,7 +43,7 @@ export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy,
             <p className="flex items-center gap-1.5 text-xs font-bold text-slate-700"><CalendarDays aria-hidden="true" className="h-3.5 w-3.5 text-slate-400" />{shift.session}</p>
             <p className="mt-1.5 text-xs text-slate-500 tabular-nums">{shift.hours}</p>
           </div>}
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-bold ${intake ? 'text-xs' : 'text-[10px]'} ${roomPaused || statusUnknown ? 'bg-slate-100 text-slate-700' : busy ? 'bg-violet-50 text-violet-700' : 'bg-emerald-50 text-emerald-700'}`}><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />{roomPaused ? 'Phòng tạm ngưng' : statusUnknown ? 'Chưa có dữ liệu phòng' : busy ? copy.busyStatus : copy.readyStatus}</span>
+          <StatusBadge tone={roomPaused || statusUnknown ? 'neutral' : busy ? 'activeCare' : 'success'}><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />{roomPaused ? 'Phòng tạm ngưng' : statusUnknown ? 'Chưa có dữ liệu phòng' : busy ? copy.busyStatus : copy.readyStatus}</StatusBadge>
           {action}
         </div>
       </div>

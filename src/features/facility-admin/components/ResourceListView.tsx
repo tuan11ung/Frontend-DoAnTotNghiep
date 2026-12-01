@@ -14,6 +14,7 @@ import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFi
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
 import { AdminTable as ScrollableTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
 import { AdminTableText } from '@/src/shared/components/admin-table/AdminTableText';
+import { StatusBadge as BaseStatusBadge, type StatusBadgeTone } from '@/src/shared/components/StatusBadge';
 import { searchResourcePage } from '../api/resource-search';
 import type { PageResponse } from '../api/admin-api-client';
 import { DataTablePagination } from '@/src/shared/components/pagination';
@@ -103,21 +104,17 @@ const statusOptions = [
 ] as const;
 
 function StatusBadge({ active }: { active: boolean }) {
-  return (
-    <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-      {active ? 'Đang hoạt động' : 'Tạm ngừng'}
-    </span>
-  );
+  return <BaseStatusBadge tone={active ? 'success' : 'neutral'}>{active ? 'Đang hoạt động' : 'Tạm ngừng'}</BaseStatusBadge>;
 }
 
 function StaffStatusBadge({ status }: { status: StaffAccount['status'] }) {
-  const meta = {
-    ACTIVE: { label: 'Đang hoạt động', className: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500' },
-    LOCKED: { label: 'Đã khóa', className: 'bg-amber-50 text-amber-700', dot: 'bg-amber-500' },
-    DEACTIVATED: { label: 'Đã nghỉ việc', className: 'bg-slate-100 text-slate-500', dot: 'bg-slate-400' },
-  }[status];
-  return <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${meta.className}`}><span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />{meta.label}</span>;
+  const statuses: Record<StaffAccount['status'], { label: string; tone: StatusBadgeTone }> = {
+    ACTIVE: { label: 'Đang hoạt động', tone: 'success' },
+    LOCKED: { label: 'Đã khóa', tone: 'warning' },
+    DEACTIVATED: { label: 'Đã nghỉ việc', tone: 'neutral' },
+  };
+  const meta = statuses[status];
+  return <BaseStatusBadge tone={meta.tone}>{meta.label}</BaseStatusBadge>;
 }
 
 function Toggle({ active, disabled = false, onClick }: { active: boolean; disabled?: boolean; onClick: () => void }) {

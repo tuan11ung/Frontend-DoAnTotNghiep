@@ -7,6 +7,8 @@ import Link from 'next/link';
 import { paymentsHref } from '@/src/features/patient-payments/payment.types';
 import type { VisitQueueRoom } from '@/src/features/appointment-tracking/types';
 import { appointmentStatusDisplay, canCancelAppointment, isAppointmentExpired } from '@/src/features/appointment-tracking/utils/appointment-tracking';
+import { appointmentBadgeTone } from '@/src/shared/components/AppointmentStatusBadge';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import { AppointmentQueueSummary } from './AppointmentQueueSummary';
 import { AppointmentRoomLoad } from './AppointmentRoomLoad';
 import { AppointmentScheduleDetails } from './AppointmentScheduleDetails';
@@ -82,9 +84,9 @@ export function AppointmentCard({
             <h3 className="text-lg font-bold leading-7 text-slate-900">
               {appointment.hospitalName?.trim() || 'Chưa cập nhật tên cơ sở'}
             </h3>
-            <span className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${statusConfig.bgClass} ${statusConfig.colorClass}`}>
+            <StatusBadge tone={appointmentBadgeTone(isExpired ? 'NO_SHOW' : appointment.status)} wrap>
               {statusConfig.label}
-            </span>
+            </StatusBadge>
           </div>
           <p className="text-sm leading-6 text-slate-600">{appointment.hospitalAddress?.trim() || 'Chưa cập nhật địa chỉ'}</p>
         </div>

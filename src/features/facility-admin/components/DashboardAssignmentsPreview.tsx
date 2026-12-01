@@ -1,4 +1,5 @@
 import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
+import { StatusBadge, type StatusBadgeTone } from '@/src/shared/components/StatusBadge';
 import { ArrowRight } from 'lucide-react';
 import { AdminTable } from '@/src/shared/components/admin-table/AdminTable';
 import { DataTablePagination } from '@/src/shared/components/pagination';
@@ -28,12 +29,12 @@ const sessionLabels: Record<ScheduleSession, string> = {
   MORNING: 'Ca sáng',
   AFTERNOON: 'Ca chiều',
 };
-const publication: Record<ScheduleStatus, { label: string; tone: string }> = {
-  ACTIVE: { label: 'Đã công bố', tone: 'bg-emerald-50 text-emerald-800' },
-  DRAFT: { label: 'Bản nháp', tone: 'bg-amber-50 text-amber-900' },
-  CANCELLED: { label: 'Đã hủy', tone: 'bg-slate-100 text-slate-700' },
+const publication: Record<ScheduleStatus, { label: string; tone: StatusBadgeTone }> = {
+  ACTIVE: { label: 'Đã công bố', tone: 'success' },
+  DRAFT: { label: 'Bản nháp', tone: 'warning' },
+  CANCELLED: { label: 'Đã hủy', tone: 'neutral' },
 };
-const unconfirmed = { label: 'Chưa xác định', tone: 'bg-slate-100 text-slate-700' };
+const unconfirmed = { label: 'Chưa xác định', tone: 'neutral' } as const;
 
 export function DashboardAssignmentsPreview({ date, schedules, pageIndex, pageSize, onPageChange, onPageSizeChange, loading, error, onViewAll, onRetry }: {
   date: string;
@@ -110,7 +111,7 @@ export function DashboardAssignmentsPreview({ date, schedules, pageIndex, pageSi
                       <p className="mt-0.5 whitespace-nowrap text-xs text-slate-600 tabular-nums">{schedule.startTime.slice(0, 5)} – {schedule.endTime.slice(0, 5)}</p>
                     </td>
                     <td className="px-4 sm:px-5">
-                      <span className={`inline-block whitespace-nowrap rounded-md px-2 py-1 text-xs font-semibold ${badge.tone}`}>{badge.label}</span>
+                      <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>
                     </td>
                   </AdminDetailRow>
                 );

@@ -8,6 +8,7 @@ import { CallingPatientModal } from '@/src/features/clinical-queue/components/Ca
 import { QueueToolbar } from '@/src/features/clinical-queue/components/QueueToolbar';
 import { DataTablePagination } from '@/src/shared/components/pagination';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import { technicianApi, type TechnicianQueueAction } from './api/technician-api';
 import { TechnicianOrderList } from './components/TechnicianOrderList';
 import { TechnicianServiceSelect } from './components/TechnicianServiceSelect';
@@ -133,9 +134,9 @@ function TechnicianQueueLive() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${occupied ? 'bg-violet-50 text-violet-700' : roomStateReady && room.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
+          <StatusBadge tone={!room.active ? 'neutral' : !roomStateReady ? 'warning' : occupied ? 'activeCare' : 'success'}>
             {!room.active ? 'Phòng tạm ngưng' : !roomStateReady ? 'Đang cập nhật phòng' : occupied ? 'Phòng đang hoạt động' : 'Phòng sẵn sàng'}
-          </span>
+          </StatusBadge>
           {!singleRoom && <RoomCallControl room={room} head={head} ready={roomStateReady} pending={pending} onOpen={setCalling} onCall={callNext} />}
         </div>
       </section>;
