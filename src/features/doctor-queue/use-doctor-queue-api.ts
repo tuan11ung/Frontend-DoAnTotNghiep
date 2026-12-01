@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { countQueuePatients, filterQueuePatients } from '@/src/features/clinical-queue/queue-utils';
 import type { PatientTag, QueueFilterStatus, QueuePatient, QueueShift, QueueStatus } from '@/src/features/clinical-queue/types';
-import { doctorQueueApi, type DoctorQueuePatientResponse, type DoctorQueueRoomResponse } from './api/doctor-queue-api';
+import { DoctorQueueApiError, doctorQueueApi, type DoctorQueuePatientResponse, type DoctorQueueRoomResponse } from './api/doctor-queue-api';
 
 import { watchExamQueue } from '@/src/shared/lib/exam-queue-events';
 import { businessNowMs } from '@/src/shared/lib/business-time';
@@ -119,6 +119,8 @@ export function useDoctorQueueApi() {
   const [notice, setNotice] = useState('');
   const selectedScheduleRef = useRef('');
   const requestVersion = useRef(0);
+  const presentLocks = useRef(new Set<string>());
+  const [pendingPresent, setPendingPresent] = useState<ReadonlySet<string>>(new Set());
   const callingLock = useRef(false);
 
   const loadQueue = useCallback(async (room: DoctorQueueRoomResponse, signal?: AbortSignal, showRefresh = false, retryFailure = false) => {
@@ -278,6 +280,31 @@ export function useDoctorQueueApi() {
     await loadQueue(selectedRoom);
   }
 
+  async function markPresent(patient: QueuePatient) {
+    if (!selectedRoom || patient.status !== 'absent' || presentLocks.current.has(patient.id)) return;
+    presentLocks.current.add(patient.id);
+    setPendingPresent(new Set(presentLocks.current));
+    setError('');
+    try {
+      const restored = await doctorQueueApi.markPresent(patient.id);
+      if (selectedScheduleRef.current !== String(selectedRoom.scheduleId)) return;
+      setRecords(previous => previous.map(item => item.encounterCode === restored.encounterCode ? restored : item));
+      setNotice(`Đã đưa ${patient.name} trở lại hàng chờ.`);
+      await loadQueue(selectedRoom);
+    } catch (cause) {
+      if (selectedScheduleRef.current !== String(selectedRoom.scheduleId)) return;
+      if (cause instanceof DoctorQueueApiError && cause.status === 409) {
+        setError('Không thể xác nhận có mặt. Vui lòng kiểm tra lại trạng thái lượt khám và ca trực.');
+        await loadQueue(selectedRoom);
+      } else {
+        setError(errorMessage(cause));
+      }
+    } finally {
+      presentLocks.current.delete(patient.id);
+      setPendingPresent(new Set(presentLocks.current));
+    }
+  }
+
   async function continueDiagnosis() {
     if (!selectedReturnPatient?.encounterCode || !selectedRoom || currentPatient || callingRecord) return;
     setContinuing(true);
@@ -314,7 +341,7 @@ export function useDoctorQueueApi() {
     visiblePatients, statusFilter, setStatusFilter: changeStatusFilter, query, setQuery, searchInput, setSearchInput, tagFilter, setTagFilter,
     filtered: Boolean(query.trim() || tagFilter),
     resetFilters: () => { setQuery(''); setSearchInput(''); setTagFilter(''); },
-    changeShift, callNextPatient, recallPatient, admitPatient, markAbsent,
+    changeShift, markPresent, pendingPresent, callNextPatient, recallPatient, admitPatient, markAbsent,
     closeCall: () => setCallingRecord(null),
     loading, refreshing, calling, continuing, error, queueError,
     queueReady: Boolean(selectedScheduleId && selectedScheduleId === loadedScheduleId),

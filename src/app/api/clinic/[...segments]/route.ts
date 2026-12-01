@@ -28,6 +28,7 @@ const ENDPOINTS: Record<string, string> = {
   'encounters/doctor-queue': '/clinic/encounters/doctor-queue',
   'encounters/call': '/clinic/encounters/call',
   'encounters/absent': '/clinic/encounters/absent',
+  'encounters/present': '/clinic/encounters/present',
   'encounters/start': '/clinic/encounters/start',
   'encounters/detail': '/clinic/encounters/detail',
   'encounters/check-in': '/clinic/encounters/check-in',

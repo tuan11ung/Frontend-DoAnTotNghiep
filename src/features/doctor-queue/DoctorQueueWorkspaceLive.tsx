@@ -192,7 +192,7 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
           </div>
         ) : (
           <QueuePatientList layout="table" detailLabel={COPY.detailColumn} statusLabels={COPY.statusLabels}
-            showPresentAction={state.statusFilter === 'absent'}
+            onPresent={state.statusFilter === 'absent' ? state.markPresent : undefined} pendingPresent={state.pendingPresent}
             emptyTitle={EMPTY_STATES[state.statusFilter].title} emptyDescription={EMPTY_STATES[state.statusFilter].description}
             filtered={state.filtered} filterKind={state.query.trim() ? 'search' : state.tagFilter ? 'tag' : undefined}
             nextId={state.returnQueueActive ? undefined : state.nextPatient?.id} onResetFilters={state.resetFilters}

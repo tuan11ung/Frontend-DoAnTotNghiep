@@ -68,7 +68,7 @@ function QueueProgress({ data }: { data: Queue }) {
           : own?.status === 'CALLED' ? 'Đã đến lượt bạn — vui lòng vào phòng khám'
             : data.status === 'WAITING_CLS' ? 'Bạn đang thực hiện hoặc chờ kết quả cận lâm sàng'
               : data.status === 'RETURN_READY' ? 'Đã có đủ kết quả CLS — chờ bác sĩ tiếp tục lượt khám'
-            : data.status === 'ABSENT' ? 'Bạn đã lỡ lượt gọi — vui lòng check-in lại tại lễ tân'
+            : data.status === 'ABSENT' ? 'Bạn đã lỡ lượt gọi — vui lòng báo bác sĩ tại phòng khám hoặc đến quầy lễ tân để được đưa lại vào hàng chờ'
               : data.status === 'WAITING_PAYMENT' ? 'Vui lòng thanh toán tiền khám tại quầy trước khi chờ gọi'
               : data.status === 'BOOKED' ? 'Bạn chưa check-in tại quầy tiếp đón'
                 : data.sessionState === 'UPCOMING' ? 'Ca khám chưa bắt đầu' : 'Đang chờ đến lượt';
