@@ -573,8 +573,8 @@ export function ReceptionAppointments({
                             ['Số thẻ BHYT', patientInfo?.id === appointment.patientId ? patientInfo.insuranceNo : undefined],
                             ['Email xác nhận', appointment.emailStatus === 'SENT' ? 'Đã gửi' : appointment.emailStatus === 'QUEUED' ? 'Đang chờ gửi / gửi lại' : undefined]].map(([label, value]) =>
                             <div key={label} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-3">
-                                <dt className="text-[13px] font-normal leading-5 text-slate-500">{label}</dt>
-                                <dd className={`min-w-0 break-words text-sm font-medium leading-5 ${value ? 'text-slate-800' : 'font-normal text-slate-500'}`}>{value || 'Chưa cập nhật'}</dd>
+                                <dt className="text-[13px] font-medium leading-5 text-slate-600">{label}</dt>
+                                <dd className={`min-w-0 break-words text-sm font-medium leading-5 ${value ? 'text-slate-800' : 'font-medium text-slate-600'}`}>{value || 'Chưa cập nhật'}</dd>
                             </div>)}</dl>
                     </section>
                     <section aria-label="Thông tin lịch khám"
@@ -593,13 +593,13 @@ export function ReceptionAppointments({
                             ['Phòng', [appointment.roomName, appointment.roomLocation].filter(Boolean).join(' · ')]].map(([label, value]) =>
                             <div key={String(label)}
                                  className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-3">
-                                <dt className="text-[13px] font-normal leading-5 text-slate-500">{label}</dt>
-                                <dd className={`min-w-0 whitespace-pre-wrap break-words text-sm font-medium leading-5 ${value == null || value === '' ? 'font-normal text-slate-500' : 'text-slate-800'}`}>{value == null || value === '' ? 'Chưa cập nhật' : value}</dd>
+                                <dt className="text-[13px] font-medium leading-5 text-slate-600">{label}</dt>
+                                <dd className={`min-w-0 whitespace-pre-wrap break-words text-sm font-medium leading-5 ${value == null || value === '' ? 'font-medium text-slate-600' : 'text-slate-800'}`}>{value == null || value === '' ? 'Chưa cập nhật' : value}</dd>
                             </div>)}
                         </dl>
                         <dl className="col-span-2 min-w-0 space-y-1">
-                            <dt className="text-[13px] font-normal leading-5 text-slate-500">Lý do khám</dt>
-                            <dd className={`whitespace-pre-wrap text-sm font-medium leading-5 [overflow-wrap:anywhere] ${appointment.appointReason ? 'text-slate-800' : 'font-normal text-slate-500'}`}>
+                            <dt className="text-[13px] font-medium leading-5 text-slate-600">Lý do khám</dt>
+                            <dd className={`whitespace-pre-wrap text-sm font-medium leading-5 [overflow-wrap:anywhere] ${appointment.appointReason ? 'text-slate-800' : 'font-medium text-slate-600'}`}>
                                 {appointment.appointReason || 'Chưa cập nhật'}
                             </dd>
                         </dl>
