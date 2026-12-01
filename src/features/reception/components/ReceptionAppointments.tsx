@@ -8,7 +8,7 @@ import { formatQueueNumber } from '@/src/shared/utils/queue-number';
 import {FormSelect} from '@/src/shared/components/FormSelect';
 import {ToastMessage} from '@/src/shared/components/ToastMessage';
 import {AutoSearchBar} from '@/src/shared/components/AutoSearchBar';
-import {CalendarDays, Eye, LoaderCircle, RefreshCw, ScanLine} from 'lucide-react';
+import {CalendarCheck, Eye, GitBranch, LoaderCircle, ScanLine} from 'lucide-react';
 
 import {AdminListPanel, AdminPanelBody} from '@/src/shared/components/admin-table/AdminListPanel';
 import {AdminTable, AdminTableColumns} from '@/src/shared/components/admin-table/AdminTable';
@@ -441,7 +441,7 @@ export function ReceptionAppointments({
             </div>
         </div>
     </section>;
-    const content = <div className="space-y-5">
+    const content = <div className={!detailOnly && pending ? 'min-w-0 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col' : 'space-y-5'}>
         {changingSpecialty && appointment &&
             <ReceptionSpecialtyChange key={appointment.appointmentId} appointment={appointment}
                                       onClose={() => setChangingSpecialty(false)} onChanged={result => {
@@ -459,22 +459,23 @@ export function ReceptionAppointments({
         }}/>}
         {!detailOnly && pending &&
             <AdminListPanel appointmentListLayout title="Phân chuyên khoa" headingLevel="h1"
-                            icon={<CalendarDays className="size-5"/>}
-                            description="Phân chuyên khoa và phòng khám cho các lịch đang chờ."
-                            actions={error && <button type="button" disabled={busy} onClick={() => {
-                                setError('');
-                                setRecords(null);
-                                setRevision(v => v + 1);
-                            }}
-                                             className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold hover:border-slate-400">
-                                <RefreshCw aria-hidden="true" className="size-4"/>Thử lại</button>}>
+                            icon={<GitBranch className="size-5"/>}>
+                {error && !appointment && <div role="alert" className="space-y-2 p-5 text-sm text-rose-700"><p>{error}</p>
+                    <button type="button" disabled={busy} className="font-semibold underline" onClick={() => {
+                        setError('');
+                        setRecords(null);
+                        setRevision(v => v + 1);
+                    }}>Thử tải lại</button>
+                </div>}
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col px-5 pb-4 sm:px-6">
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-slate-200">
                 <AdminTable stickyActions label="Lịch hẹn chờ phân chuyên khoa" aria-busy={!records && !error}
-                            maxHeight="min(60dvh, 40rem)">
+                            maxHeight="min(60dvh, 40rem)" className="lg:min-h-32 lg:max-h-none!">
                     <table className="w-full min-w-[960px] text-left text-sm">
                         <AdminTableColumns fixedLastColumn widths={[220, 160, 160, 280, 180, 80]}/>
-                        <thead>
+                        <thead className="text-xs text-slate-500">
                         <tr>{['Bệnh nhân', 'Mã lịch hẹn', 'Thời gian', 'Lý do khám', 'Trạng thái', 'Thao tác'].map(label =>
-                            <th key={label} scope="col" className="whitespace-nowrap px-4 py-3">{label}</th>)}</tr>
+                            <th key={label} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{label}</th>)}</tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                         {!records && !error && <tr>
@@ -507,7 +508,9 @@ export function ReceptionAppointments({
                         </tbody>
                     </table>
                 </AdminTable>
-                {records && <PaginationBar className="px-4 py-3" ariaLabel="Phân trang lịch chờ phân chuyên khoa"
+                </div>
+                </div>
+                {records && <PaginationBar className="shrink-0 px-5 py-3 sm:px-6" ariaLabel="Phân trang lịch chờ phân chuyên khoa"
                                            currentPage={page + 1} totalPages={records.totalPages} disabled={busy}
                                            onPrevious={() => {
                                                setRecords(null);
@@ -545,8 +548,8 @@ export function ReceptionAppointments({
                     <button className={receptionButton} disabled={busy || !edit.trim()}>Lưu thay đổi</button>
                 </form>
             </ReceptionDialog>}
-        {error && !(pending && appointment) && <p role="alert"
-                                                  className="rounded-xl border border-rose-200 bg-white p-4 text-sm text-rose-700">{error}</p>}{
+        {error && !pending && <p role="alert"
+                                 className="rounded-xl border border-rose-200 bg-white p-4 text-sm text-rose-700">{error}</p>}{
         <ToastMessage message={notice} onDismiss={() => setNotice('')}/>}
         {appointment && <AppointmentDetailsContainer popup={pending} onClose={() => {
             if (busy) return;
@@ -657,7 +660,8 @@ export function ReceptionAppointments({
         </AppointmentDetailsContainer>}
     </div>;
     return detailOnly || pending ? content :
-        <AdminListPanel headerDivider={false} compactHeaderBottom title="Check-in lịch hẹn" headingLevel="h1" className="reception-surface overflow-visible"
+        <AdminListPanel headerDivider={false} compactHeaderBottom title="Check-in lịch hẹn" headingLevel="h1"
+                        icon={<CalendarCheck className="size-5"/>} className="reception-surface overflow-visible"
                         headerContent={<div className="min-w-0 basis-full">{lookupControls}</div>}>
             <AdminPanelBody>{content}</AdminPanelBody>
         </AdminListPanel>;

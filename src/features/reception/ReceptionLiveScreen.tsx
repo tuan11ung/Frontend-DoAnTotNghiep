@@ -16,7 +16,7 @@ export function ReceptionLiveScreen({ section, loading = false }: { section?: Re
   const requestedTab = section ?? params.get('tab');
   const tab: ReceptionSection = requestedTab === 'patients' ? 'registration' : sections.find(section => section.id === requestedTab)?.id ?? 'registration';
   const title = sections.find(section => section.id === tab)?.label ?? 'Đăng ký tại quầy';
-  const isList = tab === 'appointments' || tab === 'checkout';
+  const isList = tab === 'appointments' || tab === 'checkout' || tab === 'pending-specialty';
   return <WorkspaceLayout workspace="Tiếp đón" section={title} className="reception-portal" contained={isList}
     sidebar={<ReceptionSidebar activeSection={tab} />}
     headerActions={<ClinicalAccountMenu />}>
