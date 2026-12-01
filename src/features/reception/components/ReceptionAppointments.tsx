@@ -91,7 +91,7 @@ function AppointmentPaymentStatus({
             </p>
             <div
                 aria-live="polite">{payment === null ? 'Đang kiểm tra…' : payment.status === 'error' ? 'Không tải được trạng thái' :
-                <CarePaymentBadge status={payment.status}/>}</div>
+                <CarePaymentBadge soft status={payment.status}/>}</div>
             {payment?.status === 'UNPAID' && !checkedIn &&
                 <p className="basis-full text-xs text-slate-600">Cần check-in trước khi thu tiền.</p>}
         </div>
@@ -497,7 +497,7 @@ export function ReceptionAppointments({
                                 className="text-xs text-slate-500">{item.startTime.slice(0, 5)}–{item.endTime.slice(0, 5)}</p>
                             </td>
                             <td className="px-4 py-4 whitespace-pre-wrap">{item.appointReason || '-'}</td>
-                            <td className="px-4 py-4"><AppointmentStatusBadge status="PENDING_SPECIALTY"/></td>
+                            <td className="px-4 py-4"><AppointmentStatusBadge soft status="PENDING_SPECIALTY"/></td>
                             <td className="px-4 py-4 text-center"><AdminTableAction label="Xem chi tiết" icon={<Eye/>}
                                                                                     disabled={busy}
                                                                                     aria-haspopup="dialog"
@@ -607,7 +607,7 @@ export function ReceptionAppointments({
                                                                             className="text-lg font-bold">Lịch {appointment.appointmentCode}</h2>
                 </div>
                 <dl className="grid gap-4 text-sm sm:grid-cols-2">{[['Người khám', appointment.patientName], ['CCCD', appointment.maskedNationalId], ['Điện thoại', appointment.maskedPhone], ['Trạng thái',
-                    <AppointmentStatusBadge key="appointment-status" status={appointment.status}
+                    <AppointmentStatusBadge soft key="appointment-status" status={appointment.status}
                                             displayStatus={appointment.displayStatus}/>], ['Cơ sở', appointment.hospitalName], ['Chuyên khoa', appointment.specialtyName], ['Bác sĩ', [appointment.rankName, appointment.doctorName].filter(Boolean).join(' ')], ['Phòng', [appointment.roomName, appointment.roomLocation].filter(Boolean).join(' · ')], ['Ngày và giờ', `${formatDisplayDate(appointment.appointmentDate)} · ${appointment.startTime.slice(0, 5)}–${appointment.endTime?.slice(0, 5) ?? ''}`], ['Số thứ tự', formatQueueNumber(appointment.queueNumber)], ['Giá khám', appointment.price == null ? 'Chưa xác định' : money(appointment.price)], ['Email xác nhận', appointment.emailStatus === 'SENT' ? 'Đã gửi' : appointment.emailStatus === 'QUEUED' ? 'Đang chờ gửi / gửi lại' : undefined]].map(([label, value]) =>
                     <div key={String(label)}>
                         <dt className="text-slate-500">{label}</dt>

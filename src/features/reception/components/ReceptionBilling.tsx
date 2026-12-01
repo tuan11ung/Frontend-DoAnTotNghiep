@@ -183,7 +183,7 @@ export function ReceptionBilling({ embeddedInvoiceId, onReturn, onPaid, onBusyCh
           {!demo && detail.invoice.kind !== 'PARACLINICAL' && detail.consultationPayment &&
             (currentConsultationId !== detail.invoice.id || detail.consultationPayment.status !== detail.invoice.status) && (
             <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
-              Phí khám hiện tại: <CarePaymentBadge status={detail.consultationPayment.status} />
+              Phí khám hiện tại: <CarePaymentBadge soft status={detail.consultationPayment.status} />
               {currentConsultationId && currentConsultationId !== detail.invoice.id && (
                 <button type="button" disabled={busy} className="ml-3 font-semibold text-blue-700 underline" onClick={() => void open(currentConsultationId)}>
                   Mở hóa đơn phí khám hiện tại

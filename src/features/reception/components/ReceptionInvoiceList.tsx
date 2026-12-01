@@ -188,6 +188,7 @@ export function ReceptionInvoiceList({
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-slate-200">
                     <AdminTable
                         stickyActions
+                        compactActions
                         label="Danh sách khoản thu của cơ sở"
                         maxHeight="min(55dvh, 36rem)"
                         className="lg:min-h-32 lg:max-h-none!"
@@ -205,9 +206,9 @@ export function ReceptionInvoiceList({
                                         <th
                                             key={label}
                                             scope="col"
-                                            className={`whitespace-nowrap py-3 font-semibold ${
+                                            className={`whitespace-nowrap py-3 text-left font-semibold ${
                                                 label === 'Thao tác'
-                                                    ? 'px-2 text-center'
+                                                    ? 'w-20 min-w-20 px-3! text-left!'
                                                     : 'px-4'
                                             }`}
                                         >
@@ -293,7 +294,7 @@ export function ReceptionInvoiceList({
                                         </td>
 
                                         {/* Thao tác */}
-                                        <td className="px-3 py-4 text-center align-middle">
+                                        <td className="w-20 min-w-20 px-3! py-4 text-left! align-middle">
                                             <AdminTableAction
                                                 label="Xem chi tiết"
                                                 id={`reception-invoice-open-${invoice.id}`}

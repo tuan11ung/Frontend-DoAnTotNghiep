@@ -173,7 +173,7 @@ export function ReceptionAppointmentList() {
                             <td className="min-w-36 px-4 py-4">{a.doctorName?.trim() || '-'}</td>
                             <td className="min-w-32 px-4 py-4">{a.roomName?.trim() || '-'}<p
                                 className="mt-1 text-xs text-slate-500">{a.roomLocation}</p></td>
-                            <td className="px-4 py-4"><AppointmentStatusBadge status={a.status} displayStatus={a.displayStatus} />
+                            <td className="px-4 py-4"><AppointmentStatusBadge soft status={a.status} displayStatus={a.displayStatus} />
                             </td>
 
                             <td className="px-3 py-4 text-center align-middle">
@@ -199,7 +199,7 @@ export function ReceptionAppointmentList() {
                                           className="mt-4 rounded-none border-t-0 px-0! py-0!"/>}
             </div>
         </AdminListPanel>
-        {selected && <ReceptionDialog compact flush={invoiceHeader !== null} headerBadge={invoiceHeader ? <ReceptionInvoiceStatus invoice={invoiceHeader} /> : appointmentHeader?.appointmentCode === selected.code ? <AppointmentStatusBadge status={appointmentHeader.status} displayStatus={appointmentHeader.displayStatus} /> : undefined} wide title={invoiceHeader ? 'Chi tiết hóa đơn' : 'Chi tiết lịch hẹn'}
+        {selected && <ReceptionDialog compact flush={invoiceHeader !== null} headerBadge={invoiceHeader ? <ReceptionInvoiceStatus invoice={invoiceHeader} /> : appointmentHeader?.appointmentCode === selected.code ? <AppointmentStatusBadge soft status={appointmentHeader.status} displayStatus={appointmentHeader.displayStatus} /> : undefined} wide title={invoiceHeader ? 'Chi tiết hóa đơn' : 'Chi tiết lịch hẹn'}
                                       open={!closing} onClose={close} onAfterClose={() => {
                                           setSelected(null);
                                           setClosing(false);

@@ -1,4 +1,5 @@
 import type { ReceptionInvoice } from '../api/reception-api';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 
 const statusStyle = {
   UNPAID: 'bg-amber-50 text-amber-800',
@@ -7,7 +8,7 @@ const statusStyle = {
 };
 
 export function ReceptionInvoiceStatus({ invoice }: { invoice: ReceptionInvoice }) {
-  return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyle[invoice.status] ?? statusStyle.CANCELLED}`}>
+  return <StatusBadge className={statusStyle[invoice.status] ?? statusStyle.CANCELLED}>
     {invoice.statusLabel || 'Chưa xác định'}
-  </span>;
+  </StatusBadge>;
 }
