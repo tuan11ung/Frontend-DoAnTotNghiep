@@ -265,12 +265,6 @@ export function ReceptionInvoiceList({
                                             <p className="font-semibold">
                                                 {invoice.patientName?.trim() || '-'}
                                             </p>
-
-                                            {invoice.patientCode && (
-                                                <p className="mt-1 text-xs text-slate-500">
-                                                    {invoice.patientCode}
-                                                </p>
-                                            )}
                                         </td>
 
                                         {/* Trạng thái */}
