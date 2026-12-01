@@ -255,17 +255,17 @@ export function FacilityAdminPage() {
 
     if (loading) return <WorkspaceLayout workspace="Quản trị cơ sở" section={SECTION_CONTENT[activeSection].title}
       sidebar={<AdminSidebar activeSection={activeSection} facility={facility} mobileOpen={mobileNavOpen} onCloseMobile={() => setMobileNavOpen(false)} onOpenMobile={() => setMobileNavOpen(true)} onLogout={handleLogout} onSelect={navigateToSection} />}>
-      <section aria-busy="true" className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-lg font-bold">{SECTION_CONTENT[activeSection].title}</h1><p role="status" className="py-12 text-center text-sm text-slate-600">Đang tải dữ liệu cơ sở y tế…</p></section>
+      <section aria-busy="true" className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="mc-page-title font-bold text-slate-900">{SECTION_CONTENT[activeSection].title}</h1><p role="status" className="py-12 text-center mc-body text-slate-600">Đang tải dữ liệu cơ sở y tế…</p></section>
     </WorkspaceLayout>;
 
     if (loadError) {
         return (
-            <div className="flex min-h-screen flex-col items-center justify-center bg-[#f4f7f7] px-5 text-center">
+            <div className="medconnect-admin-scope flex min-h-screen flex-col items-center justify-center bg-[#f4f7f7] px-5 text-center">
                 <CircleAlert className="h-10 w-10 text-rose-600"/>
-                <h1 className="mt-4 text-xl font-extrabold text-slate-900">Không thể tải trang quản trị</h1>
-                <p className="mt-2 max-w-lg text-sm leading-6 text-slate-600">{loadError}</p>
+                <h1 className="mt-4 mc-page-title font-extrabold text-slate-900">Không thể tải trang quản trị</h1>
+                <p className="mt-2 max-w-lg mc-body-large text-slate-600">{loadError}</p>
                 <button
-                    className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-bold text-white hover:bg-blue-800"
+                    className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-4 mc-button-text font-bold text-white hover:bg-blue-800"
                     onClick={() => void loadFacilityData()} type="button"><RefreshCw className="h-4 w-4"/> Thử lại
                 </button>
             </div>
@@ -274,8 +274,7 @@ export function FacilityAdminPage() {
 
     const currentContent = SECTION_CONTENT[activeSection];
     const currentKind = SECTION_TO_KIND[activeSection];
-    const isClinicalSection = ['rank-prices', 'lab-parameters', 'medicines'].includes(activeSection);
-    const containedList = Boolean(currentKind) || isClinicalSection || activeSection === 'articles';
+    const containedList = Boolean(currentKind) || ['lab-parameters', 'medicines'].includes(activeSection) || activeSection === 'articles';
 
     return (
         <>
@@ -302,7 +301,7 @@ export function FacilityAdminPage() {
                                       onSaveFailure={message => showToast({type: 'warning', message})}
                                       onUploadLogo={uploadLogo}/>}
                 {activeSection === 'articles' && <HospitalArticles specialties={specialties}/>}
-                {isClinicalSection && activeSection !== 'medicines' && <h1 className="mb-4 shrink-0 text-2xl font-bold text-slate-900">{currentContent.title}</h1>}
+                {activeSection === 'rank-prices' && <h1 className="mb-4 shrink-0 mc-page-title font-bold text-slate-900">{currentContent.title}</h1>}
                 {activeSection === 'rank-prices' && <RankPrices ranks={rankCatalog}/>}
                 {activeSection === 'lab-parameters' && <LabParameters services={services}/>}
                 {activeSection === 'medicines' && <FacilityMedicines/>}

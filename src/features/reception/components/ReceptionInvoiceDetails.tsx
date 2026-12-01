@@ -50,50 +50,50 @@ export function ReceptionInvoiceDetails({ detail, demo, paymentContent }: {
   const due = paidInFull ? 0 : awaitingPayment ? invoice.totalAmount : undefined;
   const highlight = paidInFull ? 'paid' : invoice.status === 'UNPAID' ? 'due' : null;
 
-  return <div className="space-y-4 bg-white text-sm leading-5">
+  return <div className="space-y-4 bg-white mc-body">
     <div className="grid gap-6 md:grid-cols-[2fr_3fr]">
       <section aria-label="Thông tin bệnh nhân" className="min-w-0 space-y-3">
-        <h3 className="text-sm font-semibold text-slate-900">Thông tin bệnh nhân</h3>
+        <h3 className="mc-card-heading font-semibold text-slate-900">Thông tin bệnh nhân</h3>
         <dl className="space-y-3">{[
           ['Họ tên', patientName],
           ['Ngày sinh', patientInfo?.dob ? formatDisplayDate(patientInfo.dob) : undefined],
           ['CCCD', context?.maskedNationalId || patientInfo?.maskedNationalId],
           ['Số thẻ BHYT', patientInfo?.insuranceNo],
-        ].map(([label, value]) => <div key={label} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-3">
-          <dt className="text-[13px] font-normal text-slate-500">{label}</dt>
+        ].map(([label, value]) => <div key={label} className="grid grid-cols-[7rem_minmax(0,1fr)] items-baseline gap-3">
+          <dt className="mc-body font-normal text-slate-600">{label}</dt>
           <dd className="min-w-0 break-words font-medium text-slate-800">{value || '-'}</dd>
         </div>)}</dl>
       </section>
       <section aria-label="Thông tin hóa đơn" className="min-w-0 space-y-3 md:border-l md:border-slate-200 md:pl-6">
-        <h3 className="text-sm font-semibold text-slate-900">Thông tin hóa đơn</h3>
+        <h3 className="mc-card-heading font-semibold text-slate-900">Thông tin hóa đơn</h3>
         <dl className="space-y-3">{[
           ['Mã hóa đơn', invoice.invoiceCode],
           ['Ngày tạo', invoice.createdAt ? paymentDate(invoice.createdAt) : undefined],
-        ].map(([label, value]) => <div key={label} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-3">
-          <dt className="text-[13px] font-normal text-slate-500">{label}</dt>
+        ].map(([label, value]) => <div key={label} className="grid grid-cols-[7rem_minmax(0,1fr)] items-baseline gap-3">
+          <dt className="mc-body font-normal text-slate-600">{label}</dt>
           <dd className="min-w-0 break-words font-medium text-slate-800">{value || '-'}</dd>
         </div>)}</dl>
         <section aria-label="Chi tiết dịch vụ" className="space-y-2">
-          <h3 className="text-sm font-semibold">Chi tiết dịch vụ</h3>
+          <h3 className="mc-card-heading font-semibold text-slate-900">Chi tiết dịch vụ</h3>
           <AdminTable label="Bảng chi tiết dịch vụ" className="rounded-none border-0" maxHeight="min(28dvh, 15rem)" stickyHeader>
-          <table className="w-full min-w-[280px] table-fixed text-left text-[13px] leading-5">
-            <colgroup><col /><col className="w-28" /></colgroup>
+          <table className="w-full min-w-[280px] table-fixed text-left mc-body">
+            <colgroup><col /><col className="w-32" /></colgroup>
             <thead className="bg-white"><tr>
-              <th scope="col" className="px-2.5 py-2 text-xs font-semibold">Tên dịch vụ</th>
-              <th scope="col" className="px-2.5 py-2 text-right text-xs font-semibold">Chi phí dịch vụ</th>
+              <th scope="col" className="px-2.5 py-2 font-semibold">Tên dịch vụ</th>
+              <th scope="col" className="px-2.5 py-2 text-right font-semibold">Chi phí dịch vụ</th>
             </tr></thead>
             <tbody className="divide-y divide-slate-100">
               {lines.map((line, index) => <AdminDetailRow key={index} title="Chi tiết dịch vụ" fields={[["Dịch vụ", line.name], ["Chi phí dịch vụ", formatAmount(line.originalAmount ?? line.amount, "-")], ["Trạng thái", line.cancelled ? "Đã hủy" : "Đang áp dụng"]]}>
-                <td className="px-2.5 py-2! align-top! [overflow-wrap:anywhere]">{line.name}{line.cancelled && <span className="mt-1 block text-xs text-slate-600">Đã hủy</span>}</td>
+                <td className="px-2.5 py-2! align-top! [overflow-wrap:anywhere]">{line.name}{line.cancelled && <span className="mt-1 block mc-caption text-slate-600">Đã hủy</span>}</td>
                 <td className="px-2.5 py-2! text-right align-top! font-medium whitespace-nowrap tabular-nums">{formatAmount(line.originalAmount ?? line.amount, '-')}</td>
               </AdminDetailRow>)}
               {!lines.length && <tr><td colSpan={2} className="px-3 py-3 text-slate-600">Chưa có chi tiết dịch vụ.</td></tr>}
             </tbody>
           </table>
           </AdminTable>
-          <dl className="space-y-2 border-t border-slate-200 pt-2 text-[13px]">
+          <dl className="space-y-2 border-t border-slate-200 pt-2 mc-body">
             {totals.map(([label, value], index) => <div key={label} className="flex justify-between gap-3">
-              <dt className="text-slate-500">{label}</dt>
+              <dt className="text-slate-600">{label}</dt>
               <dd className="shrink-0 font-medium tabular-nums">{index > 0 ? '−' : ''}{formatAmount(value, '-')}</dd>
             </div>)}
             <div className="flex justify-between gap-3 font-semibold">
@@ -105,11 +105,11 @@ export function ReceptionInvoiceDetails({ detail, demo, paymentContent }: {
     </div>
     <section aria-labelledby="invoice-payment-title" className="min-w-0 space-y-3 border-t border-slate-200 pt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="invoice-payment-title" className="text-sm font-semibold text-slate-900">Thu ngân</h3>
+        <h3 id="invoice-payment-title" className="mc-card-heading font-semibold text-slate-900">Thu ngân</h3>
       </div>
       {highlight && <dl className="pb-1">
-        <dt className="text-sm font-medium text-slate-600">{highlight === 'paid' ? 'Đã thanh toán' : 'Còn phải thu'}</dt>
-        <dd className={`mt-1 text-xl font-bold tabular-nums ${highlight === 'paid' ? 'text-emerald-700' : 'text-blue-800'}`}>
+        <dt className="mc-form-label font-medium text-slate-600">{highlight === 'paid' ? 'Đã thanh toán' : 'Còn phải thu'}</dt>
+        <dd className={`mt-1 text-xl leading-7 font-bold tabular-nums ${highlight === 'paid' ? 'text-emerald-700' : 'text-blue-800'}`}>
           {formatAmount(highlight === 'paid' ? paidAmount : due, 'Chưa xác định')}
         </dd>
       </dl>}

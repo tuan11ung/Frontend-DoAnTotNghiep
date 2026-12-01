@@ -86,37 +86,37 @@ export function HospitalArticles({ specialties }: { specialties: Specialty[] }) 
         </div>
       </div>
     </section>
-    <Modal open={importOpen} onClose={() => setImportOpen(false)} aria-label="Lấy bài viết từ URL" dismissible={!busy}>
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b px-5 py-4"><h2 className="font-bold">Lấy bài viết từ URL</h2><button type="button" disabled={busy} onClick={() => setImportOpen(false)}>Đóng</button></div>
+    <Modal open={importOpen} panelClassName="medconnect-admin-scope" onClose={() => setImportOpen(false)} aria-label="Lấy bài viết từ URL" dismissible={!busy}>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b px-5 py-4"><h2 className="mc-dialog-title font-bold">Lấy bài viết từ URL</h2><button type="button" disabled={busy} onClick={() => setImportOpen(false)}>Đóng</button></div>
       <form onSubmit={importArticle} className="min-h-0 space-y-4 overflow-y-auto p-5">
-        <p className="text-sm text-slate-600">Bài lấy về được lưu nháp riêng cho cơ sở. Kiểm tra nội dung rồi duyệt đăng để hiển thị tại trang Tin tức.</p>
-        {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+        <p className="mc-body text-slate-600">Bài lấy về được lưu nháp riêng cho cơ sở. Kiểm tra nội dung rồi duyệt đăng để hiển thị tại trang Tin tức.</p>
+        {error && <p role="alert" className="mc-body text-rose-700">{error}</p>}
         <fieldset disabled={busy} className="space-y-4">
-          <label className="block text-sm font-bold">Đường dẫn bài viết<input name="url" type="url" required maxLength={2048} className={field} placeholder="https://..." /></label>
-          <label className="block text-sm font-bold">Chuyên khoa<FormSelect label="Chuyên khoa" name="specialtyId" className={field}><option value="">Thông tin chung</option>{specialties.filter(s => s.active).map(s => <option key={s.specialtyId} value={s.specialtyId}>{s.name}</option>)}</FormSelect></label>
+          <label className="block mc-form-label font-bold">Đường dẫn bài viết<input name="url" type="url" required maxLength={2048} className={field} placeholder="https://..." /></label>
+          <label className="block mc-form-label font-bold">Chuyên khoa<FormSelect label="Chuyên khoa" name="specialtyId" className={field}><option value="">Thông tin chung</option>{specialties.filter(s => s.active).map(s => <option key={s.specialtyId} value={s.specialtyId}>{s.name}</option>)}</FormSelect></label>
           <button className={button}>{busy ? 'Đang xử lý…' : 'Lấy về bản nháp'}</button>
         </fieldset>
       </form>
     </Modal>
-    <Modal open={Boolean(editor)} onClose={() => setEditor(null)} aria-label={editor?.id ? `Chỉnh sửa bài #${editor.id}` : 'Viết bài thủ công'} size="3xl" dismissible={!busy}>
+    <Modal open={Boolean(editor)} panelClassName="medconnect-admin-scope" onClose={() => setEditor(null)} aria-label={editor?.id ? `Chỉnh sửa bài #${editor.id}` : 'Viết bài thủ công'} size="3xl" dismissible={!busy}>
       {editor && <>
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b px-5 py-4"><h2 className="font-bold">{editor.id ? `Chỉnh sửa bài #${editor.id}` : 'Viết bài thủ công'}</h2><button type="button" disabled={busy} onClick={() => setEditor(null)}>Đóng chỉnh sửa</button></div>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b px-5 py-4"><h2 className="mc-dialog-title font-bold">{editor.id ? `Chỉnh sửa bài #${editor.id}` : 'Viết bài thủ công'}</h2><button type="button" disabled={busy} onClick={() => setEditor(null)}>Đóng chỉnh sửa</button></div>
         <form key={`${editor.id ?? 'new'}:${editor.content}`} onSubmit={saveArticle} className="min-h-0 space-y-4 overflow-y-auto p-5">
-          {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
-          {notice && <p role="status" className="text-sm text-emerald-800">{notice}</p>}
-          {editor.sourceUrl && <a className="block break-all text-sm text-blue-700 underline" href={editor.sourceUrl} target="_blank" rel="noreferrer">Nguồn: {editor.sourceUrl}</a>}
-          <p className="text-sm text-slate-600">Lưu nội dung trước, sau đó chọn Duyệt đăng trong danh sách để công khai bài viết.</p>
+          {error && <p role="alert" className="mc-body text-rose-700">{error}</p>}
+          {notice && <p role="status" className="mc-body text-emerald-800">{notice}</p>}
+          {editor.sourceUrl && <a className="block break-all mc-body text-blue-700 underline" href={editor.sourceUrl} target="_blank" rel="noreferrer">Nguồn: {editor.sourceUrl}</a>}
+          <p className="mc-body text-slate-600">Lưu nội dung trước, sau đó chọn Duyệt đăng trong danh sách để công khai bài viết.</p>
           <fieldset disabled={busy} className="space-y-4">
-            <label className="block text-sm font-bold">Tiêu đề<input name="title" required maxLength={255} className={field} defaultValue={editor.title} /></label>
-            <label className="block text-sm font-bold">Tóm tắt<textarea name="summary" maxLength={500} className={field} defaultValue={editor.summary ?? ''} /></label>
-            <label className="block text-sm font-bold">Nội dung<textarea name="content" required rows={12} className={field} defaultValue={editor.content ?? ''} /></label>
-            <label className="block text-sm font-bold">Chuyên khoa<FormSelect label="Chuyên khoa" name="specialtyId" className={field} defaultValue={editor.specialtyId ?? ''}><option value="">Thông tin chung</option>{specialties.map(s => <option key={s.specialtyId} value={s.specialtyId}>{s.name}</option>)}</FormSelect></label>
+            <label className="block mc-form-label font-bold">Tiêu đề<input name="title" required maxLength={255} className={field} defaultValue={editor.title} /></label>
+            <label className="block mc-form-label font-bold">Tóm tắt<textarea name="summary" maxLength={500} className={field} defaultValue={editor.summary ?? ''} /></label>
+            <label className="block mc-form-label font-bold">Nội dung<textarea name="content" required rows={12} className={field} defaultValue={editor.content ?? ''} /></label>
+            <label className="block mc-form-label font-bold">Chuyên khoa<FormSelect label="Chuyên khoa" name="specialtyId" className={field} defaultValue={editor.specialtyId ?? ''}><option value="">Thông tin chung</option>{specialties.map(s => <option key={s.specialtyId} value={s.specialtyId}>{s.name}</option>)}</FormSelect></label>
             <button className={button}>{busy ? 'Đang lưu…' : editor.id ? 'Lưu nội dung' : 'Lưu bản nháp'}</button>
           </fieldset>
         </form>
       </>}
     </Modal>
-    <AdminListPanel appointmentListLayout title="Bài viết của cơ sở"
+    <AdminListPanel appointmentListLayout headingLevel="h1" title="Bài viết của cơ sở"
       headerContent={<AdminListToolbar className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0" disabled={busy || (!data && !listError)} compact>
         <AutoSearchBar aria-label="Tìm bài viết" placeholder="Tìm theo tiêu đề hoặc nội dung" className="min-w-0 flex-1 basis-48 sm:min-w-48"
           maxLength={255} value={keyword} appliedValue={query} onValueChange={setKeyword} onSearch={next => { setData(null); setListError(''); setPage(0); setQuery(next); }} />
@@ -141,9 +141,9 @@ export function HospitalArticles({ specialties }: { specialties: Specialty[] }) 
           </AdminDetailRow>)}</tbody>
         </table>
       {listError && <AdminListLoadError message={listError} onRetry={refresh} />}
-      {!data && !listError && <p role="status" className="px-5 py-3 text-sm text-slate-500">Đang tải bài viết…</p>}
+      {!data && !listError && <p role="status" className="px-5 py-3 mc-body text-slate-600">Đang tải bài viết…</p>}
       </ScrollableTable>
-      {data?.totalElements === 0 && <p className="px-5 py-3 text-sm text-slate-500">Chưa có bài viết phù hợp.</p>}
+      {data?.totalElements === 0 && <p className="px-5 py-3 mc-body text-slate-600">Chưa có bài viết phù hợp.</p>}
       <DataTablePagination pageIndex={page} pageSize={pageSize} totalRecords={data?.totalElements ?? 0} disabled={busy || !data || Boolean(listError)} ariaLabel="Phân trang bài viết" onPageChange={next => { setData(null); setPage(next); }} onPageSizeChange={size => { setData(null); setPage(0); setPageSize(size); }} />
     </AdminListPanel>
   </div>;

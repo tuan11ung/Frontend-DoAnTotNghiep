@@ -33,8 +33,8 @@ const WEEKDAYS = [
   { id: 7, short: 'CN', full: 'Chủ nhật' },
 ];
 
-const inputClass = 'h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100';
-const labelClass = 'mb-1.5 block text-sm font-semibold text-slate-700';
+const inputClass = 'h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 mc-control-text text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100';
+const labelClass = 'mb-1.5 block mc-form-label font-semibold text-slate-700';
 
 const facilityLevelLabels: Record<FacilityInfo['level'], string> = {
   CENTRAL: 'Trung ương',
@@ -216,7 +216,7 @@ export function FacilityInfoView({ facility, onSave, onSaveFailure, onUploadLogo
               <ImagePlus className="h-4 w-4" /> {uploadingLogo ? 'Đang tải...' : 'Thay logo'}
               <input accept="image/png" className="sr-only" disabled={uploadingLogo} onChange={(event) => void handleLogoChange(event.target.files?.[0])} type="file" />
             </label>
-            <p className="mt-2 text-[11px] leading-5 text-slate-400">Chọn ảnh logo định dạng PNG, dung lượng tối đa 2 MB.</p>
+            <p className="mt-2 mc-caption text-slate-600">Chọn ảnh logo định dạng PNG, dung lượng tối đa 2 MB.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="sm:col-span-2">
@@ -260,7 +260,7 @@ export function FacilityInfoView({ facility, onSave, onSaveFailure, onUploadLogo
             <label className="sm:col-span-2">
               <span className={labelClass}>Giới thiệu cơ sở</span>
               <textarea className="min-h-28 w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm leading-6 text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100" maxLength={1000} onChange={(event) => update('introduction', event.target.value)} value={draft.introduction} />
-              <span className="mt-1 block text-right text-xs text-slate-400">{draft.introduction.length}/1000</span>
+              <span className="mt-1 block text-right mc-caption text-slate-600">{draft.introduction.length}/1000</span>
             </label>
           </div>
         </div>
@@ -277,7 +277,7 @@ export function FacilityInfoView({ facility, onSave, onSaveFailure, onUploadLogo
         <div className="@container p-5 sm:p-6">
           <div className="grid items-start gap-6 @min-[54rem]:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] @min-[54rem]:gap-8">
             <section aria-labelledby="facility-working-days-title" className="space-y-4">
-              <h3 id="facility-working-days-title" className="text-base font-bold text-slate-900">Lịch làm việc</h3>
+              <h3 id="facility-working-days-title" className="mc-card-heading font-bold text-slate-900">Lịch làm việc</h3>
               <div>
                 <p className={labelClass}>Ngày làm việc</p>
                 <div className="flex flex-wrap gap-2">
@@ -324,7 +324,7 @@ export function FacilityInfoView({ facility, onSave, onSaveFailure, onUploadLogo
 
             <div className="min-w-0 max-w-[45rem] space-y-5">
               <section aria-labelledby="facility-check-in-settings-title" className="space-y-4">
-                <h3 id="facility-check-in-settings-title" className="text-base font-bold text-slate-900">Cấu hình khung check-in</h3>
+                <h3 id="facility-check-in-settings-title" className="mc-card-heading font-bold text-slate-900">Cấu hình khung check-in</h3>
                 <div className="grid max-w-56 gap-3 @min-[29rem]:max-w-none @min-[29rem]:grid-cols-3 @min-[29rem]:gap-x-4 @min-[29rem]:gap-y-0 @min-[29rem]:[&>div]:row-span-3 @min-[29rem]:[&>div]:grid @min-[29rem]:[&>div]:grid-rows-subgrid">
                   {checkInFields.map(renderNumberSetting)}
                 </div>
@@ -348,7 +348,7 @@ export function FacilityInfoView({ facility, onSave, onSaveFailure, onUploadLogo
                 </div>
               </section>
               <section aria-labelledby="facility-booking-horizon-title" className="space-y-3">
-                <h3 id="facility-booking-horizon-title" className="text-base font-bold text-slate-900">Phạm vi đặt lịch</h3>
+                <h3 id="facility-booking-horizon-title" className="mc-card-heading font-bold text-slate-900">Phạm vi đặt lịch</h3>
                 <div className="grid gap-2 @min-[29rem]:grid-cols-[13rem_minmax(0,1fr)] @min-[29rem]:items-start @min-[29rem]:gap-4">
                   <div className="max-w-56">{renderNumberSetting(bookingHorizonField)}</div>
                   <p id="facility-booking-horizon" className="text-sm leading-5 text-slate-600 @min-[29rem]:pt-6">
@@ -366,23 +366,23 @@ export function FacilityInfoView({ facility, onSave, onSaveFailure, onUploadLogo
         <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
           <ShieldCheck className="h-5 w-5 text-blue-700" />
           <div>
-            <h2 className="font-bold text-slate-900">Chính sách đặt và hủy lịch</h2>
-            <p className="mt-0.5 text-xs text-slate-500">Nội dung được hiển thị trước khi bệnh nhân xác nhận đặt khám.</p>
+            <h2 className="mc-card-heading font-bold text-slate-900">Chính sách đặt và hủy lịch</h2>
+            <p className="mt-0.5 mc-caption text-slate-600">Nội dung được hiển thị trước khi bệnh nhân xác nhận đặt khám.</p>
           </div>
         </div>
         <div className="grid gap-4 p-5 sm:p-6 lg:grid-cols-[220px_220px_1fr]">
-          <label><span className={labelClass}>Được hủy trước tối thiểu</span><div className="relative"><input className={`${inputClass} pr-12`} min={0} onChange={(event) => update('cancelBeforeHours', Number(event.target.value))} type="number" value={draft.cancelBeforeHours} /><span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">giờ</span></div></label>
-          <label><span className={labelClass}>Tỷ lệ hoàn phí</span><div className="relative"><input className={`${inputClass} pr-9`} max={100} min={0} onChange={(event) => update('refundPercent', Number(event.target.value))} type="number" value={draft.refundPercent} /><span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span></div></label>
-          <label><span className={labelClass}>Nội dung chính sách</span><textarea className="min-h-28 w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm leading-6 text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100" onChange={(event) => update('policyText', event.target.value)} value={draft.policyText} /></label>
+          <label><span className={labelClass}>Được hủy trước tối thiểu</span><div className="relative"><input className={`${inputClass} pr-12`} min={0} onChange={(event) => update('cancelBeforeHours', Number(event.target.value))} type="number" value={draft.cancelBeforeHours} /><span className="absolute right-3 top-1/2 -translate-y-1/2 mc-caption text-slate-600">giờ</span></div></label>
+          <label><span className={labelClass}>Tỷ lệ hoàn phí</span><div className="relative"><input className={`${inputClass} pr-9`} max={100} min={0} onChange={(event) => update('refundPercent', Number(event.target.value))} type="number" value={draft.refundPercent} /><span className="absolute right-3 top-1/2 -translate-y-1/2 mc-caption text-slate-600">%</span></div></label>
+          <label><span className={labelClass}>Nội dung chính sách</span><textarea className="min-h-28 w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 mc-body-large text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100" onChange={(event) => update('policyText', event.target.value)} value={draft.policyText} /></label>
         </div>
       </section>
 
       <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-6">
         {dirty && <StatusBadge className="mr-auto" tone="warning">Có thay đổi chưa lưu</StatusBadge>}
-        <button className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50" disabled={!dirty || saving} onClick={() => { setDraft(facility); setSettingsErrors({}); }} type="button">
+        <button className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 mc-button-text font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50" disabled={!dirty || saving} onClick={() => { setDraft(facility); setSettingsErrors({}); }} type="button">
           <RotateCcw className="h-4 w-4" /> Hủy
         </button>
-        <button className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-5 text-sm font-bold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={saving || !dirty} type="submit">
+        <button className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-5 mc-button-text font-bold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={saving || !dirty} type="submit">
           <Save className="h-4 w-4" /> {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
         </button>
       </div>

@@ -29,7 +29,7 @@ export function AdminListFilter<Value extends string>({ label, value, options, o
     ))}
   </DropdownMenu>;
   return stackedLabel ? <div className={floatingResults ? 'w-full min-w-0' : 'w-full sm:w-44'}>
-    <span aria-hidden="true" className="mb-1.5 block text-sm font-semibold text-slate-700">{label}</span>
+    <span aria-hidden="true" className="mb-1.5 block mc-form-label font-semibold text-slate-700">{label}</span>
     {menu}
   </div> : menu;
 }

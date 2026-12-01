@@ -124,10 +124,10 @@ export function ReceptionAppointmentList() {
                     setPage(0);
                 }}/>
                 </AdminAdvancedFilters>
-                {!date && <p id="appointment-list-date-error" role="status" className="basis-full text-xs text-red-700">Nhập ngày hợp lệ theo định dạng DD/MM/YYYY.</p>}
+                {!date && <p id="appointment-list-date-error" role="status" className="basis-full mc-caption text-red-700">Nhập ngày hợp lệ theo định dạng DD/MM/YYYY.</p>}
             </AdminListToolbar>}>
-            {current?.error && <div role="alert" className="space-y-2 p-5 text-sm text-rose-700"><p>{current.error}</p>
-                <button type="button" className="font-semibold underline" onClick={() => setRevision(v => v + 1)}>Thử
+            {current?.error && <div role="alert" className="space-y-2 p-5 mc-body text-rose-700"><p>{current.error}</p>
+                <button type="button" className="mc-button-text font-semibold underline" onClick={() => setRevision(v => v + 1)}>Thử
                     tải lại
                 </button>
             </div>}
@@ -137,7 +137,7 @@ export function ReceptionAppointmentList() {
                         className="lg:min-h-32 lg:max-h-none!" aria-busy={loading}>
                 <table className="w-full min-w-[1095px] text-left text-sm">
                     <AdminTableColumns fixedLastColumn widths={[174, 144, 122, 142, 144, 147, 142, 80]}/>
-                    <thead className="text-xs text-slate-500">
+                    <thead className="text-slate-600">
                     <tr>{['Bệnh nhân', 'Hình thức khám', 'Thời gian hẹn', 'Chuyên khoa', 'Bác sĩ', 'Phòng khám', 'Trạng thái', 'Thao tác'].map(label =>
                         <th key={label} scope="col"
                             className={`whitespace-nowrap py-3 font-semibold ${label === 'Thao tác' ? 'px-2 text-center' : 'px-4'}`}>{label}</th>)}</tr>
@@ -172,7 +172,7 @@ export function ReceptionAppointmentList() {
                             <td className="min-w-36 px-4 py-4">{a.specialtyName?.trim() || '-'}</td>
                             <td className="min-w-36 px-4 py-4">{a.doctorName?.trim() || '-'}</td>
                             <td className="min-w-32 px-4 py-4">{a.roomName?.trim() || '-'}<p
-                                className="mt-1 text-xs text-slate-500">{a.roomLocation}</p></td>
+                                className="mt-1 mc-caption text-slate-600">{a.roomLocation}</p></td>
                             <td className="px-4 py-4"><AppointmentStatusBadge soft status={a.status} displayStatus={a.displayStatus} />
                             </td>
 

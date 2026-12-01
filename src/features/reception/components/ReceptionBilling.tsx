@@ -17,7 +17,7 @@ import { CarePaymentBadge } from '@/src/shared/components/CarePaymentBadge';
 import { PaymentRefunds } from '@/src/features/patient-payments/components/PaymentRefunds';
 import { receptionButton, receptionError } from './reception-ui';
 
-const secondaryButton = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600';
+const secondaryButton = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 mc-button-text font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600';
 
 function paidGuidance({ invoice, consultationPayment }: ReceptionInvoiceDetail) {
   if (invoice.kind === 'PARACLINICAL') return 'Hướng dẫn bệnh nhân đến phòng thực hiện theo danh sách chỉ định.';
@@ -158,12 +158,12 @@ export function ReceptionBilling({ embeddedInvoiceId, onReturn, onPaid, onBusyCh
       listInvoiceId.current = invoiceId;
       void open(invoiceId);
     }} />}
-    <InvoiceSurface embedded={embedded} open={openingReference || selectedId !== undefined} size="3xl" aria-label="Chi tiết hóa đơn" onClose={close} dismissible={!busy} panelClassName="reception-surface max-h-[90dvh] max-w-4xl">
+    <InvoiceSurface embedded={embedded} open={openingReference || selectedId !== undefined} size="3xl" aria-label="Chi tiết hóa đơn" onClose={close} dismissible={!busy} panelClassName="medconnect-admin-scope max-h-[90dvh] max-w-4xl">
       {!embedded && <header className="shrink-0 space-y-2 bg-slate-800 px-4 py-4 text-white sm:px-5">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-3"><h2 className="text-lg font-extrabold">Chi tiết hóa đơn</h2>{detail && <ReceptionInvoiceStatus invoice={detail.invoice} />}</div>
-            {detail && <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs text-slate-300">
+            <div className="flex flex-wrap items-center gap-3"><h2 className="mc-dialog-title font-extrabold">Chi tiết hóa đơn</h2>{detail && <ReceptionInvoiceStatus invoice={detail.invoice} />}</div>
+            {detail && <p className="mt-1 flex flex-wrap items-baseline gap-x-2 mc-caption text-slate-300">
               <span className="min-w-0 font-mono [overflow-wrap:anywhere]">{detail.invoice.invoiceCode}</span>
               {detail.invoice.kindLabel && <span>· {detail.invoice.kindLabel}</span>}
             </p>}
@@ -173,9 +173,9 @@ export function ReceptionBilling({ embeddedInvoiceId, onReturn, onPaid, onBusyCh
           </button>
         </div>
       </header>}
-      <div key={selectedId} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 text-sm leading-5 [overflow-wrap:anywhere] sm:px-5">
-        {busy && !detail && <p role="status" className="text-sm text-slate-500">Đang tải chi tiết hóa đơn…</p>}
-        {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+      <div key={selectedId} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 mc-body [overflow-wrap:anywhere] sm:px-5">
+        {busy && !detail && <p role="status" className="mc-body text-slate-600">Đang tải chi tiết hóa đơn…</p>}
+        {error && <p role="alert" className="mc-body text-rose-700">{error}</p>}
         {error && !detail && selectedId !== undefined && <button type="button" className={receptionButton} onClick={() => void open(selectedId)}>Thử lại</button>}
         <ToastMessage message={notice} onDismiss={() => setNotice('')} />
         {detail && <ReceptionInvoiceDetails detail={detail} demo={demo}

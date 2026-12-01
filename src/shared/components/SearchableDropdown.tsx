@@ -77,7 +77,7 @@ export function SearchableDropdown({
         }
       }}
     >
-      <span className={hideLabel ? "sr-only" : "mb-1.5 block text-sm font-bold text-slate-700"} id={id + '-label'}>{label}</span>
+      <span data-mc-searchable-label className={hideLabel ? "sr-only" : "mb-1.5 block text-sm font-bold text-slate-700"} id={id + '-label'}>{label}</span>
       <button
         id={id + '-trigger'}
         disabled={disabled}

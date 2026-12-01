@@ -71,6 +71,6 @@ export function SystemAdminSidebar({onSelect, ...props}: SystemAdminSidebarProps
                                                 items: group.items.map(item => ({...item, onSelect}))
                                             }))}
                                             account={<AccountName/>} roleLabel="SUPER_ADMIN" accountAvatar={<span
-        className="text-xs font-extrabold text-emerald-100">SA</span>}
+        className="mc-caption font-extrabold text-emerald-100">SA</span>}
     />;
 }

@@ -58,11 +58,11 @@ export function DashboardAssignmentsPreview({ date, schedules, pageIndex, pageSi
     <section aria-labelledby="dashboard-assignments-title" className="min-w-0 rounded-2xl border border-slate-200 bg-white">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-4 py-4 sm:px-5">
         <div>
-          <h3 id="dashboard-assignments-title" className="text-lg font-bold text-slate-900">{title}</h3>
-          <time dateTime={date} className="mt-1 block text-sm text-slate-600">{scheduleDateLabel(date, true)}</time>
+          <h3 id="dashboard-assignments-title" className="mc-card-heading font-bold text-slate-900">{title}</h3>
+          <time dateTime={date} className="mt-1 block mc-body text-slate-600">{scheduleDateLabel(date, true)}</time>
         </div>
         <button type="button" aria-label="Xem tất cả lịch phân công" onClick={onViewAll}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-blue-700 hover:text-blue-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 mc-button-text font-semibold text-blue-700 hover:text-blue-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
           Xem tất cả <ArrowRight className="size-4" aria-hidden="true" />
         </button>
       </div>
@@ -100,15 +100,15 @@ export function DashboardAssignmentsPreview({ date, schedules, pageIndex, pageSi
                   <AdminDetailRow key={schedule.id} title="Chi tiết phân công" disabled={loading} fields={[["Ngày", scheduleDateLabel(date, true)], ["Phòng", schedule.roomName], ["Mã phòng", schedule.roomCode], ["Bác sĩ", schedule.doctorName], ["Chuyên khoa", schedule.specialtyName], ["Ca", sessionLabels[schedule.session]], ["Thời gian", `${schedule.startTime} – ${schedule.endTime}`], ["Trạng thái", badge.label]]}>
                     <td className="px-4 sm:px-5">
                       <p className="font-semibold text-slate-900 [overflow-wrap:anywhere]">{schedule.roomName?.trim() || '-'}</p>
-                      {schedule.roomCode && <p className="mt-0.5 text-xs text-slate-600 [overflow-wrap:anywhere]">{schedule.roomCode}</p>}
+                      {schedule.roomCode && <p className="mt-0.5 mc-caption text-slate-600 [overflow-wrap:anywhere]">{schedule.roomCode}</p>}
                     </td>
                     <td className="px-4 sm:px-5">
                       <p className="font-semibold text-slate-900 [overflow-wrap:anywhere]">{schedule.doctorName?.trim() || '-'}</p>
-                      <p className="mt-0.5 text-xs text-slate-600 [overflow-wrap:anywhere]">{schedule.specialtyName?.trim() || '-'}</p>
+                      <p className="mt-0.5 mc-caption text-slate-600 [overflow-wrap:anywhere]">{schedule.specialtyName?.trim() || '-'}</p>
                     </td>
                     <td className="px-4 sm:px-5">
                       <p className="font-medium text-slate-900">{sessionLabels[schedule.session] ?? '-'}</p>
-                      <p className="mt-0.5 whitespace-nowrap text-xs text-slate-600 tabular-nums">{schedule.startTime.slice(0, 5)} – {schedule.endTime.slice(0, 5)}</p>
+                      <p className="mt-0.5 whitespace-nowrap mc-caption text-slate-600 tabular-nums">{schedule.startTime.slice(0, 5)} – {schedule.endTime.slice(0, 5)}</p>
                     </td>
                     <td className="px-4 sm:px-5">
                       <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>

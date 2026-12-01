@@ -1,23 +1,27 @@
 .medconnect-admin-table table {
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: var(--mc-text-body, 0.875rem);
+  line-height: var(--mc-leading-body, 1.25rem);
 }
 
-.medconnect-admin-table th {
+.medconnect-admin-table th,
+.medconnect-admin-table thead th {
   vertical-align: middle;
-  font-size: 0.75rem;
+  font-size: var(--mc-text-table-header, 0.8125rem);
+  line-height: var(--mc-leading-table-header, 1.125rem);
   font-weight: 600;
-  letter-spacing: 0.025em;
+  letter-spacing: normal;
   text-transform: none;
   overflow-wrap: normal;
 }
 
 .medconnect-admin-table td {
   vertical-align: middle;
-  padding-top: 0.875rem;
-  padding-bottom: 0.875rem;
+  font-size: var(--mc-text-body, 0.875rem);
+  line-height: var(--mc-leading-body, 1.25rem);
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
   overflow-wrap: break-word;
 }
 

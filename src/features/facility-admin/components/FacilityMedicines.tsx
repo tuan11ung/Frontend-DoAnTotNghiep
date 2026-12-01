@@ -26,9 +26,9 @@ interface Medicine {
   version?: string | null;
 }
 
-const primary = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-bold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50';
-const secondary = 'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50';
-const field = 'mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-blue-600';
+const primary = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 mc-button-text font-bold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50';
+const secondary = 'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 mc-button-text font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50';
+const field = 'mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 mc-control-text focus-visible:outline-2 focus-visible:outline-blue-600';
 
 export function FacilityMedicines() {
   const [catalog, setCatalog] = useState(false);
@@ -196,7 +196,7 @@ export function FacilityMedicines() {
               <AdminDetailRow title={`Chi tiết thuốc ${medicine.name}`} disabled={busy} fields={[["Tên thuốc", medicine.name], ["Mã thuốc", medicine.code], ["Hàm lượng", medicine.strength], ["Dạng bào chế", medicine.form], ...(!catalog ? [["Tồn kho", medicine.total] as const] : [])]} key={medicine.medicineId} className="hover:bg-blue-50/20">
                 <td className="px-5 py-4">
                   <p className="font-bold text-slate-900"><AdminTableText plain text={[medicine.name, medicine.strength].filter(Boolean).join(' ')} /></p>
-                  <p className="mt-1 font-mono text-xs text-slate-500"><AdminTableText plain text={medicine.code} lines={1} /></p>
+                  <p className="mt-1 font-mono mc-caption text-slate-600"><AdminTableText plain text={medicine.code} lines={1} /></p>
                 </td>
                 <td className="px-4 py-4 text-slate-700"><AdminTableText plain text={medicine.form} /></td>
                 {!catalog && <td className="px-4 py-4 text-right font-semibold text-slate-800">{medicine.total ?? '-'}</td>}
@@ -215,12 +215,12 @@ export function FacilityMedicines() {
             ))}
           </tbody>
         </table>
-        {listError && <div role="alert" className="space-y-3 p-5 text-sm text-rose-700">
+        {listError && <div role="alert" className="space-y-3 p-5 mc-body text-rose-700">
           <p>{listError}</p>
           <button type="button" className={secondary} onClick={() => { setListError(''); setRevision(value => value + 1); }}>Thử lại</button>
         </div>}
-        {!visible && !listError && <p role="status" className="p-5 text-sm text-slate-500">Đang tải danh sách thuốc…</p>}
-        {visible?.length === 0 && <p role="status" className="p-5 text-sm text-slate-600">
+        {!visible && !listError && <p role="status" className="p-5 mc-body text-slate-600">Đang tải danh sách thuốc…</p>}
+        {visible?.length === 0 && <p role="status" className="p-5 mc-body text-slate-600">
           {query || catalog || filtered ? 'Không tìm thấy thuốc phù hợp.' : 'Cơ sở chưa có thuốc trong danh mục.'}
         </p>}
       </AdminTable>
@@ -229,20 +229,20 @@ export function FacilityMedicines() {
         onPageChange={next => { setRows(null); setPage(next); }}
         onPageSizeChange={size => { setRows(null); setPage(0); setPageSize(size); }} />
 
-      {editor && <Modal open size="lg" aria-label={editorTitle} onClose={closeEditor} dismissible={!busy}>
+      {editor && <Modal open size="lg" panelClassName="medconnect-admin-scope" aria-label={editorTitle} onClose={closeEditor} dismissible={!busy}>
         <div className="shrink-0 border-b border-slate-100 px-5 py-4">
-          <h2 className="text-lg font-bold text-slate-950">{editorTitle}</h2>
-          <p className="mt-1 break-words text-sm text-slate-600">{editor.code} · {editor.name}</p>
+          <h2 className="mc-dialog-title font-bold text-slate-950">{editorTitle}</h2>
+          <p className="mt-1 break-words mc-body text-slate-600">{editor.code} · {editor.name}</p>
         </div>
         <form className="min-h-0 overflow-y-auto" onSubmit={save}>
           <fieldset disabled={busy} className="space-y-4 p-5">
-            <label className="block text-sm font-semibold">Số lượng kiểm kê
+            <label className="block mc-form-label font-semibold">Số lượng kiểm kê
               <input name="total" type="number" min={0} max={2147483647} step={1} required className={field} defaultValue={editor.total ?? 0} />
             </label>
-            <label className="block text-sm font-semibold">Lý do
+            <label className="block mc-form-label font-semibold">Lý do
               <textarea name="reason" required maxLength={500} rows={3} className={field} />
             </label>
-            {saveError && <p role="alert" className="text-sm text-rose-700">{saveError}</p>}
+            {saveError && <p role="alert" className="mc-body text-rose-700">{saveError}</p>}
             <div className="flex justify-end gap-3">
               <button type="button" className={secondary} onClick={closeEditor}>Hủy</button>
               <button type="submit" className={primary}>{busy ? 'Đang lưu…' : catalog ? 'Thêm thuốc' : 'Lưu điều chỉnh'}</button>
