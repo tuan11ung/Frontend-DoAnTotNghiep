@@ -12,11 +12,10 @@ export function groupReceptionSlots(slots: ReceptionSlot[]) {
     if (group) group.push(slot);
     else groups.set(key, [slot]);
   }
-  const load = (slot: ReceptionSlot) => (slot.onlineBooked ?? 0) + (slot.offlineBooked ?? 0);
   return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([key, group]) => {
-    const available = group.filter(isBookable).sort((a, b) => load(a) - load(b) || a.roomId - b.roomId || a.timeSlotId - b.timeSlotId);
+    const available = group.filter(isBookable);
     return {
-      key, room: available[0], label: group[0].startTime.slice(0, 5) + '–' + group[0].endTime.slice(0, 5),
+      key, label: group[0].startTime.slice(0, 5) + '–' + group[0].endTime.slice(0, 5),
       remaining: available.reduce((sum, slot) => sum + slot.remainingCapacity, 0),
       closed: group.some(slot => slot.remainingCapacity > 0) && !available.length,
     };

@@ -5,6 +5,7 @@ import { BhytBookingCalendar } from '@/src/features/booking/components/BhytBooki
 import { getStoredAuthSession } from '@/src/features/auth/auth-storage';
 import { matchesBookingQuery } from '@/src/features/booking/workflow/hospital-search';
 import { bookingBackClass, bookingButtonClass } from '@/src/features/booking/components/booking-styles';
+import type { BhytBookingWindow } from '@/src/features/booking/models/types/bhyt.types';
 import type { BookingMode } from '@/src/features/booking/types';
 import { bookingToday } from '@/src/features/booking/utils/booking-dates';
 import { groupReceptionSlots, isBookable } from '../utils/reception-slot-windows';
@@ -23,6 +24,11 @@ const businessTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
 });
 
+function toBookingWindow(date: string, key: string): BhytBookingWindow {
+  const [startTime, endTime] = key.split('/');
+  return { appointmentDate: date, session: Number(startTime.slice(0, 2)) < 12 ? 'MORNING' : 'AFTERNOON', startTime, endTime };
+}
+
 export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }: {
   patient: ReceptionPatient; visible: boolean; onChangePatient: () => void; onBooked: (patientName: string) => void;
 }) {
@@ -35,6 +41,7 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
   const [specialtyId, setSpecialtyId] = useState<number | null>(null);
   const [requestedDate, setRequestedDate] = useState('');
   const [windowKey, setWindowKey] = useState<string | null>(null);
+  const [reviewedWindow, setReviewedWindow] = useState<BhytBookingWindow | null>(null);
   const [reason, setReason] = useState('');
   const [revision, setRevision] = useState(0);
   const [specialtyRevision, setSpecialtyRevision] = useState(0);
@@ -123,17 +130,14 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
   const slots = daySchedule?.slots.filter(slot => slot.specialtyId === specialtyId
     && slot.serviceType === (mode === 'bhyt' ? 'BHYT' : 'SERVICE')) ?? [];
   const currentTime = businessTime.format(businessNow());
-  const canChoose = (slot: ReceptionSlot) => isBookable(slot)
-    && (date !== today || slot.endTime.slice(0, 8) > currentTime);
-  const isCurrent = (slot: ReceptionSlot) => date === today
-    && slot.startTime.slice(0, 8) <= currentTime && currentTime < slot.endTime.slice(0, 8);
   const windows = groupReceptionSlots(slots);
-  const firstAvailable = windows.find(window => window.room && canChoose(window.room));
+  const canChooseWindow = (window: typeof windows[number]) => window.remaining > 0 && !window.closed
+    && (date !== today || window.key.split('/')[1] > currentTime);
+  const firstAvailable = windows.find(canChooseWindow);
   const selectedWindow = windowKey === null ? firstAvailable : windows.find(window => window.key === windowKey);
-  const room = selectedWindow?.room;
-  const choice = !windowError && room && canChoose(room) ? room : undefined;
-  const [reviewedSlot, setReviewedSlot] = useState<ReceptionSlot | null>(null);
-  const reviewed = choice && choice.timeSlotId === reviewedSlot?.timeSlotId && choice.price === reviewedSlot.price;
+  const choice = !windowError && selectedWindow && canChooseWindow(selectedWindow) ? selectedWindow : undefined;
+  const reviewed = Boolean(choice && reviewedWindow?.appointmentDate === date
+    && reviewedWindow.startTime === choice.key.split('/')[0] && reviewedWindow.endTime === choice.key.split('/')[1]);
   const specialtyName = specialties?.find(item => item.id === specialtyId)?.name;
 
   function navigate(next: number) {
@@ -147,19 +151,24 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
     setSpecialtyId(id);
     setRequestedDate('');
     setWindowKey(null);
+    setReviewedWindow(null);
   }
 
   async function submit() {
-    if (submitting.current || !choice || !reviewed || !reason.trim()) return;
+    if (submitting.current || !choice || !reviewed || !reviewedWindow || !mode || specialtyId === null || !reason.trim()) return;
     submitting.current = true;
     setBusy(true);
     setError('');
     try {
-      await api.createBooking(patient.id, choice.timeSlotId, reason.trim());
+      await api.createBooking({
+        patientId: patient.id, serviceType: mode === 'bhyt' ? 'BHYT' : 'SERVICE',
+        specialtyId, window: reviewedWindow, appointReason: reason.trim(),
+      });
       onBooked(patient.fullName);
     } catch (cause) {
       navigate(3);
       setSchedule(undefined);
+      setReviewedWindow(null);
       setError(receptionError(cause));
       setRevision(value => value + 1);
     } finally {
@@ -192,7 +201,7 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
     <div key={step} className="reception-booking-step" data-back={direction < 0}>
     {step === 1 && <BookingStep1Mode selectedMode={mode} onSelectMode={value => {
       if (value === mode) return;
-      setMode(value); setSpecialtyId(null); setRequestedDate(''); setWindowKey(null);
+      setMode(value); setSpecialtyId(null); setRequestedDate(''); setWindowKey(null); setReviewedWindow(null);
     }} onContinue={() => navigate(2)} />}
     {step === 2 && <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
       <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">Chọn chuyên khoa</h2>
@@ -210,29 +219,32 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
     {step === 3 && <BookingScheduleStep title={mode === 'bhyt' ? 'Chọn lịch khám BHYT' : 'Chọn lịch khám dịch vụ'}
       description={specialtyName} capacityMode="offline" date={date} minDate={today} maxDate={bookingWindow?.latestDate ?? today}
       calendar={bookingWindow && <BhytBookingCalendar hospitalId={getStoredAuthSession()?.hospitalId ?? 0} specialtyId={specialtyId}
-        date={date} minDate={today} maxDate={bookingWindow.latestDate} loadDates={loadDates} autoSelectDate={false}
-        onDate={value => { setRequestedDate(value); setWindowKey(null); setError(''); }} />}
+        date={date} minDate={today} maxDate={bookingWindow.latestDate} loadDates={loadDates}
+        onDate={value => { if (value === date) return; setRequestedDate(value); setWindowKey(null); setReviewedWindow(null); setError(''); }} />}
       loading={!daySchedule && !windowError} error={windowError || daySchedule?.error} bookingError={error}
       onRetry={() => setRevision(v => v + 1)} slots={windows.map(group => {
         const [startTime, endTime] = group.key.split('/');
-        const available = group.room && canChoose(group.room);
+        const available = canChooseWindow(group);
         return { id: group.key, appointmentDate: date, startTime, endTime,
           session: Number(startTime.slice(0, 2)) < 12 ? 'MORNING' : 'AFTERNOON',
-          remainingCapacity: available ? group.remaining : undefined, current: group.room && isCurrent(group.room),
-          disabled: !available, detail: available ? undefined : group.closed ? 'Ngừng nhận' : 'Hết chỗ' };
+          remainingCapacity: available ? group.remaining : undefined,
+          current: date === today && startTime <= currentTime && currentTime < endTime,
+          disabled: !available, detail: available ? undefined : group.closed ? 'Ngừng nhận'
+            : date === today && endTime <= currentTime ? 'Đã qua giờ' : 'Hết chỗ' };
       })}
       selectedSlotId={choice ? selectedWindow?.key ?? null : null} continueDisabled={!choice}
-      onBack={() => navigate(2)} onSlot={key => { setWindowKey(key); setError(''); }}
-      onContinue={() => { if (choice && selectedWindow) { setWindowKey(selectedWindow.key); setReviewedSlot(choice); navigate(4); } }} />}
-    {step === 4 && (choice && reviewed ? <BookingConfirmStep
+      onBack={() => navigate(2)} onSlot={key => { setWindowKey(key); setReviewedWindow(null); setError(''); }}
+      onContinue={() => { if (choice) { setWindowKey(choice.key); setReviewedWindow(toBookingWindow(date, choice.key)); navigate(4); } }} />}
+    {step === 4 && (choice && reviewed && reviewedWindow ? <BookingConfirmStep
       title={mode === 'bhyt' ? 'Xác nhận lịch khám BHYT' : 'Xác nhận lịch khám dịch vụ'}
-      summary={{ ...choice, patient: { ...patient, relationship: '—', status: '' },
-        hospitalName: 'Cơ sở đang tiếp nhận', pendingSpecialty: mode === 'bhyt' ? false : undefined,
-        window: { ...choice, session: Number(choice.startTime.slice(0, 2)) < 12 ? 'MORNING' : 'AFTERNOON' },
-        timeLabel: 'Ngày và khung giờ', doctorName: [choice.rankName, choice.doctorName].filter(Boolean).join(' ') }}
+      summary={{ patient: { ...patient, relationship: '—', status: '' },
+        hospitalName: 'Cơ sở đang tiếp nhận', specialtyName: specialtyName ?? '',
+        pendingSpecialty: mode === 'bhyt' ? false : undefined, window: reviewedWindow,
+        timeLabel: 'Ngày và khung giờ', assignmentNote: 'Bác sĩ và phòng khám sẽ được hệ thống phân tự động khi xác nhận.' }}
       reason={reason} onReason={setReason} saving={busy} error={error} submitLabel="Đăng ký khám"
+      note={mode === 'bhyt' ? 'Mức chi trả thực tế sẽ được xác định sau khi kiểm tra thông tin BHYT tại bệnh viện.' : undefined}
       onBack={() => navigate(3)} onSubmit={event => { event.preventDefault(); void submit(); }} />
-      : <div role="status" className="space-y-3"><p>Suất khám đã thay đổi. Vui lòng kiểm tra lại phòng và phí khám.</p>
+      : <div role="status" className="space-y-3"><p>Khung giờ đã thay đổi hoặc hết chỗ. Vui lòng kiểm tra lại ngày và khung giờ.</p>
         <button type="button" className={bookingBackClass} onClick={() => navigate(3)}>Quay lại</button></div>)}
     </div>
   </section>;

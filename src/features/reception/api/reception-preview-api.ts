@@ -1,4 +1,4 @@
-import type { receptionApi, ReceptionAppointment, ReceptionAppointmentListItem, ReceptionInvoiceDetail, ReceptionPatient, ReceptionSlot } from './reception-api';
+import type { receptionApi, ReceptionAppointment, ReceptionAppointmentListItem, ReceptionBookingRequest, ReceptionInvoiceDetail, ReceptionPatient, ReceptionSlot } from './reception-api';
 import type { ApiPage } from '@/src/shared/lib/clinical-api';
 import { bookingToday, bookingLastDate } from '@/src/features/booking/utils/booking-dates';
 
@@ -148,12 +148,19 @@ export const receptionPreviewApi: typeof receptionApi = {
     if (!a || a.status !== 'PENDING_SPECIALTY' || !slot || slot.serviceType !== 'BHYT' || slot.appointmentDate !== a.appointmentDate || slot.startTime !== a.startTime || slot.endTime !== a.endTime) throw new Error('Lịch hẹn hoặc khung giờ phân chuyên khoa không phù hợp.');
     allocate(s, a, slot); a.status = 'BOOKED'; a.emailStatus = 'QUEUED'; return a;
   }, true),
-  createBooking: (patientId, timeSlotId, appointReason) => run(s => {
-    const p = s.patients.find(item => item.id === patientId), slot = s.slots.find(item => item.timeSlotId === timeSlotId);
-    if (!p || !slot || !appointReason.trim() || appointReason.length > 500) throw new Error('Chọn bệnh nhân, khung giờ và nhập lý do khám hợp lệ.');
-    if (s.appointments.some(a => a.patientId === patientId && a.appointmentDate === s.date && a.specialtyName === slot.specialtyName && ['BOOKED', 'CHECKED_IN'].includes(a.status))) throw new Error('Bệnh nhân đã có lịch đang tiếp nhận tại chuyên khoa này.');
+  createBooking: (request: ReceptionBookingRequest) => run(s => {
+    const p = s.patients.find(item => item.id === request.patientId);
+    const slots = s.slots.filter(slot => slot.serviceType === request.serviceType && slot.specialtyId === request.specialtyId
+      && slot.appointmentDate === request.window.appointmentDate && slot.startTime === request.window.startTime
+      && slot.endTime === request.window.endTime && slot.remainingCapacity > 0 && slot.bookable !== false)
+      .sort((a, b) => (a.onlineBooked ?? 0) + (a.offlineBooked ?? 0) - ((b.onlineBooked ?? 0) + (b.offlineBooked ?? 0))
+        || a.roomId - b.roomId || a.timeSlotId - b.timeSlotId);
+    const slot = slots[0];
+    if (!p || !slot || !request.appointReason.trim() || request.appointReason.length > 500) throw new Error('Chọn bệnh nhân, khung giờ và nhập lý do khám hợp lệ.');
+    if (s.appointments.some(a => a.patientId === request.patientId && a.appointmentDate === request.window.appointmentDate
+      && a.specialtyId === request.specialtyId && ['BOOKED', 'CHECKED_IN'].includes(a.status))) throw new Error('Bệnh nhân đã có lịch đang tiếp nhận tại chuyên khoa này.');
     const id = ++s.nextId;
-    const a: ReceptionAppointment = { appointmentId: id, appointmentCode: 'AP-' + id, patientId, patientName: p.fullName, maskedNationalId: p.maskedNationalId, maskedPhone: p.maskedPhone, hospitalName: hospital, appointmentDate: s.date, startTime: slot.startTime, endTime: slot.endTime, appointReason: appointReason.trim(), channel: 'OFFLINE', canChangeSpecialty: false, status: 'BOOKED', qrToken: 'DEMO:AP-' + id };
+    const a: ReceptionAppointment = { appointmentId: id, appointmentCode: 'AP-' + id, patientId: request.patientId, patientName: p.fullName, maskedNationalId: p.maskedNationalId, maskedPhone: p.maskedPhone, hospitalName: hospital, appointmentDate: request.window.appointmentDate, startTime: slot.startTime, endTime: slot.endTime, appointReason: request.appointReason.trim(), channel: 'OFFLINE', canChangeSpecialty: false, status: 'BOOKED', qrToken: 'DEMO:AP-' + id };
     allocate(s, a, slot); s.appointments.push(a);
     return { appointmentId: id, appointmentCode: a.appointmentCode, qrToken: a.qrToken!, queueNumber: a.queueNumber };
   }, true),

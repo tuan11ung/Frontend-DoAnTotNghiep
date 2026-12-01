@@ -5,6 +5,7 @@ import { clinicalRequest, type ApiPage } from '@/src/shared/lib/clinical-api';
 import { getStoredAuthSession } from '@/src/features/auth/auth-storage';
 import { loadSearchPages } from '@/src/shared/lib/search-pagination';
 import { publicHospitalSpecialties } from '@/src/features/public-data/public-api';
+import type { BhytBookingWindow } from '@/src/features/booking/models/types/bhyt.types';
 
 export interface ReceptionPatient {
   id: number; patientCode: string; fullName: string; dob: string; gender: 'MALE' | 'FEMALE' | 'OTHER';
@@ -19,6 +20,10 @@ export interface ReceptionSlot extends CareCost {
   roomLocation?: string; specialtyId: number; specialtyName: string; serviceType: 'BHYT' | 'SERVICE';
   appointmentDate: string; startTime: string; endTime: string; price?: number | null; remainingCapacity: number; held?: boolean;
   maxPatients?: number; onlineQuota?: number; onlineBooked?: number; offlineBooked?: number; bookable?: boolean;
+}
+export interface ReceptionBookingRequest {
+  patientId: number; serviceType: ReceptionSlot['serviceType']; specialtyId: number;
+  window: BhytBookingWindow; appointReason: string;
 }
 export interface ReceptionAppointment extends CareCost {
   appointmentId: number; appointmentCode: string; status: string; patientId: number; patientName: string;
@@ -72,7 +77,9 @@ export const receptionApi = {
   changeSpecialty: (appointmentId: number, timeSlotId: number, reason: string, expectedFee?: number, expectedPaidAmount?: number) =>
     clinicalRequest<ReceptionSpecialtyChangeResult>('reception/appointments/change-specialty', { appointmentId, timeSlotId, reason, expectedFee, expectedPaidAmount }),
   checkIn: (qrToken: string) => clinicalRequest<{ encounterId: number; encounterCode: string; consultationInvoiceId?: number; consultationInvoiceCode?: string; consultationPaymentStatus?: 'PAID' | 'UNPAID' | 'FEE_PENDING' }>('encounters/check-in', { qrToken }),
-  createBooking: (patientId: number, timeSlotId: number, appointReason: string) => clinicalRequest<{ appointmentId: number; appointmentCode: string; qrToken: string; queueNumber?: number }>('appointments/create', { patientId, timeSlotId, appointReason }),
+  createBooking: (request: ReceptionBookingRequest) =>
+    clinicalRequest<{ appointmentId: number; appointmentCode: string; qrToken: string; queueNumber?: number }>(
+      'appointments/create', request),
   async pending(page: number, signal?: AbortSignal): Promise<ApiPage<PendingAppointment>> {
     const session = getStoredAuthSession();
     if (!session) throw new Error('Vui lòng đăng nhập tài khoản lễ tân.');
