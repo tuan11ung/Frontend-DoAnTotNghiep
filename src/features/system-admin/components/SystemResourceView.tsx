@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminListLoadError } from '@/src/shared/components/admin-table/AdminListLoadError';
 import { hospitalDetailFields, systemDetailFields } from './system-detail-fields';
 import { getArticleDetail, getHospitalDetail } from '../api/system-admin-api';
 
@@ -42,6 +43,7 @@ import type {
 import { getRankOrderLabel } from '../rank-levels';
 import { AddButton } from '@/src/shared/components/AddButton';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
+import { AdminAdvancedFilters } from '@/src/shared/components/admin-table/AdminAdvancedFilters';
 import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
 import { AdminTable as ScrollableTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
@@ -56,6 +58,7 @@ interface SystemResourceViewProps {
   section: ResourceSection;
   items: SystemResource[];
   loading: boolean;
+  failure?: { message: string; retry: () => void };
   page: number;
   size: number;
   totalElements: number;
@@ -177,7 +180,7 @@ function renderCells(section: ResourceSection, item: SystemResource, items: Syst
 
 const COLUMN_WIDTHS: Record<ResourceSection, number[]> = { hospitals: [300,160,200,180,152], specialties: [280,320,160,80], 'service-categories': [280,260,160,180,108], ranks: [280,180,160,108], icd10: [160,400,160,80], ingredients: [320,160,220,80], medicines: [300,240,320,180,108], articles: [380,220,180,160,108] };
 
-export function SystemResourceView({ initialQuery = '', initialStatus = 'ALL', onSearch, section, items, loading, page, size, totalElements, totalPages, onAdd, onEdit, onPageChange, onPageSizeChange, onToggle, onCreateHospitalAdmin, onDeleteRank }: SystemResourceViewProps) {
+export function SystemResourceView({ initialQuery = '', initialStatus = 'ALL', onSearch, section, items, loading, failure, page, size, totalElements, totalPages, onAdd, onEdit, onPageChange, onPageSizeChange, onToggle, onCreateHospitalAdmin, onDeleteRank }: SystemResourceViewProps) {
   const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState(initialStatus);
   const [keyword, setKeyword] = useState(initialQuery);
@@ -196,27 +199,31 @@ export function SystemResourceView({ initialQuery = '', initialStatus = 'ALL', o
   }, [items, keyword, status, onSearch]);
 
   return (
-    <AdminListPanel aria-busy={loading} title={meta.title} description={meta.subtitle} icon={<Icon className="size-5" />}
-      className="overflow-visible" actions={<AddButton disabled={loading} onClick={() => onAdd(section)}>{meta.addLabel}</AddButton>}
+    <AdminListPanel appointmentListLayout aria-busy={loading} title={meta.title} description={meta.subtitle} icon={<Icon className="size-5" />}
+       actions={<AddButton disabled={loading} onClick={() => onAdd(section)}>{meta.addLabel}</AddButton>}
       headerContent={
 
       <AdminListToolbar compact className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0">
-        <AutoSearchBar aria-label={meta.search} placeholder={meta.search} className="w-full sm:max-w-md sm:flex-1"
+        <AutoSearchBar aria-label={meta.search} placeholder={meta.search} className="min-w-0 flex-1"
           maxLength={100} value={query} appliedValue={keyword} onValueChange={setQuery} onSearch={search} disabled={loading} />
-        {meta.hasStatus && <AdminListFilter compact allValue="ALL" label="Trạng thái" value={status} disabled={loading}
+        {meta.hasStatus && <AdminAdvancedFilters disabled={loading} activeCount={Number(status !== 'ALL')}
+          onReset={() => { setStatus('ALL'); onSearch?.(keyword, 'ALL'); if (!onSearch) onPageChange(0); }}>
+          <AdminListFilter stackedLabel floatingResults allValue="ALL" label="Trạng thái" value={status} disabled={loading}
           options={[{ value: 'ALL', label: 'Tất cả' }, { value: 'ACTIVE', label: 'Đang hoạt động' }, { value: 'INACTIVE', label: 'Tạm ngừng / Nháp' }]}
-          onChange={next => { setStatus(next); setKeyword(query.trim()); onSearch?.(query.trim(), next); if (!onSearch) onPageChange(0); }} />}
+          onChange={next => { setStatus(next); setKeyword(query.trim()); onSearch?.(query.trim(), next); if (!onSearch) onPageChange(0); }} />
+        </AdminAdvancedFilters>}
       </AdminListToolbar>}>
 
       <ScrollableTable compactActions aria-busy={loading} stickyActions label="Danh sách quản trị hệ thống" maxHeight="none" key={`${page}:${size}`}>
         <table className="w-full text-left text-sm" style={{ minWidth: COLUMN_WIDTHS[section].reduce((sum, width) => sum + width, 0) }}><AdminTableColumns fixedLastColumn widths={COLUMN_WIDTHS[section]} />
           <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr>{meta.columns.map((column, index) => <th className={`${index === 0 ? 'px-5' : 'px-4'} py-3 ${index === meta.columns.length - 1 ? 'whitespace-nowrap text-center' : ''}`} key={column}>{column}</th>)}</tr></thead>
-          <tbody className="divide-y divide-slate-100">{!loading && filteredItems.map((item) => <AdminDetailRow title={`Chi tiết ${"title" in item ? item.title : item.name}`} disabled={loading} fields={systemDetailFields(item, items)} loadFields={section === "hospitals" ? async () => hospitalDetailFields(await getHospitalDetail(item.id)) : section === "articles" ? async () => systemDetailFields(await getArticleDetail(item.id), items) : undefined} className={getActive(item) === false ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>{renderCells(section, item, items, onEdit, onToggle, onCreateHospitalAdmin, onDeleteRank)}</AdminDetailRow>)}</tbody>
+          <tbody className="divide-y divide-slate-100">{!loading && !failure && filteredItems.map((item) => <AdminDetailRow title={`Chi tiết ${"title" in item ? item.title : item.name}`} disabled={loading} fields={systemDetailFields(item, items)} loadFields={section === "hospitals" ? async () => hospitalDetailFields(await getHospitalDetail(item.id)) : section === "articles" ? async () => systemDetailFields(await getArticleDetail(item.id), items) : undefined} className={getActive(item) === false ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>{renderCells(section, item, items, onEdit, onToggle, onCreateHospitalAdmin, onDeleteRank)}</AdminDetailRow>)}</tbody>
         </table>
-        {!loading && filteredItems.length === 0 && <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center"><Search className="h-9 w-9 text-slate-300" /><p className="mt-3 font-bold text-slate-700">Không tìm thấy dữ liệu phù hợp</p><p className="mt-1 text-sm text-slate-500">Thử thay đổi từ khóa hoặc tải lại dữ liệu.</p></div>}
+        {!loading && !failure && filteredItems.length === 0 && <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center"><Search className="h-9 w-9 text-slate-300" /><p className="mt-3 font-bold text-slate-700">Không tìm thấy dữ liệu phù hợp</p><p className="mt-1 text-sm text-slate-500">Thử thay đổi từ khóa hoặc tải lại dữ liệu.</p></div>}
+        {failure && <AdminListLoadError message={failure.message} onRetry={failure.retry} />}
         {loading && <div role="status" className="flex min-h-56 items-center justify-center text-sm font-semibold text-slate-500">Đang tải dữ liệu...</div>}
       </ScrollableTable>
-      <SystemPagination loading={loading} onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} page={page} size={size} totalElements={totalElements} totalPages={totalPages} />
+      <SystemPagination loading={loading || Boolean(failure)} onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} page={page} size={size} totalElements={totalElements} totalPages={totalPages} />
     </AdminListPanel>
   );
 }

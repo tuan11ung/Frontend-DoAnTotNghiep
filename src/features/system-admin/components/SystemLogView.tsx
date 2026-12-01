@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminListLoadError } from '@/src/shared/components/admin-table/AdminListLoadError';
+import { AdminAdvancedFilters } from '@/src/shared/components/admin-table/AdminAdvancedFilters';
 import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 import { DateInput, dateInputIso } from '@/src/shared/components/DateInput';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
@@ -22,6 +24,7 @@ interface SystemLogViewProps {
   initialFilters?: SystemLogFilters;
   items: SystemLogItem[];
   loading: boolean;
+  failure?: { message: string; retry: () => void };
   page: number;
   size: number;
   totalElements: number;
@@ -42,7 +45,7 @@ const EVENT_OPTIONS: Array<{ value: SystemLogEventType; label: string }> = [
 
 const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 hover:enabled:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600';
 
-export function SystemLogView({ initialFilters = {}, items, loading, page, size, totalElements, totalPages, onPageChange, onPageSizeChange, onSearch }: SystemLogViewProps) {
+export function SystemLogView({ initialFilters = {}, items, loading, failure, page, size, totalElements, totalPages, onPageChange, onPageSizeChange, onSearch }: SystemLogViewProps) {
   const [dateError, setDateError] = useState('');
   const [filters, setFilters] = useState<SystemLogFilters>(initialFilters);
   const [encounter, setEncounter] = useState(initialFilters.encounterId == null ? '' : String(initialFilters.encounterId));
@@ -70,35 +73,39 @@ export function SystemLogView({ initialFilters = {}, items, loading, page, size,
   }
 
   return (
-    <AdminListPanel title="Nhật ký hệ thống"
+    <AdminListPanel appointmentListLayout title="Nhật ký hệ thống"
       description="Giám sát hoạt động truy cập dữ liệu y khoa phục vụ kiểm tra."
-      icon={<ClipboardList className="size-5" />} className="overflow-visible"
+      icon={<ClipboardList className="size-5" />}
       headerContent={<AdminListToolbar compact disabled={loading} className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0">
-        <AdminListFilter compact label="Loại sự kiện" value={filters.eventType ?? ''} options={[{value: '', label: 'Tất cả sự kiện'}, ...EVENT_OPTIONS]}
-          onChange={eventType => apply({ ...filters, eventType: eventType as SystemLogEventType || undefined })} />
         <div className="min-w-0 flex-1 basis-44"><AutoSearchBar aria-label="ID lượt khám" placeholder="ID lượt khám" value={encounter} appliedValue={appliedEncounter} onValueChange={setEncounter} onSearch={searchEncounter} inputMode="numeric" disabled={loading} aria-describedby={encounter && (!/^\d+$/.test(encounter) || Number(encounter) < 1) ? 'log-encounter-error' : undefined} />
           {encounter && (!/^\d+$/.test(encounter) || Number(encounter) < 1) && <p id="log-encounter-error" className="mt-1 text-xs text-red-700">Nhập ID là số nguyên dương.</p>}</div>
         <div className="min-w-0 flex-1 basis-44"><AutoSearchBar aria-label="ID tài khoản" placeholder="ID tài khoản" value={account} appliedValue={appliedAccount} onValueChange={setAccount} onSearch={searchAccount} inputMode="numeric" disabled={loading} aria-describedby={account && (!/^\d+$/.test(account) || Number(account) < 1) ? 'log-account-error' : undefined} />
           {account && (!/^\d+$/.test(account) || Number(account) < 1) && <p id="log-account-error" className="mt-1 text-xs text-red-700">Nhập ID là số nguyên dương.</p>}</div>
-        <div className="min-w-0 flex-1 basis-40"><label htmlFor="system-log-from" className="sr-only">Từ ngày</label><DateInput id="system-log-from" required={false} className={inputClass + ' pr-11'} value={from} onChange={value => changeDates(value, to)} invalid={Boolean(from && !dateInputIso(from))} describedBy={dateError ? 'system-log-date-error' : undefined} /></div>
-        <div className="min-w-0 flex-1 basis-40"><label htmlFor="system-log-to" className="sr-only">Đến ngày</label><DateInput id="system-log-to" required={false} className={inputClass + ' pr-11'} value={to} onChange={value => changeDates(from, value)} invalid={Boolean(dateError)} describedBy={dateError ? 'system-log-date-error' : undefined} /></div>
+        <AdminAdvancedFilters disabled={loading} activeCount={[filters.eventType, filters.loggedFrom, filters.loggedTo].filter(Boolean).length}
+          onReset={() => { setFrom(''); setTo(''); setDateError(''); apply({ ...filters, eventType: undefined, loggedFrom: undefined, loggedTo: undefined }); }}>
+        <AdminListFilter stackedLabel floatingResults label="Loại sự kiện" value={filters.eventType ?? ''} options={[{value: '', label: 'Tất cả sự kiện'}, ...EVENT_OPTIONS]}
+          onChange={eventType => apply({ ...filters, eventType: eventType as SystemLogEventType || undefined })} />
+        <div className="min-w-0 flex-1 basis-40"><label htmlFor="system-log-from" className="mb-1 block text-sm font-semibold">Từ ngày</label><DateInput id="system-log-from" required={false} className={inputClass + ' pr-11'} value={from} onChange={value => changeDates(value, to)} invalid={Boolean(from && !dateInputIso(from))} describedBy={dateError ? 'system-log-date-error' : undefined} /></div>
+        <div className="min-w-0 flex-1 basis-40"><label htmlFor="system-log-to" className="mb-1 block text-sm font-semibold">Đến ngày</label><DateInput id="system-log-to" required={false} className={inputClass + ' pr-11'} value={to} onChange={value => changeDates(from, value)} invalid={Boolean(dateError)} describedBy={dateError ? 'system-log-date-error' : undefined} /></div>
         {dateError && <p id="system-log-date-error" role="alert" className="basis-full text-xs text-red-700">{dateError}</p>}
+        </AdminAdvancedFilters>
       </AdminListToolbar>}>
 
       <ScrollableTable label="Nhật ký hệ thống" maxHeight="none" key={`${page}:${size}`}>
         <table className="w-full text-left text-sm" style={{ minWidth: 1400 }}><AdminTableColumns widths={[200,240,260,180,360,160]} />
           <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr><th className="px-5 py-3">Thời gian</th><th className="px-4 py-3">Sự kiện</th><th className="px-4 py-3">Tài khoản</th><th className="px-4 py-3">Lượt khám</th><th className="px-4 py-3">Chi tiết</th><th className="px-5 py-3 text-right">Mã log</th></tr></thead>
           <tbody className="divide-y divide-slate-100">
-            {!loading && items.map((item) => {
+            {!loading && !failure && items.map((item) => {
               const denied = item.eventType === 'RECORD_ACCESS_DENIED';
               return <AdminDetailRow title={`Chi tiết log #${item.id}`} disabled={loading} fields={[["Thời gian", formatDisplayDateTime(item.loggedDate, true)], ["Sự kiện", item.eventLabel], ["Tài khoản", item.accountName], ["Mã tài khoản", item.accountId], ["Lượt khám", item.encounterId], ["Chi tiết", JSON.stringify(item.detail, null, 2)], ["Mã log", item.id]]} className={denied ? 'bg-rose-50/40' : 'hover:bg-blue-50/20'} key={item.id}><td className="whitespace-nowrap px-5 py-4 font-medium text-slate-600">{formatDisplayDateTime(item.loggedDate, true)}</td><td className="px-4 py-4"><span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${denied ? 'bg-rose-100 text-rose-700' : 'bg-blue-50 text-blue-700'}`}>{denied && <ShieldAlert className="h-3.5 w-3.5" />}{item.eventLabel}</span></td><td className="px-4 py-4"><p className="font-semibold text-slate-800">{item.accountName?.trim() || '-'}</p><p className="mt-1 font-mono text-xs text-slate-400">{item.accountId ? `#${item.accountId}` : '-'}</p></td><td className="px-4 py-4 font-mono text-xs text-slate-500">{item.encounterId ? `#${item.encounterId}` : '-'}</td><td className="max-w-md px-4 py-4"><AdminTableText plain text={Object.keys(item.detail).length ? JSON.stringify(item.detail) : null} /></td><td className="px-5 py-4 text-right font-mono text-xs text-slate-400">#{item.id}</td></AdminDetailRow>;
             })}
           </tbody>
         </table>
-        {!loading && items.length === 0 && <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center"><Search className="h-9 w-9 text-slate-300" /><p className="mt-3 font-bold text-slate-700">Chưa có nhật ký phù hợp</p><p className="mt-1 text-sm text-slate-500">Thử thay đổi điều kiện lọc và tìm lại.</p></div>}
+        {!loading && !failure && items.length === 0 && <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center"><Search className="h-9 w-9 text-slate-300" /><p className="mt-3 font-bold text-slate-700">Chưa có nhật ký phù hợp</p><p className="mt-1 text-sm text-slate-500">Thử thay đổi điều kiện lọc và tìm lại.</p></div>}
+        {failure && <AdminListLoadError message={failure.message} onRetry={failure.retry} />}
         {loading && <div className="flex min-h-56 items-center justify-center text-sm font-semibold text-slate-500">Đang tải nhật ký...</div>}
       </ScrollableTable>
-      <SystemPagination loading={loading} onPageChange={(nextPage) => void onPageChange(nextPage)} onPageSizeChange={(nextSize) => void onPageSizeChange(nextSize)} page={page} size={size} totalElements={totalElements} totalPages={totalPages} />
+      <SystemPagination loading={loading || Boolean(failure)} onPageChange={(nextPage) => void onPageChange(nextPage)} onPageSizeChange={(nextSize) => void onPageSizeChange(nextSize)} page={page} size={size} totalElements={totalElements} totalPages={totalPages} />
     </AdminListPanel>
   );
 }

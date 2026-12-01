@@ -3,8 +3,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Filter, X } from 'lucide-react';
 
-/** Non-modal filter panel shared by reception lists; native popover avoids table clipping. */
-export function ReceptionAdvancedFilters({ children, activeCount = 0, disabled = false, onReset }: {
+/** Non-modal filter panel shared by workspace lists; native popover avoids table clipping. */
+export function AdminAdvancedFilters({ children, activeCount = 0, disabled = false, onReset }: {
   children: ReactNode;
   activeCount?: number;
   disabled?: boolean;

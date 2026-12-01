@@ -73,6 +73,7 @@ const { ResourceListView } = load('src/features/facility-admin/components/Resour
   if (id === 'react') return { useState: initial => { const index = cursor++; if (!(index in state)) state[index] = initial; return [state[index], next => { state[index] = typeof next === 'function' ? next(state[index]) : next; }]; }, useCallback: fn => fn, useMemo: fn => fn(), useEffect: fn => effects.push(fn) };
   if (id.endsWith('pagination-model')) return { paginationModel };
   if (id.endsWith('/pagination')) return { DataTablePagination: 'DataTablePagination' };
+  if (id.endsWith('/resource-detail-fields')) return { resourceDetailFields: () => [] };
   if (id.endsWith('/resource-search')) return { searchResourcePage };
   if (id.endsWith('/facility-admin-data')) return { STAFF_ROLE_LABELS: { DOCTOR: 'Doctor' }, ROOM_TYPE_LABELS: {}, DEPARTMENT_TYPE_LABELS: {} };
   return new Proxy({}, { get: (_, key) => key });
@@ -80,12 +81,12 @@ const { ResourceListView } = load('src/features/facility-admin/components/Resour
 const staff = Array.from({ length: 45 }, (_, id) => ({ id, active: true, fullName: `Staff ${id}`, staffCode: `S${id}`, email: '', roles: id > 40 ? ['DOCTOR'] : ['RECEPTIONIST'], status: 'ACTIVE' }));
 const resourceProps = { kind: 'staff', items: staff, staff, specialties: [], departments: [], onAdd() {}, onEdit() {}, onToggle() {} };
 function renderResource() { cursor = 0; effects = []; return ResourceListView(resourceProps); }
-state = ['', 'ALL', 'DOCTOR', 'ALL', 8, 20, null, ''];
+state = ['', 'ALL', 'DOCTOR', 'ALL', 8, 20, 0, null, ''];
 tree = renderResource();
 const pagination = find(tree, n => n.type === 'DataTablePagination');
 assert.equal(pagination.props.totalRecords, 4); assert.equal(pagination.props.pageIndex, 0);
 pagination.props.onPageSizeChange(10); assert.equal(state[4], 0); assert.equal(state[5], 10);
 state[4] = 2; tree = renderResource();
-find(tree, n => n.type === 'select' && n.props.value === 'DOCTOR').props.onChange({ target: { value: 'ALL' } });
-assert.equal(state[4], 0); assert.equal(state[6], null);
+find(tree.props.headerContent, n => n.type === 'AdminListFilter' && n.props.value === 'DOCTOR').props.onChange('ALL');
+assert.equal(state[4], 0); assert.equal(state[7], null);
 console.log('PASS staff roles filter the full catalog before pagination; size/filter changes reset to first page');

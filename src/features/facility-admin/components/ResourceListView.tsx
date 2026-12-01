@@ -1,6 +1,6 @@
 'use client';
-import { Children, isValidElement } from 'react';
 
+import { AdminListLoadError } from '@/src/shared/components/admin-table/AdminListLoadError';
 import { resourceDetailFields } from './resource-detail-fields';
 
 import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { AddButton } from '@/src/shared/components/AddButton';
 import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
+import { AdminAdvancedFilters } from '@/src/shared/components/admin-table/AdminAdvancedFilters';
 import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
 import { AdminTable as ScrollableTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
@@ -119,13 +120,11 @@ function StaffStatusBadge({ status }: { status: StaffAccount['status'] }) {
   return <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${meta.className}`}><span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />{meta.label}</span>;
 }
 
-function Toggle({ active, disabled = false, label, onClick }: { active: boolean; disabled?: boolean; label: string; onClick: () => void }) {
-  return <AdminTableAction disabled={disabled} label={`${active ? 'Tạm ngừng' : 'Kích hoạt'} — ${label}`} icon={active ? <PauseCircle /> : <PlayCircle />} onClick={onClick} />;
+function Toggle({ active, disabled = false, onClick }: { active: boolean; disabled?: boolean; onClick: () => void }) {
+  return <AdminTableAction disabled={disabled} label={active ? 'Tạm ngừng' : 'Kích hoạt'} icon={active ? <PauseCircle /> : <PlayCircle />} onClick={onClick} />;
 }
 
-function ActionButton({ children, label, onClick }: { children: React.ReactNode; label: string; onClick: () => void }) {
-  return <AdminTableAction tooltip="Chỉnh sửa" label={label} icon={Children.toArray(children).find(isValidElement)} onClick={onClick} />;
-}
+
 
 export function ResourceListView({ kind, items, specialties, staff, defaultSlotMinutes, onAdd, onEdit, onToggle }: ResourceListViewProps) {
   const [query, setQuery] = useState('');
@@ -134,6 +133,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
   const [status, setStatus] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(20);
+  const [attempt, setAttempt] = useState(0);
   const [remote, setRemote] = useState<PageResponse<AdminEntity> | null>(null);
   const [error, setError] = useState('');
   const [searchInput, setSearchInput] = useState('');
@@ -153,7 +153,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
       })
       .catch(e => { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Không tải được danh sách.'); });
     return () => controller.abort();
-  }, [kind, query, status, page, pageSize, items, local, specialtyFilter]);
+  }, [kind, query, status, page, pageSize, items, local, specialtyFilter, attempt]);
   const meta = SECTION_META[kind];
   const SectionIcon = meta.icon;
   const specialtyOptions = [
@@ -202,19 +202,22 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
     .map((item) => item.fullName);
 
   return (
-    <AdminListPanel className="overflow-visible" title={meta.title} description={meta.subtitle} icon={<SectionIcon className="size-5" />}
-      actions={<AddButton disabled={!local && !remote && !error} onClick={() => onAdd(kind)}>{meta.addLabel}</AddButton>} aria-busy={!local && !remote && !error}>
-      <AdminListToolbar disabled={!local && !remote && !error} compact>
+    <AdminListPanel appointmentListLayout title={meta.title} description={meta.subtitle} icon={<SectionIcon className="size-5" />}
+      actions={<AddButton disabled={!local && !remote && !error} onClick={() => onAdd(kind)}>{meta.addLabel}</AddButton>} aria-busy={!local && !remote && !error}
+      headerContent={<AdminListToolbar className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0" disabled={!local && !remote && !error} compact>
         <AutoSearchBar className="min-w-0 flex-1 basis-48 sm:min-w-48" aria-label={meta.search} placeholder={meta.search}
           value={searchInput} appliedValue={query} onValueChange={setSearchInput} onSearch={applySearch} />
-        {kind === 'room' && <AdminListFilter compact allValue="ALL" label="Chuyên khoa" value={specialtyFilter} options={specialtyOptions}
+        <AdminAdvancedFilters activeCount={Number(status !== 'ALL') + Number(kind === 'room' && specialtyFilter !== 'ALL') + Number(kind === 'staff' && roleFilter !== 'ALL')}
+          onReset={() => { if (status === 'ALL' && specialtyFilter === 'ALL' && roleFilter === 'ALL') return; setStatus('ALL'); setSpecialtyFilter('ALL'); setRoleFilter('ALL'); changePage(0); }}>
+        {kind === 'room' && <AdminListFilter stackedLabel floatingResults allValue="ALL" label="Chuyên khoa" value={specialtyFilter} options={specialtyOptions}
           onChange={value => { setSpecialtyFilter(value); changePage(0); }} />}
-        {kind === 'staff' && <AdminListFilter compact allValue="ALL" label="Vai trò" value={roleFilter}
+        {kind === 'staff' && <AdminListFilter stackedLabel floatingResults allValue="ALL" label="Vai trò" value={roleFilter}
           options={[{ value: 'ALL', label: 'Tất cả vai trò' }, ...Object.entries(STAFF_ROLE_LABELS).map(([value, label]) => ({ value: value as StaffRole, label }))]}
           onChange={value => { setRoleFilter(value); changePage(0); }} />}
-        <AdminListFilter compact allValue="ALL" label="Trạng thái" value={status} options={statusOptions}
+        <AdminListFilter stackedLabel floatingResults allValue="ALL" label="Trạng thái" value={status} options={statusOptions}
           onChange={value => { setStatus(value); changePage(0); }} />
-      </AdminListToolbar>
+        </AdminAdvancedFilters>
+      </AdminListToolbar>}>
 
       <ScrollableTable stickyActions compactActions label={`Danh sách ${meta.title.toLocaleLowerCase('vi')}`} maxHeight="none" key={`${page}:${pageSize}:${query}:${status}:${specialtyFilter}:${roleFilter}`}>
         {kind === 'department' && (
@@ -228,7 +231,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
                   <td className="px-4 py-4"><AdminTableText plain text={departmentHeadNames(item.id).join(', ')} /></td>
                   <td className="max-w-sm px-4 py-4 text-slate-600"><AdminTableText plain text={item.description} /></td>
                   <td className="px-4 py-4"><StatusBadge active={item.active} /></td>
-                  <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><ActionButton label={`Sửa ${item.name}`} onClick={() => onEdit('department', item.id)}><Pencil className="h-3.5 w-3.5" /> Sửa</ActionButton><Toggle active={item.active} label={`Đổi trạng thái ${item.name}`} onClick={() => void onToggle('department', item.id)} /></div></td>
+                  <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><AdminTableAction label="Chỉnh sửa" icon={<Pencil />} onClick={() => onEdit('department', item.id)} /><Toggle active={item.active} onClick={() => void onToggle('department', item.id)} /></div></td>
                 </AdminDetailRow>
               ))}
             </tbody>
@@ -244,7 +247,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
                   <td className="px-5 py-4 font-bold text-slate-900"><AdminTableText plain text={item.name} /></td>
                   <td className="max-w-md px-4 py-4 text-slate-600"><AdminTableText plain text={item.description} /></td>
                   <td className="px-4 py-4"><StatusBadge active={item.active} /></td>
-                  <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><Toggle active={item.active} label={`Đổi trạng thái ${item.name}`} onClick={() => void onToggle('specialty', item.id)} /></div></td>
+                  <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><Toggle active={item.active} onClick={() => void onToggle('specialty', item.id)} /></div></td>
                 </AdminDetailRow>
               ))}
             </tbody>
@@ -275,7 +278,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
                     {(item.slotMinutes == null || item.maxPatients == null) && <p className="mt-1 text-xs text-slate-500">Theo cấu hình bệnh viện</p>}
                   </td>
                   <td className="px-4 py-4"><StatusBadge active={item.active} /></td>
-                  <td className="px-3 py-4 text-right"><ActionButton label={`Sửa ${item.name}`} onClick={() => onEdit('room', item.id)}><Pencil className="h-3.5 w-3.5" /> Sửa</ActionButton></td>
+                  <td className="px-3 py-4 text-right"><AdminTableAction label="Chỉnh sửa" icon={<Pencil />} onClick={() => onEdit('room', item.id)} /></td>
                 </AdminDetailRow>
               ))}
             </tbody>
@@ -310,7 +313,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
                     <td className="px-4 py-4 text-slate-700"><AdminTableText plain text={item.rankName} /></td>
                     <td className="px-4 py-4 font-medium text-slate-700"><AdminTableText plain text={item.email} lines={1} /></td>
                     <td className="px-4 py-4"><StaffStatusBadge status={item.status} /></td>
-                    <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><ActionButton label={`Sửa ${item.fullName}`} onClick={() => onEdit('staff', item.id)}><Pencil className="h-3.5 w-3.5" /> Sửa</ActionButton><span className="inline-flex flex-col items-end gap-1"><Toggle active={item.active} disabled={item.status === 'DEACTIVATED' || item.roles.includes('HOSPITAL_ADMIN')} label={`Đổi trạng thái ${item.fullName}`} onClick={() => void onToggle('staff', item.id)} /></span></div></td>
+                    <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><AdminTableAction label="Chỉnh sửa" icon={<Pencil />} onClick={() => onEdit('staff', item.id)} /><span className="inline-flex flex-col items-end gap-1"><Toggle active={item.active} disabled={item.status === 'DEACTIVATED' || item.roles.includes('HOSPITAL_ADMIN')} onClick={() => void onToggle('staff', item.id)} /></span></div></td>
                   </AdminDetailRow>
                 );
               })}
@@ -330,7 +333,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
                   <td className="max-w-sm px-4 py-4 text-slate-600"><AdminTableText plain text={item.description} /></td>
                   <td className="px-4 py-4 whitespace-nowrap text-right text-sm font-semibold text-slate-900">{new Intl.NumberFormat('vi-VN').format(item.price)} ₫</td>
                   <td className="px-4 py-4"><StatusBadge active={item.active} /></td>
-                  <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><ActionButton label={`Sửa ${item.name}`} onClick={() => onEdit('service', item.id)}><Pencil className="h-3.5 w-3.5" /> Sửa</ActionButton><Toggle active={item.active} label={`Đổi trạng thái ${item.name}`} onClick={() => void onToggle('service', item.id)} /></div></td>
+                  <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><AdminTableAction label="Chỉnh sửa" icon={<Pencil />} onClick={() => onEdit('service', item.id)} /><Toggle active={item.active} onClick={() => void onToggle('service', item.id)} /></div></td>
                 </AdminDetailRow>
               ))}
             </tbody>
@@ -345,7 +348,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
           </div>
         )}
         {!local && !remote && !error && <p role="status" className="p-4 text-sm text-slate-500">Đang tải dữ liệu…</p>}
-        {error && <p role="alert" className="p-4 text-sm text-rose-700">{error}</p>}
+        {error && <AdminListLoadError message={error} onRetry={() => { setError(''); setRemote(null); setAttempt(value => value + 1); }} />}
       </ScrollableTable>
       <DataTablePagination
         pageIndex={local ? localPagination.pageIndex : page}

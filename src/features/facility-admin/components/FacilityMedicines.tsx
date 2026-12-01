@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminAdvancedFilters } from '@/src/shared/components/admin-table/AdminAdvancedFilters';
+import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
@@ -12,7 +14,7 @@ import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { Modal } from '@/src/shared/components/Modal';
 import { DataTablePagination } from '@/src/shared/components/pagination';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
-import { AdminApiError, adminRequest, type PageResponse } from '../api/admin-api-client';
+import { AdminApiError, adminRequest, loadAdminPages, type PageResponse } from '../api/admin-api-client';
 
 interface Medicine {
   medicineId: number;
@@ -30,6 +32,9 @@ const field = 'mt-1.5 block w-full rounded-lg border border-slate-300 bg-white p
 
 export function FacilityMedicines() {
   const [catalog, setCatalog] = useState(false);
+  const [stockStatus, setStockStatus] = useState('ALL');
+  const [inventory, setInventory] = useState<Medicine[] | null>(null);
+  const filtered = !catalog && stockStatus !== 'ALL';
   const [keyword, setKeyword] = useState('');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
@@ -47,6 +52,18 @@ export function FacilityMedicines() {
   const widths = catalog ? [320, 180, 80] : [320, 180, 120, 80];
 
   useEffect(() => {
+    if (!filtered) return;
+    const controller = new AbortController();
+    loadAdminPages<Medicine>('hospital-medicines/search', { keyword: query }, controller.signal)
+      .then(items => { if (!controller.signal.aborted) setInventory(items); })
+      .catch(error => {
+        if (!controller.signal.aborted) setListError(error instanceof Error ? error.message : 'Không thể tải tồn kho.');
+      });
+    return () => controller.abort();
+  }, [filtered, query, revision]);
+
+  useEffect(() => {
+    if (filtered) return;
     const controller = new AbortController();
     const path = catalog ? 'hospital-medicines/catalog/search' : 'hospital-medicines/search';
     adminRequest<PageResponse<Medicine>>(path, { keyword: query, pageable: { page, size: pageSize } }, controller.signal)
@@ -62,9 +79,10 @@ export function FacilityMedicines() {
         if (!controller.signal.aborted) setListError(error instanceof Error ? error.message : 'Không thể tải danh sách thuốc.');
       });
     return () => controller.abort();
-  }, [catalog, query, page, pageSize, revision]);
+  }, [catalog, query, page, pageSize, revision, filtered]);
 
   const applySearch = useCallback((nextQuery: string) => {
+    setInventory(null);
     setQuery(nextQuery);
     setPage(0);
     setRows(null);
@@ -74,6 +92,7 @@ export function FacilityMedicines() {
   function switchCatalog(next: boolean) {
     setKeyword('');
     applySearch('');
+    setStockStatus('ALL');
     setCatalog(next);
   }
 
@@ -108,6 +127,7 @@ export function FacilityMedicines() {
       });
       setEditor(null);
       setRows(null);
+      setInventory(null);
       setRevision(value => value + 1);
       if (catalog) switchCatalog(false);
       setNotice(catalog ? 'Đã thêm thuốc vào cơ sở.' : 'Đã cập nhật tồn kho.');
@@ -115,6 +135,7 @@ export function FacilityMedicines() {
     } catch (error) {
       if (!catalog && error instanceof AdminApiError && error.status === 409) {
         setRows(null);
+        setInventory(null);
         setRevision(value => value + 1);
         setSaveError('Tồn kho đã thay đổi. Đóng hộp thoại rồi mở lại thuốc để xem số lượng mới.');
       } else {
@@ -126,19 +147,38 @@ export function FacilityMedicines() {
     }
   }
 
+  const matching = inventory?.filter(item => stockStatus === 'IN_STOCK' ? Number(item.total) > 0 : item.total === 0);
+  const total = filtered ? matching?.length ?? 0 : rows?.totalElements ?? 0;
+  const pageIndex = Math.min(page, Math.max(0, Math.ceil(total / pageSize) - 1));
+  const visible = filtered ? matching?.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize) : rows?.content;
+
+  function changeStockStatus(next: string) {
+    if (next === stockStatus) return;
+    if (next === 'ALL' || stockStatus === 'ALL') { setInventory(null); setRows(null); }
+    if (listError && filtered && next !== 'ALL') setRevision(value => value + 1);
+    setListError('');
+    setPage(0);
+    setStockStatus(next);
+  }
+
   const editorTitle = catalog ? 'Thêm thuốc vào cơ sở' : 'Điều chỉnh tồn kho';
 
   return (
-    <AdminListPanel className="overflow-visible" title={catalog ? 'Danh mục thuốc dùng chung' : 'Quản lý thuốc của cơ sở'}
+    <AdminListPanel appointmentListLayout title={catalog ? 'Danh mục thuốc dùng chung' : 'Quản lý thuốc của cơ sở'}
       description={catalog ? 'Chọn thuốc để thêm vào danh mục của cơ sở.' : 'Quản lý danh mục thuốc và số lượng tồn kho.'}
       icon={<Pill className="size-5" />} headingLevel="h1" headingRef={heading}
       actions={<button type="button" className={catalog ? secondary : primary} onClick={() => switchCatalog(!catalog)} disabled={busy}>
         {catalog ? <><ArrowLeft aria-hidden="true" className="size-4" /> Về thuốc cơ sở</> : <><Plus aria-hidden="true" className="size-4" /> Thêm thuốc</>}
-      </button>}>
-      <AdminListToolbar disabled={busy || (!rows && !listError)} compact>
+      </button>}
+      headerContent={<AdminListToolbar className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0" disabled={busy || (!visible && !listError)} compact>
         <AutoSearchBar className="min-w-0 flex-1 basis-48 sm:min-w-48" aria-label="Tìm thuốc" placeholder="Tìm theo mã hoặc tên thuốc"
           maxLength={255} value={keyword} appliedValue={query} onValueChange={setKeyword} onSearch={applySearch} />
-      </AdminListToolbar>
+        {!catalog && <AdminAdvancedFilters activeCount={Number(filtered)} onReset={() => changeStockStatus('ALL')}>
+          <AdminListFilter stackedLabel floatingResults label="Trạng thái tồn kho" value={stockStatus}
+            options={[{ value: 'ALL', label: 'Tất cả trạng thái' }, { value: 'IN_STOCK', label: 'Còn thuốc' }, { value: 'OUT_OF_STOCK', label: 'Hết thuốc' }]}
+            onChange={changeStockStatus} />
+        </AdminAdvancedFilters>}
+      </AdminListToolbar>}>
 
       <AdminTable compactActions stickyActions label={catalog ? 'Danh mục thuốc dùng chung' : 'Danh sách thuốc của cơ sở'} maxHeight="none" key={`${catalog}:${page}:${pageSize}:${query}`}>
         <table className="w-full text-left text-sm" style={{ minWidth: widths.reduce((total, width) => total + width, 0) }}>
@@ -152,7 +192,7 @@ export function FacilityMedicines() {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {rows?.content.map(medicine => (
+            {visible?.map(medicine => (
               <AdminDetailRow title={`Chi tiết thuốc ${medicine.name}`} disabled={busy} fields={[["Tên thuốc", medicine.name], ["Mã thuốc", medicine.code], ["Hàm lượng", medicine.strength], ["Dạng bào chế", medicine.form], ...(!catalog ? [["Tồn kho", medicine.total] as const] : [])]} key={medicine.medicineId} className="hover:bg-blue-50/20">
                 <td className="px-5 py-4">
                   <p className="font-bold text-slate-900"><AdminTableText plain text={[medicine.name, medicine.strength].filter(Boolean).join(' ')} /></p>
@@ -162,7 +202,7 @@ export function FacilityMedicines() {
                 {!catalog && <td className="px-4 py-4 text-right font-semibold text-slate-800">{medicine.total ?? '-'}</td>}
                 <td className="px-5 py-4 text-right">
                   <div className="flex justify-end">
-                    <AdminTableAction tooltip={catalog ? "Thêm thuốc" : "Chỉnh sửa"} icon={catalog ? <Plus /> : <Pencil />} label={`${catalog ? 'Thêm' : 'Điều chỉnh tồn kho'} ${medicine.name}`}
+                    <AdminTableAction icon={catalog ? <Plus /> : <Pencil />} label={catalog ? "Thêm thuốc" : "Điều chỉnh tồn kho"}
                       disabled={busy} onClick={event => {
                         editorTrigger.current = event.currentTarget;
                         setSaveError('');
@@ -179,13 +219,13 @@ export function FacilityMedicines() {
           <p>{listError}</p>
           <button type="button" className={secondary} onClick={() => { setListError(''); setRevision(value => value + 1); }}>Thử lại</button>
         </div>}
-        {!rows && !listError && <p role="status" className="p-5 text-sm text-slate-500">Đang tải danh sách thuốc…</p>}
-        {rows?.content.length === 0 && <p role="status" className="p-5 text-sm text-slate-600">
-          {query || catalog ? 'Không tìm thấy thuốc phù hợp.' : 'Cơ sở chưa có thuốc trong danh mục.'}
+        {!visible && !listError && <p role="status" className="p-5 text-sm text-slate-500">Đang tải danh sách thuốc…</p>}
+        {visible?.length === 0 && <p role="status" className="p-5 text-sm text-slate-600">
+          {query || catalog || filtered ? 'Không tìm thấy thuốc phù hợp.' : 'Cơ sở chưa có thuốc trong danh mục.'}
         </p>}
       </AdminTable>
-      <DataTablePagination pageIndex={page} pageSize={pageSize} totalRecords={rows?.totalElements ?? 0}
-        disabled={busy || !rows} ariaLabel="Phân trang thuốc cơ sở"
+      <DataTablePagination pageIndex={pageIndex} pageSize={pageSize} totalRecords={total}
+        disabled={busy || !visible} ariaLabel="Phân trang thuốc cơ sở"
         onPageChange={next => { setRows(null); setPage(next); }}
         onPageSizeChange={size => { setRows(null); setPage(0); setPageSize(size); }} />
 

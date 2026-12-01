@@ -21,7 +21,7 @@ export function WorkSchedulePage() {
   return (
     <section aria-label="Phân công lịch làm việc" aria-busy={busy || loading} className="flex min-h-0 min-w-0 flex-1 flex-col gap-5">
       <div className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <header className="px-4 pt-4 pb-3 sm:px-5">
+        <header className="flex flex-col gap-3 px-4 pt-4 pb-2 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <div className="flex min-w-0 items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-medblue-50 text-medblue-600"><CalendarDays aria-hidden="true" className="size-5" /></span>
@@ -36,11 +36,10 @@ export function WorkSchedulePage() {
               <div><dt>Chưa lưu</dt><dd className={`text-lg font-bold tabular-nums ${dirtyCount ? 'text-amber-800' : 'text-slate-900'}`}>{dirtyCount}<span className="sr-only"> ô</span></dd></div>
             </dl>}
           </div>
-        </header>
-        <div className="border-t border-slate-200 bg-slate-50/60 px-4 py-3 sm:px-5">
+
           <ScheduleToolbar disabled={busy || loading} onSpecialty={state.changeSpecialty} onWeek={state.changeWeek} today={today}
             specialties={state.specialties} specialtyId={state.specialtyId} weekStart={state.weekStart} />
-        </div>
+        </header>
         {state.error && (
           <div className="mx-4 mt-4 mb-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 sm:mx-5">
             <div role="alert">

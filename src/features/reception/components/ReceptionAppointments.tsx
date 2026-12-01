@@ -458,16 +458,16 @@ export function ReceptionAppointments({
             scanReference(value);
         }}/>}
         {!detailOnly && pending &&
-            <AdminListPanel title="Phân chuyên khoa" headingLevel="h1" className="overflow-visible"
+            <AdminListPanel appointmentListLayout title="Phân chuyên khoa" headingLevel="h1"
                             icon={<CalendarDays className="size-5"/>}
                             description="Phân chuyên khoa và phòng khám cho các lịch đang chờ."
-                            actions={<button type="button" disabled={busy} onClick={() => {
+                            actions={error && <button type="button" disabled={busy} onClick={() => {
                                 setError('');
                                 setRecords(null);
                                 setRevision(v => v + 1);
                             }}
                                              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold hover:border-slate-400">
-                                <RefreshCw aria-hidden="true" className="size-4"/>Làm mới</button>}>
+                                <RefreshCw aria-hidden="true" className="size-4"/>Thử lại</button>}>
                 <AdminTable stickyActions label="Lịch hẹn chờ phân chuyên khoa" aria-busy={!records && !error}
                             maxHeight="min(60dvh, 40rem)">
                     <table className="w-full min-w-[960px] text-left text-sm">
@@ -659,7 +659,7 @@ export function ReceptionAppointments({
         </AppointmentDetailsContainer>}
     </div>;
     return detailOnly || pending ? content :
-        <AdminListPanel title="Check-in lịch hẹn" headingLevel="h1" className="reception-surface overflow-visible"
+        <AdminListPanel headerDivider={false} compactHeaderBottom title="Check-in lịch hẹn" headingLevel="h1" className="reception-surface overflow-visible"
                         headerContent={<div className="min-w-0 basis-full">{lookupControls}</div>}>
             <AdminPanelBody>{content}</AdminPanelBody>
         </AdminListPanel>;

@@ -166,7 +166,7 @@ function SystemAdminLiveScreen() {
   const router = useRouter();
   const loadedSections = useRef(new Set<SystemSection>());
   const resourceFilters = useRef<Partial<Record<ResourceSection, { keyword: string; status: 'ALL' | 'ACTIVE' | 'INACTIVE' }>>>({});
-  const resourceRequests = useRef<Partial<Record<ResourceSection, number>>>({});
+  const resourceRequests = useRef<Partial<Record<SystemSection, number>>>({});
   const [ready, setReady] = useState(false);
   const [activeSection, setActiveSection] = useState<SystemSection>('overview');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -179,6 +179,7 @@ function SystemAdminLiveScreen() {
   const [overviewLoaded, setOverviewLoaded] = useState(false);
   const [loadingSection, setLoadingSection] = useState<SystemSection | null>(null);
   const [editor, setEditor] = useState<EditorState | null>(null);
+  const [listFailures, setListFailures] = useState<Partial<Record<SystemSection, { message: string; retry: () => void }>>>({});
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -204,17 +205,18 @@ function SystemAdminLiveScreen() {
     loadedSections.current.add(section);
   }, []);
 
-  const loadSection = useCallback(async (section: SystemSection, force = false, page = 0, size = EMPTY_PAGINATION.size) => {
+  const loadSection = useCallback(async (section: SystemSection, force = false, page = 0, size = EMPTY_PAGINATION.size, filtersForLogs: SystemLogFilters = {}) => {
     if (!force && section === 'system-logs' && loadedSections.current.has(section)) return;
     setLoadingSection(section);
     setError('');
+    const request = (resourceRequests.current[section] ?? 0) + 1;
+    resourceRequests.current[section] = request;
+    setListFailures(current => ({ ...current, [section]: undefined }));
     const pageable = { page, size, sortDirection: 'ASC' as const };
     try {
       if (section !== 'overview' && section !== 'system-logs') {
         const filters = resourceFilters.current[section] ?? { keyword: '', status: 'ALL' };
         const active = filters.status === 'ALL' ? null : filters.status === 'ACTIVE';
-        const request = (resourceRequests.current[section] ?? 0) + 1;
-        resourceRequests.current[section] = request;
         const search = () => {
           switch (section) {
             case 'hospitals': return searchHospitals({ keyword: filters.keyword, status: filters.status === 'ALL' ? null : filters.status === 'ACTIVE' ? 'ACTIVE' : 'SUSPENDED' }, pageable);
@@ -235,15 +237,27 @@ function SystemAdminLiveScreen() {
         if (resourceRequests.current[section] === request) setSectionData(section, response);
       }
       else if (section === 'system-logs') {
-        const response = await searchSystemLogs({}, pageable);
+        const response = await searchSystemLogs(filtersForLogs, { ...pageable, sortDirection: 'DESC' });
+        if (resourceRequests.current[section] !== request) return;
         setLogs(response.content);
         setLogPagination({ page: response.page, size: response.size, totalElements: response.totalElements, totalPages: response.totalPages });
         loadedSections.current.add(section);
       }
     } catch (caught) {
-      handleError(caught);
+      if (resourceRequests.current[section] !== request) return;
+      if (caught instanceof SystemAdminApiError && (caught.status === 401 || caught.status === 403)) {
+        handleError(caught);
+      } else {
+        setListFailures(current => ({
+          ...current,
+          [section]: {
+            message: caught instanceof Error ? caught.message : 'Không thể tải danh sách.',
+            retry: () => void loadSection(section, true, page, size, filtersForLogs),
+          },
+        }));
+      }
     } finally {
-      setLoadingSection(null);
+      if (resourceRequests.current[section] === request) setLoadingSection(current => current === section ? null : current);
     }
   }, [handleError, setSectionData]);
 
@@ -435,15 +449,8 @@ function SystemAdminLiveScreen() {
   };
 
   async function filterLogs(filters: SystemLogFilters, page = 0, size = logPagination.size) {
-    setLoadingSection('system-logs');
-    setError('');
     setLogFilters(filters);
-    try {
-      const response = await searchSystemLogs(filters, { page, size, sortDirection: 'DESC' });
-      setLogs(response.content);
-      setLogPagination({ page: response.page, size: response.size, totalElements: response.totalElements, totalPages: response.totalPages });
-    } catch (caught) { handleError(caught); }
-    finally { setLoadingSection(null); }
+    await loadSection('system-logs', true, page, size, filters);
   }
 
   const downloadLogs = async (filters: SystemLogFilters) => {
@@ -494,8 +501,8 @@ function SystemAdminLiveScreen() {
           {error && <div className="mb-5 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700" role="alert"><span className="flex-1">{error}</span><button aria-label="Đóng thông báo lỗi" onClick={() => setError('')} type="button"><X className="h-4 w-4" /></button></div>}
           {activeSection === 'overview' && loadingSection === 'overview' && !overviewLoaded ? <div className="flex min-h-[55vh] items-center justify-center"><RefreshCw className="h-7 w-7 animate-spin text-blue-700" /></div> : null}
           {activeSection === 'overview' && (overviewLoaded || loadingSection !== 'overview') && <SystemOverview onNavigate={setActiveSection} stats={stats} />}
-          {resourceSection && <SystemResourceView initialQuery={resourceFilters.current[resourceSection]?.keyword} initialStatus={resourceFilters.current[resourceSection]?.status} onSearch={(query, status) => searchResource(resourceSection, query, status)} onCreateHospitalAdmin={openHospitalAdmin} onDeleteRank={rank => void removeRank(rank)} items={resources[resourceSection]} key={resourceSection} loading={loadingSection === resourceSection} onAdd={(section) => void openCreate(section)} onEdit={(section, item) => void openEdit(section, item)} onPageChange={(page) => void changeResourcePage(resourceSection, page)} onPageSizeChange={(size) => void changeResourcePage(resourceSection, 0, size)} onToggle={(section, item) => void toggleResource(section, item)} page={resourcePagination[resourceSection].page} section={resourceSection} size={resourcePagination[resourceSection].size} totalElements={resourcePagination[resourceSection].totalElements} totalPages={resourcePagination[resourceSection].totalPages} />}
-          {activeSection === 'system-logs' && <SystemLogView initialFilters={logFilters} items={logs} loading={loadingSection === 'system-logs'} onExport={downloadLogs} onPageChange={(page) => filterLogs(logFilters, page, logPagination.size)} onPageSizeChange={(size) => filterLogs(logFilters, 0, size)} onSearch={filterLogs} page={logPagination.page} size={logPagination.size} totalElements={logPagination.totalElements} totalPages={logPagination.totalPages} />}
+          {resourceSection && <SystemResourceView failure={listFailures[resourceSection]} initialQuery={resourceFilters.current[resourceSection]?.keyword} initialStatus={resourceFilters.current[resourceSection]?.status} onSearch={(query, status) => searchResource(resourceSection, query, status)} onCreateHospitalAdmin={openHospitalAdmin} onDeleteRank={rank => void removeRank(rank)} items={resources[resourceSection]} key={resourceSection} loading={loadingSection === resourceSection} onAdd={(section) => void openCreate(section)} onEdit={(section, item) => void openEdit(section, item)} onPageChange={(page) => void changeResourcePage(resourceSection, page)} onPageSizeChange={(size) => void changeResourcePage(resourceSection, 0, size)} onToggle={(section, item) => void toggleResource(section, item)} page={resourcePagination[resourceSection].page} section={resourceSection} size={resourcePagination[resourceSection].size} totalElements={resourcePagination[resourceSection].totalElements} totalPages={resourcePagination[resourceSection].totalPages} />}
+          {activeSection === 'system-logs' && <SystemLogView failure={listFailures['system-logs']} initialFilters={logFilters} items={logs} loading={loadingSection === 'system-logs'} onExport={downloadLogs} onPageChange={(page) => filterLogs(logFilters, page, logPagination.size)} onPageSizeChange={(size) => filterLogs(logFilters, 0, size)} onSearch={filterLogs} page={logPagination.page} size={logPagination.size} totalElements={logPagination.totalElements} totalPages={logPagination.totalPages} />}
         </main>
       </div>
 

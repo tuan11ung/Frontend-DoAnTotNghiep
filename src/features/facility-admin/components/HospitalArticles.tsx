@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminListLoadError } from '@/src/shared/components/admin-table/AdminListLoadError';
 import { FormSelect } from '@/src/shared/components/FormSelect';
 
 import { Pencil, EyeOff, Check, Trash2 } from 'lucide-react';
@@ -10,7 +11,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { adminRequest, type PageResponse } from '../api/admin-api-client';
 import { DataTablePagination } from '@/src/shared/components/pagination';
 import { Modal } from '@/src/shared/components/Modal';
-import { SearchBarInput } from '@/src/shared/components/AutoSearchBar';
+import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
+import { AdminAdvancedFilters } from '@/src/shared/components/admin-table/AdminAdvancedFilters';
 import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
 import { AdminTable as ScrollableTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
@@ -33,6 +35,7 @@ export function HospitalArticles({ specialties }: { specialties: Specialty[] }) 
   const [keyword, setKeyword] = useState(''), [query, setQuery] = useState('');
   const [status, setStatus] = useState('ALL'), [editor, setEditor] = useState<ArticleDraft | null>(null);
   const [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false);
+  const [listError, setListError] = useState('');
   const [importOpen, setImportOpen] = useState(false);
   const lock = useRef(false);
   useEffect(() => {
@@ -43,11 +46,11 @@ export function HospitalArticles({ specialties }: { specialties: Specialty[] }) 
     }, controller.signal).then(result => {
       if (controller.signal.aborted) return;
       if (page > 0 && page >= result.totalPages) { setPage(Math.max(0, result.totalPages - 1)); return; }
-      setData(result); setError('');
-    }).catch(e => { if (!controller.signal.aborted) setError(message(e)); });
+      setData(result); setListError('');
+    }).catch(e => { if (!controller.signal.aborted) { setData(null); setListError(message(e)); } });
     return () => controller.abort();
   }, [page, pageSize, revision, query, status]);
-  function refresh() { setData(null); setRevision(value => value + 1); }
+  function refresh() { setListError(''); setData(null); setRevision(value => value + 1); }
   async function run(action: () => Promise<void>) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError(''); setNotice('');
@@ -113,15 +116,16 @@ export function HospitalArticles({ specialties }: { specialties: Specialty[] }) 
         </form>
       </>}
     </Modal>
-    <AdminListPanel className="overflow-visible" title="Bài viết của cơ sở">
-      <AdminListToolbar disabled={busy || (!data && !error)} compact onSubmit={event => { event.preventDefault(); setPage(0); setData(null); setQuery(keyword.trim()); setRevision(value => value + 1); }}>
-        <SearchBarInput aria-label="Tìm bài viết" placeholder="Tìm theo tiêu đề hoặc nội dung" className="min-w-0 flex-1 basis-48 sm:min-w-48"
-          maxLength={255} value={keyword} onChange={event => setKeyword(event.target.value)} />
-        <AdminListFilter compact allValue="ALL" label="Trạng thái" value={status} disabled={busy}
+    <AdminListPanel appointmentListLayout title="Bài viết của cơ sở"
+      headerContent={<AdminListToolbar className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0" disabled={busy || (!data && !listError)} compact>
+        <AutoSearchBar aria-label="Tìm bài viết" placeholder="Tìm theo tiêu đề hoặc nội dung" className="min-w-0 flex-1 basis-48 sm:min-w-48"
+          maxLength={255} value={keyword} appliedValue={query} onValueChange={setKeyword} onSearch={next => { setData(null); setListError(''); setPage(0); setQuery(next); }} />
+        <AdminAdvancedFilters activeCount={Number(status !== 'ALL')} onReset={() => { if (status !== 'ALL') { setData(null); setListError(''); setStatus('ALL'); setPage(0); } }}>
+        <AdminListFilter stackedLabel floatingResults allValue="ALL" label="Trạng thái" value={status} disabled={busy}
           options={[{ value: 'ALL', label: 'Tất cả trạng thái' }, { value: 'DRAFT', label: 'Bản nháp' }, { value: 'PUBLISHED', label: 'Đã đăng' }]}
-          onChange={next => { setStatus(next); setPage(0); setData(null); }} />
-        <button type="submit" className={`${button} min-h-11`} disabled={busy}>Tìm kiếm</button>
-      </AdminListToolbar>
+          onChange={next => { setListError(''); setStatus(next); setPage(0); setData(null); }} />
+        </AdminAdvancedFilters>
+      </AdminListToolbar>}>
 
       <ScrollableTable compactActions stickyActions maxHeight="none" label="Danh sách bài viết của cơ sở" key={`${page}:${pageSize}:${query}:${status}`}>
         <table className="w-full text-left text-sm" style={{ minWidth: 852 }}><AdminTableColumns fixedLastColumn widths={[540,160,152]} />
@@ -130,16 +134,17 @@ export function HospitalArticles({ specialties }: { specialties: Specialty[] }) 
             <td className="max-w-xl p-3"><strong><AdminTableText plain text={article.title} /></strong><p className="mt-1 text-sm text-slate-600"><AdminTableText plain text={article.summary} /></p>{article.sourceUrl && <a className="break-all text-xs text-blue-700 underline" href={article.sourceUrl} target="_blank" rel="noreferrer">Xem nguồn</a>}</td>
             <td className="whitespace-nowrap p-3">{article.published ? 'Đã đăng' : 'Bản nháp'}</td>
             <td className="p-3">        <div className="flex flex-nowrap items-center gap-4 whitespace-nowrap text-sm font-bold">
-          <AdminTableAction tooltip="Chỉnh sửa" icon={<Pencil />} label={`Chỉnh sửa ${article.title}`} disabled={busy} onClick={() => void run(async () => { setEditor(await adminRequest<Article>('articles/detail', { articleId: article.id })); })} />
-          <AdminTableAction tooltip={article.published ? "Ẩn bài" : "Duyệt đăng"} icon={article.published ? <EyeOff /> : <Check />} tone="primary" label={`${article.published ? 'Ẩn bài' : 'Duyệt đăng'} ${article.title}`} disabled={busy} onClick={() => { if (window.confirm(article.published ? 'Ẩn bài viết này khỏi trang công khai?' : 'Đã kiểm tra nội dung và muốn duyệt đăng bài viết này?')) void run(async () => { await adminRequest('articles/publication', { articleId: article.id, published: !article.published }); refresh(); setNotice(article.published ? 'Đã ẩn bài viết.' : 'Đã duyệt đăng bài viết.'); }); }} />
-          <AdminTableAction tooltip="Xóa" icon={<Trash2 />} tone="danger" label={`Xóa bài ${article.title}`} disabled={busy} onClick={() => { if (window.confirm('Xóa bài viết này khỏi cơ sở?')) void run(async () => { await adminRequest('articles/delete', { articleId: article.id }); if (editor?.id === article.id) setEditor(null); refresh(); setNotice('Đã xóa bài viết.'); }); }} />
+          <AdminTableAction icon={<Pencil />} label="Chỉnh sửa" disabled={busy} onClick={() => void run(async () => { setEditor(await adminRequest<Article>('articles/detail', { articleId: article.id })); })} />
+          <AdminTableAction icon={article.published ? <EyeOff /> : <Check />} tone="primary" label={article.published ? "Ẩn bài" : "Duyệt đăng"} disabled={busy} onClick={() => { if (window.confirm(article.published ? 'Ẩn bài viết này khỏi trang công khai?' : 'Đã kiểm tra nội dung và muốn duyệt đăng bài viết này?')) void run(async () => { await adminRequest('articles/publication', { articleId: article.id, published: !article.published }); refresh(); setNotice(article.published ? 'Đã ẩn bài viết.' : 'Đã duyệt đăng bài viết.'); }); }} />
+          <AdminTableAction icon={<Trash2 />} tone="danger" label="Xóa" disabled={busy} onClick={() => { if (window.confirm('Xóa bài viết này khỏi cơ sở?')) void run(async () => { await adminRequest('articles/delete', { articleId: article.id }); if (editor?.id === article.id) setEditor(null); refresh(); setNotice('Đã xóa bài viết.'); }); }} />
         </div></td>
           </AdminDetailRow>)}</tbody>
         </table>
-      {!data && !error && <p role="status" className="px-5 py-3 text-sm text-slate-500">Đang tải bài viết…</p>}
+      {listError && <AdminListLoadError message={listError} onRetry={refresh} />}
+      {!data && !listError && <p role="status" className="px-5 py-3 text-sm text-slate-500">Đang tải bài viết…</p>}
       </ScrollableTable>
       {data?.totalElements === 0 && <p className="px-5 py-3 text-sm text-slate-500">Chưa có bài viết phù hợp.</p>}
-      <DataTablePagination pageIndex={page} pageSize={pageSize} totalRecords={data?.totalElements ?? 0} disabled={busy || !data || Boolean(error)} ariaLabel="Phân trang bài viết" onPageChange={next => { setData(null); setPage(next); }} onPageSizeChange={size => { setData(null); setPage(0); setPageSize(size); }} />
+      <DataTablePagination pageIndex={page} pageSize={pageSize} totalRecords={data?.totalElements ?? 0} disabled={busy || !data || Boolean(listError)} ariaLabel="Phân trang bài viết" onPageChange={next => { setData(null); setPage(next); }} onPageSizeChange={size => { setData(null); setPage(0); setPageSize(size); }} />
     </AdminListPanel>
   </div>;
 }

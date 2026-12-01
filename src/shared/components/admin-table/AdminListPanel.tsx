@@ -9,16 +9,18 @@ type AdminListPanelProps = ComponentProps<'section'> & {
   headerContent?: ReactNode;
   headerDivider?: boolean;
   compactHeaderBottom?: boolean;
+  appointmentListLayout?: boolean;
   headingLevel?: 'h1' | 'h2';
   headingId?: string;
   headingRef?: Ref<HTMLHeadingElement>;
 };
 
 export function AdminListPanel({
-  children, title, description, icon, actions, headerContent, headerDivider = true, compactHeaderBottom = false, headingLevel: Heading = 'h2', headingId, headingRef, className, ...props
+  children, title, description, icon, actions, headerContent, appointmentListLayout = false, headerDivider = !appointmentListLayout, compactHeaderBottom = appointmentListLayout, headingLevel: Heading = 'h2', headingId, headingRef, className, ...props
 }: AdminListPanelProps) {
   return <section {...props} className={twMerge(
     'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm [&>footer]:shrink-0',
+    appointmentListLayout && 'admin-appointment-list overflow-visible [zoom:0.8]',
     className,
   )}>
     <header className={`flex shrink-0 flex-wrap items-center justify-between px-5 sm:px-6 ${headerDivider ? 'border-b border-slate-100' : ''} ${headerContent ? (compactHeaderBottom ? 'gap-3 pt-4 pb-2' : 'gap-3 py-4') : (compactHeaderBottom ? 'gap-4 pt-5 pb-3' : 'gap-4 py-5')}`}>

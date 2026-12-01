@@ -4,7 +4,7 @@ import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTable
 import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Eye, ReceiptText, RefreshCw } from 'lucide-react';
+import { Eye, ReceiptText } from 'lucide-react';
 import { DataTablePagination } from '@/src/shared/components/pagination';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
@@ -15,7 +15,7 @@ import type { ApiPage } from '@/src/shared/lib/clinical-api';
 import { money } from '@/src/features/patient-payments/payment.types';
 import type { ReceptionInvoice } from '../api/reception-api';
 import { useReceptionData } from '../ReceptionDataProvider';
-import { ReceptionAdvancedFilters } from './ReceptionAdvancedFilters';
+import { AdminAdvancedFilters } from '@/src/shared/components/admin-table/AdminAdvancedFilters';
 import { receptionError } from './reception-ui';
 
 import { ReceptionInvoiceStatus } from './ReceptionInvoiceStatus';
@@ -67,11 +67,8 @@ export function ReceptionInvoiceList({ initialKeyword, revision, busy, selectedI
     setPage(0);
   }, []);
 
-  return <AdminListPanel title="Danh sách hóa đơn" headingLevel="h1" headingId="reception-invoice-list-title" aria-label="Tra cứu hóa đơn" className="reception-surface overflow-visible"
+  return <AdminListPanel appointmentListLayout title="Danh sách hóa đơn" headingLevel="h1" headingId="reception-invoice-list-title" aria-label="Tra cứu hóa đơn"
     icon={<ReceiptText className="size-5" />}
-    actions={<button type="button" disabled={busy || loading} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50" onClick={() => setRefresh(value => value + 1)}>
-      <RefreshCw aria-hidden="true" className="size-4" />Làm mới danh sách
-    </button>}
     headerContent={<AdminListToolbar compact className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0" disabled={busy}>
         <AutoSearchBar
           aria-label="Tìm kiếm hóa đơn"
@@ -84,10 +81,10 @@ export function ReceptionInvoiceList({ initialKeyword, revision, busy, selectedI
           disabled={busy}
           maxLength={100}
         />
-        <ReceptionAdvancedFilters disabled={busy} activeCount={status ? 1 : 0} onReset={() => { setStatus(''); setPage(0); }}>
+        <AdminAdvancedFilters disabled={busy} activeCount={status ? 1 : 0} onReset={() => { setStatus(''); setPage(0); }}>
         <AdminListFilter floatingResults stackedLabel label="Trạng thái hóa đơn" value={status} options={statuses} disabled={busy}
           onChange={value => { setStatus(value); setPage(0); }} />
-        </ReceptionAdvancedFilters>
+        </AdminAdvancedFilters>
     </AdminListToolbar>}>
     {current?.error && <div role="alert" className="space-y-2 p-5 text-sm text-rose-700"><p>{current.error}</p><button type="button" disabled={busy} className="font-semibold underline" onClick={() => setRefresh(value => value + 1)}>Thử tải lại</button></div>}
     <AdminTable stickyActions label="Bảng hóa đơn của cơ sở" maxHeight="min(50dvh, 32rem)" className="lg:min-h-32 lg:max-h-none!" aria-busy={loading}>

@@ -4,7 +4,7 @@ import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailR
 
 import {useCallback, useEffect, useRef, useState} from 'react';
 import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
-import {CalendarDays, Eye, LogIn, RefreshCw} from 'lucide-react';
+import {CalendarDays, Eye, LogIn} from 'lucide-react';
 import {AutoSearchBar} from '@/src/shared/components/AutoSearchBar';
 import {DateInput, dateInputIso} from '@/src/shared/components/DateInput';
 import {AdminListPanel, AdminListToolbar} from '@/src/shared/components/admin-table/AdminListPanel';
@@ -22,7 +22,7 @@ import {ReceptionInvoiceStatus} from './ReceptionInvoiceStatus';
 import {useReceptionData} from '../ReceptionDataProvider';
 import {ReceptionAppointments} from './ReceptionAppointments';
 import {ReceptionDialog} from './ReceptionDialog';
-import {ReceptionAdvancedFilters} from './ReceptionAdvancedFilters';
+import { AdminAdvancedFilters } from '@/src/shared/components/admin-table/AdminAdvancedFilters';
 import {receptionError} from './reception-ui';
 
 const statuses = [
@@ -93,13 +93,8 @@ export function ReceptionAppointmentList() {
     }
 
     return <>
-        <AdminListPanel title="Danh sách lịch hẹn" headingLevel="h1" aria-label="Danh sách lịch hẹn" headerDivider={false} compactHeaderBottom
-                        className="overflow-visible [zoom:0.8]" icon={<CalendarDays className="size-5"/>}
-                        actions={<button type="button" disabled={loading || !date}
-                                         onClick={() => setRevision(v => v + 1)}
-                                         className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50">
-                            <RefreshCw aria-hidden="true" className="size-4"/>Làm mới danh sách
-                        </button>}
+        <AdminListPanel title="Danh sách lịch hẹn" headingLevel="h1" aria-label="Danh sách lịch hẹn" appointmentListLayout
+                        icon={<CalendarDays className="size-5"/>}
                         headerContent={<AdminListToolbar disabled={busy} compact className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0">
                 <AutoSearchBar aria-label="Tìm kiếm lịch hẹn" placeholder="Tìm theo tên bệnh nhân"
                                className="min-w-0 flex-1"
@@ -114,7 +109,7 @@ export function ReceptionAppointmentList() {
                                className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-11 text-sm hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600"
                                invalid={!date} describedBy={!date ? 'appointment-list-date-error' : undefined}/>
                 </div>
-                <ReceptionAdvancedFilters disabled={busy} activeCount={Number(Boolean(status)) + Number(Boolean(session)) + Number(Boolean(serviceType))}
+                <AdminAdvancedFilters disabled={busy} activeCount={Number(Boolean(status)) + Number(Boolean(session)) + Number(Boolean(serviceType))}
                   onReset={() => { setStatus(''); setSession(''); setServiceType(''); setPage(0); }}>
                 <AdminListFilter floatingResults stackedLabel label="Trạng thái" value={status} options={statuses} onChange={v => {
                     setStatus(v);
@@ -128,7 +123,7 @@ export function ReceptionAppointmentList() {
                     setServiceType(value);
                     setPage(0);
                 }}/>
-                </ReceptionAdvancedFilters>
+                </AdminAdvancedFilters>
                 {!date && <p id="appointment-list-date-error" role="status" className="basis-full text-xs text-red-700">Nhập ngày hợp lệ theo định dạng DD/MM/YYYY.</p>}
             </AdminListToolbar>}>
             {current?.error && <div role="alert" className="space-y-2 p-5 text-sm text-rose-700"><p>{current.error}</p>

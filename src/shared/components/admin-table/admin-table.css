@@ -83,3 +83,22 @@
 .medconnect-admin-table[data-compact-actions] > table > tbody > tr > td:last-child:not([colspan]) > div > * {
   flex-shrink: 0;
 }
+
+/* Inset the scroll region and its independent footer to the panel header's gutter. */
+.admin-appointment-list {
+  --list-gutter: 1.25rem;
+}
+@media (min-width: 40rem) {
+  .admin-appointment-list { --list-gutter: 1.5rem; }
+}
+.admin-appointment-list > .medconnect-admin-table {
+  margin-inline: var(--list-gutter);
+  border: 1px solid #e2e8f0;
+  border-radius: 0;
+}
+.admin-appointment-list > footer {
+  margin: 1rem var(--list-gutter);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
