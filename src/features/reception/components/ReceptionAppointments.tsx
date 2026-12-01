@@ -86,7 +86,7 @@ function AppointmentPaymentStatus({
 
     return <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-sm">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="text-slate-600">Giá khám <span
+            <p className="text-sm font-semibold leading-5 text-slate-900">Giá khám <span
                 className="ml-2 text-lg font-semibold leading-6 tabular-nums text-slate-900">{price == null ? 'Chưa xác định' : money(price)}</span>
             </p>
             <div
@@ -627,8 +627,6 @@ export function ReceptionAppointments({
                                                                                        className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900"
                                                                                        onClick={() => setChangingSpecialty(true)}>
                     Đặt sai chuyên khoa: đổi và tiếp nhận offline</button>}
-                {detailOnly && <p className="text-xs text-slate-500">Mã lịch hẹn (test): <span
-                    className="select-all">{appointment.appointmentCode}</span></p>}
                 <form onSubmit={act} className="space-y-4">{pending && appointment.status === 'PENDING_SPECIALTY' && <>
                     <label className="block text-sm font-bold">Phân chuyên khoa và phòng theo khung giờ đã đăng
                         ký<FormSelect label="Phân chuyên khoa và phòng theo khung giờ đã đăng ký"
@@ -645,8 +643,8 @@ export function ReceptionAppointments({
                     </button>
                 </>}
                     {!pending && allowCheckIn && ['BOOKED', 'ABSENT'].includes(appointment.status) && <>
-                        <p className="text-sm text-slate-500">Đối chiếu giấy tờ và thông tin lịch khám trước khi xác
-                            nhận tiếp nhận.</p>
+                        {!detailOnly && <p className="text-sm text-slate-500">Đối chiếu giấy tờ và thông tin lịch khám trước khi xác
+                            nhận tiếp nhận.</p>}
                         <div className="flex justify-end">
                             <button className={receptionButton} type="submit"
                                     disabled={busy || !['BOOKED', 'ABSENT'].includes(appointment.status) || appointment.appointmentDate !== bookingToday()}>
