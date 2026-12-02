@@ -110,6 +110,7 @@ export function ReceptionAppointments({
                                           onBusyChange,
                                           onDetailChange,
                                           onInvoiceChange,
+                                          onInvoiceViewChange,
                                           onLookupResult,
                                           onCloseDetail,
                                       }: {
@@ -117,6 +118,7 @@ export function ReceptionAppointments({
     onUpdated?: () => void; onBusyChange?: (busy: boolean) => void;
     onDetailChange?: (appointment: ReceptionAppointment) => void;
     onInvoiceChange?: (invoice: ReceptionInvoice | null) => void;
+    onInvoiceViewChange?: (open: boolean) => void;
     onLookupResult?: (code: string) => void;
     onCloseDetail?: () => void;
 }) {
@@ -257,7 +259,7 @@ export function ReceptionAppointments({
                 setLookingUp(false);
             }
         }
-    }, [demo, onLookupResult, receptionApi]);
+    }, [demo, receptionApi, onLookupResult]);
     useEffect(() => {
         if (!initialReference) return;
         const controller = new AbortController();
@@ -347,6 +349,10 @@ export function ReceptionAppointments({
         }
     }
 
+    useEffect(() => {
+        onInvoiceViewChange?.(detailOnly && paymentInvoiceId !== null);
+    }, [detailOnly, paymentInvoiceId, onInvoiceViewChange]);
+
     if (detailOnly && paymentInvoiceId !== null) {
         return <ReceptionBilling
             embeddedInvoiceId={paymentInvoiceId}
@@ -383,10 +389,11 @@ export function ReceptionAppointments({
         setAcceptedPaymentStatus(undefined);
         resetCheckInLookup('');
     }}/>;
-    const lookupControls = <section aria-labelledby="reception-checkin-code-label" className="w-full space-y-4">
+    const lookupControls = <section aria-label="Tra cứu lịch hẹn bằng QR" className="w-full space-y-4">
         <div className="space-y-2">
+            {!onLookupResult && <>
             <label id="reception-checkin-code-label" htmlFor="reception-checkin-code"
-                   className="block mc-form-label font-semibold text-slate-800">Mã lịch hẹn</label>
+                   className="block text-sm font-semibold">Mã lịch hẹn</label>
             <AutoSearchBar
                 autoFocus
                 id="reception-checkin-code"
@@ -406,7 +413,7 @@ export function ReceptionAppointments({
                 onSearch={searchReference}
             />
             <p id="reception-lookup-feedback" role="status"
-               className="flex min-h-5 items-center gap-2 mc-caption text-slate-600">
+               className="flex min-h-5 items-center gap-2 text-xs text-slate-600">
                 {lookingUp ? <><LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin"/> Đang tra
                         cứu lịch hẹn…</> :
                     appointment ?
@@ -414,9 +421,11 @@ export function ReceptionAppointments({
                         reference.trim() && !canSearchReference(reference.trim()) && !lookupFailure ? 'Nhập đầy đủ mã lịch hẹn để tra cứu.' :
                             'Hệ thống sẽ tự động tra cứu lịch hẹn.'}
             </p>
+            </>}
+            {onLookupResult && lookingUp && <p role="status" className="flex items-center gap-2 text-sm text-slate-600"><LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />Đang tra cứu lịch hẹn…</p>}
             {lookupFailure && (
                 <div role={lookupFailure.notFound ? 'status' : 'alert'}
-                     className={`rounded-lg p-3 mc-body ${lookupFailure.notFound ? 'bg-slate-50 text-slate-700' : 'bg-rose-50 text-rose-700'}`}>
+                     className={`rounded-lg p-3 text-sm ${lookupFailure.notFound ? 'bg-slate-50 text-slate-700' : 'bg-rose-50 text-rose-700'}`}>
                     {lookupFailure.notFound && <p className="mb-1 font-semibold">Không tìm thấy lịch hẹn</p>}
                     <p>{lookupFailure.message}</p>
                     {lookupFailure.notFound ? <Link className="mt-2 inline-block font-semibold text-blue-700 underline"
@@ -426,11 +435,11 @@ export function ReceptionAppointments({
                 </div>
             )}
         </div>
-        <div className="space-y-3 border-t border-slate-200 pt-4">
-            <p className="mc-body font-medium text-slate-700">Hoặc sử dụng mã QR</p>
+        <div className="space-y-2">
+            {!onLookupResult && <p className="text-sm text-slate-600">Hoặc sử dụng mã QR</p>}
             <div className="grid items-start gap-3 sm:grid-cols-2">
                 <button ref={cameraButton} type="button" aria-haspopup="dialog"
-                        className={`${receptionQrButton} mc-button-text border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100`}
+                        className={`${receptionQrButton} border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100`}
                         disabled={busy} onClick={() => {
                     cancelImageRead();
                     resetCheckInLookup('');
@@ -667,15 +676,7 @@ export function ReceptionAppointments({
             </section>
         </AppointmentDetailsContainer>}
     </div>;
-    if (onLookupResult) {
-        return <>
-            {scanning && <ReceptionQrScanner onClose={closeScanner} onScan={value => {
-                closeScanner();
-                scanReference(value);
-            }}/>}
-            {lookupControls}
-        </>;
-    }
+    if (onLookupResult) return <>{lookupControls}{content}</>;
     return detailOnly || pending ? content :
         <AdminListPanel headerDivider={false} compactHeaderBottom title="Check-in lịch hẹn" headingLevel="h1"
                         icon={<CalendarCheck className="size-5"/>} className="overflow-visible"

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LoaderCircle, Minus, Send, Trash2 } from 'lucide-react';
 import { sendChatMessage } from './chat-api';
+import { ChatReply } from './ChatReply';
 import { appendChatHistory, clearChatHistory, HISTORY_LIMIT, useChatHistory } from './chat-history';
 
 export function MedicalChatScreen({ active, onClose }: { active: boolean; onClose: () => void }) {
@@ -32,7 +33,7 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
     setPending(question);
     setError('');
     try {
-      const response = await sendChatMessage(question, controller.signal);
+      const response = await sendChatMessage(question, controller.signal, exchanges);
       setStorageError(!appendChatHistory(question, response));
       setDraft('');
     } catch (cause) {
@@ -84,7 +85,7 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
               <p className="whitespace-pre-wrap wrap-anywhere">{question}</p>
             </div>
             <div className="rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-800">
-              <p className="mb-1 text-[11px] font-semibold text-slate-500">
+              {'responseType' in response ? <ChatReply response={response} isCurrent={id === exchanges.at(-1)?.id} onClose={onClose} /> : <><p className="mb-1 text-[11px] font-semibold text-slate-500">
                 {response.mode === 'pinecone-openai' ? 'AI · OpenAI + Pinecone' : response.mode === 'local-search' ? 'Demo · Tra cứu PDF' : 'Phản hồi mô phỏng'}
               </p>
               <p className="whitespace-pre-wrap wrap-anywhere">{response.answer}</p>
@@ -97,7 +98,7 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
                     <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-xs leading-5 text-slate-600">{source.text}</p>
                   </details>
                 ))}
-              </details>
+              </details></>}
             </div>
           </article>
         ))}

@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import type { ChatAnswer } from './chat-api';
+import type { GuidanceChatAnswer } from './chat-api';
 
 export function ChatReply({ response, isCurrent, onClose }: {
-  response: ChatAnswer;
+  response: GuidanceChatAnswer;
   isCurrent: boolean;
   onClose: () => void;
 }) {

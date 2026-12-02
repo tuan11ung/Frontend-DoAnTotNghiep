@@ -42,8 +42,10 @@ export function parseChatHistory(raw: string): ChatExchange[] {
       if (!entry || typeof entry !== 'object') return false;
       const value = entry as Record<string, unknown>;
       return typeof value.id === 'string' && typeof value.question === 'string' && value.question.length <= 4000
-        && isChatAnswer(value.response) && value.response.answer.length <= 30000
-        && value.response.sources.length <= 10 && value.response.sources.every(source => source.text.length <= 10000);
+        && isChatAnswer(value.response) && ('message' in value.response
+          ? value.response.message.length <= 30000
+          : value.response.answer.length <= 30000 && value.response.sources.length <= 10
+            && value.response.sources.every(source => source.text.length <= 10000));
     }).slice(-HISTORY_LIMIT);
   } catch { return []; }
 }
