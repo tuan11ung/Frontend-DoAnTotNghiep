@@ -31,7 +31,7 @@ export function ReceptionLiveScreen({ section, loading = false }: { section?: Re
     sidebar={<ReceptionSidebar activeSection={tab} />}
     headerActions={<ClinicalAccountMenu />}>
     <ToastMessage message={bookingNotice} onDismiss={() => setBookingNotice('')} />
-    {loading ? <AdminListPanel title={title} headingLevel="h1"><div role="status" aria-busy="true" className="p-12 text-center text-sm text-slate-600">Đang kiểm tra phiên đăng nhập…</div></AdminListPanel> : <>
+    {loading ? <AdminListPanel title={title} headingLevel="h1" compactHeaderBottom headerDivider={false}><div role="status" aria-busy="true" className="p-12 text-center mc-body text-slate-600">Đang kiểm tra phiên đăng nhập…</div></AdminListPanel> : <>
     {(tab === 'registration' || tab === 'create-patient') && <ReceptionRegistration key={tab} lookupOnly={false} createOnly={tab === 'create-patient'} onFormViewChange={setRegistrationForm} onBooked={name => setBookingNotice(`Đã đăng ký khám cho bệnh nhân ${name} thành công.`)} />}
     {tab === 'pending-specialty' && <ReceptionAppointments pending={tab === 'pending-specialty'} />}
     {tab === 'appointments' && <ReceptionAppointmentList />}

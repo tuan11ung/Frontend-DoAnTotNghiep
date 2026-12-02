@@ -11,7 +11,7 @@ export const RECEPTION_SECTIONS = [
   { id: 'appointments', label: 'Tra cứu lịch hẹn', group: 'Tiếp nhận khám', icon: CalendarCheck },
   { id: 'registration', label: 'Tra cứu bệnh nhân', group: 'Tiếp nhận khám', icon: ClipboardPlus },
   { id: 'create-patient', label: 'Tạo hồ sơ bệnh nhân', group: 'Tiếp nhận khám', icon: UserRoundPlus },
-  { id: 'pending-specialty', label: 'Phân chuyên khoa', group: 'Tiếp nhận khám', icon: GitBranch },
+  // { id: 'pending-specialty', label: 'Phân chuyên khoa', group: 'Tiếp nhận khám', icon: GitBranch },
   { id: 'checkout', label: 'Tra cứu hóa đơn', group: 'Viện phí', icon: Wallet },
 ] as const;
 

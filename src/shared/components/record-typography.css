@@ -100,7 +100,7 @@
   min-height: var(--record-control-height);
 }
 .record-ui input:has(+ svg), .record-ui input[aria-controls] { padding-right: 36px; }
-.record-ui input[id*="search"], .record-ui input[aria-label*="Tìm"] { padding-left: 36px; }
+.record-ui input[type="search"], .record-ui input[id*="search"], .record-ui input[aria-label*="Tìm"] { padding-left: 36px; }
 .record-ui label:not(:has([type="radio"], [type="checkbox"])) {
   font-size: var(--record-body-size);
   line-height: 20px;

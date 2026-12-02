@@ -62,14 +62,12 @@ export function ReceptionQrImageUpload({ disabled, onReadStart, onScan }: { disa
 
   return <div>
     <input ref={inputRef} type="file" accept={QR_IMAGE_TYPES.join(',')} aria-label="Chọn ảnh QR lịch hẹn" className="hidden" onChange={event => void readImage(event)} disabled={disabled || reading} />
-    <button type="button" aria-describedby="reception-qr-image-help" className={`${receptionQrButton} border-slate-300 bg-white text-slate-800 hover:bg-slate-50`} disabled={disabled || reading} onClick={() => inputRef.current?.click()}>
+    <button type="button" aria-describedby="reception-qr-image-help" className={`${receptionQrButton} mc-button-text border-slate-300 bg-white text-slate-800 hover:bg-slate-50`} disabled={disabled || reading} onClick={() => inputRef.current?.click()}>
       <ImageUp aria-hidden="true" className="size-4 shrink-0" />
-      <span className="flex flex-col items-start gap-0.5">
-        <span>{reading ? 'Đang đọc ảnh QR…' : 'Chọn ảnh QR'}</span>
-        <span id="reception-qr-image-help" className="record-caption text-xs font-normal text-slate-500">PNG, JPEG, WebP · Tối đa {MAX_QR_IMAGE_MB} MB</span>
-      </span>
+      <span>{reading ? 'Đang đọc ảnh QR…' : 'Chọn ảnh QR'}</span>
     </button>
+    <p id="reception-qr-image-help" className="mt-1.5 mc-caption text-slate-600">PNG, JPEG, WebP · Tối đa {MAX_QR_IMAGE_MB} MB</p>
     {reading && <p role="status" className="sr-only">Đang tìm mã QR trong ảnh…</p>}
-    {error && <p role="alert" className="mt-2 text-sm text-rose-700">{error}</p>}
+    {error && <p role="alert" className="mt-2 mc-body text-rose-700">{error}</p>}
   </div>;
 }

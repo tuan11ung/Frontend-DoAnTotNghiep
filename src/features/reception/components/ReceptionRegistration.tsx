@@ -7,7 +7,7 @@ import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { RadioButton } from '@/src/shared/components/RadioButton';
 import { ReceptionDialog } from './ReceptionDialog';
 import { ReceptionEmergencyAction } from '@/src/features/doctor-emergency/ReceptionEmergencyAction';
-import { CalendarPlus, UsersRound } from 'lucide-react';
+import { CalendarPlus, Info, UserRoundPlus, UsersRound } from 'lucide-react';
 import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
@@ -95,11 +95,11 @@ export function ReceptionRegistration({ lookupOnly, createOnly = false, onFormVi
     void searchPage(0, value);
   }, [searchPage]);
 
-  return <AdminListPanel title={creating ? "Tạo hồ sơ bệnh nhân" : "Tra cứu bệnh nhân"} headingLevel="h1" actions={bookingVisible ? <button type="button" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" disabled={bookingBusy} onClick={choosePatient}>Đổi bệnh nhân</button> : undefined} appointmentListLayout={!bookingVisible && !creating} className={bookingVisible || !creating ? "overflow-visible" : "reception-surface overflow-visible"} icon={<UsersRound className="size-5" />} headerContent={!bookingVisible && !creating ? <div className="min-w-0 basis-full space-y-3">{!creating && <AdminListToolbar compact className="min-w-0 border-0 bg-transparent p-0 sm:px-0">
+  return <AdminListPanel title={creating ? "Tạo hồ sơ bệnh nhân" : "Tra cứu bệnh nhân"} headingLevel="h1" actions={bookingVisible ? <button type="button" className="rounded-lg border border-slate-300 bg-white px-4 py-2 mc-button-text font-semibold text-slate-700 hover:bg-slate-50" disabled={bookingBusy} onClick={choosePatient}>Đổi bệnh nhân</button> : undefined} appointmentListLayout={!bookingVisible && !creating} compactHeaderBottom headerDivider={false} className="overflow-visible" icon={<UsersRound className="size-5" />} headerContent={!bookingVisible && !creating ? <div className="min-w-0 basis-full space-y-3">{!creating && <AdminListToolbar compact className="min-w-0 border-0 bg-transparent p-0 sm:px-0">
       <AutoSearchBar id="reception-patient-search" aria-label="Tìm hồ sơ bệnh nhân" placeholder="Tìm tên, mã bệnh nhân, CCCD hoặc số điện thoại" className="min-w-0 flex-1" autoFocus maxLength={255}
         value={keyword} appliedValue={appliedKeyword} onValueChange={resetSearch} onSearch={search}  />
     </AdminListToolbar>}</div> : undefined}>
-    <div className={!bookingVisible && !creating ? "flex min-h-0 min-w-0 flex-1 flex-col px-5 pb-4 sm:px-6" : "space-y-4 p-4 sm:p-5"}>
+    <div className={!bookingVisible && !creating ? "flex min-h-0 min-w-0 flex-1 flex-col px-5 pb-4 sm:px-6" : creating && !bookingVisible ? "space-y-4 px-5 pb-5 pt-2 sm:px-6" : "space-y-4 p-4 sm:p-5"}>
     {!nextPatient && <ToastMessage durationMs={5000} message={notice} onDismiss={() => setNotice('')} />}
     <ReceptionDialog open={Boolean(nextPatient)} title="Đổi bệnh nhân đăng ký khám" flush onClose={() => setNextPatient(null)}>
       {nextPatient && <>
@@ -144,7 +144,7 @@ export function ReceptionRegistration({ lookupOnly, createOnly = false, onFormVi
     {resultPage && <DataTablePagination className="mt-4 rounded-none border-t-0 px-0! py-0!" ariaLabel="Phân trang hồ sơ bệnh nhân" recordLabel="hồ sơ" pageIndex={resultPage.page} pageSize={pageSize} totalRecords={resultPage.totalElements} disabled={busy} onPageChange={page => void searchPage(page)} onPageSizeChange={size => { setPageSize(size); void searchPage(0, appliedKeyword, size); }} />}
     {results?.length === 0 && <button type="button" className="text-sm font-bold text-blue-700" onClick={() => router.push(href('create-patient'))}>Tạo hồ sơ bệnh nhân</button>}
   </div>}
-    {creating && <section id="patient-create-panel" aria-label="Tạo hồ sơ bệnh nhân" className="mx-auto w-full max-w-5xl space-y-4">
+    {creating && <section id="patient-create-panel" aria-label="Tạo hồ sơ bệnh nhân" className="w-full space-y-4">
 
       <CreateReceptionPatient initialNationalId={/^\d{12}$/.test(keyword.trim()) ? keyword.trim() : ''} onCreated={({ createdAccount, ...item }) => { searchController.current?.abort(); searching.current = false; setBusy(false); setResultPage(null); setResults([item]); setKeyword(item.patientCode); setCreating(false); confirmPatient(item); setNotice(createdAccount?.username && createdAccount.initialPassword
         ? `${demo ? 'Demo · ' : ''}Tạo hồ sơ và tài khoản bệnh nhân thành công.
@@ -170,7 +170,7 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   const [invalidField, setInvalidField] = useState<{ name: string; message: string } | null>(null);
   function fieldError(name: string) {
-    return invalidField?.name === name ? <p id={`error-${name}`} role="alert" className="mt-1 text-xs text-rose-700">{invalidField.message}</p> : null;
+    return invalidField?.name === name ? <p id={`error-${name}`} role="alert" className="mt-1.5 mc-caption font-medium text-rose-700">{invalidField.message}</p> : null;
   }
   const [birthDate, setBirthDate] = useState('');
   const submitting = useRef(false);
@@ -205,55 +205,113 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
     } catch (e) { setError(receptionError(e)); }
     finally { submitting.current = false; setBusy(false); }
   }
-  const fieldClass = 'mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm disabled:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600';
-  return <form noValidate onSubmit={submit} onChange={() => setInvalidField(null)} className="border-t border-slate-200 pt-3">
-    <fieldset data-record-form disabled={busy} className="min-w-0">
+  const inputBaseClass = (name: string) =>
+    `h-11 w-full rounded-lg border bg-white px-3.5 mc-control-text text-slate-900 placeholder:text-slate-400 transition-colors hover:enabled:border-slate-400 focus-visible:outline-2 disabled:bg-slate-100 ${
+      invalidField?.name === name ? 'border-rose-500 focus-visible:outline-rose-600' : 'border-slate-300 focus-visible:outline-blue-600'
+    }`;
+  const fieldClass = (name: string) => `mt-1.5 ${inputBaseClass(name)}`;
+  return <form noValidate onSubmit={submit} onChange={() => setInvalidField(null)} className="space-y-5">
+    <fieldset disabled={busy} className="min-w-0 space-y-5">
       <legend className="sr-only">Thông tin hồ sơ bệnh nhân mới</legend>
-      <div className="grid grid-cols-2 gap-8"><section className="space-y-3"><h3 className="text-base font-bold">Thông tin định danh</h3>
+      <div className="grid grid-cols-1 gap-6 border-t border-slate-200 pt-5 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-slate-200">
+        <section className="grid content-start gap-4 lg:pr-8">
+          <h3 className="mc-card-heading font-bold text-slate-900">Thông tin định danh</h3>
+          <div className="min-w-0">
+            <label htmlFor="reception-patient-fullName" className="block mc-form-label font-semibold text-slate-800">Họ và tên <span aria-hidden="true" className="text-rose-600">*</span></label>
+            <input
+              id="reception-patient-fullName"
+              name="fullName"
+              type="text"
+              required
+              maxLength={100}
+              placeholder="Ví dụ: Nguyễn Văn An"
+              aria-invalid={invalidField?.name === 'fullName' || undefined}
+              aria-describedby={invalidField?.name === 'fullName' ? 'error-fullName' : undefined}
+              className={fieldClass('fullName')}
+            />
+            {fieldError('fullName')}
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
             <div className="min-w-0">
-              <label htmlFor="reception-patient-fullName" className="text-sm font-semibold">Họ và tên <span aria-hidden="true" className="text-rose-600">*</span></label>
-              <input id="reception-patient-fullName" name="fullName" type="text" required maxLength={100} className={fieldClass} />
-              {fieldError('fullName')}
-            </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="min-w-0">
-              <label htmlFor="reception-patient-dob" className="text-sm font-semibold">Ngày sinh <span aria-hidden="true" className="text-rose-600">*</span></label>
-              <DateInput purpose="birth-date" id="reception-patient-dob" name="dob" value={birthDate} onChange={setBirthDate} max={bookingToday()} className={`${fieldClass} pr-11`} submitIso />
+              <label htmlFor="reception-patient-dob" className="block mc-form-label font-semibold text-slate-800">Ngày sinh <span aria-hidden="true" className="text-rose-600">*</span></label>
+              <div className="mt-1.5">
+                <DateInput
+                  purpose="birth-date"
+                  id="reception-patient-dob"
+                  name="dob"
+                  value={birthDate}
+                  onChange={setBirthDate}
+                  max={bookingToday()}
+                  invalid={invalidField?.name === 'dob'}
+                  describedBy={invalidField?.name === 'dob' ? 'error-dob' : undefined}
+                  className={`${inputBaseClass('dob')} pr-11`}
+                  submitIso
+                />
+              </div>
               {fieldError('dob')}
             </div>
             <div role="group" aria-labelledby="reception-patient-gender-label" className="min-w-0">
-              <p id="reception-patient-gender-label" className="text-sm font-semibold">Giới tính <span aria-hidden="true" className="text-rose-600">*</span></p>
+              <p id="reception-patient-gender-label" className="mc-form-label font-semibold text-slate-800">Giới tính <span aria-hidden="true" className="text-rose-600">*</span></p>
               <div className="mt-1.5 flex flex-wrap gap-2">
                 {([['MALE', 'Nam'], ['FEMALE', 'Nữ'], ['OTHER', 'Khác']] as const).map(([value, label]) => (
-                  <RadioButton key={value} label={label} name="gender" value={value} defaultChecked={value === 'MALE'} disabled={busy} required className="min-h-10 [&>input]:opacity-0 [&>span]:px-3" />
+                  <RadioButton key={value} label={label} name="gender" value={value} defaultChecked={value === 'MALE'} disabled={busy} required className="min-h-11 [&>input]:opacity-0 [&>span]:min-h-11 [&>span]:px-3" />
                 ))}
               </div>
+              {fieldError('gender')}
             </div>
-            {fieldError('gender')}
-          </div>
-            <div className="min-w-0">
-              <label htmlFor="reception-patient-nationalId" className="text-sm font-semibold">Số CCCD <span aria-hidden="true" className="text-rose-600">*</span></label>
-              <input id="reception-patient-nationalId" name="nationalId" type="text" inputMode="numeric" defaultValue={initialNationalId} required maxLength={12} className={fieldClass} />
-              {fieldError('nationalId')}
-            </div>
-        </section><section className="space-y-3 border-l border-slate-200 pl-8"><h3 className="text-base font-bold">Thông tin liên hệ</h3>
-          <div className="grid gap-3">
-            {([['phone', 'Số điện thoại', 'tel', 255], ['insuranceNo', 'Số thẻ BHYT', 'text', 20]] as const).map(([name, label, type, maxLength]) => <div key={name} className="min-w-0">
-              <label htmlFor={`reception-patient-${name}`} className="text-sm font-semibold">{label}</label>
-              <input id={`reception-patient-${name}`} name={name} type={type} maxLength={maxLength} className={fieldClass} />
-              {fieldError(name)}
-            </div>)}
           </div>
           <div className="min-w-0">
-            <label htmlFor="reception-patient-address" className="text-sm font-semibold">Địa chỉ</label>
-            <input id="reception-patient-address" name="address" type="text" maxLength={300} className={fieldClass} />
-              {fieldError('address')}
+            <label htmlFor="reception-patient-nationalId" className="block mc-form-label font-semibold text-slate-800">Số CCCD <span aria-hidden="true" className="text-rose-600">*</span></label>
+            <input
+              id="reception-patient-nationalId"
+              name="nationalId"
+              type="text"
+              inputMode="numeric"
+              defaultValue={initialNationalId}
+              required
+              maxLength={12}
+              placeholder="Nhập đúng 12 chữ số"
+              aria-invalid={invalidField?.name === 'nationalId' || undefined}
+              aria-describedby={invalidField?.name === 'nationalId' ? 'error-nationalId' : undefined}
+              className={fieldClass('nationalId')}
+            />
+            {fieldError('nationalId')}
           </div>
-        </section></div>
-      {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
-        <p className="text-sm text-slate-600">Đối chiếu giấy tờ bệnh nhân trước khi lưu hồ sơ.</p>
-        <button type="submit" className={`${receptionButton} min-h-10 w-full py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:w-auto`}>{busy ? 'Đang tạo…' : 'Tạo hồ sơ'}</button>
+        </section>
+        <section className="grid content-start gap-4 border-t border-slate-200 pt-6 lg:border-t-0 lg:pl-8 lg:pt-0">
+          <h3 className="mc-card-heading font-bold text-slate-900">Thông tin liên hệ</h3>
+          {([
+            ['phone', 'Số điện thoại', 'tel', 255, 'Ví dụ: 0912345678'],
+            ['insuranceNo', 'Số thẻ BHYT', 'text', 20, 'Nhập mã thẻ BHYT (nếu có)'],
+            ['address', 'Địa chỉ', 'text', 300, 'Số nhà, đường, phường/xã, tỉnh/thành phố'],
+          ] as const).map(([name, label, type, maxLength, placeholder]) => (
+            <div key={name} className="min-w-0">
+              <label htmlFor={`reception-patient-${name}`} className="block mc-form-label font-semibold text-slate-800">{label}</label>
+              <input
+                id={`reception-patient-${name}`}
+                name={name}
+                type={type}
+                maxLength={maxLength}
+                placeholder={placeholder}
+                aria-invalid={invalidField?.name === name || undefined}
+                aria-describedby={invalidField?.name === name ? `error-${name}` : undefined}
+                className={fieldClass(name)}
+              />
+              {fieldError(name)}
+            </div>
+          ))}
+        </section>
+      </div>
+      {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 mc-body text-rose-700">{error}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+        <p className="inline-flex items-center gap-2 mc-body text-slate-600">
+          <Info aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
+          <span>Đối chiếu giấy tờ bệnh nhân trước khi lưu hồ sơ.</span>
+        </p>
+        <button type="submit" className={`${receptionButton} inline-flex min-h-11 w-full items-center justify-center gap-2 mc-button-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:w-auto`}>
+          <UserRoundPlus aria-hidden="true" className="size-4 shrink-0" />
+          <span>{busy ? 'Đang tạo…' : 'Tạo hồ sơ'}</span>
+        </button>
       </div>
     </fieldset>
   </form>;

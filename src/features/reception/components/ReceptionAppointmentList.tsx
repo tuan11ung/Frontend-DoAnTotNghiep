@@ -100,7 +100,7 @@ export function ReceptionAppointmentList() {
     return <>
         <AdminListPanel title="Tra cứu lịch hẹn" headingLevel="h1" aria-label="Tra cứu lịch hẹn" appointmentListLayout
                         icon={<CalendarDays className="size-5"/>}
-                        actions={<button type="button" className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white" onClick={event => { returnFocus.current = event.currentTarget; setLookupOpen(true); }}>Check-in bằng mã/QR</button>}
+                        actions={<button type="button" className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white" onClick={event => { returnFocus.current = event.currentTarget; setLookupOpen(true); }}>Check-in bằng mã QR</button>}
                         headerContent={<AdminListToolbar disabled={busy} compact className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0">
                 <AutoSearchBar aria-label="Tìm kiếm lịch hẹn" placeholder="Tìm theo tên bệnh nhân"
                                className="min-w-0 flex-1"
