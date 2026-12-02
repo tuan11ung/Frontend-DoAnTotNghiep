@@ -14,7 +14,7 @@ import {AdminListFilter} from '@/src/shared/components/admin-table/AdminListFilt
 import {DataTablePagination} from '@/src/shared/components/pagination';
 import {ToastMessage} from '@/src/shared/components/ToastMessage';
 import {formatDisplayDate} from '@/src/shared/utils/date-format';
-import {appointmentStatusConfig} from '@/src/shared/types/appointment';
+import {appointmentChannelLabel, appointmentStatusConfig} from '@/src/shared/types/appointment';
 import {AppointmentStatusBadge} from '@/src/shared/components/AppointmentStatusBadge';
 import {bookingToday} from '@/src/features/booking/utils/booking-dates';
 import type {ApiPage} from '@/src/shared/lib/clinical-api';
@@ -141,25 +141,25 @@ export function ReceptionAppointmentList() {
             <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-slate-200">
             <AdminTable stickyActions label="Bảng lịch hẹn của cơ sở" maxHeight="min(55dvh, 36rem)"
                         className="lg:min-h-32 lg:max-h-none!" aria-busy={loading}>
-                <table className="w-full min-w-[950px] text-left text-sm font-medium text-slate-800">
-                    <AdminTableColumns fixedLastColumn widths={[174, 144, 122, 142, 144, 142, 80]}/>
+                <table className="w-full min-w-[1100px] text-left text-sm font-medium text-slate-800">
+                    <AdminTableColumns fixedLastColumn widths={[174, 144, 144, 142, 144, 122, 142, 80]}/>
                     <thead className="text-xs text-slate-600">
-                    <tr>{['Bệnh nhân', 'Hình thức khám', 'Thời gian hẹn', 'Chuyên khoa', 'Bác sĩ', 'Trạng thái', 'Thao tác'].map(label =>
+                    <tr>{['Bệnh nhân', 'Hình thức khám', 'Hình thức đăng ký', 'Chuyên khoa', 'Bác sĩ', 'Khung giờ', 'Trạng thái', 'Thao tác'].map(label =>
                         <th key={label} scope="col"
                             className={`whitespace-nowrap py-3 font-semibold ${label === 'Thao tác' ? 'px-2 text-center' : 'px-4'}`}>{label}</th>)}</tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
                     {loading && <tr>
-                        <td colSpan={7} className="p-10 text-center text-slate-600"><span role="status">Đang tải lịch hẹn…</span>
+                        <td colSpan={8} className="p-10 text-center text-slate-600"><span role="status">Đang tải lịch hẹn…</span>
                         </td>
                     </tr>}
                     {!date && <tr>
-                        <td colSpan={7} className="p-10 text-center text-slate-600">Chọn ngày khám để xem danh sách lịch
+                        <td colSpan={8} className="p-10 text-center text-slate-600">Chọn ngày khám để xem danh sách lịch
                             hẹn.
                         </td>
                     </tr>}
                     {date && !loading && !current?.error && !data?.content.length && <tr>
-                        <td colSpan={7} className="p-10 text-center text-slate-600"><span role="status">Không có lịch hẹn phù hợp với ngày và bộ lọc đã chọn.</span>
+                        <td colSpan={8} className="p-10 text-center text-slate-600"><span role="status">Không có lịch hẹn phù hợp với ngày và bộ lọc đã chọn.</span>
                         </td>
                     </tr>}
                     {data?.content.map(a => {
@@ -172,14 +172,14 @@ export function ReceptionAppointmentList() {
                                 {a.patientName?.trim() || '-'}
                             </td>
                             <td className="whitespace-nowrap px-4 py-4">{a.serviceType === 'BHYT' ? 'BHYT' : a.serviceType === 'SERVICE' ? 'Dịch vụ' : '-'}</td>
+                            <td className="whitespace-nowrap px-4 py-4">{a.channel ? appointmentChannelLabel(a.channel) : '-'}</td>
+                            <td className="min-w-36 px-4 py-4">{a.specialtyName?.trim() || '-'}</td>
+                            <td className="min-w-36 px-4 py-4">{a.doctorName?.trim() || '-'}</td>
+
                             <td className="whitespace-nowrap px-4 py-4 tabular-nums">
                                 <p>{a.startTime.slice(0, 5)}–{a.endTime?.slice(0, 5) ?? '-'}</p>
                             </td>
-                            <td className="min-w-36 px-4 py-4">{a.specialtyName?.trim() || '-'}</td>
-                            <td className="min-w-36 px-4 py-4">{a.doctorName?.trim() || '-'}</td>
-                            <td className="px-4 py-4"><AppointmentStatusBadge soft status={a.status} displayStatus={a.displayStatus} />
-                            </td>
-
+                            <td className="px-4 py-4"><AppointmentStatusBadge soft status={a.status} displayStatus={a.displayStatus} /></td>
                             <td className="px-3 py-4 text-center align-middle">
                               <AdminTableAction label={actionLabel}
                                 icon={<ActionIcon />} tone={showDetails ? 'default' : 'primary'} disabled={!showDetails && !canCheckIn}

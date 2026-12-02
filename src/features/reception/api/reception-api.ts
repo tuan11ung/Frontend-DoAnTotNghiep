@@ -46,7 +46,7 @@ export interface ReceptionAppointmentListItem {
   session: 'MORNING' | 'AFTERNOON'; status: 'PENDING_SPECIALTY' | 'BOOKED' | 'CHECKED_IN' | 'CANCELLED' | 'ABSENT' | 'COMPLETED';
   displayStatus?: AppointmentApiStatus | null;
   specialtyName: string | null; doctorName: string | null; roomName: string | null; roomLocation: string | null;
-  serviceType: string | null; queueNumber: number | null;
+  serviceType: string | null; queueNumber: number | null; channel?: AppointmentChannel;
 }
 export interface ReceptionAppointmentSearch {
   appointmentDate: string; keyword?: string; status?: ReceptionAppointmentListItem['status'];

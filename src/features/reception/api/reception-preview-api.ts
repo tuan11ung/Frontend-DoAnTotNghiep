@@ -86,7 +86,7 @@ export const receptionPreviewApi: typeof receptionApi = {
       session: Number(a.startTime.slice(0, 2)) < 12 ? 'MORNING' : 'AFTERNOON',
       status: a.status as ReceptionAppointmentListItem['status'], specialtyName: a.specialtyName ?? null,
       doctorName: a.doctorName ?? null, roomName: a.roomName ?? null, roomLocation: a.roomLocation ?? null,
-      serviceType: a.serviceType ?? null, queueNumber: a.queueNumber ?? null,
+      serviceType: a.serviceType ?? null, queueNumber: a.queueNumber ?? null, channel: a.channel,
     }));
     const keyword = request.keyword?.trim().toLocaleLowerCase('vi') ?? '';
     const filtered = items.filter(a => a.appointmentDate === request.appointmentDate
