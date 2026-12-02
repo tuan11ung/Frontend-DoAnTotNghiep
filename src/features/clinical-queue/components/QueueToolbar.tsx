@@ -48,7 +48,7 @@ export function QueueToolbar<Status extends string>({ counts, filters, statusLab
           </button>
         ))}
       </div>
-      {showPatientFilters && <div className={`flex flex-col gap-3 sm:flex-row sm:items-center ${autoSearch ? 'border-b border-slate-100 bg-slate-50/70 px-5 py-3 sm:px-6' : 'px-4 py-4 sm:px-6'}`}>
+      {showPatientFilters && <div className={`flex flex-col gap-3 sm:flex-row sm:items-center ${autoSearch ? 'px-5 py-3.5 sm:px-6' : 'px-4 py-4 sm:px-6'}`}>
         {autoSearch ? (
           <AutoSearchBar aria-label={searchLabel} className="min-w-0 flex-1 sm:max-w-sm" id="patient-search" name="patient-search" autoComplete="off"
             placeholder={searchPlaceholder} maxLength={searchMaxLength} value={searchInput} appliedValue={query} onValueChange={onSearchInput} onSearch={onQuery} />

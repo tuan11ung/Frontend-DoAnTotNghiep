@@ -1,5 +1,4 @@
 'use client';
-import { useRecordStyle } from './RecordStyleProvider';
 import type { ReactNode } from 'react';
 
 /** Presentation only: features keep ownership of status labels and their domain mappings. */
@@ -21,9 +20,8 @@ export function StatusBadge({ children, tone, className = '', wrap = false }: {
   className?: string;
   wrap?: boolean;
 }) {
-  const recordStyle = useRecordStyle();
   return (
-    <span data-mc-status-badge data-status-badge className={`inline-flex min-h-[26px] max-w-full items-center gap-1.5 ${recordStyle ? 'rounded-lg border border-current/20' : 'rounded-full'} px-2.5 py-1 text-xs font-semibold leading-4 ${wrap ? 'whitespace-normal' : 'whitespace-nowrap'} ${tone ? statusBadgeTones[tone] : ''} ${className}`}>
+    <span data-mc-status-badge data-status-badge className={`inline-flex min-h-[26px] max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold leading-4 ${wrap ? 'whitespace-normal' : 'whitespace-nowrap'} ${tone ? statusBadgeTones[tone] : ''} ${className}`}>
       {children}
     </span>
   );

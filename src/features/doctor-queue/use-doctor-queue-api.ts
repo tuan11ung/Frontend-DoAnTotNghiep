@@ -87,7 +87,7 @@ function mapShift(room: DoctorQueueRoomResponse, patients: QueuePatient[]): Queu
     id: String(room.scheduleId),
     room: room.roomName,
     location: room.roomLocation || 'Chưa cập nhật vị trí',
-    specialty: room.roomCode,
+    specialty: '',
     session: room.session === 'MORNING' ? 'Ca sáng' : 'Ca chiều',
     hours: `${formatLocalTime(room.startTime)} – ${formatLocalTime(room.endTime)}`,
     patients,

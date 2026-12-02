@@ -35,7 +35,10 @@ export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy,
                 {shifts.map(item => <option key={item.id} value={item.id}>{item.room} · {item.session}</option>)}
               </select>
             </>}
-            <p className={`mt-0.5 text-slate-600 [overflow-wrap:anywhere] ${intake ? 'text-[13px]' : 'text-xs'}`}>{shift.specialty}<span className="mx-2 text-slate-400">·</span>{shift.location}</p>
+            <p className={`mt-0.5 text-slate-600 [overflow-wrap:anywhere] ${intake ? 'text-[13px]' : 'text-xs'}`}>
+              {!intake && shift.specialty ? <>{shift.specialty}<span className="mx-2 text-slate-400">·</span></> : null}
+              {shift.location}
+            </p>
           </div>
         </div>
         <div className={`flex flex-wrap items-center ${intake ? 'gap-2 sm:gap-3' : 'gap-4 sm:gap-6'}`}>
@@ -59,7 +62,7 @@ export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy,
                     onClick={() => { if (!selected) onChange(item.id); }}
                     className={`inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-55 ${selected ? 'border-blue-300 bg-blue-50 text-blue-800' : 'cursor-pointer border-slate-200 bg-white text-slate-700 enabled:hover:border-blue-300 enabled:hover:bg-blue-50/60'}`}>
                     <span className="min-w-0">
-                      <span className="block font-semibold">{item.session} · {item.specialty || item.room}</span>
+                      <span className="block font-semibold">{item.session} · {item.room}</span>
                       <span className="block text-xs tabular-nums">{item.hours}</span>
                     </span>
                     {selected && <Check aria-hidden="true" className="size-4 shrink-0" />}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { AlertCircle, Info, LoaderCircle, Megaphone, Monitor, RefreshCw, Stethoscope, Users } from 'lucide-react';
+import { AlertCircle, Info, Monitor, RefreshCw, Stethoscope, Users } from 'lucide-react';
 import { AdminListPanel } from '@/src/shared/components/admin-table/AdminListPanel';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { CallingPatientModal } from '@/src/features/clinical-queue/components/CallingPatientModal';
@@ -56,7 +56,7 @@ function callDisabledReason(state: ReturnType<typeof useDoctorQueueApi>) {
   if (room) {
     const { start, end } = getShiftWindow(room);
     if (room.status !== 'ACTIVE') return 'Ca khám chưa hoạt động.';
-    if (state.observedAt < start) return `Ca khám bắt đầu lúc ${room.startTime.slice(0, 5)}.`;
+    if (state.observedAt < start) return '';
     if (state.observedAt >= end) return 'Ca khám đã hết giờ gọi bệnh nhân.';
   }
   if (waiting.some(patient => patient.checkedIn && patient.paymentStatus === 'PAID')) {
@@ -73,7 +73,6 @@ function callDisabledReason(state: ReturnType<typeof useDoctorQueueApi>) {
 
 export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }) {
   const state = useDoctorQueueApi();
-  const nextCallRef = useRef<HTMLButtonElement>(null);
   const queueSectionRef = useRef<HTMLElement>(null);
   const refocusShift = useRef(false);
   const { shift, currentPatient, callingPatient } = state;
@@ -85,8 +84,7 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
 
   function restoreFocus() {
     window.requestAnimationFrame(() => {
-      if (nextCallRef.current && !nextCallRef.current.disabled) nextCallRef.current.focus();
-      else queueSectionRef.current?.focus();
+      queueSectionRef.current?.focus();
     });
   }
 
@@ -163,37 +161,17 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
         compactHeaderBottom
         headerDivider={false}
         className="flex-none overflow-visible focus-visible:outline-2 focus-visible:outline-blue-700"
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              aria-label="Làm mới hàng chờ"
-              className={`${secondary} px-3.5`}
-              disabled={state.refreshing || state.loading}
-              onClick={state.refresh}
-              type="button"
-            >
-              <RefreshCw aria-hidden="true" className={`size-4 ${state.refreshing ? 'motion-safe:animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Làm mới</span>
-            </button>
-            {state.returnQueueActive && (
-              <button aria-busy={state.continuing} className={`${button} border border-emerald-200 bg-emerald-50 text-emerald-900 enabled:hover:bg-emerald-100`}
-                disabled={!state.selectedReturnPatient || !selectedReturnVisible || Boolean(currentPatient) || state.continuing} onClick={() => void state.continueDiagnosis()} type="button">
-                <Stethoscope aria-hidden="true" className="size-4" /> {state.continuing ? 'Đang mở lượt khám…' : 'Tiếp tục chẩn đoán'}
-              </button>
-            )}
-            <button aria-busy={state.calling} aria-describedby={callBlocked ? 'doctor-call-reason' : undefined}
-              className={`${button} bg-blue-700 px-4 font-bold text-white shadow-sm enabled:hover:bg-blue-800 disabled:bg-slate-100 disabled:text-slate-500 disabled:opacity-100 disabled:shadow-none`}
-              disabled={!state.nextPatient || Boolean(currentPatient) || Boolean(callingPatient) || state.calling} onClick={() => void state.callNextPatient()} ref={nextCallRef} type="button">
-              {state.calling ? <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : <Megaphone aria-hidden="true" className="size-4" />}
-              {state.calling ? 'Đang gọi…' : 'Gọi bệnh nhân tiếp theo'}
-            </button>
-          </div>
-        }
+        actions={state.returnQueueActive ? (
+          <button aria-busy={state.continuing} className={`${button} border border-emerald-200 bg-emerald-50 text-emerald-900 enabled:hover:bg-emerald-100`}
+            disabled={!state.selectedReturnPatient || !selectedReturnVisible || Boolean(currentPatient) || state.continuing} onClick={() => void state.continueDiagnosis()} type="button">
+            <Stethoscope aria-hidden="true" className="size-4" /> {state.continuing ? 'Đang mở lượt khám…' : 'Tiếp tục chẩn đoán'}
+          </button>
+        ) : undefined}
       >
         <QueueToolbar counts={state.queueReady ? state.counts : undefined} filters={COPY.filters} onQuery={state.setQuery}
           searchInput={state.searchInput} onSearchInput={state.setSearchInput} onStatus={state.setStatusFilter}
           onTag={state.setTagFilter} query={state.query} resultCount={state.queueReady ? state.visiblePatients.length : undefined}
-          status={state.statusFilter} statusLabels={COPY.statusLabels} tag={state.tagFilter} tagKeys={['online', 'return']} />
+          status={state.statusFilter} statusLabels={COPY.statusLabels} tag={state.tagFilter} tagKeys={['waiting', 'return']} />
         {state.error && <p role="alert" className="mx-5 mt-3 flex gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800 sm:mx-6">
           <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> {state.error}
         </p>}
@@ -203,7 +181,7 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
         {callBlocked && (redundantEmptyNotice ? (
           <span id="doctor-call-reason" className="sr-only">{callBlocked}</span>
         ) : (
-          <p id="doctor-call-reason" className="mx-5 my-3 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-700 sm:mx-6">
+          <p id="doctor-call-reason" className="mx-5 mb-3 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-700 sm:mx-6">
             <Info aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
             <span>{callBlocked}</span>
           </p>
@@ -219,6 +197,9 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
           </div>
         ) : (
           <QueuePatientList layout="table" detailLabel={COPY.detailColumn} statusLabels={COPY.statusLabels}
+            onCallNext={!currentPatient && !callingPatient && !state.calling ? () => void state.callNextPatient() : undefined}
+            calling={state.calling}
+            callBlockedReason={callBlocked}
             onPresent={state.statusFilter === 'absent' ? state.markPresent : undefined} pendingPresent={state.pendingPresent}
             emptyTitle={EMPTY_STATES[state.statusFilter].title} emptyDescription={EMPTY_STATES[state.statusFilter].description}
             filtered={state.filtered} filterKind={state.query.trim() ? 'search' : state.tagFilter ? 'tag' : undefined}
