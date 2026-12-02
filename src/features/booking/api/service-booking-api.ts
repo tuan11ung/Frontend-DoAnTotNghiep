@@ -4,7 +4,7 @@ import type { BookedAppointment } from '../models/types/bhyt.types';
 
 export interface ServiceSlot {
   session: 'MORNING' | 'AFTERNOON';
-  hospitalId: number; staffId: number; doctorName: string; rankName?: string;
+  hospitalId: number; staffId: number; doctorName: string; rankName?: string; rankId?: number;
   roomId: number; roomName: string; roomLocation?: string; timeSlotId: number;
   appointmentDate: string; startTime: string; endTime: string; price: number;
   remainingCapacity: number; specialtyId: number; serviceType: 'SERVICE' | 'BHYT';
@@ -28,6 +28,9 @@ export const serviceBookingApi = {
     loadSearchPages(page => bookingRequest<SearchPage<ServiceSlot>>('appointments/available-slots/search', {
       hospitalId, fromDate, toDate, serviceType: 'SERVICE', pageable: { page, size: 100 },
     }, signal), signal),
-  create: (hospitalId: number, patientId: number, timeSlotId: number, appointReason: string) =>
-    bookingRequest<BookedAppointment>('appointments/create', { hospitalId, patientId, timeSlotId, appointReason, serviceType: 'SERVICE' }),
+  create: (hospitalId: number, patientId: number, timeSlotId: number, appointReason: string,
+    pendingSpecialty: boolean, requestedRankId?: number) =>
+    bookingRequest<BookedAppointment>('appointments/create', {
+      hospitalId, patientId, timeSlotId, appointReason, serviceType: 'SERVICE', pendingSpecialty, requestedRankId,
+    }),
 };

@@ -181,7 +181,7 @@ export function ReceptionAppointments({
         if (!pending || appointment?.status !== 'PENDING_SPECIALTY') return;
         const controller = new AbortController();
         receptionApi.slots(appointment.appointmentDate, false, controller.signal, appointment.appointmentId).then(data => {
-            if (!controller.signal.aborted) setSlots(data.filter(s => s.serviceType === 'BHYT' && s.startTime === appointment.startTime && s.endTime === appointment.endTime));
+            if (!controller.signal.aborted) setSlots(data);
         }).catch(e => {
             if (!controller.signal.aborted) setError(receptionError(e));
         });
