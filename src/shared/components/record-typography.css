@@ -250,6 +250,6 @@
 }
 
 /* Main's semantic typography is scoped back to the existing reception scale. */
-.record-ui :is(.mc-body, .mc-control-text, .mc-button-text, .mc-form-label, .mc-page-description) { font-size: var(--record-body-size); line-height: var(--record-body-line); }
+.record-ui :is(.mc-body, .mc-body-large, .mc-control-text, .mc-button-text, .mc-form-label, .mc-page-description) { font-size: var(--record-body-size); line-height: var(--record-body-line); }
 .record-ui .mc-caption { font-size: var(--record-caption-size); line-height: var(--record-caption-line); font-weight: 400; }
 .record-ui :is(.mc-section-heading, .mc-card-heading) { font-size: var(--record-heading-size); line-height: var(--record-heading-line); }

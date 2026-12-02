@@ -16,3 +16,5 @@ Styling phân hệ lễ tân
 - RecordStyleProvider trong ReceptionDataProvider áp dụng chế độ này cho WorkspaceLayout và Modal, gồm modal mở qua portal.
 - Nội dung 14px/22px, nhãn chỉ đọc 13px/22px, heading nhóm 16px/24px, tiêu đề trang/modal 18px/26px, chữ phụ 12px/18px, badge 13px/18px.
 - Không dùng zoom để thu nhỏ giao diện lễ tân. Dùng data-record-* và data-detail-* trên component chung để nhận kiểu hiển thị.
+
+- Khi ghép main: RecordStyleProvider chỉ bật cho lễ tân; admin giữ admin-typography.css và medconnect-admin-scope. Không bật provider trong layout /admin.
