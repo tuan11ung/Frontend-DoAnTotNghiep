@@ -29,8 +29,8 @@ function toBookingWindow(date: string, key: string): BhytBookingWindow {
   return { appointmentDate: date, session: Number(startTime.slice(0, 2)) < 12 ? 'MORNING' : 'AFTERNOON', startTime, endTime };
 }
 
-export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }: {
-  patient: ReceptionPatient; visible: boolean; onChangePatient: () => void; onBooked: (patientName: string) => void;
+export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
+  patient: ReceptionPatient; visible: boolean; onBusyChange?: (busy: boolean) => void; onBooked: (patientName: string) => void;
 }) {
   const { api } = useReceptionData();
   const panelRef = useRef<HTMLElement>(null);
@@ -52,6 +52,8 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
   const [schedule, setSchedule] = useState<{ date: string; slots: ReceptionSlot[]; error?: string }>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
+  useEffect(() => () => onBusyChange?.(false), [onBusyChange]);
   const today = bookingWindow?.today ?? bookingToday();
   const date = requestedDate && bookingWindow && requestedDate >= today && requestedDate <= bookingWindow.latestDate
     ? requestedDate : today;
@@ -178,33 +180,31 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
   }
 
   return <section hidden={!visible} ref={panelRef} tabIndex={-1} aria-labelledby="reception-booking-title" className="scroll-mt-6 space-y-6 outline-none">
-    <div className="space-y-4 border-b border-slate-200 pb-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="mc-form-label font-semibold text-blue-700">Hồ sơ đăng ký khám</p>
-          <h2 id="reception-booking-title" className="mt-1 break-words mc-dialog-title font-bold">{patient.fullName}</h2>
-        </div>
-        <button type="button" disabled={busy} className={bookingBackClass} onClick={onChangePatient}>Đổi bệnh nhân</button>
-      </div>
-      <dl className="grid gap-x-6 gap-y-3 border-t border-slate-200 pt-4 text-sm sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-labelledby="reception-booking-title" className="space-y-5 border-b border-slate-200 pb-6">
+      <h2 id="reception-booking-title" className="text-base font-bold text-slate-900">Thông tin bệnh nhân</h2>
+      <dl className="grid grid-cols-2 gap-x-8 gap-y-3">
         {[
-          ['Mã bệnh nhân', patient.patientCode], ['Ngày sinh', formatDisplayDate(patient.dob)],
+          ['Họ tên', patient.fullName],
+          ['Ngày sinh', formatDisplayDate(patient.dob)],
           ['Giới tính', patient.gender === 'MALE' ? 'Nam' : patient.gender === 'FEMALE' ? 'Nữ' : 'Khác'],
           ['CCCD', patient.maskedNationalId],
-        ].map(([label, value]) => <div key={label} className="min-w-0">
-          <dt className="text-slate-600">{label}</dt><dd className="mt-1 break-words font-semibold text-slate-900">{value || 'Chưa cập nhật'}</dd>
+          ['Điện thoại', patient.maskedPhone],
+          ['Email', patient.email],
+        ].map(([label, value]) => <div key={label} className="grid min-w-0 grid-cols-[104px_minmax(0,1fr)] items-baseline gap-3">
+          <dt>{label}</dt>
+          <dd className={`min-w-0 break-words ${value ? 'text-slate-800' : 'text-slate-500'}`}>{value || 'Chưa cập nhật'}</dd>
         </div>)}
       </dl>
-    </div>
+    </section>
 
-    <p className="mc-caption font-semibold text-slate-600" aria-live="polite">Bước {step}/4</p>
+    <p className="text-xs font-semibold text-slate-600" aria-live="polite">Bước {step}/4</p>
     <div key={step} className="reception-booking-step" data-back={direction < 0}>
-    {step === 1 && <BookingStep1Mode selectedMode={mode} onSelectMode={value => {
+    {step === 1 && <BookingStep1Mode embedded selectedMode={mode} onSelectMode={value => {
       if (value === mode) return;
       setMode(value); setSpecialtyId(null); setRequestedDate(''); setWindowKey(null); setReviewedWindow(null);
     }} onContinue={() => navigate(2)} />}
-    {step === 2 && <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-      <h2 className="mc-dialog-title font-bold text-slate-900">Chọn chuyên khoa</h2>
+    {step === 2 && <section className="space-y-6">
+      <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">Chọn chuyên khoa</h2>
       <BookingSearchSelect label="Chuyên khoa" options={specialties ?? []} selectedId={specialtyId}
         onSelect={chooseSpecialty} placeholder={specialties === null ? 'Đang tải chuyên khoa...' : 'Chọn chuyên khoa'}
         searchLabel="Tìm theo tên chuyên khoa" emptyMessage="Không tìm thấy chuyên khoa phù hợp."
@@ -216,7 +216,7 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
         <button type="button" className={bookingButtonClass} disabled={!specialtyId} onClick={() => navigate(3)}>Tiếp tục</button>
       </div>
     </section>}
-    {step === 3 && <BookingScheduleStep title={mode === 'bhyt' ? 'Chọn lịch khám BHYT' : 'Chọn lịch khám dịch vụ'}
+    {step === 3 && <BookingScheduleStep embedded title={mode === 'bhyt' ? 'Chọn lịch khám BHYT' : 'Chọn lịch khám dịch vụ'}
       description={specialtyName} capacityMode="offline" date={date} minDate={today} maxDate={bookingWindow?.latestDate ?? today}
       calendar={bookingWindow && <BhytBookingCalendar hospitalId={getStoredAuthSession()?.hospitalId ?? 0} specialtyId={specialtyId}
         date={date} minDate={today} maxDate={bookingWindow.latestDate} loadDates={loadDates}
@@ -235,7 +235,7 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
       selectedSlotId={choice ? selectedWindow?.key ?? null : null} continueDisabled={!choice}
       onBack={() => navigate(2)} onSlot={key => { setWindowKey(key); setReviewedWindow(null); setError(''); }}
       onContinue={() => { if (choice) { setWindowKey(choice.key); setReviewedWindow(toBookingWindow(date, choice.key)); navigate(4); } }} />}
-    {step === 4 && (choice && reviewed && reviewedWindow ? <BookingConfirmStep
+    {step === 4 && (choice && reviewed && reviewedWindow ? <BookingConfirmStep embedded
       title={mode === 'bhyt' ? 'Xác nhận lịch khám BHYT' : 'Xác nhận lịch khám dịch vụ'}
       summary={{ patient: { ...patient, relationship: '—', status: '' },
         hospitalName: 'Cơ sở đang tiếp nhận', specialtyName: specialtyName ?? '',

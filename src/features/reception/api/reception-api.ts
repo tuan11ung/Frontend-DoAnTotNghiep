@@ -1,5 +1,5 @@
 import type { CareCost } from '@/src/shared/components/CareCostBreakdown';
-import type { AppointmentApiStatus } from '@/src/shared/types/appointment';
+import type { AppointmentApiStatus, AppointmentChannel } from '@/src/shared/types/appointment';
 import { authenticatedFetch } from '@/src/shared/lib/authenticated-fetch';
 import { clinicalRequest, type ApiPage } from '@/src/shared/lib/clinical-api';
 import { getStoredAuthSession } from '@/src/features/auth/auth-storage';
@@ -9,7 +9,7 @@ import type { BhytBookingWindow } from '@/src/features/booking/models/types/bhyt
 
 export interface ReceptionPatient {
   id: number; patientCode: string; fullName: string; dob: string; gender: 'MALE' | 'FEMALE' | 'OTHER';
-  maskedNationalId?: string; maskedPhone?: string; address?: string; insuranceNo?: string;
+  maskedNationalId?: string; maskedPhone?: string; address?: string; insuranceNo?: string; email?: string | null;
 }
 export interface ReceptionPatientCreated extends ReceptionPatient {
   // Supplied only when the server provisions an account with the new profile.
@@ -32,7 +32,7 @@ export interface ReceptionAppointment extends CareCost {
   roomName?: string; roomLocation?: string; specialtyName?: string; doctorName?: string; rankName?: string;
   serviceType?: string; appointmentDate: string; startTime: string; endTime?: string; price?: number | null;
   appointReason: string; queueNumber?: number; qrToken?: string; emailStatus?: 'QUEUED' | 'SENT';
-  channel?: 'ONLINE' | 'OFFLINE'; specialtyId?: number; canChangeSpecialty?: boolean;
+  channel?: AppointmentChannel; specialtyId?: number; canChangeSpecialty?: boolean;
 }
 export interface SpecialtyTransferQuote { originalFee: number | null; targetFee: number | null; paidAmount: number; additionalAmount: number | null; refundAmount: number | null; invoiceId: number | null; paymentStatus: 'PAID' | 'UNPAID' | 'FEE_PENDING' }
 export interface ReceptionSpecialtyChangeResult { settlement?: SpecialtyTransferQuote; appointment: ReceptionAppointment; encounterId: number; encounterCode: string }
@@ -64,7 +64,7 @@ export const receptionApi = {
     const items = await publicHospitalSpecialties(hospitalId, signal);
     return items.map(item => ({ id: item.specialtyId, name: item.name }));
   },
-  patientsPage: (keyword: string, page: number, signal?: AbortSignal) => clinicalRequest<ApiPage<ReceptionPatient>>('reception/patients/search', { keyword, pageable: { page, size: 20 } }, signal),
+  patientsPage: (keyword: string, page: number, signal?: AbortSignal, size = 20) => clinicalRequest<ApiPage<ReceptionPatient>>('reception/patients/search', { keyword, pageable: { page, size } }, signal),
   patients: async (keyword: string, signal?: AbortSignal) => (await clinicalRequest<ApiPage<ReceptionPatient>>('reception/patients/search', { keyword, pageable: { page: 0, size: 20 } }, signal)).content,
   createPatient: (input: object) => clinicalRequest<ReceptionPatientCreated>('reception/patients/create', input),
   appointment: (reference: string, signal?: AbortSignal) => clinicalRequest<ReceptionAppointment>('reception/appointments/detail', { reference }, signal),

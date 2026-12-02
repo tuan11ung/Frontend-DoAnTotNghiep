@@ -1,6 +1,6 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { redirect, useSearchParams } from 'next/navigation';
 import { ClinicalAccountMenu } from '@/src/shared/components/layout/ClinicalAccountMenu';
 import { AdminListPanel } from '@/src/shared/components/admin-table/AdminListPanel';
 import { WorkspaceLayout } from '@/src/shared/components/layout/WorkspaceLayout';
@@ -14,15 +14,21 @@ import './reception.css';
 export function ReceptionLiveScreen({ section, loading = false }: { section?: ReceptionSection; loading?: boolean }) {
   const params = useSearchParams();
   const requestedTab = section ?? params.get('tab');
+  if (requestedTab === 'checkin') {
+    const query = new URLSearchParams(params.toString());
+    query.delete('tab');
+    query.set('checkin', '1');
+    redirect('/reception/appointments?' + query);
+  }
   const tab: ReceptionSection = requestedTab === 'patients' ? 'registration' : sections.find(section => section.id === requestedTab)?.id ?? 'registration';
-  const title = sections.find(section => section.id === tab)?.label ?? 'Đăng ký tại quầy';
-  const isList = tab === 'appointments' || tab === 'checkout' || tab === 'pending-specialty';
+  const title = sections.find(section => section.id === tab)?.label ?? 'Tra cứu bệnh nhân';
+  const isList = tab === 'registration' || tab === 'appointments' || tab === 'checkout' || tab === 'pending-specialty';
   return <WorkspaceLayout workspace="Tiếp đón" section={title} className="reception-portal" contained={isList}
     sidebar={<ReceptionSidebar activeSection={tab} />}
     headerActions={<ClinicalAccountMenu />}>
     {loading ? <AdminListPanel title={title} headingLevel="h1"><div role="status" aria-busy="true" className="p-12 text-center text-sm text-slate-600">Đang kiểm tra phiên đăng nhập…</div></AdminListPanel> : <>
-    {tab === 'registration' && <ReceptionRegistration lookupOnly={false} />}
-    {(tab === 'checkin' || tab === 'pending-specialty') && <ReceptionAppointments pending={tab === 'pending-specialty'} />}
+    {(tab === 'registration' || tab === 'create-patient') && <ReceptionRegistration key={tab} lookupOnly={false} createOnly={tab === 'create-patient'} />}
+    {tab === 'pending-specialty' && <ReceptionAppointments pending={tab === 'pending-specialty'} />}
     {tab === 'appointments' && <ReceptionAppointmentList />}
     {tab === 'checkout' && <ReceptionBilling key={`${params.get('keyword') ?? ''}:${params.get('invoiceId') ?? ''}:${params.get('invoiceReference') ?? ''}`} />}
     </>}

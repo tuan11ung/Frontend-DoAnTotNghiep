@@ -6,6 +6,7 @@ import { BookingSummary } from './BookingSummary';
 import { bookingBackClass, bookingButtonClass } from './booking-styles';
 
 interface BookingConfirmStepProps {
+  embedded?: boolean;
   title: string;
   summary: BookingSummaryData;
   reason: string;
@@ -19,16 +20,17 @@ interface BookingConfirmStepProps {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }
 
-export function BookingConfirmStep({ title, summary, reason, saving, error, note, submitLabel,
+export function BookingConfirmStep({ embedded = false, title, summary, reason, saving, error, note, submitLabel,
   savingLabel = 'Đang gửi...', onReason, onBack, onSubmit }: BookingConfirmStepProps) {
   const isBhyt = summary.pendingSpecialty !== undefined;
-  return <form className={`rounded-2xl border border-slate-200 bg-white shadow-sm ${isBhyt ? 'space-y-5 overflow-hidden pb-5' : 'space-y-6 p-5 sm:p-7'}`} onSubmit={onSubmit}>
-    <header className={isBhyt ? 'bg-blue-50 px-5 py-5 text-center sm:px-7' : ''}>
-      <h1 className={isBhyt ? 'text-2xl font-bold text-slate-900 sm:text-3xl' : 'text-xl font-bold text-slate-900 sm:text-2xl'}>{title}</h1>
+  const framedBhyt = isBhyt && !embedded;
+  return <form className={embedded ? "space-y-6" : `rounded-2xl border border-slate-200 bg-white shadow-sm ${framedBhyt ? 'space-y-5 overflow-hidden pb-5' : 'space-y-6 p-5 sm:p-7'}`} onSubmit={onSubmit}>
+    <header className={framedBhyt ? 'bg-blue-50 px-5 py-5 text-center sm:px-7' : ''}>
+      <h1 className={framedBhyt ? 'text-2xl font-bold text-slate-900 sm:text-3xl' : 'text-xl font-bold text-slate-900 sm:text-2xl'}>{title}</h1>
       {isBhyt && <p className="mt-1 text-sm text-slate-600">Vui lòng kiểm tra thông tin trước khi tiếp tục đặt lịch.</p>}
     </header>
-    <div className={isBhyt ? 'px-5 sm:px-7' : ''}><BookingSummary data={summary} note={isBhyt ? note : undefined} /></div>
-    <div className={isBhyt ? 'px-5 sm:px-7' : ''}>
+    <div className={framedBhyt ? 'px-5 sm:px-7' : ''}><BookingSummary embedded={embedded} data={summary} note={isBhyt ? note : undefined} /></div>
+    <div className={framedBhyt ? 'px-5 sm:px-7' : ''}>
       <label htmlFor="booking-reason" className="block text-sm font-semibold text-slate-900">Lý do khám / triệu chứng <span className="text-rose-600">*</span></label>
       {isBhyt && <p id="booking-reason-help" className="mt-1 text-sm text-slate-500">{summary.pendingSpecialty
         ? 'Mô tả triệu chứng và thời gian xuất hiện để nhân viên tiếp đón hỗ trợ phân chuyên khoa.'
@@ -39,10 +41,10 @@ export function BookingConfirmStep({ title, summary, reason, saving, error, note
       <p id="booking-reason-count" className="mt-1 text-right text-xs text-slate-500">{reason.length}/500</p>
     </div>
     {!isBhyt && note && <p className="text-sm text-slate-500">{note}</p>}
-    {error && <p role="alert" className={`rounded-lg bg-rose-50 p-3 text-sm text-rose-700 ${isBhyt ? 'mx-5 sm:mx-7' : ''}`}>{error}</p>}
-    <div className={`flex gap-3 ${isBhyt ? 'mx-5 flex-col border-t border-slate-200 pt-5 sm:mx-7 sm:flex-row sm:items-center' : ''} ${onBack ? 'justify-between' : 'justify-end'}`}>
+    {error && <p role="alert" className={`rounded-lg bg-rose-50 p-3 text-sm text-rose-700 ${framedBhyt ? 'mx-5 sm:mx-7' : ''}`}>{error}</p>}
+    <div className={`flex gap-3 ${framedBhyt ? 'mx-5 flex-col border-t border-slate-200 pt-5 sm:mx-7 sm:flex-row sm:items-center' : ''} ${onBack ? 'justify-between' : 'justify-end'}`}>
       {isBhyt && !reason.trim() && !saving && <p className="text-sm text-slate-500 sm:mr-auto">Vui lòng nhập lý do khám để tiếp tục.</p>}
       {onBack && <button type="button" className={bookingBackClass} disabled={saving} onClick={onBack}>Quay lại</button>}
-      <button type="submit" className={`${bookingButtonClass} ${isBhyt ? 'w-full sm:w-auto' : ''}`} disabled={saving || !reason.trim()}>{saving ? savingLabel : submitLabel}</button></div>
+      <button type="submit" className={`${bookingButtonClass} ${framedBhyt ? 'w-full sm:w-auto' : ''}`} disabled={saving || !reason.trim()}>{saving ? savingLabel : submitLabel}</button></div>
   </form>;
 }

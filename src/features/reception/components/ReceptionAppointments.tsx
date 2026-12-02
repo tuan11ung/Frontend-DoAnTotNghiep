@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailInformationSection } from '@/src/shared/components/DetailModal';
 import { ReceptionBilling } from './ReceptionBilling';
 
 import { formatQueueNumber } from '@/src/shared/utils/queue-number';
@@ -39,6 +40,7 @@ import {ReceptionSpecialtyChange} from './ReceptionSpecialtyChange';
 import { bookingToday } from '@/src/features/booking/utils/booking-dates';
 import {formatDisplayDate} from '@/src/shared/utils/date-format';
 import {AppointmentStatusBadge} from '@/src/shared/components/AppointmentStatusBadge';
+import {appointmentChannelLabel} from '@/src/shared/types/appointment';
 
 function canSearchReference(value: string) {
     if (/^LH\d*$/i.test(value)) return value.length >= 20;
@@ -51,8 +53,8 @@ function AppointmentPaymentStatus({
                                       appointmentCode,
                                       status,
                                       price,
-                                      onOpenInvoice
-                                  }: Pick<ReceptionAppointment, 'appointmentId' | 'appointmentCode' | 'status' | 'price'> & { onOpenInvoice?: (id: number) => void }) {
+                                      actions, onOpenInvoice
+                                  }: Pick<ReceptionAppointment, 'appointmentId' | 'appointmentCode' | 'status' | 'price'> & { actions?: ReactNode; onOpenInvoice?: (id: number) => void }) {
     const {api, href} = useReceptionData();
     const [payment, setPayment] = useState<{
         status: CarePaymentStatus | 'error';
@@ -84,21 +86,21 @@ function AppointmentPaymentStatus({
 
     const checkedIn = payment?.checkedIn && (status === 'CHECKED_IN' || status === 'COMPLETED');
 
-    return <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-sm">
+    return <footer className="record-detail-footer flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-sm">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="mc-form-label font-semibold text-slate-900">Giá khám <span
-                className="ml-2 mc-dialog-title font-semibold tabular-nums text-slate-900">{price == null ? 'Chưa xác định' : money(price)}</span>
+            <p className="record-amount font-bold leading-6 text-slate-900">Giá khám <span
+                className="ml-2 tabular-nums">{price == null ? 'Chưa xác định' : money(price)}</span>
             </p>
             <div
                 aria-live="polite">{payment === null ? 'Đang kiểm tra…' : payment.status === 'error' ? 'Không tải được trạng thái' :
                 <CarePaymentBadge soft status={payment.status}/>}</div>
-            {payment?.status === 'UNPAID' && !checkedIn &&
-                <p className="basis-full mc-caption text-slate-600">Cần check-in trước khi thu tiền.</p>}
+
         </div>
+        {actions}
         {checkedIn && payment?.invoiceId !== undefined && (onOpenInvoice
-          ? <button type="button" className={`${receptionButton} ml-auto`} onClick={() => onOpenInvoice(payment.invoiceId!)}>{payment.status === 'UNPAID' ? 'Thu tiền khám' : 'Xem hóa đơn'}</button>
+          ? <button id="appointment-invoice-action" type="button" className={`${receptionButton} ml-auto`} onClick={() => onOpenInvoice(payment.invoiceId!)}>{payment.status === 'UNPAID' ? 'Thu tiền khám' : 'Xem hóa đơn'}</button>
           : <Link className={`${receptionButton} ml-auto`} href={href('checkout', {invoiceId: String(payment.invoiceId)})}>{payment.status === 'UNPAID' ? 'Thanh toán' : 'Xem hóa đơn'}</Link>)}
-    </div>;
+    </footer>;
 }
 
 export function ReceptionAppointments({
@@ -109,14 +111,15 @@ export function ReceptionAppointments({
                                           onUpdated,
                                           onBusyChange,
                                           onDetailChange,
-                                          onInvoiceChange,
-                                          onCloseDetail,
+                                          onInvoiceChange, onInvoiceViewChange,
+                                          onLookupResult,
                                       }: {
     pending: boolean; initialReference?: string; detailOnly?: boolean; allowCheckIn?: boolean;
     onUpdated?: () => void; onBusyChange?: (busy: boolean) => void;
     onDetailChange?: (appointment: ReceptionAppointment) => void;
+    onInvoiceViewChange?: (open: boolean) => void;
     onInvoiceChange?: (invoice: ReceptionInvoice | null) => void;
-    onCloseDetail?: () => void;
+    onLookupResult?: (code: string) => void;
 }) {
     const {api: receptionApi, demo, href} = useReceptionData();
     const [paymentInvoiceId, setPaymentInvoiceId] = useState<number | null>(null);
@@ -236,7 +239,10 @@ export function ReceptionAppointments({
         setLookingUp(true);
         try {
             const result = await receptionApi.appointment(value, controller.signal);
-            if (!controller.signal.aborted) setAppointment(result);
+            if (!controller.signal.aborted) {
+                if (onLookupResult) onLookupResult(result.appointmentCode);
+                else setAppointment(result);
+            }
         } catch (cause) {
             if (controller.signal.aborted) return;
             const notFound = cause instanceof ClinicalApiError ? cause.status === 404 :
@@ -252,7 +258,7 @@ export function ReceptionAppointments({
                 setLookingUp(false);
             }
         }
-    }, [demo, receptionApi]);
+    }, [demo, receptionApi, onLookupResult]);
     useEffect(() => {
         if (!initialReference) return;
         const controller = new AbortController();
@@ -342,6 +348,10 @@ export function ReceptionAppointments({
         }
     }
 
+    useEffect(() => {
+        onInvoiceViewChange?.(detailOnly && paymentInvoiceId !== null);
+    }, [detailOnly, paymentInvoiceId, onInvoiceViewChange]);
+
     if (detailOnly && paymentInvoiceId !== null) {
         return <ReceptionBilling
             embeddedInvoiceId={paymentInvoiceId}
@@ -349,14 +359,13 @@ export function ReceptionAppointments({
             onBusyChange={onBusyChange}
             onReturn={() => {
                 onBusyChange?.(false);
-                if (onCloseDetail) { onCloseDetail(); return; }
+                onInvoiceChange?.(null);
+                requestAnimationFrame(() => document.getElementById('appointment-invoice-action')?.focus());
                 setPaymentInvoiceId(null);
                 setPaymentRevision(value => value + 1);
             }}
             onPaid={() => {
                 onBusyChange?.(false);
-                setPaymentInvoiceId(null);
-                setPaymentRevision(value => value + 1);
                 setNotice('Đã thanh toán tiền khám.');
                 onUpdated?.();
             }}
@@ -378,8 +387,9 @@ export function ReceptionAppointments({
         setAcceptedPaymentStatus(undefined);
         resetCheckInLookup('');
     }}/>;
-    const lookupControls = <section aria-labelledby="reception-checkin-code-label" className="w-full space-y-4">
+    const lookupControls = <section aria-label="Tra cứu lịch hẹn bằng QR" className="w-full space-y-4">
         <div className="space-y-2">
+            {!onLookupResult && <>
             <label id="reception-checkin-code-label" htmlFor="reception-checkin-code"
                    className="block text-sm font-semibold">Mã lịch hẹn</label>
             <AutoSearchBar
@@ -409,6 +419,8 @@ export function ReceptionAppointments({
                         reference.trim() && !canSearchReference(reference.trim()) && !lookupFailure ? 'Nhập đầy đủ mã lịch hẹn để tra cứu.' :
                             'Hệ thống sẽ tự động tra cứu lịch hẹn.'}
             </p>
+            </>}
+            {onLookupResult && lookingUp && <p role="status" className="flex items-center gap-2 text-sm text-slate-600"><LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />Đang tra cứu lịch hẹn…</p>}
             {lookupFailure && (
                 <div role={lookupFailure.notFound ? 'status' : 'alert'}
                      className={`rounded-lg p-3 text-sm ${lookupFailure.notFound ? 'bg-slate-50 text-slate-700' : 'bg-rose-50 text-rose-700'}`}>
@@ -422,8 +434,8 @@ export function ReceptionAppointments({
             )}
         </div>
         <div className="space-y-2">
-            <p className="text-sm text-slate-600">Hoặc sử dụng mã QR</p>
-            <div className="grid items-start gap-3 sm:grid-cols-2">
+            {!onLookupResult && <p className="text-sm text-slate-600">Hoặc sử dụng mã QR</p>}
+            <div className="grid grid-cols-2 items-start gap-3">
                 <button ref={cameraButton} type="button" aria-haspopup="dialog"
                         className={`${receptionQrButton} border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100`}
                         disabled={busy} onClick={() => {
@@ -473,7 +485,7 @@ export function ReceptionAppointments({
                             maxHeight="min(60dvh, 40rem)" className="lg:min-h-32 lg:max-h-none!">
                     <table className="w-full min-w-[960px] text-left text-sm">
                         <AdminTableColumns fixedLastColumn widths={[220, 160, 160, 280, 180, 80]}/>
-                        <thead className="text-slate-600">
+                        <thead className="text-xs text-slate-500">
                         <tr>{['Bệnh nhân', 'Mã lịch hẹn', 'Thời gian', 'Lý do khám', 'Trạng thái', 'Thao tác'].map(label =>
                             <th key={label} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{label}</th>)}</tr>
                         </thead>
@@ -492,10 +504,10 @@ export function ReceptionAppointments({
                                                                       disabled={busy}
                                                                       onOpen={() => void lookup(item.appointmentCode)}>
                             <td className="px-4 py-4"><p className="font-semibold">{item.patientName || '-'}</p><p
-                                className="mc-caption text-slate-600">{item.patientCode || '-'}</p></td>
+                                className="text-xs text-slate-500">{item.patientCode || '-'}</p></td>
                             <td className="px-4 py-4">{item.appointmentCode || '-'}</td>
                             <td className="px-4 py-4"><p>{formatDisplayDate(item.appointmentDate)}</p><p
-                                className="mc-caption text-slate-600">{item.startTime.slice(0, 5)}–{item.endTime.slice(0, 5)}</p>
+                                className="text-xs text-slate-500">{item.startTime.slice(0, 5)}–{item.endTime.slice(0, 5)}</p>
                             </td>
                             <td className="px-4 py-4 whitespace-pre-wrap">{item.appointReason || '-'}</td>
                             <td className="px-4 py-4"><AppointmentStatusBadge soft status="PENDING_SPECIALTY"/></td>
@@ -562,52 +574,32 @@ export function ReceptionAppointments({
                                     className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
             <section id="reception-appointment-details" aria-label="Thông tin chi tiết lịch hẹn"
                      className={pending || detailOnly ? "space-y-5" : "scroll-mt-6 space-y-5 border-t border-slate-200 pt-5"}>{detailOnly ? <>
-                <div className="grid gap-6 md:grid-cols-[2fr_3fr]">
-                    <section aria-label="Thông tin bệnh nhân" className="space-y-3">
-                        <h3 className="mc-card-heading font-semibold text-slate-900">Thông tin bệnh nhân</h3>
-                        <dl className="space-y-3 text-sm leading-5">{[
-                            ['Họ tên', appointment.patientName],
-                            ['Ngày sinh', birthDate ? `${formatDisplayDate(birthDate)}${age === null ? '' : ` (${age} tuổi)`}` : undefined],
-                            ['CCCD', appointment.maskedNationalId],
-                            ['Điện thoại', appointment.maskedPhone],
-                            ['Số thẻ BHYT', patientInfo?.id === appointment.patientId ? patientInfo.insuranceNo : undefined],
-                            ['Email xác nhận', appointment.emailStatus === 'SENT' ? 'Đã gửi' : appointment.emailStatus === 'QUEUED' ? 'Đang chờ gửi / gửi lại' : undefined]].map(([label, value]) =>
-                            <div key={label} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-3">
-                                <dt className="mc-body font-normal text-slate-600">{label}</dt>
-                                <dd className={`min-w-0 break-words mc-body font-medium ${value ? 'text-slate-800' : 'font-normal text-slate-600'}`}>{value || 'Chưa cập nhật'}</dd>
-                            </div>)}</dl>
-                    </section>
-                    <section aria-label="Thông tin lịch khám"
-                             className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.5rem] content-start items-start gap-x-4 gap-y-3 md:border-l md:border-slate-200 md:pl-6">
-                        <h3 className="mc-card-heading font-semibold text-slate-900">Thông tin lịch khám</h3>
-                        <div aria-label="Số thứ tự khám" className="col-start-2 row-start-1 row-span-2 rounded-xl border border-blue-100 bg-blue-50 px-2 py-3 text-center">
-                            <p className="mc-caption font-semibold text-blue-800">Số thứ tự</p>
-                            <p className="mt-2 text-4xl font-extrabold leading-none tabular-nums text-blue-700">{formatQueueNumber(appointment.queueNumber, '—')}</p>
-                        </div>
-                        <dl className="col-start-1 row-start-2 space-y-3 text-sm leading-5">{[
-                            ['Ngày khám', formatDisplayDate(appointment.appointmentDate)],
-                            ['Khung giờ', `${appointment.startTime.slice(0, 5)} – ${appointment.endTime?.slice(0, 5) ?? ''}`],
-                            ['Hình thức khám', appointment.serviceType === 'BHYT' ? 'BHYT' : appointment.serviceType === 'SERVICE' ? 'Dịch vụ' : undefined],
-                            ['Chuyên khoa', appointment.specialtyName],
-                            ['Bác sĩ', [appointment.rankName, appointment.doctorName].filter(Boolean).join(' ')],
-                            ['Phòng', [appointment.roomName, appointment.roomLocation].filter(Boolean).join(' · ')]].map(([label, value]) =>
-                            <div key={String(label)}
-                                 className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-3">
-                                <dt className="mc-body font-normal text-slate-600">{label}</dt>
-                                <dd className={`min-w-0 whitespace-pre-wrap break-words mc-body font-medium ${value == null || value === '' ? 'font-normal text-slate-600' : 'text-slate-800'}`}>{value == null || value === '' ? 'Chưa cập nhật' : value}</dd>
-                            </div>)}
-                        </dl>
-                        <dl className="col-span-2 min-w-0 space-y-1">
-                            <dt className="mc-body font-normal text-slate-600">Lý do khám</dt>
-                            <dd className={`whitespace-pre-wrap mc-body font-medium [overflow-wrap:anywhere] ${appointment.appointReason ? 'text-slate-800' : 'font-normal text-slate-600'}`}>
-                                {appointment.appointReason || 'Chưa cập nhật'}
-                            </dd>
-                        </dl>
-                    </section>
+                <div className="grid grid-cols-[1fr_2fr] gap-6">
+                    <DetailInformationSection title="Thông tin bệnh nhân" compact fields={[
+                        { label: 'Họ tên', value: appointment.patientName },
+                        { label: 'Ngày sinh', value: birthDate ? `${formatDisplayDate(birthDate)}${age === null ? '' : ` (${age} tuổi)`}` : undefined },
+                        { label: 'CCCD', value: appointment.maskedNationalId },
+                        { label: 'Điện thoại', value: appointment.maskedPhone },
+                        { label: 'Số thẻ BHYT', value: patientInfo?.id === appointment.patientId ? patientInfo.insuranceNo : undefined },
+                        { label: 'Email xác nhận', value: appointment.emailStatus === 'SENT' ? 'Đã gửi' : appointment.emailStatus === 'QUEUED' ? 'Đang chờ gửi / gửi lại' : undefined },
+                    ]} />
+                    <DetailInformationSection title="Thông tin lịch khám" compact divided fields={[
+                        { label: 'Ngày khám', value: formatDisplayDate(appointment.appointmentDate) },
+                        { label: 'Khung giờ', value: `${appointment.startTime.slice(0, 5)} – ${appointment.endTime?.slice(0, 5) ?? ''}` },
+                        { label: 'Hình thức khám', value: appointment.serviceType === 'BHYT' ? 'BHYT' : appointment.serviceType === 'SERVICE' ? 'Dịch vụ' : undefined },
+                        { label: 'Đăng ký', value: appointmentChannelLabel(appointment.channel) },
+                        { label: 'Chuyên khoa', value: appointment.specialtyName },
+                        { label: 'Bác sĩ', value: [appointment.rankName, appointment.doctorName].filter(Boolean).join(' ') },
+                        { label: 'Phòng', value: [appointment.roomName, appointment.roomLocation].filter(Boolean).join(' · ') },
+                    ]} description={{ label: 'Lý do khám', value: appointment.appointReason }}
+                       aside={<div aria-label="Số thứ tự khám" className="rounded-xl border border-blue-100 bg-blue-50 px-2 py-3 text-center">
+                           <p className="text-xs font-semibold text-blue-800">Số thứ tự</p>
+                           <p className="record-queue-number mt-2 text-4xl font-extrabold leading-none tabular-nums text-blue-700">{formatQueueNumber(appointment.queueNumber, '—')}</p>
+                       </div>} />
                 </div>
             </> : <>
                 <div className="flex items-start justify-between gap-4"><h2 id="reception-appointment-title"
-                                                                            className="mc-dialog-title font-bold">Lịch {appointment.appointmentCode}</h2>
+                                                                            className="text-lg font-bold">Lịch {appointment.appointmentCode}</h2>
                 </div>
                 <dl className="grid gap-4 text-sm sm:grid-cols-2">{[['Người khám', appointment.patientName], ['CCCD', appointment.maskedNationalId], ['Điện thoại', appointment.maskedPhone], ['Trạng thái',
                     <AppointmentStatusBadge soft key="appointment-status" status={appointment.status}
@@ -620,7 +612,11 @@ export function ReceptionAppointments({
                 <p className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">Lý do
                     khám: {appointment.appointReason}</p>}
                 {detailOnly &&
-                    <AppointmentPaymentStatus key={`${appointment.appointmentId}:${paymentRevision}:${appointment.status}`} onOpenInvoice={setPaymentInvoiceId} appointmentId={appointment.appointmentId}
+                    <AppointmentPaymentStatus key={`${appointment.appointmentId}:${paymentRevision}:${appointment.status}`} actions={allowCheckIn && ['BOOKED', 'ABSENT'].includes(appointment.status) && <form onSubmit={act}>
+                        <button type="submit" className={receptionButton} disabled={busy || appointment.appointmentDate !== bookingToday()}>
+                            {busy ? 'Đang tiếp nhận…' : appointment.status === 'ABSENT' ? 'Check-in sau khi lỡ lượt' : 'Xác nhận check-in'}
+                        </button>
+                    </form>} onOpenInvoice={setPaymentInvoiceId} appointmentId={appointment.appointmentId}
                                               appointmentCode={appointment.appointmentCode}
                                               status={appointment.status} price={appointment.price}/>}
                 {!pending && allowCheckIn && demo && appointment.status === 'BOOKED' &&
@@ -630,7 +626,7 @@ export function ReceptionAppointments({
                                                                                        className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900"
                                                                                        onClick={() => setChangingSpecialty(true)}>
                     Đặt sai chuyên khoa: đổi và tiếp nhận offline</button>}
-                <form onSubmit={act} className="space-y-4">{pending && appointment.status === 'PENDING_SPECIALTY' && <>
+                {!detailOnly && <form onSubmit={act} className="space-y-4">{pending && appointment.status === 'PENDING_SPECIALTY' && <>
                     <label className="block text-sm font-bold">Phân chuyên khoa và phòng theo khung giờ đã đăng
                         ký<FormSelect label="Phân chuyên khoa và phòng theo khung giờ đã đăng ký"
                                       className={receptionField} required value={slotId} disabled={busy}
@@ -655,13 +651,14 @@ export function ReceptionAppointments({
                             </button>
                         </div>
                     </>}
-                </form>
+                </form>}
             </section>
         </AppointmentDetailsContainer>}
     </div>;
+    if (onLookupResult) return <>{lookupControls}{content}</>;
     return detailOnly || pending ? content :
         <AdminListPanel headerDivider={false} compactHeaderBottom title="Check-in lịch hẹn" headingLevel="h1"
-                        icon={<CalendarCheck className="size-5"/>} className="overflow-visible"
+                        icon={<CalendarCheck className="size-5"/>} className="reception-surface overflow-visible"
                         headerContent={<div className="min-w-0 basis-full">{lookupControls}</div>}>
             <AdminPanelBody>{content}</AdminPanelBody>
         </AdminListPanel>;

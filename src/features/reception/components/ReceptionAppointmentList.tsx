@@ -2,6 +2,7 @@
 
 import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
 
+import {useSearchParams} from 'next/navigation';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
 import {CalendarDays, Eye, LogIn} from 'lucide-react';
@@ -38,6 +39,9 @@ const serviceTypes = [{value: '', label: 'Tất cả hình thức'}, {value: 'BH
 type Result = { key: string; data?: ApiPage<ReceptionAppointmentListItem>; error?: string };
 
 export function ReceptionAppointmentList() {
+    const params = useSearchParams();
+    const initialCode = params.get('reference') || params.get('appointmentCode') || params.get('qrToken');
+    const [lookupOpen, setLookupOpen] = useState(params.has('checkin') && !initialCode);
     const {api} = useReceptionData();
     const [dateText, setDateText] = useState(() => formatDisplayDate(bookingToday()));
     const date = dateInputIso(dateText);
@@ -50,9 +54,10 @@ export function ReceptionAppointmentList() {
     const [size, setSize] = useState(20);
     const [revision, setRevision] = useState(0);
     const [result, setResult] = useState<Result | null>(null);
-    const [selected, setSelected] = useState<{ code: string } | null>(null);
+    const [selected, setSelected] = useState<{ code: string } | null>(params.has('checkin') && initialCode ? {code: initialCode} : null);
     const [closing, setClosing] = useState(false);
     const [appointmentHeader, setAppointmentHeader] = useState<ReceptionAppointment | null>(null);
+    const [invoiceView, setInvoiceView] = useState(false);
     const [invoiceHeader, setInvoiceHeader] = useState<ReceptionInvoice | null>(null);
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState('');
@@ -93,20 +98,21 @@ export function ReceptionAppointmentList() {
     }
 
     return <>
-        <AdminListPanel title="Danh sách lịch hẹn" headingLevel="h1" aria-label="Danh sách lịch hẹn" appointmentListLayout
+        <AdminListPanel title="Tra cứu lịch hẹn" headingLevel="h1" aria-label="Tra cứu lịch hẹn" appointmentListLayout
                         icon={<CalendarDays className="size-5"/>}
+                        actions={<button type="button" className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white" onClick={event => { returnFocus.current = event.currentTarget; setLookupOpen(true); }}>Check-in bằng mã/QR</button>}
                         headerContent={<AdminListToolbar disabled={busy} compact className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0">
                 <AutoSearchBar aria-label="Tìm kiếm lịch hẹn" placeholder="Tìm theo tên bệnh nhân"
                                className="min-w-0 flex-1"
                                value={query} appliedValue={keyword} onValueChange={setQuery} onSearch={search}
                                maxLength={255}/>
-                <div className="w-44 shrink-0"><label htmlFor="appointment-list-date"
+                <div className="w-36 shrink-0"><label htmlFor="appointment-list-date"
                                                        className="sr-only">Ngày khám</label>
                     <DateInput id="appointment-list-date" value={dateText} onChange={v => {
                         setDateText(v);
                         setPage(0);
                     }}
-                               className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-11 text-sm hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600"
+                               className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-11 text-sm font-medium text-slate-800 hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600"
                                invalid={!date} describedBy={!date ? 'appointment-list-date-error' : undefined}/>
                 </div>
                 <AdminAdvancedFilters disabled={busy} activeCount={Number(Boolean(status)) + Number(Boolean(session)) + Number(Boolean(serviceType))}
@@ -124,10 +130,10 @@ export function ReceptionAppointmentList() {
                     setPage(0);
                 }}/>
                 </AdminAdvancedFilters>
-                {!date && <p id="appointment-list-date-error" role="status" className="basis-full mc-caption text-red-700">Nhập ngày hợp lệ theo định dạng DD/MM/YYYY.</p>}
+                {!date && <p id="appointment-list-date-error" role="status" className="basis-full text-xs text-red-700">Nhập ngày hợp lệ theo định dạng DD/MM/YYYY.</p>}
             </AdminListToolbar>}>
-            {current?.error && <div role="alert" className="space-y-2 p-5 mc-body text-rose-700"><p>{current.error}</p>
-                <button type="button" className="mc-button-text font-semibold underline" onClick={() => setRevision(v => v + 1)}>Thử
+            {current?.error && <div role="alert" className="space-y-2 p-5 text-sm text-rose-700"><p>{current.error}</p>
+                <button type="button" className="font-semibold underline" onClick={() => setRevision(v => v + 1)}>Thử
                     tải lại
                 </button>
             </div>}
@@ -135,25 +141,25 @@ export function ReceptionAppointmentList() {
             <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-slate-200">
             <AdminTable stickyActions label="Bảng lịch hẹn của cơ sở" maxHeight="min(55dvh, 36rem)"
                         className="lg:min-h-32 lg:max-h-none!" aria-busy={loading}>
-                <table className="w-full min-w-[1095px] text-left text-sm">
-                    <AdminTableColumns fixedLastColumn widths={[174, 144, 122, 142, 144, 147, 142, 80]}/>
-                    <thead className="text-slate-600">
-                    <tr>{['Bệnh nhân', 'Hình thức khám', 'Thời gian hẹn', 'Chuyên khoa', 'Bác sĩ', 'Phòng khám', 'Trạng thái', 'Thao tác'].map(label =>
+                <table className="w-full min-w-[950px] text-left text-sm font-medium text-slate-800">
+                    <AdminTableColumns fixedLastColumn widths={[174, 144, 122, 142, 144, 142, 80]}/>
+                    <thead className="text-xs text-slate-600">
+                    <tr>{['Bệnh nhân', 'Hình thức khám', 'Thời gian hẹn', 'Chuyên khoa', 'Bác sĩ', 'Trạng thái', 'Thao tác'].map(label =>
                         <th key={label} scope="col"
                             className={`whitespace-nowrap py-3 font-semibold ${label === 'Thao tác' ? 'px-2 text-center' : 'px-4'}`}>{label}</th>)}</tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
                     {loading && <tr>
-                        <td colSpan={8} className="p-10 text-center text-slate-500"><span role="status">Đang tải lịch hẹn…</span>
+                        <td colSpan={7} className="p-10 text-center text-slate-600"><span role="status">Đang tải lịch hẹn…</span>
                         </td>
                     </tr>}
                     {!date && <tr>
-                        <td colSpan={8} className="p-10 text-center text-slate-500">Chọn ngày khám để xem danh sách lịch
+                        <td colSpan={7} className="p-10 text-center text-slate-600">Chọn ngày khám để xem danh sách lịch
                             hẹn.
                         </td>
                     </tr>}
                     {date && !loading && !current?.error && !data?.content.length && <tr>
-                        <td colSpan={8} className="p-10 text-center text-slate-500"><span role="status">Không có lịch hẹn phù hợp với ngày và bộ lọc đã chọn.</span>
+                        <td colSpan={7} className="p-10 text-center text-slate-600"><span role="status">Không có lịch hẹn phù hợp với ngày và bộ lọc đã chọn.</span>
                         </td>
                     </tr>}
                     {data?.content.map(a => {
@@ -171,8 +177,6 @@ export function ReceptionAppointmentList() {
                             </td>
                             <td className="min-w-36 px-4 py-4">{a.specialtyName?.trim() || '-'}</td>
                             <td className="min-w-36 px-4 py-4">{a.doctorName?.trim() || '-'}</td>
-                            <td className="min-w-32 px-4 py-4">{a.roomName?.trim() || '-'}<p
-                                className="mt-1 mc-caption text-slate-600">{a.roomLocation}</p></td>
                             <td className="px-4 py-4"><AppointmentStatusBadge soft status={a.status} displayStatus={a.displayStatus} />
                             </td>
 
@@ -199,7 +203,10 @@ export function ReceptionAppointmentList() {
                                           className="mt-4 rounded-none border-t-0 px-0! py-0!"/>}
             </div>
         </AdminListPanel>
-        {selected && <ReceptionDialog compact flush={invoiceHeader !== null} headerBadge={invoiceHeader ? <ReceptionInvoiceStatus invoice={invoiceHeader} /> : appointmentHeader?.appointmentCode === selected.code ? <AppointmentStatusBadge soft status={appointmentHeader.status} displayStatus={appointmentHeader.displayStatus} /> : undefined} wide title={invoiceHeader ? 'Chi tiết hóa đơn' : 'Chi tiết lịch hẹn'}
+        {lookupOpen && <ReceptionDialog title="Check-in bằng QR" onClose={() => setLookupOpen(false)}>
+          <ReceptionAppointments pending={false} onLookupResult={code => { setLookupOpen(false); setSelected({code}); }} />
+        </ReceptionDialog>}
+        {selected && <ReceptionDialog compact flush={invoiceView} headerBadge={invoiceView ? invoiceHeader && <ReceptionInvoiceStatus invoice={invoiceHeader} /> : appointmentHeader?.appointmentCode === selected.code ? <AppointmentStatusBadge soft status={appointmentHeader.status} displayStatus={appointmentHeader.displayStatus} /> : undefined} wide title={invoiceView ? 'Chi tiết hóa đơn' : 'Chi tiết lịch hẹn'}
                                       open={!closing} onClose={close} onAfterClose={() => {
                                           setSelected(null);
                                           setClosing(false);
@@ -207,7 +214,7 @@ export function ReceptionAppointmentList() {
                                       }}>
             <ReceptionAppointments key={selected.code} pending={false} initialReference={selected.code} detailOnly
                                    allowCheckIn onDetailChange={setAppointmentHeader}
-                                   onInvoiceChange={setInvoiceHeader} onCloseDetail={close}
+                                   onInvoiceChange={setInvoiceHeader} onInvoiceViewChange={setInvoiceView}
                                    onBusyChange={setBusy} onUpdated={() => {
                 setRevision(v => v + 1);
                 setNotice('Đã cập nhật lịch hẹn.');

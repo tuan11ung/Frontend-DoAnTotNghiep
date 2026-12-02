@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRecordStyle } from '../RecordStyleProvider';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { CircleUserRound, HeartPulse, LogOut, Menu, X } from 'lucide-react';
@@ -34,10 +35,12 @@ export interface WorkspaceSidebarProps<S extends string> {
 }
 
 function SidebarContent<S extends string>({ activeSection, title, showBrandHeader = false, navigationLabel, groups, context, account, accountAvatar, roleLabel, onCloseMobile, onLogout }: WorkspaceSidebarProps<S>) {
+  const recordStyle = useRecordStyle();
+  const receptionClass = (admin: string, reception: string) => recordStyle ? reception : admin;
   function renderNavigationItem(item: WorkspaceNavigationItem<S>) {
     const Icon = item.icon;
     const isActive = activeSection === item.id;
-    const className = `group flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left mc-button-text font-semibold transition-colors ${isActive ? 'bg-white text-[#0b5754] shadow-sm' : 'text-emerald-50/85 hover:bg-white/8 hover:text-white'}`;
+    const className = `group flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left ${recordStyle ? 'text-sm' : 'mc-button-text'} font-semibold transition-colors ${isActive ? 'bg-white text-[#0b5754] shadow-sm' : receptionClass('text-emerald-50/85 hover:bg-white/8 hover:text-white', 'text-emerald-50/75 hover:bg-white/8 hover:text-white')}`;
     const content = <>
       <Icon aria-hidden="true" className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-blue-700' : 'text-emerald-100/65'}`} />
       <span className="flex-1">{item.label}</span>
@@ -67,20 +70,20 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
           <HeartPulse aria-hidden="true" className="h-6 w-6" />
         </div>
         <div className="min-w-0">
-          <p className="truncate mc-card-heading font-extrabold tracking-tight">MedConnect</p>
-          <p className="truncate mc-caption text-emerald-100/80">{title}</p>
+          <p className={receptionClass('truncate mc-card-heading font-extrabold tracking-tight', 'truncate text-base font-extrabold tracking-tight')}>MedConnect</p>
+          <p className={receptionClass('truncate mc-caption text-emerald-100/80', 'truncate text-xs text-emerald-100/70')}>{title}</p>
         </div>
         {closeMobileButton}
       </div>}
 
       {context && <div className="border-b border-white/10 px-4 py-4">
         <div className="flex items-center gap-3 rounded-xl bg-white/7 px-3 py-3 ring-1 ring-white/10">
-          {context.avatar != null && <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-200 mc-body font-extrabold text-emerald-950">
+          {context.avatar != null && <div className={receptionClass("flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-200 mc-body font-extrabold text-emerald-950", "flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-200 text-sm font-extrabold text-emerald-950")}>
             {context.avatar}
           </div>}
           <div className="min-w-0">
-            <p className={`mc-body font-bold ${context.avatar == null ? 'wrap-anywhere' : 'truncate'}`}>{context.title}</p>
-            {context.description != null && <p className="mt-0.5 mc-caption text-emerald-100/75">{context.description}</p>}
+            <p className={`${recordStyle ? 'text-sm' : 'mc-body'} font-bold ${context.avatar == null ? 'wrap-anywhere' : 'truncate'}`}>{context.title}</p>
+            {context.description != null && <p className={receptionClass('mt-0.5 mc-caption text-emerald-100/75', 'mt-0.5 text-xs text-emerald-100/65')}>{context.description}</p>}
           </div>
           {!showBrandHeader && closeMobileButton}
         </div>
@@ -89,7 +92,7 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
       <nav aria-label={navigationLabel} className="custom-scrollbar-hide flex-1 space-y-6 overflow-y-auto px-3 py-5">
         {groups.map((group) => (
           <div key={group.label}>
-            <p className="mb-2 px-3 mc-caption font-bold uppercase tracking-wider text-emerald-100/75">
+            <p className={receptionClass('mb-2 px-3 mc-caption font-bold uppercase tracking-wider text-emerald-100/75', 'mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-100/50')}>
               {group.label}
             </p>
             <div className="space-y-1">
@@ -110,11 +113,11 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
             {accountAvatar ?? <CircleUserRound className="h-5 w-5 text-emerald-100" />}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate mc-body font-semibold">{account}</p>
-            <p className="truncate mc-caption text-emerald-100/70">{roleLabel}</p>
+            <p className={receptionClass('truncate mc-body font-semibold', 'truncate text-sm font-semibold')}>{account}</p>
+            <p className={receptionClass('truncate mc-caption text-emerald-100/70', 'truncate text-xs text-emerald-100/55')}>{roleLabel}</p>
           </div>
         </div>}
-        {onLogout && <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 mc-button-text font-semibold text-emerald-50/85 hover:bg-white/8 hover:text-white" onClick={onLogout} type="button">
+        {onLogout && <button className={receptionClass("flex w-full items-center gap-3 rounded-lg px-3 py-2.5 mc-button-text font-semibold text-emerald-50/85 hover:bg-white/8 hover:text-white", "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-emerald-50/70 hover:bg-white/8 hover:text-white")} onClick={onLogout} type="button">
           <LogOut className="h-[18px] w-[18px]" />
           Đăng xuất
         </button>}

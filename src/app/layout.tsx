@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Manrope } from 'next/font/google';
 import '@/src/styles/globals.css';
+import '@/src/shared/components/record-typography.css';
 import { BusinessTimeProvider } from '@/src/shared/components/BusinessTimeProvider';
 import { Suspense } from 'react';
 import { MedicalChatWidget } from '@/src/features/medical-chat/MedicalChatWidget';

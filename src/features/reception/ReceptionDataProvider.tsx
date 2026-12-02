@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { RecordStyleProvider } from '@/src/shared/components/RecordStyleProvider';
 import { receptionApi } from './api/reception-api';
 
 interface ReceptionData { api: typeof receptionApi; demo: boolean; href: (tab?: string, extra?: Record<string, string>) => string }
@@ -14,7 +15,7 @@ export function ReceptionDataProvider({ children }: { children: ReactNode }) {
       return path + (params.size ? '?' + params : '');
     },
   }), []);
-  return <Context.Provider value={value}>{children}</Context.Provider>;
+  return <Context.Provider value={value}><RecordStyleProvider>{children}</RecordStyleProvider></Context.Provider>;
 }
 export function useReceptionData() {
   const data = useContext(Context);

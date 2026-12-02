@@ -56,7 +56,7 @@ export function ReceptionSpecialtyChange({ appointment, onClose, onChanged }: {
       <p className="rounded-lg bg-slate-50 p-3 text-sm">Chuyên khoa đang đặt: <strong>{appointment.specialtyName}</strong> · {appointment.roomName}</p>
       <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Sau khi đổi, bệnh nhân được check-in tại phòng mới theo đăng ký offline và nhận số thứ tự mới. Hình thức {appointment.serviceType === 'BHYT' ? 'khám BHYT' : 'khám dịch vụ'} được giữ nguyên.</p>
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
-      {!slots && !error && <p role="status" className="mc-body text-slate-600">Đang tìm phòng còn tiếp nhận trong ca hiện tại…</p>}
+      {!slots && !error && <p role="status" className="text-sm text-slate-500">Đang tìm phòng còn tiếp nhận trong ca hiện tại…</p>}
       {slots?.length === 0 && <p role="status" className="text-sm text-amber-800">Chưa có chuyên khoa khác cùng hình thức khám còn chỗ offline trong ca đang tiếp nhận. Lịch hiện tại vẫn được giữ.</p>}
       <fieldset disabled={busy || !slots?.length} className="space-y-4">
         <label className="block text-sm font-semibold">Chuyên khoa đúng<FormSelect label="Chuyên khoa đúng" required className={receptionField} value={specialtyId} onChange={event => { setSpecialtyId(event.target.value); setSlotId(''); }}><option value="">Chọn chuyên khoa</option>{specialties.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</FormSelect></label>

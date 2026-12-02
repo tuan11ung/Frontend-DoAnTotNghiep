@@ -2,6 +2,7 @@
 
 import {type ReactNode, useEffect, useRef, useState} from 'react';
 import {twMerge} from 'tailwind-merge';
+import { useRecordStyle } from './RecordStyleProvider';
 import styles from './Modal.module.css';
 
 interface ModalProps {
@@ -34,6 +35,7 @@ export function Modal({
                           open, onClose, onAfterClose, children, 'aria-label': label, 'aria-describedby': descriptionId, size = '2xl',
                           panelClassName, closeOnBackdrop = false, closeOnEscape = true, dismissible = true,
                       }: ModalProps) {
+    const recordStyle = useRecordStyle();
     const dialogRef = useRef<HTMLDialogElement>(null);
     const afterCloseRef = useRef(onAfterClose);
     const [present, setPresent] = useState(open);
@@ -94,7 +96,7 @@ export function Modal({
             }}
         >
             <div
-                className={twMerge('flex max-h-[85vh] w-full flex-col overflow-hidden rounded-lg bg-white shadow-2xl', widths[size], panelClassName, styles.panel)}>
+                className={twMerge('flex max-h-[85vh] w-full flex-col overflow-hidden rounded-lg bg-white shadow-2xl', widths[size], panelClassName, recordStyle && 'record-ui record-modal', styles.panel)}>
                 {children}
             </div>
         </dialog>

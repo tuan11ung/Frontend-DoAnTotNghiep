@@ -1,0 +1,255 @@
+/* Record workspace styling is opt-in through RecordStyleProvider.
+   These are the source values for reception pages and portalled dialogs. */
+.record-ui {
+  --record-body-size: 13px;
+  --record-body-line: 22px;
+  --record-label-size: 13px;
+  --record-heading-size: 16px;
+  --record-heading-line: 24px;
+  --record-title-size: 18px;
+  --record-title-line: 26px;
+  --record-caption-size: 12px;
+  --record-caption-line: 18px;
+  --record-badge-size: 13px;
+  --record-badge-line: 18px;
+  --record-control-height: 44px;
+  --record-icon-action-size: 40px;
+  --record-icon-size: 16px;
+  --record-navigation-icon-size: 18px;
+  --record-control-gap: 8px;
+  --record-field-gap: 16px;
+  --record-row-gap: 12px;
+  --record-group-gap: 24px;
+  --record-heading-gap: 20px;
+  --record-label-gap: 6px;
+  --record-label-width: 104px;
+  --record-panel-padding: 24px;
+  --record-modal-padding: 20px;
+  --record-cell-x: 16px;
+  --record-cell-y: 12px;
+  --record-radius: 8px;
+  --record-panel-radius: 16px;
+  --record-modal-width: 896px;
+  --record-short-modal-width: 640px;
+  --record-foreground: var(--color-slate-800);
+  --record-muted: var(--color-slate-500);
+  --record-border: var(--color-slate-200);
+  --record-primary: var(--color-blue-700);
+  --record-primary-hover: var(--color-blue-800);
+  --record-header: var(--color-slate-800);
+  --record-row-hover: var(--color-blue-100);
+  --record-row-selected: var(--color-blue-50);
+  --spacing: 0.25rem;
+  --text-xs: var(--record-caption-size);
+  --text-sm: var(--record-body-size);
+  --text-base: var(--record-body-size);
+  --text-lg: var(--record-heading-size);
+  --text-xl: var(--record-title-size);
+  --text-2xl: 24px;
+  font-family: var(--font-sans);
+  font-size: var(--record-body-size);
+  line-height: var(--record-body-line);
+  font-weight: 500;
+  color: var(--record-foreground);
+}
+.record-ui.reception-portal { background: var(--color-slate-50); }
+.record-ui .admin-appointment-list { zoom: 1; }
+.record-ui [data-record-panel] { border-radius: var(--record-panel-radius); border-color: var(--record-border); }
+.record-ui [data-record-panel-header] { padding-inline: var(--record-panel-padding); padding-bottom: 12px; }
+.record-ui [data-record-page-title] {
+  font-size: var(--record-title-size);
+  line-height: var(--record-title-line);
+  font-weight: 800;
+  color: var(--color-slate-950);
+}
+.record-ui :is(h2, h3, h4)[class], .record-ui [data-record-heading] {
+  font-size: var(--record-heading-size);
+  line-height: var(--record-heading-line);
+  font-weight: 700;
+}
+.record-ui .text-sm, .record-ui .text-base, .record-body {
+  font-size: var(--record-body-size, 14px);
+  line-height: var(--record-body-line, 22px);
+}
+.record-ui .text-xs, .record-ui [data-record-caption] {
+  font-size: var(--record-caption-size);
+  line-height: var(--record-caption-line);
+  font-weight: 400;
+}
+.record-ui :is(input:not([type="radio"], [type="checkbox"], [type="file"], [type="hidden"]), select, textarea) {
+  font-size: var(--record-body-size);
+  line-height: var(--record-body-line);
+  font-weight: 500;
+  border-radius: var(--record-radius);
+  padding-inline: 12px;
+}
+.record-ui :is(input:not([type="radio"], [type="checkbox"], [type="file"], [type="hidden"]), select) {
+  height: var(--record-control-height);
+  min-height: var(--record-control-height);
+}
+.record-ui input:has(+ svg), .record-ui input[aria-controls] { padding-right: 36px; }
+.record-ui input[id*="search"], .record-ui input[aria-label*="Tìm"] { padding-left: 36px; }
+.record-ui label:not(:has([type="radio"], [type="checkbox"])) {
+  font-size: var(--record-body-size);
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--color-slate-700);
+}
+.record-ui :is(button, a[class*="rounded-"]) {
+  min-height: var(--record-control-height);
+  font-size: var(--record-body-size);
+  line-height: 20px;
+  font-weight: 600;
+  border-radius: var(--record-radius);
+}
+.record-ui button svg { width: var(--record-icon-size); height: var(--record-icon-size); }
+.record-ui button[aria-label]:not(:has(svg + span)):has(> svg),
+.record-ui [data-record-icon-action] {
+  width: var(--record-icon-action-size);
+  height: var(--record-icon-action-size);
+  min-height: var(--record-icon-action-size);
+}
+.record-ui [role="tab"] { border-radius: 0; }
+.record-ui .medconnect-admin-table,
+.record-ui [data-record-table] { border-radius: 0; }
+.record-ui :is(.medconnect-admin-table, [data-record-table]) table,
+.record-ui :is(.medconnect-admin-table, [data-record-table]) td {
+  font-size: var(--record-body-size);
+  line-height: var(--record-body-line);
+  font-weight: 500;
+}
+.record-ui :is(.medconnect-admin-table, [data-record-table]) :is(td, th) {
+  padding: var(--record-cell-y) var(--record-cell-x);
+}
+.record-ui :is(.medconnect-admin-table, [data-record-table]) th {
+  font-size: var(--record-body-size);
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+.record-ui :is(.medconnect-admin-table, [data-record-table]) td.font-semibold,
+.record-ui :is(.medconnect-admin-table, [data-record-table]) td .font-semibold { font-weight: 600; }
+.record-ui :is(.medconnect-admin-table, [data-record-table]) tbody tr:hover:not([aria-selected="true"]) { background: var(--record-row-hover); }
+.record-ui :is(.medconnect-admin-table, [data-record-table]) tr[aria-selected="true"] { background: var(--record-row-selected); }
+.record-ui [data-status-badge] {
+  font-size: var(--record-badge-size);
+  line-height: var(--record-badge-line);
+  font-weight: 600;
+  border-radius: var(--record-radius);
+}
+.record-ui [data-record-pagination] {
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+}
+.record-ui [data-record-pagination] :is(p, label, select, button) {
+  font-size: var(--record-body-size);
+  line-height: 20px;
+  font-weight: 500;
+}
+.record-ui [data-record-pagination] :is(p, label) { color: var(--color-slate-600); }
+.record-ui [data-record-pagination] button { min-height: 40px; }
+.record-ui dl dt[class], .record-ui dl dt {
+  font-size: var(--record-label-size);
+  line-height: var(--record-body-line);
+  font-weight: 500;
+  color: var(--record-muted);
+}
+.record-ui dl dd { font-size: var(--record-body-size); line-height: var(--record-body-line); font-weight: 500; }
+.record-ui [data-detail-section] { margin-block: 0; }
+.record-ui [data-detail-fields] > div + div { margin-top: var(--record-row-gap); }
+.record-ui [data-detail-fields] > div { grid-template-columns: var(--record-label-width) minmax(0, 1fr); column-gap: var(--record-row-gap); }
+.record-ui.record-modal {
+  border-radius: var(--record-radius);
+  max-height: 90dvh;
+}
+.record-ui.record-modal > [data-detail-header] {
+  background: var(--record-header);
+  padding: 16px var(--record-modal-padding);
+}
+.record-ui.record-modal > [data-detail-header] h2 {
+  font-size: var(--record-title-size);
+  line-height: var(--record-title-line);
+  font-weight: 800;
+  color: white;
+}
+.record-ui [data-detail-body]:not([data-flush]) { padding: var(--record-modal-padding); }
+.record-ui [data-detail-body] footer { padding: 12px var(--record-modal-padding); }
+.record-ui .record-amount {
+  font-size: var(--record-heading-size);
+  line-height: var(--record-heading-line);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.record-ui .record-queue-number { font-size: 40px; line-height: 40px; font-weight: 800; }
+.record-ui [data-record-form] { display: grid; row-gap: var(--record-group-gap); }
+.record-ui [data-record-form] section { display: grid; align-content: start; row-gap: var(--record-field-gap); }
+.record-ui [data-record-form] label + :is(input, textarea, div) { margin-top: var(--record-label-gap); }
+.record-ui [data-record-form] [role="alert"] { margin-top: 4px; font-size: var(--record-caption-size); line-height: var(--record-caption-line); font-weight: 400; }
+.record-ui nav a { font-size: var(--record-body-size); line-height: 20px; font-weight: 600; }
+.record-ui nav a svg { width: var(--record-navigation-icon-size); height: var(--record-navigation-icon-size); }
+
+
+.record-ui .reception-card { border: 1px solid var(--record-border); border-radius: var(--record-panel-radius); background: white; }
+.record-ui .reception-label { display: block; margin-bottom: var(--record-label-gap); font-size: var(--record-body-size); line-height: 20px; font-weight: 600; color: var(--color-slate-700); }
+.record-ui .reception-input { width: 100%; min-width: 0; }
+.record-ui .reception-primary, .record-ui .reception-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--record-control-gap);
+  padding: 10px 16px; border: 1px solid var(--record-border);
+}
+.record-ui .reception-primary { background: var(--record-primary); color: white; }
+.record-ui .reception-primary:hover { background: var(--record-primary-hover); }
+.record-ui .reception-secondary { background: white; color: var(--color-slate-700); border-color: var(--color-slate-300); }
+.record-ui .reception-secondary:hover { background: var(--color-slate-50); }
+.record-ui input[data-record-date-input] { padding-right: var(--record-control-height); }
+.record-ui [data-record-toast] { border-radius: var(--record-radius); font-size: var(--record-body-size); }
+.record-ui [data-record-form] > div:last-child { justify-content: flex-end; }
+.record-ui [data-detail-body] > .record-modal-content { padding: var(--record-modal-padding); }
+.record-ui [data-record-heading], .record-ui .record-heading { font-size: var(--record-heading-size); line-height: var(--record-heading-line); font-weight: 700; color: var(--color-slate-900); }
+.record-ui .record-caption { font-size: var(--record-caption-size); line-height: var(--record-caption-line); font-weight: 400; }
+
+
+.record-ui.record-detail-modal { max-width: var(--record-modal-width); }
+.record-ui.record-detail-modal.record-modal-short { max-width: var(--record-short-modal-width); }
+.record-ui [data-record-dropdown] { border-radius: var(--record-radius); }
+.record-ui h3 + dl { margin-top: var(--record-heading-gap); }
+.record-ui .record-detail-footer {
+  margin-inline: calc(-1 * var(--record-modal-padding));
+  margin-bottom: calc(-1 * var(--record-modal-padding));
+  padding: 12px var(--record-modal-padding);
+}
+
+
+.record-ui[role="tooltip"] { font-size: var(--record-caption-size); line-height: var(--record-caption-line); color: white; }
+
+
+/* Defaults belong below utility state styles. Components keep their hover,
+   focus, disabled and validation feedback while record typography stays shared. */
+@layer components {
+  .record-ui :is(input, textarea)::placeholder { color: var(--record-muted); font-weight: 400; }
+  .record-ui :is(input:not([type="radio"], [type="checkbox"], [type="file"], [type="hidden"]), select, textarea) {
+    border-color: var(--color-slate-300);
+    background: white;
+    color: var(--record-foreground);
+  }
+  .record-ui :is(button, a)[class*="bg-blue-700"] { background: var(--record-primary); color: white; }
+  .record-ui :is(button, a)[class*="bg-blue-700"]:enabled:hover { background: var(--record-primary-hover); }
+  .record-ui :is(button, a)[class*="border-slate-200"] { border-color: var(--color-slate-300); }
+  .record-ui button:not(:disabled) { cursor: pointer; }
+  .record-ui button:disabled { cursor: not-allowed; }
+  .record-ui :is(button, input, select, textarea):disabled { opacity: 0.5; }
+}
+
+
+/* The reception workspace uses the existing control border on focus. */
+.record-ui :is(button, a, input, select, textarea, [tabindex]):is(:focus, :focus-visible),
+.record-ui input:focus-visible + span {
+  outline: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-inset-ring-shadow: 0 0 #0000;
+}
+
+/* Main's semantic typography is scoped back to the existing reception scale. */
+.record-ui :is(.mc-body, .mc-control-text, .mc-button-text, .mc-form-label, .mc-page-description) { font-size: var(--record-body-size); line-height: var(--record-body-line); }
+.record-ui .mc-caption { font-size: var(--record-caption-size); line-height: var(--record-caption-line); font-weight: 400; }
+.record-ui :is(.mc-section-heading, .mc-card-heading) { font-size: var(--record-heading-size); line-height: var(--record-heading-line); }

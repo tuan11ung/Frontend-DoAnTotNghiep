@@ -29,7 +29,7 @@ function makeInvoice(id: number, e: Encounter, a: ReceptionAppointment, p: Patie
 function seed(): State {
   const date = bookingToday();
   const patients: Patient[] = [
-    { id: 1, patientCode: 'BN0001', fullName: 'Nguyễn Văn An', dob: '1990-08-15', gender: 'MALE', nationalId: '001090000001', phone: '0900000001', address: 'Hà Nội', insuranceNo: 'DN4010000000001' },
+    { id: 1, patientCode: 'BN0001', fullName: 'Nguyễn Văn An', email: 'nguyenvanan@example.com', dob: '1990-08-15', gender: 'MALE', nationalId: '001090000001', phone: '0900000001', address: 'Hà Nội', insuranceNo: 'DN4010000000001' },
     { id: 2, patientCode: 'BN0002', fullName: 'Trần Thị Mai', dob: '1962-05-12', gender: 'FEMALE', nationalId: '001162000002', phone: '0900000002', address: 'Hà Nội' },
     { id: 3, patientCode: 'BN0003', fullName: 'Lê Thu Trang', dob: '1992-03-24', gender: 'FEMALE', nationalId: '001192000003', phone: '0900000003', address: 'TP. Hồ Chí Minh' },
   ].map(p => ({ ...p, maskedNationalId: maskId(p.nationalId), maskedPhone: maskPhone(p.phone) })) as Patient[];
@@ -96,7 +96,7 @@ export const receptionPreviewApi: typeof receptionApi = {
     return pageOf(filtered, request.pageable.page, request.pageable.size);
   }, false, signal),
   patients: (keyword, signal) => run(s => s.patients.filter(p => normalize([p.fullName, p.patientCode, p.nationalId, p.phone].join(' ')).includes(normalize(keyword.trim()))), false, signal),
-  patientsPage: (keyword, page, signal) => run(s => pageOf(s.patients.filter(p => normalize([p.fullName, p.patientCode, p.nationalId, p.phone].join(' ')).includes(normalize(keyword.trim()))), page), false, signal),
+  patientsPage: (keyword, page, signal, size = 20) => run(s => pageOf(s.patients.filter(p => normalize([p.fullName, p.patientCode, p.nationalId, p.phone].join(' ')).includes(normalize(keyword.trim()))), page, size), false, signal),
   createPatient: input => run(s => {
     const v = input as Record<string, unknown>;
     const text = (key: string) => typeof v[key] === 'string' ? (v[key] as string).trim() : '';
@@ -105,7 +105,7 @@ export const receptionPreviewApi: typeof receptionApi = {
     if (phone && !/^0\d{9}$/.test(phone)) throw new Error('Số điện thoại cần 10 chữ số, bắt đầu bằng 0.');
     if (s.patients.some(p => p.nationalId === nationalId || (phone && p.phone === phone))) throw new Error('CCCD hoặc số điện thoại đã có trong hồ sơ khác.');
     const p: Patient = { id: ++s.nextId, patientCode: 'BN' + s.nextId, fullName, nationalId, phone, dob,
-      gender: text('gender') === 'FEMALE' ? 'FEMALE' : text('gender') === 'MALE' ? 'MALE' : 'OTHER', address: text('address'), insuranceNo: text('insuranceNo'), maskedNationalId: maskId(nationalId), maskedPhone: maskPhone(phone) };
+      email: null, gender: text('gender') === 'FEMALE' ? 'FEMALE' : text('gender') === 'MALE' ? 'MALE' : 'OTHER', address: text('address'), insuranceNo: text('insuranceNo'), maskedNationalId: maskId(nationalId), maskedPhone: maskPhone(phone) };
     s.patients.push(p);
     const [year, month, day] = dob.split('-');
     return { ...p, createdAccount: phone ? { username: phone, initialPassword: day + month + year } : undefined };

@@ -9,9 +9,9 @@ function LegacySummaryField({ label, children }: { label: string; children: Reac
   return <div><dt className="text-slate-500">{label}</dt><dd className="mt-1 font-bold text-slate-900">{children}</dd></div>;
 }
 
-function ServiceBookingSummary({ data }: { data: BookingSummaryData }) {
+function ServiceBookingSummary({ data, embedded = false }: { data: BookingSummaryData; embedded?: boolean }) {
   const { patient, hospitalName, specialtyName, window, timeLabel, assignmentNote, doctorName, roomName, roomLocation } = data;
-  return <div className="grid grid-cols-1 items-start gap-6 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm sm:grid-cols-2">
+  return <div className={embedded ? "grid grid-cols-2 items-start gap-6 text-sm" : "grid grid-cols-1 items-start gap-6 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm sm:grid-cols-2"}>
     <dl className="grid min-w-0 gap-4 break-words">
       <LegacySummaryField label="Người khám">{patient.fullName}</LegacySummaryField>
       <LegacySummaryField label="Quan hệ">{patient.relationship}</LegacySummaryField>
@@ -29,8 +29,8 @@ function ServiceBookingSummary({ data }: { data: BookingSummaryData }) {
   </div>;
 }
 
-export function BookingSummary({ data, note }: { data: BookingSummaryData; note?: ReactNode }) {
-  if (data.pendingSpecialty === undefined) return <ServiceBookingSummary data={data} />;
+export function BookingSummary({ data, note, embedded = false }: { data: BookingSummaryData; note?: ReactNode; embedded?: boolean }) {
+  if (data.pendingSpecialty === undefined) return <ServiceBookingSummary data={data} embedded={embedded} />;
   const { patient, hospitalName, specialtyName, pendingSpecialty, window, assignmentNote, doctorName, roomName, roomLocation } = data;
   const relationship = relationshipLabels[patient.relationship] ?? patient.relationship;
   const hasPrice = data.price != null && Number.isFinite(data.price);
@@ -40,7 +40,7 @@ export function BookingSummary({ data, note }: { data: BookingSummaryData; note?
   const rowClass = 'grid min-w-0 grid-cols-[minmax(90px,42%)_minmax(0,1fr)] items-start gap-3';
   return <div className="space-y-5 text-sm text-slate-700">
     <div className="grid items-stretch gap-4 md:grid-cols-2">
-      <section className="min-w-0 space-y-3 rounded-xl bg-slate-50 p-5" aria-label="Thông tin lịch hẹn">
+      <section className={embedded ? "min-w-0 space-y-3" : "min-w-0 space-y-3 rounded-xl bg-slate-50 p-5"} aria-label="Thông tin lịch hẹn">
         <h2 className="text-lg font-bold text-slate-900">Thông tin lịch hẹn</h2>
         <dl className="space-y-3">
           <div className={rowClass}><dt className="text-slate-500">Cơ sở khám</dt><dd className="min-w-0 break-words text-right font-medium text-slate-900">{hospitalName}</dd></div>
@@ -54,7 +54,7 @@ export function BookingSummary({ data, note }: { data: BookingSummaryData; note?
         {assignmentNote && <p className="text-slate-600">{assignmentNote}</p>}
         <p className="text-slate-600">Khung giờ check-in là thời gian dự kiến có mặt tại bệnh viện, không phải giờ bắt đầu khám.</p>
       </section>
-      <section className="min-w-0 space-y-3 rounded-xl bg-slate-50 p-5" aria-label="Thông tin người khám">
+      <section className={embedded ? "min-w-0 space-y-3" : "min-w-0 space-y-3 rounded-xl bg-slate-50 p-5"} aria-label="Thông tin người khám">
         <h2 className="text-lg font-bold text-slate-900">Thông tin người khám</h2>
         <dl className="space-y-3">
           <div className={rowClass}><dt className="text-slate-500">Họ và tên</dt><dd className="min-w-0 break-words text-right font-semibold text-slate-900">{patient.fullName}</dd></div>
@@ -63,7 +63,7 @@ export function BookingSummary({ data, note }: { data: BookingSummaryData; note?
         </dl>
       </section>
     </div>
-    {hasPrice && <section aria-label="Chi phí khám dự kiến" className="rounded-xl bg-slate-50 p-5">
+    {hasPrice && <section aria-label="Chi phí khám dự kiến" className={embedded ? "space-y-3 border-t border-slate-200 pt-5" : "rounded-xl bg-slate-50 p-5"}>
       <h2 className="text-lg font-bold text-slate-900">Chi phí khám dự kiến</h2>
       <dl className="mt-4 grid gap-4 sm:grid-cols-3">
         {hasOriginal && <div><dt className="text-slate-500">Tiền khám trước BHYT</dt><dd className="mt-1 text-lg font-semibold text-slate-900">{money(data.originalPrice!)}</dd></div>}

@@ -20,7 +20,7 @@ export function StatusBadge({ children, tone, className = '', wrap = false }: {
   wrap?: boolean;
 }) {
   return (
-    <span data-mc-status-badge className={`inline-flex min-h-[26px] max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold leading-4 ${wrap ? 'whitespace-normal' : 'whitespace-nowrap'} ${tone ? statusBadgeTones[tone] : ''} ${className}`}>
+    <span data-mc-status-badge data-status-badge className={`inline-flex min-h-[26px] max-w-full items-center gap-1.5 rounded-lg border border-current/20 px-2.5 py-1 text-xs font-semibold leading-4 ${wrap ? 'whitespace-normal' : 'whitespace-nowrap'} ${tone ? statusBadgeTones[tone] : ''} ${className}`}>
       {children}
     </span>
   );

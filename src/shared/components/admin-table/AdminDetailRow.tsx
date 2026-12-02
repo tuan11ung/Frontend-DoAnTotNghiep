@@ -3,6 +3,8 @@
 import {type ComponentPropsWithoutRef, type ReactNode, useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Modal} from '../Modal';
+import {DetailModal} from '../DetailModal';
+import {useRecordStyle} from '../RecordStyleProvider';
 
 export type DetailField = readonly [label: string, value: ReactNode];
 
@@ -25,6 +27,7 @@ export function AdminDetailRow({
                                    children,
                                    ...props
                                }: AdminDetailRowProps) {
+    const recordStyle = useRecordStyle();
     const trigger = useRef<HTMLTableRowElement>(null);
     const [open, setOpen] = useState(false);
     const [result, setResult] = useState<readonly DetailField[] | null>(null);
@@ -58,6 +61,18 @@ export function AdminDetailRow({
         setOpen(true);
     }
 
+    const details = <div className="min-h-0 overflow-y-auto p-5">
+        {loadFields && !result && !error ? <p role="status" className="mc-body text-slate-600">Đang tải chi tiết…</p> : error ?
+            <div className="space-y-3 mc-body text-rose-700" role="alert"><p>{error}</p>
+                <button type="button" className="rounded px-2 py-2 mc-button-text font-semibold underline focus-visible:outline-2"
+                    onClick={() => { setError(''); setAttempt(value => value + 1); }}>Thử lại</button>
+            </div> :
+            <dl className="grid gap-4 mc-body sm:grid-cols-2">{(result ?? fields).map(([label, value]) =>
+                <div key={label} className="min-w-0">
+                    <dt className="mc-form-label font-semibold text-slate-600">{label}</dt>
+                    <dd className="mt-1 whitespace-pre-wrap mc-body text-slate-900 [overflow-wrap:anywhere]">{value == null || value === '' ? '-' : value}</dd>
+                </div>)}</dl>}
+    </div>;
     return <>
         <tr {...props} ref={trigger} tabIndex={disabled ? undefined : 0} aria-label={title} aria-haspopup={props['aria-haspopup'] ?? 'dialog'}
             aria-disabled={disabled || undefined}
@@ -72,29 +87,14 @@ export function AdminDetailRow({
                 event.preventDefault();
                 activate();
             }}>{children}</tr>
-        {open && createPortal(<Modal open aria-label={title} onClose={() => setOpen(false)} size="2xl" panelClassName="medconnect-admin-scope">
+        {open && createPortal(recordStyle ? <DetailModal open title={title} onClose={() => setOpen(false)} flush>{details}</DetailModal> : <Modal open aria-label={title} onClose={() => setOpen(false)} size="2xl" panelClassName="medconnect-admin-scope">
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
                 <h2 className="mc-dialog-title font-bold text-slate-900">{title}</h2>
                 <button type="button" onClick={() => setOpen(false)}
                         className="min-h-10 shrink-0 rounded-lg px-3 mc-button-text font-semibold text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600">Đóng
                 </button>
             </div>
-            <div className="min-h-0 overflow-y-auto p-5">
-                {loadFields && !result && !error ? <p role="status" className="mc-body text-slate-600">Đang tải chi tiết…</p> : error ?
-                    <div role="alert" className="space-y-3 mc-body text-rose-700"><p>{error}</p>
-                        <button type="button" className="rounded px-2 py-2 mc-button-text font-semibold underline focus-visible:outline-2"
-                                onClick={() => {
-                                    setError('');
-                                    setAttempt(value => value + 1);
-                                }}>Thử lại
-                        </button>
-                    </div> :
-                    <dl className="grid gap-4 mc-body sm:grid-cols-2">{(result ?? fields).map(([label, value]) => <div
-                        key={label} className="min-w-0">
-                        <dt className="mc-form-label font-semibold text-slate-600">{label}</dt>
-                        <dd className="mt-1 whitespace-pre-wrap mc-body text-slate-900 [overflow-wrap:anywhere]">{value == null || value === '' ? '-' : value}</dd>
-                    </div>)}</dl>}
-            </div>
+            {details}
         </Modal>, document.body)}
     </>;
 }
