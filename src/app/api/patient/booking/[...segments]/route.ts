@@ -12,6 +12,7 @@ const ENDPOINTS: Record<string, string> = {
   'appointments/search': '/patient/appointments/search',
   'appointments/queue': '/patient/appointments/queue',
   'appointments/cancel': '/patient/appointments/cancel',
+  'appointments/available-dates/search': '/patient/appointments/available-dates/search',
   'appointments/available-slots/search': '/patient/appointments/available-slots/search',
   'appointments/create': '/patient/appointments/create',
 };

@@ -132,7 +132,7 @@ export function ReceptionAppointments({
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
     const [slots, setSlots] = useState<ReceptionSlot[] | null>(null);
-    const [slotId, setSlotId] = useState('');
+    const [assignmentSpecialtyId, setAssignmentSpecialtyId] = useState('');
     const [notice, setNotice] = useState('');
     const [edit, setEdit] = useState<string | null>(null);
     const [changingSpecialty, setChangingSpecialty] = useState(false);
@@ -195,7 +195,7 @@ export function ReceptionAppointments({
         setError('');
         setNotice('');
         setSlots(null);
-        setSlotId('');
+        setAssignmentSpecialtyId('');
         try {
             setAppointment(await receptionApi.appointment(value.trim()));
         } catch (e) {
@@ -292,7 +292,7 @@ export function ReceptionAppointments({
         setError('');
         try {
             if (pending) {
-                const updated = await receptionApi.assign(appointment.appointmentId, Number(slotId));
+                const updated = await receptionApi.assign(appointment.appointmentId, Number(assignmentSpecialtyId));
                 setAppointment(updated);
                 setNotice(demo ? 'Đã phân chuyên khoa trong dữ liệu demo. Không gửi email thật.' : 'Đã phân chuyên khoa. Email xác nhận đang được gửi đến tài khoản đã đặt lịch.');
                 setRevision(v => v + 1);
@@ -555,7 +555,7 @@ export function ReceptionAppointments({
             if (busy) return;
             setAppointment(null);
             setSlots(null);
-            setSlotId('');
+            setAssignmentSpecialtyId('');
             setError('');
         }}>
             {pending && error && <p role="alert"
@@ -631,17 +631,20 @@ export function ReceptionAppointments({
                                                                                        onClick={() => setChangingSpecialty(true)}>
                     Đặt sai chuyên khoa: đổi và tiếp nhận offline</button>}
                 <form onSubmit={act} className="space-y-4">{pending && appointment.status === 'PENDING_SPECIALTY' && <>
-                    <label className="block text-sm font-bold">Phân chuyên khoa và phòng theo khung giờ đã đăng
-                        ký<FormSelect label="Phân chuyên khoa và phòng theo khung giờ đã đăng ký"
-                                      className={receptionField} required value={slotId} disabled={busy}
-                                      onChange={e => setSlotId(e.target.value)}>
-                            <option value="">Chọn chuyên khoa, bác sĩ và phòng</option>
-                            {slots?.map(s => <option key={s.timeSlotId}
-                                                     value={s.timeSlotId}>{s.specialtyName} · {s.rankName} {s.doctorName} · {s.roomName} · {s.held ? 'Chỗ đã giữ cho lịch này' : `Còn ${s.remainingCapacity} chỗ`}</option>)}
-                        </FormSelect></label>{slots?.length === 0 &&
-                    <p className="text-sm text-amber-800">Chưa có phòng phù hợp còn chỗ trong khung giờ này. Cần liên hệ
-                        người đặt để thống nhất phương án khác.</p>}
-                    <button type="submit" className={receptionButton} disabled={busy || !slotId}>Xác nhận phân chuyên
+                    <label className="block text-sm font-bold">Chuyên khoa
+                        <FormSelect label="Chuyên khoa phân công" className={receptionField} required
+                                    value={assignmentSpecialtyId} disabled={busy || slots === null}
+                                    onChange={e => setAssignmentSpecialtyId(e.target.value)}>
+                            <option value="">Chọn chuyên khoa</option>
+                            {[...new Map((slots ?? []).map(slot => [slot.specialtyId, slot.specialtyName])).entries()]
+                                .map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                        </FormSelect>
+                    </label>
+                    <p className="text-sm text-slate-600">Hệ thống sẽ phân phòng và bác sĩ trong khung giờ đã đặt.</p>
+                    {slots?.length === 0 && (
+                        <p className="text-sm text-amber-800">Chưa có chuyên khoa còn chỗ phù hợp trong khung giờ này.</p>
+                    )}
+                    <button type="submit" className={receptionButton} disabled={busy || !assignmentSpecialtyId}>Xác nhận phân chuyên
                         khoa và gửi email
                     </button>
                 </>}

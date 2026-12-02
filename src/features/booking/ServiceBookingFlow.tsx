@@ -46,7 +46,9 @@ export function ServiceBookingFlow({ initialPatientId, onSwitchMode }: { initial
   const pendingSpecialty = specialtyId === 'unknown';
   const specialtyName = pendingSpecialty ? 'Chưa xác định chuyên khoa' : specialty?.name;
   const today = bookingToday(); const lastDate = hospital ? bookingLastDate(today, hospital.bookingWeeksAhead) : today;
-  const key = `${hospitalId}/${date}/${slotRevision}`;
+  const selectedSpecialty = typeof specialtyId === 'number' ? specialtyId : undefined;
+  const selectedDoctor = !pendingSpecialty && requestedDoctor ? Number(requestedDoctor) : undefined;
+  const key = [hospitalId, selectedSpecialty, selectedDoctor, date, slotRevision].join('/');
   const validDate = date >= today && date <= lastDate;
   const currentSlots = availability?.key === key ? availability.slots : [];
   const matchesSlot = useCallback((s: ServiceSlot) => s.serviceType === 'SERVICE'
@@ -62,9 +64,13 @@ export function ServiceBookingFlow({ initialPatientId, onSwitchMode }: { initial
 
   const loadDates = useCallback(async (fromDate: string, toDate: string, signal: AbortSignal) => {
     if (hospitalId === null) return [];
-    const items = await serviceBookingApi.slots(hospitalId, fromDate, toDate, signal);
-    return items.filter(matchesSlot).map(s => s.appointmentDate);
-  }, [hospitalId, matchesSlot]);
+    const items = await serviceBookingApi.dates({
+      hospitalId, fromDate, toDate, specialtyId: selectedSpecialty, staffId: selectedDoctor,
+    }, signal);
+    return [...new Set(items.filter(item => !qualification
+      || (getDoctorQualification(item.rankName ?? '') === qualification && (!pendingSpecialty || item.rankId != null)))
+      .map(item => item.appointmentDate))];
+  }, [hospitalId, selectedSpecialty, selectedDoctor, qualification, pendingSpecialty]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -97,12 +103,14 @@ export function ServiceBookingFlow({ initialPatientId, onSwitchMode }: { initial
   useEffect(() => {
     if (hospitalId === null || !validDate || appointment) return;
     const controller = new AbortController();
-    serviceBookingApi.slots(hospitalId, date, date, controller.signal).then(items => {
+    serviceBookingApi.slots({
+      hospitalId, fromDate: date, toDate: date, specialtyId: selectedSpecialty, staffId: selectedDoctor,
+    }, controller.signal).then(items => {
       if (!Array.isArray(items)) throw new Error('Dữ liệu khung giờ không hợp lệ.');
       if (!controller.signal.aborted) setAvailability({ key, slots: items });
     }).catch(e => { if (!controller.signal.aborted) setAvailability({ key, slots: [], error: e instanceof Error ? e.message : 'Không thể tải khung giờ.' }); });
     return () => controller.abort();
-  }, [hospitalId, date, validDate, key, appointment]);
+  }, [hospitalId, date, validDate, key, appointment, selectedSpecialty, selectedDoctor]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
