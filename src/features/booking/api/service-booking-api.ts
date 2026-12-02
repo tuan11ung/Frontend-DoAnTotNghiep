@@ -4,12 +4,26 @@ import type { BookedAppointment } from '../models/types/bhyt.types';
 
 export interface ServiceSlot {
   session: 'MORNING' | 'AFTERNOON';
-  hospitalId: number; staffId: number; doctorName: string; rankName?: string;
+  hospitalId: number; staffId: number; doctorName: string; rankName?: string; rankId?: number;
   roomId: number; roomName: string; roomLocation?: string; timeSlotId: number;
   appointmentDate: string; startTime: string; endTime: string; price: number;
   remainingCapacity: number; specialtyId: number; serviceType: 'SERVICE' | 'BHYT';
 }
 export interface ServiceSpecialty { specialtyId: number; name: string }
+
+interface ServiceAvailabilityFilters {
+  hospitalId: number;
+  fromDate: string;
+  toDate: string;
+  specialtyId?: number;
+  staffId?: number;
+}
+
+interface ServiceAvailableDate {
+  appointmentDate: string;
+  rankName?: string;
+  rankId?: number;
+}
 
 export const serviceBookingApi = {
   async specialties(hospitalId: number, signal?: AbortSignal) {
@@ -24,10 +38,15 @@ export const serviceBookingApi = {
     }
     throw new Error('Không thể tải đầy đủ chuyên khoa.');
   },
-  slots: (hospitalId: number, fromDate: string, toDate: string, signal?: AbortSignal) =>
+  dates: (filters: ServiceAvailabilityFilters, signal?: AbortSignal) =>
+    bookingRequest<ServiceAvailableDate[]>('appointments/available-dates/search', { ...filters, serviceType: 'SERVICE' }, signal),
+  slots: (filters: ServiceAvailabilityFilters, signal?: AbortSignal) =>
     loadSearchPages(page => bookingRequest<SearchPage<ServiceSlot>>('appointments/available-slots/search', {
-      hospitalId, fromDate, toDate, serviceType: 'SERVICE', pageable: { page, size: 100 },
+      ...filters, serviceType: 'SERVICE', pageable: { page, size: 100 },
     }, signal), signal),
-  create: (hospitalId: number, patientId: number, timeSlotId: number, appointReason: string) =>
-    bookingRequest<BookedAppointment>('appointments/create', { hospitalId, patientId, timeSlotId, appointReason, serviceType: 'SERVICE' }),
+  create: (hospitalId: number, patientId: number, timeSlotId: number, appointReason: string,
+    pendingSpecialty: boolean, requestedRankId?: number) =>
+    bookingRequest<BookedAppointment>('appointments/create', {
+      hospitalId, patientId, timeSlotId, appointReason, serviceType: 'SERVICE', pendingSpecialty, requestedRankId,
+    }),
 };

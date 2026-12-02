@@ -110,14 +110,10 @@ export function BookingStep2<H extends string | number, S extends string | numbe
           )}
         </>
       ) : null}
-      {qualification ? (
-        <p className="text-sm text-slate-500">
-          Nếu chưa rõ chuyên khoa cần khám, vui lòng liên hệ bộ phận tiếp đón của cơ sở y tế để được tư vấn chọn chuyên khoa phù hợp trước khi đặt lịch khám theo yêu cầu.
-        </p>
-      ) : (
+      {specialties.some((item) => item.id === 'unknown') && (
         <p className="text-sm text-slate-500">
           Nếu chưa rõ chuyên khoa cần khám, vui lòng chọn <strong className="font-semibold text-slate-700">“Không rõ”</strong>.
-          Sau khi bạn đặt lịch thành công, nhân viên sẽ căn cứ vào triệu chứng bạn mô tả để sắp xếp chuyên khoa phù hợp và thông báo lại với bạn.
+          Nhân viên tiếp đón sẽ dựa vào lý do khám để phân chuyên khoa.
         </p>
       )}
       <div data-booking-continue className="flex justify-end gap-3">

@@ -138,14 +138,24 @@ export const receptionPreviewApi: typeof receptionApi = {
   }, true),
   bookingWindow: signal => run(s => ({ today: s.date, latestDate: s.date }), false, signal),
   specialties: signal => run(s => [...new Map(s.slots.map(slot => [slot.specialtyId, { id: slot.specialtyId, name: slot.specialtyName }])).values()], false, signal),
-  slots: (date, _offline, signal) => run(s => s.slots.filter(slot => slot.appointmentDate === date), false, signal),
+  slots: (date, _offline, signal, appointmentId) => run(s => {
+    const appointment = s.appointments.find(a => a.appointmentId === appointmentId);
+    return s.slots.filter(slot => slot.appointmentDate === date && (!appointment
+      || (slot.serviceType === (appointment.serviceType ?? 'BHYT') && slot.startTime === appointment.startTime
+        && slot.endTime === appointment.endTime && slot.remainingCapacity > 0)));
+  }, false, signal),
   pending: (page, signal) => run(s => pageOf(s.appointments.filter(a => a.status === 'PENDING_SPECIALTY').map(a => ({
     appointmentId: a.appointmentId, appointmentCode: a.appointmentCode, patientName: a.patientName,
     patientCode: s.patients.find(p => p.id === a.patientId)!.patientCode, appointmentDate: a.appointmentDate, startTime: a.startTime, endTime: a.endTime!, appointReason: a.appointReason,
   })), page), false, signal),
-  assign: (appointmentId, timeSlotId) => run(s => {
-    const a = s.appointments.find(item => item.appointmentId === appointmentId), slot = s.slots.find(item => item.timeSlotId === timeSlotId);
-    if (!a || a.status !== 'PENDING_SPECIALTY' || !slot || slot.serviceType !== 'BHYT' || slot.appointmentDate !== a.appointmentDate || slot.startTime !== a.startTime || slot.endTime !== a.endTime) throw new Error('Lịch hẹn hoặc khung giờ phân chuyên khoa không phù hợp.');
+  assign: (appointmentId, specialtyId) => run(s => {
+    const a = s.appointments.find(item => item.appointmentId === appointmentId);
+    const slot = a && s.slots.filter(item => item.specialtyId === specialtyId
+      && item.serviceType === (a.serviceType ?? 'BHYT') && item.appointmentDate === a.appointmentDate
+      && item.startTime === a.startTime && item.endTime === a.endTime && item.remainingCapacity > 0)
+      .sort((left, right) => (left.onlineBooked ?? 0) + (left.offlineBooked ?? 0)
+        - ((right.onlineBooked ?? 0) + (right.offlineBooked ?? 0)) || left.timeSlotId - right.timeSlotId)[0];
+    if (!a || a.status !== 'PENDING_SPECIALTY' || !slot) throw new Error('Lịch hẹn hoặc khung giờ phân chuyên khoa không phù hợp.');
     allocate(s, a, slot); a.status = 'BOOKED'; a.emailStatus = 'QUEUED'; return a;
   }, true),
   createBooking: (request: ReceptionBookingRequest) => run(s => {
