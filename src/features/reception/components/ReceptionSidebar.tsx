@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CalendarCheck, UserRoundPlus, ClipboardPlus, GitBranch, Wallet } from 'lucide-react';
+import { CalendarCheck, UserRoundPlus, ClipboardPlus, /* GitBranch, */ Wallet } from 'lucide-react';
 import { WorkspaceSidebar, type WorkspaceNavigationGroup } from '@/src/shared/components/layout/WorkspaceSidebar';
 import { useReceptionData } from '../ReceptionDataProvider';
 import { useDoctorAccess } from '@/src/features/doctor-queue/hooks/use-doctor-access';
