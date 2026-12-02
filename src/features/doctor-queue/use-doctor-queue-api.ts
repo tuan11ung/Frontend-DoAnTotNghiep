@@ -33,8 +33,8 @@ function defaultRoom(rooms: DoctorQueueRoomResponse[], now: number) {
   const active = rooms.filter(room => room.status === 'ACTIVE').map(room => ({ room, ...getShiftWindow(room) }));
   const chronological = active.sort((a, b) => a.start - b.start);
   return (chronological.find(item => item.start <= now && now < item.end)
-    ?? chronological.find(item => now < item.start)
-    ?? chronological.at(-1))?.room ?? rooms[0];
+    ?? chronological.findLast(item => item.start <= now)
+    ?? chronological[0])?.room ?? rooms[0];
 }
 
 function mapStatus(patient: DoctorQueuePatientResponse): QueueStatus {
