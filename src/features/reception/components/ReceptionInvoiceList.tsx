@@ -169,14 +169,14 @@ export function ReceptionInvoiceList({
             {current?.error && (
                 <div
                     role="alert"
-                    className="space-y-2 p-5 text-sm text-rose-700"
+                    className="space-y-2 p-5 mc-body text-rose-700"
                 >
                     <p>{current.error}</p>
 
                     <button
                         type="button"
                         disabled={busy}
-                        className="font-semibold underline"
+                        className="mc-button-text font-semibold underline"
                         onClick={() => setRefresh(value => value + 1)}
                     >
                         Thử tải lại
@@ -200,7 +200,7 @@ export function ReceptionInvoiceList({
                                 widths={[220, 160, 160, 200, 80]}
                             />
 
-                            <thead className="text-xs text-slate-500">
+                            <thead className="text-slate-600">
                                 <tr>
                                     {columns.map(label => (
                                         <th

@@ -100,7 +100,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
             ]}>
               <th className={`sticky left-0 z-10 border-b border-r border-slate-200 bg-white px-3 py-2 ${roomDividerClass}`} id={`schedule-room-${room.roomId}`} scope="row">
                 <span className="block text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">{room.name}</span>
-                {room.roomType === 'EXAM' && <span className={`mt-1 inline-flex rounded-md px-1.5 py-0.5 text-[11px] font-medium ${room.serviceType === 'BHYT' ? 'bg-emerald-50 text-emerald-700' : room.serviceType === 'SERVICE' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>
+                {room.roomType === 'EXAM' && <span className={`mt-1 inline-flex rounded-md px-1.5 py-0.5 text-[11px] font-medium ${room.serviceType === 'BHYT' ? 'bg-emerald-50 text-emerald-700' : room.serviceType === 'SERVICE' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>
                   {room.serviceType === 'BHYT' ? 'BHYT' : room.serviceType === 'SERVICE' ? 'Dịch vụ' : 'Chưa có loại khám'}
                 </span>}
                 <span className="mt-1 block text-xs font-normal text-slate-600 [overflow-wrap:anywhere]">{room.code}</span>

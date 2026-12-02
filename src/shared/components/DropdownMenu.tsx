@@ -99,7 +99,7 @@ export function DropdownMenu({ label, value, icon, disabled, openAbove = false, 
           : (index < 0 ? options.length - 1 : (index - 1 + options.length) % options.length);
         options[next]?.focus();
       }}>
-      <button id={triggerId} aria-describedby={describedBy} aria-controls={open ? id : undefined} aria-expanded={open} aria-haspopup={radioMenu ? 'menu' : undefined} disabled={disabled}
+      <button id={triggerId} data-mc-dropdown-trigger aria-describedby={describedBy} aria-controls={open ? id : undefined} aria-expanded={open} aria-haspopup={radioMenu ? 'menu' : undefined} disabled={disabled}
         className={twMerge(
           'flex min-h-11 w-full min-w-0 items-center rounded-lg border border-slate-300 bg-white transition-colors hover:enabled:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60',
           showShadow && 'shadow-sm',
@@ -110,7 +110,7 @@ export function DropdownMenu({ label, value, icon, disabled, openAbove = false, 
         onClick={() => setOpen(value => !value)} type="button">
         {icon}
         <span className={icon || hideTriggerLabel ? 'sr-only' : 'shrink-0 text-slate-500'}>{label}:</span>
-        <span className={`min-w-0 flex-1 py-2 font-semibold text-slate-800 ${floatingResults ? 'truncate text-left' : centered ? 'text-center' : '[overflow-wrap:anywhere] sm:max-w-60'}`}>{value}</span>
+        <span data-mc-dropdown-value className={`min-w-0 flex-1 py-2 font-semibold text-slate-800 ${floatingResults ? 'truncate text-left' : centered ? 'text-center' : '[overflow-wrap:anywhere] sm:max-w-60'}`}>{value}</span>
         <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-slate-500 ${floatingResults ? `transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-180' : 'rotate-0'}` : ''}`} />
       </button>
       {open && !disabled && <DropdownResults ref={results} popover={floatingResults ? 'manual' : undefined} aria-label={label} role={radioMenu ? 'menu' : undefined} id={id} placement="overlay"

@@ -18,9 +18,9 @@ const control = 'inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm
 export function PaginationBar({ currentPage, totalPages, disabled = false, className = '', ariaLabel = 'Phân trang', onPrevious, onNext }: PaginationBarProps) {
   const count = Math.max(1, totalPages);
   const page = Math.min(Math.max(1, currentPage), count);
-  return <nav aria-label={ariaLabel} className={`flex w-full items-center justify-between gap-2 ${className}`}>
-    <button type="button" aria-label="Trang trước" className={control} disabled={disabled || page <= 1} onClick={onPrevious}><ChevronLeft aria-hidden="true" className="size-4" />Trước</button>
-    <span className="text-sm font-medium text-slate-600">Trang {page}/{count}</span>
-    <button type="button" aria-label="Trang sau" className={control} disabled={disabled || page >= count} onClick={onNext}>Sau<ChevronRight aria-hidden="true" className="size-4" /></button>
+  return <nav data-mc-pagination-bar aria-label={ariaLabel} className={`flex w-full items-center justify-between gap-2 ${className}`}>
+    <button data-mc-pagination-button type="button" aria-label="Trang trước" className={control} disabled={disabled || page <= 1} onClick={onPrevious}><ChevronLeft aria-hidden="true" className="size-4" />Trước</button>
+    <span data-mc-pagination-label className="text-sm font-medium text-slate-600">Trang {page}/{count}</span>
+    <button data-mc-pagination-button type="button" aria-label="Trang sau" className={control} disabled={disabled || page >= count} onClick={onNext}>Sau<ChevronRight aria-hidden="true" className="size-4" /></button>
   </nav>;
 }

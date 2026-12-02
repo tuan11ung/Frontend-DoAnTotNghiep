@@ -88,6 +88,13 @@ Khi màn trong phạm vi hiển thị trạng thái lịch hẹn, dùng `Appoint
 - Đồng nhất font size, font weight, padding, border radius và chiều cao; mẫu hiện tại dùng chiều cao 26 px, chữ 12 px semibold.
 - Cùng trạng thái phải có cùng label và màu ở danh sách, chi tiết và các giao diện liên quan. Không đổi enum hoặc logic chuẩn hóa trạng thái để phục vụ thay đổi giao diện.
 
+### 8.1. Chuẩn hóa typography & sizing (Super Admin, Admin bệnh viện, Lễ tân)
+
+- Hệ thống typography tập trung tại `src/styles/admin-typography.css` (`@layer components`), chạy theo tỷ lệ `1:1` (gốc `16px`, không thu nhỏ bằng `zoom: 0.8` hay override CSS variable trên vùng nội dung) và cô lập các shared component dùng chung với Patient/Bác sĩ qua `.medconnect-admin-scope` + thuộc tính `data-mc-*`:
+  - `Display`: `32px / 40px` (`sm+` trên banner hero), `KPI`: `28px / 34px` (`tabular-nums`), `Page title`: `24px / 32px`, `AdminListPanel / WorkSchedule title`: `20px / 28px`, `Modal title / Section`: `18px / 26px`, `Card heading / Empty state title`: `16px / 24px`, `Body / Input / Button / Nav`: `14px / 20px`, `Table header`: `13px / 18px`, `Caption / StatusBadge`: `12px / 16px`.
+- Bố cục ba phân hệ dùng chung `WorkspaceLayout` (`max-w-[1500px]`, padding `px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10`), giữ `contained` cho các màn danh sách bảng, giữ mật độ ô bảng `py-3` (`0.75rem`) và chiều cao `44px` cho ô tìm kiếm/bộ lọc thanh công cụ.
+- Các class `.mc-*` chỉ quản lý `font-size` và `line-height` để giữ nguyên `font-weight` (`font-extrabold`, `font-bold`, `font-semibold`, `font-medium`) và không thay đổi chữ hiển thị trên giao diện.
+
 ## 9. Kiểm tra trước khi bàn giao
 
 - [ ] Các thay đổi giao diện chỉ nằm trong lễ tân, admin bệnh viện, superadmin và bệnh nhân; không ảnh hưởng workspace ngoài phạm vi qua shared component.

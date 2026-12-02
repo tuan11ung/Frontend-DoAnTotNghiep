@@ -52,7 +52,7 @@ export function AdminAdvancedFilters({ children, activeCount = 0, disabled = fal
       title="Bộ lọc nâng cao" aria-haspopup="dialog" aria-expanded={open} aria-controls={id}
       className={`relative inline-flex size-11 shrink-0 items-center justify-center rounded-lg border transition-colors hover:enabled:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 ${open || activeCount ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-300 bg-white text-slate-600'}`}>
       <Filter aria-hidden="true" className="size-5" />
-      {activeCount > 0 && <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-blue-700 text-[11px] font-semibold text-white">{activeCount}</span>}
+      {activeCount > 0 && <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-blue-700 text-xs leading-4 font-semibold text-white">{activeCount}</span>}
     </button>
     <div ref={panel} id={id} popover="auto" role="dialog" aria-labelledby={id + '-title'}
       onToggle={() => {
@@ -63,15 +63,15 @@ export function AdminAdvancedFilters({ children, activeCount = 0, disabled = fal
           panel.current?.querySelector<HTMLElement>('input:not([type="hidden"]), [aria-haspopup="menu"]')?.focus();
         }
       }}
-      className="fixed inset-auto m-0 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-5 text-slate-900 shadow-xl">
+      className="medconnect-admin-scope fixed inset-auto m-0 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-5 text-slate-900 shadow-xl">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <h2 id={id + '-title'} className="text-base font-bold">Bộ lọc nâng cao</h2>
+        <h2 id={id + '-title'} className="mc-card-heading font-bold text-slate-900">Bộ lọc nâng cao</h2>
         <button type="button" aria-label="Đóng bộ lọc" onClick={close} className="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600"><X aria-hidden="true" className="size-4" /></button>
       </div>
       <div className="space-y-4 [&>div]:w-full [&>div]:sm:w-full">{children}</div>
       <footer className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-        <p className="text-xs text-slate-500">Tự động áp dụng khi thay đổi.</p>
-        <button type="button" disabled={disabled} onClick={onReset} className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-700 hover:enabled:border-slate-400 hover:enabled:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50">Đặt lại</button>
+        <p className="mc-caption text-slate-600">Tự động áp dụng khi thay đổi.</p>
+        <button type="button" disabled={disabled} onClick={onReset} className="min-h-10 rounded-lg border border-slate-300 px-3 mc-button-text font-semibold text-slate-700 hover:enabled:border-slate-400 hover:enabled:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50">Đặt lại</button>
       </footer>
     </div>
   </>;

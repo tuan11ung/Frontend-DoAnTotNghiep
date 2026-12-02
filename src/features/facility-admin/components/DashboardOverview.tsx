@@ -80,12 +80,12 @@ export function DashboardOverview({ onNavigate }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold">Vận hành cơ sở</h2>
-          <p className="mt-2 text-sm text-slate-500">Số liệu từ cơ sở đang quản trị · {data?.date || 'Hôm nay'}</p>
+          <h2 className="mc-section-heading font-bold">Vận hành cơ sở</h2>
+          <p className="mt-2 mc-page-description text-slate-600">Số liệu từ cơ sở đang quản trị · {data?.date || 'Hôm nay'}</p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-2">
-            <label htmlFor="facility-overview-date" className="block text-sm font-bold">Ngày xem</label>
+            <label htmlFor="facility-overview-date" className="block mc-form-label font-bold">Ngày xem</label>
             <DateInput id="facility-overview-date" value={dateText} onChange={changeDate} required={false}
               className="h-10 w-40 rounded-lg border border-slate-300 bg-white py-2 pr-10 pl-3 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-blue-600" />
           </div>
@@ -96,9 +96,9 @@ export function DashboardOverview({ onNavigate }: Props) {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {cards.map(([key, label, target]) => (
             <article key={key} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h3 className="text-sm text-slate-500">{label}</h3>
-              <p className="text-3xl font-extrabold text-blue-800">{data.counts[key]}</p>
-              {target && <button type="button" className="text-xs font-bold text-blue-700" onClick={() => onNavigate(target)}>Quản lý →</button>}
+              <h3 className="mc-form-label text-slate-600">{label}</h3>
+              <p className="mc-kpi-value font-extrabold text-blue-800">{data.counts[key]}</p>
+              {target && <button type="button" className="mc-caption font-bold text-blue-700" onClick={() => onNavigate(target)}>Quản lý →</button>}
             </article>
           ))}
         </div>

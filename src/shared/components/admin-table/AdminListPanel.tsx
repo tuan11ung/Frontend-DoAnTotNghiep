@@ -20,7 +20,7 @@ export function AdminListPanel({
 }: AdminListPanelProps) {
   return <section {...props} className={twMerge(
     'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm [&>footer]:shrink-0',
-    appointmentListLayout && 'admin-appointment-list overflow-visible [zoom:0.8]',
+    appointmentListLayout && 'admin-appointment-list overflow-visible',
     className,
   )}>
     <header className={`flex shrink-0 flex-wrap items-center justify-between px-5 sm:px-6 ${headerDivider ? 'border-b border-slate-100' : ''} ${headerContent ? (compactHeaderBottom ? 'gap-3 pt-4 pb-2' : 'gap-3 py-4') : (compactHeaderBottom ? 'gap-4 pt-4 pb-3' : 'gap-4 py-5')}`}>
@@ -29,8 +29,8 @@ export function AdminListPanel({
           {icon}
         </div>}
         <div className="min-w-0">
-          <Heading id={headingId} ref={headingRef} tabIndex={headingId || headingRef ? -1 : undefined} className="text-lg font-extrabold text-slate-950">{title}</Heading>
-          {description && <p className="max-w-2xl text-sm leading-5 text-slate-500">{description}</p>}
+          <Heading id={headingId} ref={headingRef} tabIndex={headingId || headingRef ? -1 : undefined} className={`font-extrabold text-slate-950 ${Heading === 'h1' ? 'mc-panel-title' : 'mc-section-heading'}`}>{title}</Heading>
+          {description && <p className="mt-0.5 max-w-2xl mc-page-description text-slate-600">{description}</p>}
         </div>
       </div>
       {actions}

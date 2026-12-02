@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { Modal } from '@/src/shared/components/Modal';
 
 export function ReceptionDialog({
-  title, onClose, children, wide = false, headerBadge, flush = false, open = true, compact = false, onAfterClose,
+  title, onClose, children, wide = false, headerBadge, flush = false, open = true, onAfterClose,
 }: {
   title: string;
   headerBadge?: ReactNode;
@@ -23,11 +23,11 @@ export function ReceptionDialog({
       onAfterClose={onAfterClose}
       onClose={onClose}
       aria-label={title}
-      panelClassName={`${compact ? 'reception-surface' : ''} max-h-[90svh] text-slate-800 ${wide ? 'max-w-4xl' : 'max-w-[40rem]'}`}
+      panelClassName={`medconnect-admin-scope max-h-[90svh] text-slate-800 ${wide ? 'max-w-4xl' : 'max-w-[40rem]'}`}
     >
       <header className="flex shrink-0 items-center justify-between gap-4 bg-slate-800 px-5 py-4 text-white">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <h2 className="text-lg font-extrabold leading-6">{title}</h2>
+          <h2 className="mc-dialog-title font-extrabold">{title}</h2>
           {headerBadge}
         </div>
         <button

@@ -86,14 +86,14 @@ function AppointmentPaymentStatus({
 
     return <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-sm">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="text-sm font-semibold leading-5 text-slate-900">Giá khám <span
-                className="ml-2 text-lg font-semibold leading-6 tabular-nums text-slate-900">{price == null ? 'Chưa xác định' : money(price)}</span>
+            <p className="mc-form-label font-semibold text-slate-900">Giá khám <span
+                className="ml-2 mc-dialog-title font-semibold tabular-nums text-slate-900">{price == null ? 'Chưa xác định' : money(price)}</span>
             </p>
             <div
                 aria-live="polite">{payment === null ? 'Đang kiểm tra…' : payment.status === 'error' ? 'Không tải được trạng thái' :
                 <CarePaymentBadge soft status={payment.status}/>}</div>
             {payment?.status === 'UNPAID' && !checkedIn &&
-                <p className="basis-full text-xs text-slate-600">Cần check-in trước khi thu tiền.</p>}
+                <p className="basis-full mc-caption text-slate-600">Cần check-in trước khi thu tiền.</p>}
         </div>
         {checkedIn && payment?.invoiceId !== undefined && (onOpenInvoice
           ? <button type="button" className={`${receptionButton} ml-auto`} onClick={() => onOpenInvoice(payment.invoiceId!)}>{payment.status === 'UNPAID' ? 'Thu tiền khám' : 'Xem hóa đơn'}</button>
@@ -473,7 +473,7 @@ export function ReceptionAppointments({
                             maxHeight="min(60dvh, 40rem)" className="lg:min-h-32 lg:max-h-none!">
                     <table className="w-full min-w-[960px] text-left text-sm">
                         <AdminTableColumns fixedLastColumn widths={[220, 160, 160, 280, 180, 80]}/>
-                        <thead className="text-xs text-slate-500">
+                        <thead className="text-slate-600">
                         <tr>{['Bệnh nhân', 'Mã lịch hẹn', 'Thời gian', 'Lý do khám', 'Trạng thái', 'Thao tác'].map(label =>
                             <th key={label} scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">{label}</th>)}</tr>
                         </thead>
@@ -492,10 +492,10 @@ export function ReceptionAppointments({
                                                                       disabled={busy}
                                                                       onOpen={() => void lookup(item.appointmentCode)}>
                             <td className="px-4 py-4"><p className="font-semibold">{item.patientName || '-'}</p><p
-                                className="text-xs text-slate-500">{item.patientCode || '-'}</p></td>
+                                className="mc-caption text-slate-600">{item.patientCode || '-'}</p></td>
                             <td className="px-4 py-4">{item.appointmentCode || '-'}</td>
                             <td className="px-4 py-4"><p>{formatDisplayDate(item.appointmentDate)}</p><p
-                                className="text-xs text-slate-500">{item.startTime.slice(0, 5)}–{item.endTime.slice(0, 5)}</p>
+                                className="mc-caption text-slate-600">{item.startTime.slice(0, 5)}–{item.endTime.slice(0, 5)}</p>
                             </td>
                             <td className="px-4 py-4 whitespace-pre-wrap">{item.appointReason || '-'}</td>
                             <td className="px-4 py-4"><AppointmentStatusBadge soft status="PENDING_SPECIALTY"/></td>
@@ -564,7 +564,7 @@ export function ReceptionAppointments({
                      className={pending || detailOnly ? "space-y-5" : "scroll-mt-6 space-y-5 border-t border-slate-200 pt-5"}>{detailOnly ? <>
                 <div className="grid gap-6 md:grid-cols-[2fr_3fr]">
                     <section aria-label="Thông tin bệnh nhân" className="space-y-3">
-                        <h3 className="text-sm font-semibold leading-5 text-slate-900">Thông tin bệnh nhân</h3>
+                        <h3 className="mc-card-heading font-semibold text-slate-900">Thông tin bệnh nhân</h3>
                         <dl className="space-y-3 text-sm leading-5">{[
                             ['Họ tên', appointment.patientName],
                             ['Ngày sinh', birthDate ? `${formatDisplayDate(birthDate)}${age === null ? '' : ` (${age} tuổi)`}` : undefined],
@@ -573,15 +573,15 @@ export function ReceptionAppointments({
                             ['Số thẻ BHYT', patientInfo?.id === appointment.patientId ? patientInfo.insuranceNo : undefined],
                             ['Email xác nhận', appointment.emailStatus === 'SENT' ? 'Đã gửi' : appointment.emailStatus === 'QUEUED' ? 'Đang chờ gửi / gửi lại' : undefined]].map(([label, value]) =>
                             <div key={label} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-3">
-                                <dt className="text-[13px] font-medium leading-5 text-slate-600">{label}</dt>
-                                <dd className={`min-w-0 break-words text-sm font-medium leading-5 ${value ? 'text-slate-800' : 'font-medium text-slate-600'}`}>{value || 'Chưa cập nhật'}</dd>
+                                <dt className="mc-body font-normal text-slate-600">{label}</dt>
+                                <dd className={`min-w-0 break-words mc-body font-medium ${value ? 'text-slate-800' : 'font-normal text-slate-600'}`}>{value || 'Chưa cập nhật'}</dd>
                             </div>)}</dl>
                     </section>
                     <section aria-label="Thông tin lịch khám"
                              className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.5rem] content-start items-start gap-x-4 gap-y-3 md:border-l md:border-slate-200 md:pl-6">
-                        <h3 className="text-sm font-semibold leading-5 text-slate-900">Thông tin lịch khám</h3>
+                        <h3 className="mc-card-heading font-semibold text-slate-900">Thông tin lịch khám</h3>
                         <div aria-label="Số thứ tự khám" className="col-start-2 row-start-1 row-span-2 rounded-xl border border-blue-100 bg-blue-50 px-2 py-3 text-center">
-                            <p className="text-xs font-semibold text-blue-800">Số thứ tự</p>
+                            <p className="mc-caption font-semibold text-blue-800">Số thứ tự</p>
                             <p className="mt-2 text-4xl font-extrabold leading-none tabular-nums text-blue-700">{formatQueueNumber(appointment.queueNumber, '—')}</p>
                         </div>
                         <dl className="col-start-1 row-start-2 space-y-3 text-sm leading-5">{[
@@ -593,13 +593,13 @@ export function ReceptionAppointments({
                             ['Phòng', [appointment.roomName, appointment.roomLocation].filter(Boolean).join(' · ')]].map(([label, value]) =>
                             <div key={String(label)}
                                  className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-3">
-                                <dt className="text-[13px] font-medium leading-5 text-slate-600">{label}</dt>
-                                <dd className={`min-w-0 whitespace-pre-wrap break-words text-sm font-medium leading-5 ${value == null || value === '' ? 'font-medium text-slate-600' : 'text-slate-800'}`}>{value == null || value === '' ? 'Chưa cập nhật' : value}</dd>
+                                <dt className="mc-body font-normal text-slate-600">{label}</dt>
+                                <dd className={`min-w-0 whitespace-pre-wrap break-words mc-body font-medium ${value == null || value === '' ? 'font-normal text-slate-600' : 'text-slate-800'}`}>{value == null || value === '' ? 'Chưa cập nhật' : value}</dd>
                             </div>)}
                         </dl>
                         <dl className="col-span-2 min-w-0 space-y-1">
-                            <dt className="text-[13px] font-medium leading-5 text-slate-600">Lý do khám</dt>
-                            <dd className={`whitespace-pre-wrap text-sm font-medium leading-5 [overflow-wrap:anywhere] ${appointment.appointReason ? 'text-slate-800' : 'font-medium text-slate-600'}`}>
+                            <dt className="mc-body font-normal text-slate-600">Lý do khám</dt>
+                            <dd className={`whitespace-pre-wrap mc-body font-medium [overflow-wrap:anywhere] ${appointment.appointReason ? 'text-slate-800' : 'font-normal text-slate-600'}`}>
                                 {appointment.appointReason || 'Chưa cập nhật'}
                             </dd>
                         </dl>
@@ -607,7 +607,7 @@ export function ReceptionAppointments({
                 </div>
             </> : <>
                 <div className="flex items-start justify-between gap-4"><h2 id="reception-appointment-title"
-                                                                            className="text-lg font-bold">Lịch {appointment.appointmentCode}</h2>
+                                                                            className="mc-dialog-title font-bold">Lịch {appointment.appointmentCode}</h2>
                 </div>
                 <dl className="grid gap-4 text-sm sm:grid-cols-2">{[['Người khám', appointment.patientName], ['CCCD', appointment.maskedNationalId], ['Điện thoại', appointment.maskedPhone], ['Trạng thái',
                     <AppointmentStatusBadge soft key="appointment-status" status={appointment.status}
@@ -661,7 +661,7 @@ export function ReceptionAppointments({
     </div>;
     return detailOnly || pending ? content :
         <AdminListPanel headerDivider={false} compactHeaderBottom title="Check-in lịch hẹn" headingLevel="h1"
-                        icon={<CalendarCheck className="size-5"/>} className="reception-surface overflow-visible"
+                        icon={<CalendarCheck className="size-5"/>} className="overflow-visible"
                         headerContent={<div className="min-w-0 basis-full">{lookupControls}</div>}>
             <AdminPanelBody>{content}</AdminPanelBody>
         </AdminListPanel>;

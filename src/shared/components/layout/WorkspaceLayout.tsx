@@ -18,7 +18,7 @@ export function WorkspaceLayout({
   const offset = useDemoClockOffset();
   const style = { '--workspace-top-offset': `${offset}px` } as CSSProperties;
 
-  return <div style={style} className={`min-h-[calc(100dvh-var(--workspace-top-offset))] bg-[#f4f7f7] text-slate-800 ${className}`}>
+  return <div style={style} className={`medconnect-admin-scope min-h-[calc(100dvh-var(--workspace-top-offset))] bg-[#f4f7f7] text-slate-800 ${className}`}>
     {sidebar}
     <div className={`min-w-0 lg:pl-[280px] ${contained ? 'lg:flex lg:h-[calc(100dvh-var(--workspace-top-offset))] lg:min-h-0 lg:flex-col' : ''}`}>
       <WorkspaceHeader workspace={workspace} section={section}>{headerActions}</WorkspaceHeader>

@@ -199,7 +199,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
     .map((item) => item.fullName);
 
   return (
-    <AdminListPanel appointmentListLayout title={meta.title} description={meta.subtitle} icon={<SectionIcon className="size-5" />}
+    <AdminListPanel appointmentListLayout headingLevel="h1" title={meta.title} description={meta.subtitle} icon={<SectionIcon className="size-5" />}
       actions={<AddButton disabled={!local && !remote && !error} onClick={() => onAdd(kind)}>{meta.addLabel}</AddButton>} aria-busy={!local && !remote && !error}
       headerContent={<AdminListToolbar className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0" disabled={!local && !remote && !error} compact>
         <AutoSearchBar className="min-w-0 flex-1 basis-48 sm:min-w-48" aria-label={meta.search} placeholder={meta.search}
@@ -219,11 +219,11 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
       <ScrollableTable stickyActions compactActions label={`Danh sách ${meta.title.toLocaleLowerCase('vi')}`} maxHeight="none" key={`${page}:${pageSize}:${query}:${status}:${specialtyFilter}:${roleFilter}`}>
         {kind === 'department' && (
           <table className="w-full text-left text-sm" style={{ minWidth: 1246 }}><AdminTableColumns fixedLastColumn widths={[280, 160, 220, 280, 170, 120]} />
-            <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr><th scope="col" className="px-5 py-3">Khoa</th><th scope="col" className="px-4 py-3">Loại khoa</th><th scope="col" className="px-4 py-3">Trưởng khoa</th><th scope="col" className="px-4 py-3">Mô tả</th><th scope="col" className="px-4 py-3">Trạng thái</th><th scope="col" className="px-5 py-3 text-right">Thao tác</th></tr></thead>
+            <thead className="bg-slate-50 mc-table-header font-bold uppercase tracking-wider text-slate-600"><tr><th scope="col" className="px-5 py-3">Khoa</th><th scope="col" className="px-4 py-3">Loại khoa</th><th scope="col" className="px-4 py-3">Trưởng khoa</th><th scope="col" className="px-4 py-3">Mô tả</th><th scope="col" className="px-4 py-3">Trạng thái</th><th scope="col" className="px-5 py-3 text-right">Thao tác</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {(filteredItems as Department[]).map((item) => (
                 <AdminDetailRow title={`Chi tiết ${"fullName" in item ? item.fullName : item.name}`} fields={resourceDetailFields(item, specialties, staff, defaultSlotMinutes)} className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
-                  <td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText plain text={item.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText plain text={item.code} lines={1} /></p></td>
+                  <td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText plain text={item.name} /></p><p className="mt-1 font-mono mc-caption text-slate-600"><AdminTableText plain text={item.code} lines={1} /></p></td>
                   <td className="px-4 py-4"><span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{DEPARTMENT_TYPE_LABELS[item.type]}</span></td>
                   <td className="px-4 py-4"><AdminTableText plain text={departmentHeadNames(item.id).join(', ')} /></td>
                   <td className="max-w-sm px-4 py-4 text-slate-600"><AdminTableText plain text={item.description} /></td>
@@ -237,7 +237,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
 
         {kind === 'specialty' && (
           <table className="w-full text-left text-sm" style={{ minWidth: 794 }}><AdminTableColumns fixedLastColumn widths={[220, 330, 140, 80]} />
-            <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr><th scope="col" className="px-5 py-3">Chuyên khoa</th><th scope="col" className="px-4 py-3">Mô tả</th><th scope="col" className="px-4 py-3">Trạng thái</th><th scope="col" className="px-5 py-3 text-right">Thao tác</th></tr></thead>
+            <thead className="bg-slate-50 mc-table-header font-bold uppercase tracking-wider text-slate-600"><tr><th scope="col" className="px-5 py-3">Chuyên khoa</th><th scope="col" className="px-4 py-3">Mô tả</th><th scope="col" className="px-4 py-3">Trạng thái</th><th scope="col" className="px-5 py-3 text-right">Thao tác</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {(filteredItems as Specialty[]).map((item) => (
                 <AdminDetailRow title={`Chi tiết ${"fullName" in item ? item.fullName : item.name}`} fields={resourceDetailFields(item, specialties, staff, defaultSlotMinutes)} className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
@@ -253,7 +253,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
 
         {kind === 'room' && (
           <table className="w-full text-left text-sm" style={{ minWidth: 1150 }}><AdminTableColumns fixedLastColumn widths={[280, 230, 160, 230, 170, 80]} />
-            <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <thead className="bg-slate-50 mc-table-header font-bold uppercase tracking-wider text-slate-600">
               <tr>
                 <th scope="col" className="px-5 py-3">Phòng</th>
                 <th scope="col" className="px-4 py-3">Loại & vị trí</th>
@@ -266,7 +266,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
             <tbody className="divide-y divide-slate-100">
               {(filteredItems as Room[]).map((item) => (
                 <AdminDetailRow title={`Chi tiết ${"fullName" in item ? item.fullName : item.name}`} fields={resourceDetailFields(item, specialties, staff, defaultSlotMinutes)} className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
-                  <td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText plain text={item.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText plain text={item.code} lines={1} /></p></td>
+                  <td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText plain text={item.name} /></p><p className="mt-1 font-mono mc-caption text-slate-600"><AdminTableText plain text={item.code} lines={1} /></p></td>
                   <td className="px-4 py-4"><p className="font-semibold text-slate-700">{ROOM_TYPE_LABELS[item.type]}</p><p className="mt-1 text-xs text-slate-500"><AdminTableText plain text={item.location} /></p></td>
                   <td className="px-4 py-4 text-slate-700">{item.serviceType === 'SERVICE' ? 'Dịch vụ' : item.serviceType ?? '-'}</td>
                   <td className="px-4 py-4">
@@ -285,7 +285,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
         {kind === 'staff' && (
           <table className="w-full text-left text-sm" style={{ minWidth: 1316 }}>
             <AdminTableColumns fixedLastColumn widths={[245, 190, 145, 170, 260, 170, 120]} />
-            <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <thead className="bg-slate-50 mc-table-header font-bold uppercase tracking-wider text-slate-600">
               <tr>
                 <th scope="col" className="px-5 py-3">Nhân viên</th>
                 <th scope="col" className="px-4 py-3">Vai trò</th>
@@ -303,7 +303,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
                   <AdminDetailRow title={`Chi tiết ${item.fullName}`} fields={resourceDetailFields(item, specialties, staff, defaultSlotMinutes)} className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
                     <td className="px-5 py-4">
                       <p className="font-bold text-slate-900"><AdminTableText plain text={item.fullName} /></p>
-                      <p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText plain text={item.staffCode} lines={1} /></p>
+                      <p className="mt-1 font-mono mc-caption text-slate-600"><AdminTableText plain text={item.staffCode} lines={1} /></p>
                     </td>
                     <td className="px-4 py-4"><div className="flex max-w-xs flex-wrap gap-1.5">{!item.roles.length && <AdminTableText plain />}{item.roles.map((role) => <span className="rounded-md bg-violet-50 px-2 py-1 text-xs font-bold text-violet-700" key={role}>{STAFF_ROLE_LABELS[role]}</span>)}</div></td>
                     <td className="px-4 py-4 text-slate-700"><AdminTableText plain text={specialtyName} /></td>
@@ -320,11 +320,11 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
 
         {kind === 'service' && (
           <table className="w-full text-left text-sm" style={{ minWidth: 1446 }}><AdminTableColumns fixedLastColumn widths={[300, 200, 190, 280, 170, 170, 120]} />
-            <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500"><tr><th scope="col" className="px-5 py-3">Dịch vụ</th><th scope="col" className="px-4 py-3">Nhóm dịch vụ</th><th scope="col" className="px-4 py-3">Loại phòng thực hiện</th><th scope="col" className="px-4 py-3">Mô tả</th><th scope="col" className="px-4 py-3 text-right">Giá niêm yết</th><th scope="col" className="px-4 py-3">Trạng thái</th><th scope="col" className="px-5 py-3 text-right">Thao tác</th></tr></thead>
+            <thead className="bg-slate-50 mc-table-header font-bold uppercase tracking-wider text-slate-600"><tr><th scope="col" className="px-5 py-3">Dịch vụ</th><th scope="col" className="px-4 py-3">Nhóm dịch vụ</th><th scope="col" className="px-4 py-3">Loại phòng thực hiện</th><th scope="col" className="px-4 py-3">Mô tả</th><th scope="col" className="px-4 py-3 text-right">Giá niêm yết</th><th scope="col" className="px-4 py-3">Trạng thái</th><th scope="col" className="px-5 py-3 text-right">Thao tác</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {(filteredItems as MedicalService[]).map((item) => (
                 <AdminDetailRow title={`Chi tiết ${"fullName" in item ? item.fullName : item.name}`} fields={resourceDetailFields(item, specialties, staff, defaultSlotMinutes)} className={!item.active ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>
-                  <td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText plain text={item.name} /></p><p className="mt-1 font-mono text-xs text-slate-400"><AdminTableText plain text={item.code} lines={1} /></p></td>
+                  <td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText plain text={item.name} /></p><p className="mt-1 font-mono mc-caption text-slate-600"><AdminTableText plain text={item.code} lines={1} /></p></td>
                   <td className="px-4 py-4"><span className="block max-w-full rounded-md bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700"><AdminTableText plain text={item.serviceCategoryName} lines={1} /></span></td>
                   <td className="whitespace-nowrap px-4 py-4 text-slate-700">{item.roomType ? <AdminTableText plain text={SERVICE_ROOM_TYPE_LABELS[item.roomType] ?? item.roomType} lines={1} /> : <AdminTableText plain />}</td>
                   <td className="max-w-sm px-4 py-4 text-slate-600"><AdminTableText plain text={item.description} /></td>

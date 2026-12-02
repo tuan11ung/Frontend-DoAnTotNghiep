@@ -99,7 +99,7 @@ export function ReceptionRegistration({ lookupOnly }: { lookupOnly: boolean }) {
     void searchPage(0, value);
   }, [searchPage]);
 
-  return <AdminListPanel title="Đăng ký tại quầy" headingLevel="h1" className={bookingVisible ? "overflow-visible" : "reception-surface overflow-visible"} icon={<UsersRound className="size-5" />} headerContent={!bookingVisible ? <div className="min-w-0 basis-full space-y-3">      <div role="tablist" aria-label="Hồ sơ bệnh nhân" className="flex flex-wrap gap-2">
+  return <AdminListPanel title="Đăng ký tại quầy" headingLevel="h1" className="overflow-visible" icon={<UsersRound className="size-5" />} headerContent={!bookingVisible ? <div className="min-w-0 basis-full space-y-3">      <div role="tablist" aria-label="Hồ sơ bệnh nhân" className="flex flex-wrap gap-2">
       {([{ id: 'search', label: 'Tìm hồ sơ bệnh nhân', selected: !creating }, { id: 'create', label: 'Tạo hồ sơ bệnh nhân mới', selected: creating }] as const).map(tab => (
         <button key={tab.id} id={`patient-${tab.id}-tab`} type="button" role="tab" aria-selected={tab.selected} aria-controls={`patient-${tab.id}-panel`} tabIndex={tab.selected ? 0 : -1}
           onClick={() => switchProfileTab(tab.id === 'create')}
@@ -117,14 +117,14 @@ export function ReceptionRegistration({ lookupOnly }: { lookupOnly: boolean }) {
 {!creating && <AdminListToolbar compact className="min-w-0 border-0 bg-transparent p-0 sm:px-0">
       <AutoSearchBar id="reception-patient-search" aria-label="Tìm hồ sơ bệnh nhân" placeholder="Tìm tên, mã bệnh nhân, CCCD hoặc số điện thoại" className="min-w-0 flex-1" autoFocus maxLength={255}
         value={keyword} appliedValue={appliedKeyword} onValueChange={resetSearch} onSearch={search} aria-describedby="reception-patient-search-hint" />
-      <p id="reception-patient-search-hint" className="basis-full text-xs text-slate-500">Nhập ít nhất 2 ký tự để tìm và đối chiếu hồ sơ.</p>
+      <p id="reception-patient-search-hint" className="basis-full mc-caption text-slate-600">Nhập ít nhất 2 ký tự để tìm và đối chiếu hồ sơ.</p>
     </AdminListToolbar>}</div> : undefined}>
     <div className="space-y-4 p-4 sm:p-5">
     {!nextPatient && <ToastMessage durationMs={5000} message={notice} onDismiss={() => setNotice('')} />}
     <Modal open={Boolean(nextPatient)} size="lg" aria-label="Đổi bệnh nhân đăng ký khám" aria-describedby="reception-switch-patient-description" onClose={() => setNextPatient(null)}>
       {nextPatient && <>
         <div className="min-h-0 space-y-4 overflow-y-auto p-5 sm:p-6">
-          <h2 className="text-lg font-bold text-slate-900">Đổi bệnh nhân đăng ký khám?</h2>
+          <h2 className="mc-dialog-title font-bold text-slate-900">Đổi bệnh nhân đăng ký khám?</h2>
           <dl className="space-y-2 rounded-lg bg-slate-50 p-3 text-sm [overflow-wrap:anywhere]">
             <div><dt className="text-slate-600">Hồ sơ đang đăng ký</dt><dd className="font-semibold">{patient?.fullName}<span className="mt-1 block text-sm font-normal text-slate-600">{patient?.patientCode} · Ngày sinh: {formatDisplayDate(patient?.dob)}</span></dd></div>
             <div><dt className="text-slate-600">Hồ sơ muốn chuyển sang</dt><dd className="font-semibold">{nextPatient.fullName}<span className="mt-1 block text-sm font-normal text-slate-600">{nextPatient.patientCode} · Ngày sinh: {formatDisplayDate(nextPatient.dob)}</span></dd></div>
@@ -155,14 +155,14 @@ export function ReceptionRegistration({ lookupOnly }: { lookupOnly: boolean }) {
       <AdminTableColumns widths={[240,150,180,150]} /><thead><tr>{['Bệnh nhân', 'Ngày sinh', 'CCCD', 'Điện thoại'].map(label => <th scope="col" key={label} className="whitespace-nowrap px-4 py-3">{label}</th>)}</tr></thead>
       <tbody className="divide-y divide-slate-100">{results?.map(item => <AdminDetailRow key={item.id} title={`Chọn hồ sơ ${item.fullName} · ${item.patientCode}`} aria-haspopup={false} disabled={busy}
         onOpen={() => { if (lookupOnly) router.push(href('registration', {patientCode: item.patientCode})); else confirmPatient(item); }}>
-        <td className="px-4 py-4"><p className="font-semibold">{item.fullName || '-'}</p><p className="mt-1 text-xs text-slate-500">{item.patientCode || '-'}</p>{demo && <ReceptionEmergencyAction patientId={'patient-' + item.id} />}</td>
+        <td className="px-4 py-4"><p className="font-semibold">{item.fullName || '-'}</p><p className="mt-1 mc-caption text-slate-600">{item.patientCode || '-'}</p>{demo && <ReceptionEmergencyAction patientId={'patient-' + item.id} />}</td>
         <td className="px-4 py-4">{formatDisplayDate(item.dob) || '-'}</td><td className="px-4 py-4">{item.maskedNationalId || '-'}</td><td className="px-4 py-4">{item.maskedPhone || '-'}</td>
       </AdminDetailRow>)}</tbody></table></AdminTable>}
     {resultPage && <PaginationBar ariaLabel="Phân trang hồ sơ bệnh nhân" currentPage={resultPage.page + 1} totalPages={Math.ceil(resultPage.totalElements / 20)} disabled={busy} onPrevious={() => void searchPage(resultPage.page - 1)} onNext={() => void searchPage(resultPage.page + 1)} />}
     {results?.length === 0 && <button type="button" className="text-sm font-bold text-blue-700" onClick={() => { setCreating(true); document.getElementById('patient-create-tab')?.focus(); }}>Tạo hồ sơ bệnh nhân mới</button>}
   </section></div>}
     {creating && <section id="patient-create-panel" role="tabpanel" aria-labelledby="patient-create-tab" onChange={() => { newProfileEdited.current = true; }} className="max-w-3xl space-y-3">
-      <div className="space-y-1"><h2 className="text-lg font-bold text-slate-900">Tạo hồ sơ bệnh nhân mới</h2><p className="text-sm text-slate-600">Các trường có dấu <span className="font-semibold text-rose-600">*</span> là bắt buộc.</p></div>
+      <div className="space-y-1"><h2 className="mc-dialog-title font-bold text-slate-900">Tạo hồ sơ bệnh nhân mới</h2><p className="mc-body text-slate-600">Các trường có dấu <span className="font-semibold text-rose-600">*</span> là bắt buộc.</p></div>
       <CreateReceptionPatient initialNationalId={/^\d{12}$/.test(keyword.trim()) ? keyword.trim() : ''} onCreated={({ createdAccount, ...item }) => { newProfileEdited.current = false; searchController.current?.abort(); searching.current = false; setBusy(false); setResultPage(null); setResults([item]); setKeyword(item.patientCode); setCreating(false); confirmPatient(item); setNotice(createdAccount?.username && createdAccount.initialPassword
         ? `${demo ? 'Demo · ' : ''}Tạo hồ sơ và tài khoản bệnh nhân thành công.
 Tên đăng nhập: ${createdAccount.username}
@@ -210,7 +210,7 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
     } catch (e) { setError(receptionError(e)); }
     finally { submitting.current = false; setBusy(false); }
   }
-  const fieldClass = 'mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm disabled:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600';
+  const fieldClass = 'mt-1.5 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 mc-control-text disabled:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600';
   return <form onSubmit={submit} className="border-t border-slate-200 pt-3">
     <fieldset disabled={busy} className="min-w-0 space-y-3">
       <legend className="sr-only">Thông tin hồ sơ bệnh nhân mới</legend>

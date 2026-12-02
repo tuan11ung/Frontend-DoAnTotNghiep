@@ -46,7 +46,7 @@ export function DropdownOption({
       active && 'ring-2 ring-inset ring-blue-400', className,
     )}>
     <span className="block min-w-0 space-y-1 [overflow-wrap:anywhere]">
-      <span className={twMerge('block text-sm font-semibold text-slate-900', emphasis === 'accent' && 'text-blue-700')}>{label}</span>
+      <span data-mc-dropdown-option-label className={twMerge('block text-sm font-semibold text-slate-900', emphasis === 'accent' && 'text-blue-700')}>{label}</span>
       {description != null && <span className="block text-sm font-normal text-slate-900">{description}</span>}
       {status != null && <span className="block text-xs text-blue-700">{status}</span>}
     </span>

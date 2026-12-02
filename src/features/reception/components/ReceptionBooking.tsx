@@ -181,8 +181,8 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
     <div className="space-y-4 border-b border-slate-200 pb-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-blue-700">Hồ sơ đăng ký khám</p>
-          <h2 id="reception-booking-title" className="mt-1 break-words text-xl font-bold">{patient.fullName}</h2>
+          <p className="mc-form-label font-semibold text-blue-700">Hồ sơ đăng ký khám</p>
+          <h2 id="reception-booking-title" className="mt-1 break-words mc-dialog-title font-bold">{patient.fullName}</h2>
         </div>
         <button type="button" disabled={busy} className={bookingBackClass} onClick={onChangePatient}>Đổi bệnh nhân</button>
       </div>
@@ -197,14 +197,14 @@ export function ReceptionBooking({ patient, visible, onChangePatient, onBooked }
       </dl>
     </div>
 
-    <p className="text-xs font-semibold text-slate-600" aria-live="polite">Bước {step}/4</p>
+    <p className="mc-caption font-semibold text-slate-600" aria-live="polite">Bước {step}/4</p>
     <div key={step} className="reception-booking-step" data-back={direction < 0}>
     {step === 1 && <BookingStep1Mode selectedMode={mode} onSelectMode={value => {
       if (value === mode) return;
       setMode(value); setSpecialtyId(null); setRequestedDate(''); setWindowKey(null); setReviewedWindow(null);
     }} onContinue={() => navigate(2)} />}
     {step === 2 && <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-      <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">Chọn chuyên khoa</h2>
+      <h2 className="mc-dialog-title font-bold text-slate-900">Chọn chuyên khoa</h2>
       <BookingSearchSelect label="Chuyên khoa" options={specialties ?? []} selectedId={specialtyId}
         onSelect={chooseSpecialty} placeholder={specialties === null ? 'Đang tải chuyên khoa...' : 'Chọn chuyên khoa'}
         searchLabel="Tìm theo tên chuyên khoa" emptyMessage="Không tìm thấy chuyên khoa phù hợp."

@@ -66,7 +66,7 @@ export function ReceptionQrImageUpload({ disabled, onReadStart, onScan }: { disa
       <ImageUp aria-hidden="true" className="size-4 shrink-0" />
       {reading ? 'Đang đọc ảnh QR…' : 'Chọn ảnh QR'}
     </button>
-    <details className="mt-1.5 text-xs text-slate-600">
+    <details className="mt-1.5 mc-caption text-slate-600">
       <summary aria-label="Cách xử lý ảnh QR" className="inline-flex min-h-6 cursor-pointer list-none items-center gap-1.5 rounded hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
         <span id="reception-qr-image-help">PNG, JPEG, WebP · Tối đa {MAX_QR_IMAGE_MB} MB</span>
         <Info aria-hidden="true" className="size-3.5 shrink-0" />

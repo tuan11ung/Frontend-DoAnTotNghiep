@@ -72,27 +72,27 @@ export function AdminDetailRow({
                 event.preventDefault();
                 activate();
             }}>{children}</tr>
-        {open && createPortal(<Modal open aria-label={title} onClose={() => setOpen(false)} size="2xl">
+        {open && createPortal(<Modal open aria-label={title} onClose={() => setOpen(false)} size="2xl" panelClassName="medconnect-admin-scope">
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
-                <h2 className="text-lg font-bold text-slate-900">{title}</h2>
+                <h2 className="mc-dialog-title font-bold text-slate-900">{title}</h2>
                 <button type="button" onClick={() => setOpen(false)}
-                        className="min-h-10 shrink-0 rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600">Đóng
+                        className="min-h-10 shrink-0 rounded-lg px-3 mc-button-text font-semibold text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600">Đóng
                 </button>
             </div>
             <div className="min-h-0 overflow-y-auto p-5">
-                {loadFields && !result && !error ? <p role="status">Đang tải chi tiết…</p> : error ?
-                    <div role="alert" className="space-y-3 text-sm text-rose-700"><p>{error}</p>
-                        <button type="button" className="rounded px-2 py-2 underline focus-visible:outline-2"
+                {loadFields && !result && !error ? <p role="status" className="mc-body text-slate-600">Đang tải chi tiết…</p> : error ?
+                    <div role="alert" className="space-y-3 mc-body text-rose-700"><p>{error}</p>
+                        <button type="button" className="rounded px-2 py-2 mc-button-text font-semibold underline focus-visible:outline-2"
                                 onClick={() => {
                                     setError('');
                                     setAttempt(value => value + 1);
                                 }}>Thử lại
                         </button>
                     </div> :
-                    <dl className="grid gap-4 text-sm sm:grid-cols-2">{(result ?? fields).map(([label, value]) => <div
+                    <dl className="grid gap-4 mc-body sm:grid-cols-2">{(result ?? fields).map(([label, value]) => <div
                         key={label} className="min-w-0">
-                        <dt className="font-semibold text-slate-600">{label}</dt>
-                        <dd className="mt-1 whitespace-pre-wrap text-slate-900 [overflow-wrap:anywhere]">{value == null || value === '' ? '-' : value}</dd>
+                        <dt className="mc-form-label font-semibold text-slate-600">{label}</dt>
+                        <dd className="mt-1 whitespace-pre-wrap mc-body text-slate-900 [overflow-wrap:anywhere]">{value == null || value === '' ? '-' : value}</dd>
                     </div>)}</dl>}
             </div>
         </Modal>, document.body)}
