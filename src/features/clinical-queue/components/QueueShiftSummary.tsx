@@ -20,8 +20,8 @@ interface QueueShiftSummaryProps {
 
 export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy, onChange, action, intake, selectionLocked = busy, statusUnknown = false, roomPaused = false }: QueueShiftSummaryProps) {
   return (
-    <section aria-label={copy.assignmentAriaLabel} className={intake ? 'min-w-0 rounded-xl bg-white' : 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm'} id="ca-truc">
-      <div className={`flex flex-wrap items-center justify-between ${intake ? 'gap-x-4 gap-y-2 px-4 py-2 sm:px-5' : 'gap-5 p-5 sm:px-6'}`}>
+    <section aria-label={copy.assignmentAriaLabel} className={intake ? 'min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm' : 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm'} id="ca-truc">
+      <div className={`flex flex-wrap items-center justify-between ${intake ? 'gap-x-4 gap-y-2 px-5 py-3.5 sm:px-6' : 'gap-5 p-5 sm:px-6'}`}>
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <span className={`flex shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ${intake ? 'size-10' : 'h-12 w-12 ring-1 ring-blue-100'}`}><DoorOpen aria-hidden="true" className="h-6 w-6" /></span>
           <div className="min-w-0">
@@ -48,7 +48,7 @@ export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy,
         </div>
       </div>
       {intake ? (
-        <div className="grid min-w-0 items-center gap-x-6 gap-y-3 rounded-b-xl bg-slate-50/70 px-4 py-3 sm:px-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid min-w-0 items-center gap-x-6 gap-y-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 sm:px-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           {shifts.length > 1 ? (
             <div role="group" aria-label="Đổi ca khám" className="min-w-0 space-y-2">
               <p className="text-xs font-semibold text-slate-600">Đổi ca khám</p>

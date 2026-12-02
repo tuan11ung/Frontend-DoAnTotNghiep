@@ -1,5 +1,6 @@
 import { Clock3, SearchX, Users } from 'lucide-react';
 import { CarePaymentBadge } from '@/src/shared/components/CarePaymentBadge';
+import { ScrollableTable } from '@/src/shared/components/ScrollableTable';
 import type { QueuePatient, QueueStatus } from '../types';
 import { PatientIdentity } from './PatientIdentity';
 import './queue-patient-list.css';
@@ -26,7 +27,7 @@ export function QueuePatientList({ patients, nextId, filtered, detailLabel, empt
     if (layout === 'table') {
       const Icon = filterKind === 'search' ? SearchX : Users;
       return (
-        <div className="flex flex-col items-center gap-2 px-4 py-6 text-center">
+        <div className="flex flex-col items-center gap-2 px-4 py-8 text-center sm:py-10">
           <span className="grid size-11 place-items-center rounded-xl bg-slate-100 text-slate-600">
             <Icon aria-hidden="true" className="size-6" />
           </span>
@@ -45,17 +46,17 @@ export function QueuePatientList({ patients, nextId, filtered, detailLabel, empt
 
   if (layout === 'table') {
     return (
-      <div className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600" tabIndex={0} role="region" aria-label="Bảng bệnh nhân theo trạng thái đã chọn">
+      <ScrollableTable label="Bảng bệnh nhân theo trạng thái đã chọn" stickyHeader stickyActions={Boolean(onPresent)} maxHeight="min(60dvh, 42rem)" className="rounded-b-2xl border-0">
         <table className="w-full table-fixed text-left text-sm max-sm:block">
           <caption className="sr-only">Bệnh nhân theo trạng thái đã chọn</caption>
           <thead className="bg-slate-50 text-slate-600 max-sm:sr-only">
             <tr>
-              <th scope="col" className="w-20 px-4 py-2.5 font-semibold">STT</th>
-              <th scope="col" className="w-[30%] px-3 py-2.5 font-semibold">Bệnh nhân</th>
-              <th scope="col" className="w-[23%] px-3 py-2.5 font-semibold">Trạng thái</th>
-              <th scope="col" className="w-28 px-3 py-2.5 font-semibold">Giờ check-in</th>
-              <th scope="col" className="px-3 py-2.5 font-semibold">{detailLabel}</th>
-              {onPresent && <th scope="col" className="w-28 px-3 py-2.5 font-semibold">Thao tác</th>}
+              <th scope="col" className="w-20 px-4 py-3 font-semibold">STT</th>
+              <th scope="col" className="w-[30%] px-3 py-3 font-semibold">Bệnh nhân</th>
+              <th scope="col" className="w-[23%] px-3 py-3 font-semibold">Trạng thái</th>
+              <th scope="col" className="w-28 px-3 py-3 font-semibold">Giờ check-in</th>
+              <th scope="col" className="px-3 py-3 font-semibold">{detailLabel}</th>
+              {onPresent && <th scope="col" className="w-28 px-3 py-3 font-semibold">Thao tác</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 max-sm:block">
@@ -101,7 +102,7 @@ export function QueuePatientList({ patients, nextId, filtered, detailLabel, empt
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollableTable>
     );
   }
 
