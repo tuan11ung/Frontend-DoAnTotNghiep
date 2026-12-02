@@ -1,19 +1,4 @@
-.reception-surface {
-  /* Desktop reception reference: 14px body, 18px headings and 44px controls at 80%. */
-  --spacing: 0.2rem;
-  --text-xs: 0.65rem;
-  --text-sm: 0.7rem;
-  --text-base: 0.8rem;
-  --text-lg: 0.9rem;
-  --text-xl: 1rem;
-  --text-2xl: 1.2rem;
-  font-size: var(--text-base);
-}
-
-.reception-surface .medconnect-admin-table table { font-size: var(--text-sm); }
-.reception-surface .medconnect-admin-table th { font-size: var(--text-xs); }
-.reception-surface .medconnect-admin-table td { padding-block: 0.7rem; }
-.reception-surface dl dt { font-size: var(--text-sm); }
+/* Reception presentation styles; sizing & typography use the shared MedConnect admin scale. */
 .reception-booking-step { --step-offset: 12px; }
 .reception-booking-step[data-back='true'] { --step-offset: -12px; }
 

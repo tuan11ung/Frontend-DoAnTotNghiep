@@ -26,14 +26,14 @@ export function WorkSchedulePage() {
             <div className="flex min-w-0 items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-medblue-50 text-medblue-600"><CalendarDays aria-hidden="true" className="size-5" /></span>
               <div className="min-w-0">
-                <h2 className="text-base font-bold text-slate-900">Lịch phân công ca khám</h2>
-                {week && <p className="mt-0.5 text-xs text-slate-600">{week.rooms.length} phòng · {week.days.length} ngày làm việc</p>}
+                <h2 className="mc-card-heading font-bold text-slate-900">Lịch phân công ca khám</h2>
+                {week && <p className="mt-0.5 mc-caption text-slate-600">{week.rooms.length} phòng · {week.days.length} ngày làm việc</p>}
               </div>
             </div>
-            {week && <dl className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-600" aria-live="polite">
-              <div><dt>Đã xếp</dt><dd className="text-lg font-bold tabular-nums text-slate-900">{assignedCount}/{week.totalCount}<span className="sr-only"> ca</span></dd></div>
-              <div><dt>Đã công bố</dt><dd className="text-lg font-bold tabular-nums text-blue-700">{activeCount}<span className="sr-only"> ca</span></dd></div>
-              <div><dt>Chưa lưu</dt><dd className={`text-lg font-bold tabular-nums ${dirtyCount ? 'text-amber-800' : 'text-slate-900'}`}>{dirtyCount}<span className="sr-only"> ô</span></dd></div>
+            {week && <dl className="flex flex-wrap gap-x-6 gap-y-2 mc-caption text-slate-600" aria-live="polite">
+              <div><dt>Đã xếp</dt><dd className="mc-dialog-title font-bold tabular-nums text-slate-900">{assignedCount}/{week.totalCount}<span className="sr-only"> ca</span></dd></div>
+              <div><dt>Đã công bố</dt><dd className="mc-dialog-title font-bold tabular-nums text-blue-700">{activeCount}<span className="sr-only"> ca</span></dd></div>
+              <div><dt>Chưa lưu</dt><dd className={`mc-dialog-title font-bold tabular-nums ${dirtyCount ? 'text-amber-800' : 'text-slate-900'}`}>{dirtyCount}<span className="sr-only"> ô</span></dd></div>
             </dl>}
           </div>
 
@@ -64,28 +64,28 @@ export function WorkSchedulePage() {
               )}
             </div>
             <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 sm:px-5">
-              <div className="min-w-0 text-sm">
+              <div className="min-w-0 mc-body">
                 <p aria-live="polite" className={`font-semibold ${dirtyCount ? 'text-amber-800' : 'text-slate-800'}`}>{dirtyCount ? `${dirtyCount} thay đổi chưa lưu` : 'Không có thay đổi chưa lưu'}</p>
-                <p className="mt-0.5 text-xs leading-5 text-slate-600">Công bố áp dụng cho các ca nháp hợp lệ của tuần và chuyên khoa đang xem. Ca chỉ mở đặt khám sau khi công bố.</p>
+                <p className="mt-0.5 mc-caption text-slate-600">Công bố áp dụng cho các ca nháp hợp lệ của tuần và chuyên khoa đang xem. Ca chỉ mở đặt khám sau khi công bố.</p>
               </div>
               <div className="ml-auto flex flex-wrap justify-end gap-2">
-                <button className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3.5 text-sm font-semibold text-slate-700 hover:enabled:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                <button className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3.5 mc-button-text font-semibold text-slate-700 hover:enabled:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={busy || loading || !dirtyCount || state.needsReload} onClick={() => void state.save('save-draft')} type="button">
                   <Save aria-hidden="true" className="size-4" />Lưu nháp
                 </button>
-                <button className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-medblue-600 px-4 text-sm font-bold text-white hover:enabled:bg-medblue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                <button className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-medblue-600 px-4 mc-button-text font-bold text-white hover:enabled:bg-medblue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={busy || loading || !hasDraft || state.needsReload} onClick={() => void state.save('publish')} type="button">
                   <Send aria-hidden="true" className="size-4" />{busy ? 'Đang xử lý…' : 'Công bố'}
                 </button>
               </div>
             </footer>
           </>
-        ) : !state.error && <p className="p-10 text-center text-sm text-slate-500">Chưa có chuyên khoa đang hoạt động tại bệnh viện. Hãy bật chuyên khoa trước khi phân công.</p>}
+        ) : !state.error && <p className="p-10 text-center mc-body text-slate-600">Chưa có chuyên khoa đang hoạt động tại bệnh viện. Hãy bật chuyên khoa trước khi phân công.</p>}
       </div>
       <ToastMessage message={state.notice} onDismiss={state.dismissNotice} />
-      {week && <details className="text-sm text-slate-700">
+      {week && <details className="mc-body text-slate-700">
         <summary className="w-fit cursor-pointer rounded font-semibold focus-visible:outline-2 focus-visible:outline-blue-600">Quy tắc chỉnh sửa và khóa ca</summary>
-        <p className="mt-2 max-w-3xl text-xs leading-5 text-slate-600">Ca hôm nay, ca đã qua, phòng ngừng hoạt động và ca có lịch hẹn hiệu lực đều bị khóa. Nếu còn thay đổi chưa lưu, hãy lưu hoặc bỏ các thay đổi nháp trước khi sửa ca đã công bố.</p>
+        <p className="mt-2 max-w-3xl mc-caption text-slate-600">Ca hôm nay, ca đã qua, phòng ngừng hoạt động và ca có lịch hẹn hiệu lực đều bị khóa. Nếu còn thay đổi chưa lưu, hãy lưu hoặc bỏ các thay đổi nháp trước khi sửa ca đã công bố.</p>
       </details>}
       {showPopover && (
         <DoctorAssignmentPopover error={state.optionsError} key={`${selected.roomId}-${selected.date}-${selected.session}`}

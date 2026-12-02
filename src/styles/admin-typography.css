@@ -1,0 +1,124 @@
+/*
+ * MedConnect Admin Typography & Sizing Foundation
+ * Scope: Super Admin, Hospital Admin (incl. Work Schedules), and Reception.
+ * Anchored to 16px root via rem units; omits font-weight so existing bold utilities stay intact.
+ */
+
+:root {
+  --mc-text-display: 1.75rem;        --mc-leading-display: 2.25rem;       /* 28px / 36px */
+  --mc-text-kpi: 1.75rem;            --mc-leading-kpi: 2.125rem;          /* 28px / 34px */
+  --mc-text-page-title: 1.5rem;      --mc-leading-page-title: 2rem;       /* 24px / 32px */
+  --mc-text-panel-title: 1.25rem;    --mc-leading-panel-title: 1.75rem;   /* 20px / 28px */
+  --mc-text-large-heading: 1.25rem;  --mc-leading-large-heading: 1.75rem; /* 20px / 28px */
+  --mc-text-modal-title: 1.125rem;   --mc-leading-modal-title: 1.625rem;  /* 18px / 26px */
+  --mc-text-section: 1.125rem;       --mc-leading-section: 1.625rem;      /* 18px / 26px */
+  --mc-text-card: 1rem;              --mc-leading-card: 1.5rem;           /* 16px / 24px */
+  --mc-text-body-lg: 1rem;           --mc-leading-body-lg: 1.5rem;        /* 16px / 24px */
+  --mc-text-body: 0.875rem;          --mc-leading-body: 1.25rem;          /* 14px / 20px */
+  --mc-text-table-header: 0.8125rem; --mc-leading-table-header: 1.125rem; /* 13px / 18px */
+  --mc-text-caption: 0.75rem;        --mc-leading-caption: 1rem;          /* 12px / 16px */
+}
+
+@layer components {
+  .mc-display {
+    font-size: var(--mc-text-display);
+    line-height: var(--mc-leading-display);
+  }
+
+  .mc-kpi-value {
+    font-size: var(--mc-text-kpi);
+    line-height: var(--mc-leading-kpi);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mc-page-title {
+    font-size: var(--mc-text-page-title);
+    line-height: var(--mc-leading-page-title);
+  }
+
+  .mc-panel-title {
+    font-size: var(--mc-text-panel-title);
+    line-height: var(--mc-leading-panel-title);
+  }
+
+  .mc-large-heading {
+    font-size: var(--mc-text-large-heading);
+    line-height: var(--mc-leading-large-heading);
+  }
+
+  .mc-dialog-title {
+    font-size: var(--mc-text-modal-title);
+    line-height: var(--mc-leading-modal-title);
+  }
+
+  .mc-section-heading {
+    font-size: var(--mc-text-section);
+    line-height: var(--mc-leading-section);
+  }
+
+  .mc-card-heading {
+    font-size: var(--mc-text-card);
+    line-height: var(--mc-leading-card);
+  }
+
+  .mc-body-large {
+    font-size: var(--mc-text-body-lg);
+    line-height: var(--mc-leading-body-lg);
+  }
+
+  .mc-page-description,
+  .mc-body,
+  .mc-body-emphasis,
+  .mc-table-cell,
+  .mc-form-label,
+  .mc-control-text,
+  .mc-button-text {
+    font-size: var(--mc-text-body);
+    line-height: var(--mc-leading-body);
+  }
+
+  .mc-table-header {
+    font-size: var(--mc-text-table-header);
+    line-height: var(--mc-leading-table-header);
+  }
+
+  .mc-caption,
+  .mc-status-badge {
+    font-size: var(--mc-text-caption);
+    line-height: var(--mc-leading-caption);
+  }
+}
+
+/*
+ * Scoped size standardization for shared components that also serve out-of-scope portals
+ * (Patient Portal, Doctor, Technician, Public). Keeps out-of-scope UI and bold weights unchanged.
+ */
+.medconnect-admin-scope [data-mc-status-badge] {
+  font-size: var(--mc-text-caption);
+  line-height: var(--mc-leading-caption);
+}
+
+.medconnect-admin-scope [data-mc-action-button] {
+  font-size: var(--mc-text-body);
+  line-height: var(--mc-leading-body);
+}
+
+.medconnect-admin-scope [data-mc-pagination],
+.medconnect-admin-scope [data-mc-pagination] [data-mc-pagination-button],
+.medconnect-admin-scope [data-mc-pagination-bar] [data-mc-pagination-button],
+.medconnect-admin-scope [data-mc-pagination-bar] [data-mc-pagination-label],
+.medconnect-admin-scope [data-mc-account-menu] [data-mc-account-title],
+.medconnect-admin-scope [data-mc-dropdown-trigger],
+.medconnect-admin-scope [data-mc-searchable-label],
+.medconnect-admin-scope [data-mc-dropdown-option-label] {
+  font-size: var(--mc-text-body);
+  line-height: var(--mc-leading-body);
+}
+
+.medconnect-admin-scope [data-mc-pagination] [data-mc-pagination-meta],
+.medconnect-admin-scope [data-mc-pagination] [data-mc-pagination-size],
+.medconnect-admin-scope [data-mc-account-menu] [data-mc-account-role],
+.medconnect-admin-scope [data-mc-field-error] {
+  font-size: var(--mc-text-caption);
+  line-height: var(--mc-leading-caption);
+}

@@ -49,6 +49,6 @@ export function FormSelect({ label, children, value, defaultValue, disabled, cla
           }} />;
       })}
     </DropdownMenu>
-    {invalid && <span id={id} role="alert" className="mt-1 block text-xs font-medium text-red-700">Vui lòng chọn {label.toLocaleLowerCase('vi')}.</span>}
+    {invalid && <span data-mc-field-error id={id} role="alert" className="mt-1 block text-xs font-medium text-red-700">Vui lòng chọn {label.toLocaleLowerCase('vi')}.</span>}
   </span>;
 }

@@ -55,9 +55,9 @@ const STAFF_ROLES: StaffRole[] = [
   'HOSPITAL_ADMIN',
 ];
 
-const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 text-sm hover:enabled:border-slate-400 text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100';
+const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 mc-control-text hover:enabled:border-slate-400 text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100';
 
-const labelClass = 'mb-1.5 block text-sm font-semibold text-slate-700';
+const labelClass = 'mb-1.5 block mc-form-label font-semibold text-slate-700';
 
 function initialForm(kind: EntityKind, entity?: AdminEntity): FormState {
   if (kind === 'department') {
@@ -217,7 +217,7 @@ export function EntityEditorModal({
     <>
         <div className={`sticky top-0 z-10 flex shrink-0 items-center gap-3 border-b border-slate-100 bg-white px-5 py-4 sm:px-6 ${kind === 'specialty' && !isEditing ? 'rounded-t-2xl' : ''}`}>
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100"><ModalIcon className="h-5 w-5" /></div>
-          <div className="flex-1"><h2 className="text-lg font-extrabold text-slate-950">{isEditing ? 'Cập nhật' : 'Thêm'} {meta.singular}</h2>{(kind !== 'specialty' || isEditing) && <p className="mt-0.5 text-xs text-slate-500">Các trường có dấu * là bắt buộc.</p>}</div>
+          <div className="flex-1"><h2 className="mc-dialog-title font-extrabold text-slate-950">{isEditing ? 'Cập nhật' : 'Thêm'} {meta.singular}</h2>{(kind !== 'specialty' || isEditing) && <p className="mt-0.5 mc-caption text-slate-600">Các trường có dấu * là bắt buộc.</p>}</div>
           <button aria-label="Đóng" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" disabled={isRoom && busy} onClick={onClose} type="button"><X className="h-5 w-5" /></button>
         </div>
 
@@ -288,12 +288,12 @@ export function EntityEditorModal({
 
             {kind === 'staff' && (
               <>
-                <label><span className={labelClass}>Email cơ quan <span className="text-rose-600">*</span></span><input className={inputClass} maxLength={255} onChange={(event) => update('email', event.target.value)} required type="email" value={String(form.email)} /><span className="mt-1 block text-xs text-slate-400">Backend không chấp nhận địa chỉ @gmail.com.</span></label>
+                <label><span className={labelClass}>Email cơ quan <span className="text-rose-600">*</span></span><input className={inputClass} maxLength={255} onChange={(event) => update('email', event.target.value)} required type="email" value={String(form.email)} /><span className="mt-1 block mc-caption text-slate-600">Backend không chấp nhận địa chỉ @gmail.com.</span></label>
                 <label><span className={labelClass}>Giới tính <span className="text-rose-600">*</span></span><FormSelect label="Giới tính" className={inputClass} onChange={(event) => update('gender', event.target.value)} value={String(form.gender)}><option value="MALE">Nam</option><option value="FEMALE">Nữ</option><option value="OTHER">Khác</option></FormSelect></label>
                 <label><span className={labelClass}>Chức danh bác sĩ</span><FormSelect label="Chức danh bác sĩ" className={inputClass} onChange={(event) => update('rankId', event.target.value)} value={String(form.rankId)}><option value="">Không áp dụng</option>{rankCatalog.map((item) => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</FormSelect></label>
                 <label><span className={labelClass}>Chuyên khoa bác sĩ{(form.roles as string[]).includes('DOCTOR') && ' *'}</span><FormSelect label="Chuyên khoa bác sĩ" name="specialtyId" className={inputClass} onChange={(event) => update('specialtyId', event.target.value)} required={(form.roles as string[]).includes('DOCTOR')} value={String(form.specialtyId)}><option value="">Chọn chuyên khoa</option>{specialties.filter((item) => item.active || item.specialtyId === Number(form.specialtyId)).map((item) => <option disabled={!item.active} key={item.specialtyId} value={item.specialtyId}>{item.name}{!item.active && ' (tạm ngừng)'}</option>)}</FormSelect></label>
                 <fieldset className="sm:col-span-2"><legend className={labelClass}>Vai trò <span className="text-rose-600">*</span></legend><div className="grid gap-2 sm:grid-cols-2">{STAFF_ROLES.map((role) => <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700" key={role}><input checked={(form.roles as string[]).includes(role)} className="h-4 w-4 accent-blue-700" onChange={() => toggleRole(role)} type="checkbox" />{STAFF_ROLE_LABELS[role]}</label>)}</div></fieldset>
-                {!isEditing && <label className="sm:col-span-2"><span className={labelClass}>Mật khẩu ban đầu <span className="text-rose-600">*</span></span><input autoComplete="new-password" className={inputClass} minLength={8} onChange={(event) => update('initialPassword', event.target.value)} pattern="(?=.*[A-Za-z])(?=.*\d).{8,}" required type="password" value={String(form.initialPassword)} /><span className="mt-1 block text-xs text-slate-400">Tối thiểu 8 ký tự, có ít nhất một chữ cái và một chữ số.</span></label>}
+                {!isEditing && <label className="sm:col-span-2"><span className={labelClass}>Mật khẩu ban đầu <span className="text-rose-600">*</span></span><input autoComplete="new-password" className={inputClass} minLength={8} onChange={(event) => update('initialPassword', event.target.value)} pattern="(?=.*[A-Za-z])(?=.*\d).{8,}" required type="password" value={String(form.initialPassword)} /><span className="mt-1 block mc-caption text-slate-600">Tối thiểu 8 ký tự, có ít nhất một chữ cái và một chữ số.</span></label>}
               </>
             )}
 
@@ -313,11 +313,11 @@ export function EntityEditorModal({
               </>
             )}
 
-            {error && <p className="sm:col-span-2 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700" role="alert">{error}</p>}
+            {error && <p className="sm:col-span-2 rounded-lg bg-rose-50 px-3 py-2 mc-body font-semibold text-rose-700" role="alert">{error}</p>}
           </div>
           <div className={`sticky bottom-0 flex shrink-0 justify-end gap-3 border-t border-slate-100 bg-white px-5 py-4 sm:px-6 ${kind === 'specialty' && !isEditing ? 'rounded-b-2xl' : ''}`}>
-            <button className="h-10 rounded-lg border border-slate-200 px-4 text-sm font-bold text-slate-600 hover:bg-slate-50" disabled={isRoom && busy} onClick={onClose} type="button">Hủy</button>
-            <button className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-5 text-sm font-bold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={busy} type="submit"><Save className="h-4 w-4" /> {submitting ? 'Đang lưu...' : isEditing ? 'Lưu thay đổi' : `Thêm ${meta.singular}`}</button>
+            <button className="h-10 rounded-lg border border-slate-200 px-4 mc-button-text font-bold text-slate-600 hover:bg-slate-50" disabled={isRoom && busy} onClick={onClose} type="button">Hủy</button>
+            <button className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-5 mc-button-text font-bold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={busy} type="submit"><Save className="h-4 w-4" /> {submitting ? 'Đang lưu...' : isEditing ? 'Lưu thay đổi' : `Thêm ${meta.singular}`}</button>
           </div>
         </form>
     </>
@@ -325,14 +325,14 @@ export function EntityEditorModal({
 
   if (isRoom) {
     return (
-      <Modal open onClose={onClose} dismissible={!busy} aria-label={isEditing ? 'Cập nhật phòng' : 'Thêm phòng'}>
+      <Modal open panelClassName="medconnect-admin-scope" onClose={onClose} dismissible={!busy} aria-label={isEditing ? 'Cập nhật phòng' : 'Thêm phòng'}>
         {content}
       </Modal>
     );
   }
 
   return (
-    <div aria-modal="true" className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/55 p-0 sm:items-center sm:p-5" role="dialog">
+    <div aria-modal="true" className="medconnect-admin-scope fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/55 p-0 sm:items-center sm:p-5" role="dialog">
       <div className={`max-h-[94vh] w-full max-w-2xl bg-white shadow-2xl ${kind === 'specialty' && !isEditing ? 'overflow-visible rounded-2xl' : 'overflow-y-auto rounded-t-2xl sm:rounded-2xl'}`}>
         {content}
       </div>

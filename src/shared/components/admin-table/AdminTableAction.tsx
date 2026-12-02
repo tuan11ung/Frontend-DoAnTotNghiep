@@ -37,7 +37,7 @@ export function AdminTableAction({ label, tooltip, icon, tone = 'default', disab
       <span aria-hidden="true">{icon}</span>
     </button>
     {position && createPortal(<span id={id} role="tooltip" onMouseEnter={cancelHide} onMouseLeave={hide} onClick={event => event.stopPropagation()}
-      className="fixed z-[100] w-max max-w-[min(16rem,calc(100vw-1rem))] -translate-x-1/2 rounded-lg bg-slate-900 px-3 py-2 text-left text-xs font-medium text-white shadow-sm"
+      className="fixed z-[100] w-max max-w-[min(16rem,calc(100vw-1rem))] -translate-x-1/2 rounded-lg bg-slate-900 px-3 py-2 text-left text-xs leading-4 font-medium text-white shadow-sm"
       style={{ top: position.top, left: position.left, transform: position.above ? 'translateY(-100%)' : undefined }}>{tooltip ?? label}</span>, document.body)}
   </span>;
 }
