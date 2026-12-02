@@ -1,18 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CalendarCheck, ClipboardPlus, GitBranch, Wallet } from 'lucide-react';
+import { CalendarCheck, UserRoundPlus, ClipboardPlus, GitBranch, Wallet } from 'lucide-react';
 import { WorkspaceSidebar, type WorkspaceNavigationGroup } from '@/src/shared/components/layout/WorkspaceSidebar';
 import { useReceptionData } from '../ReceptionDataProvider';
 import { useDoctorAccess } from '@/src/features/doctor-queue/hooks/use-doctor-access';
 import { publicRequest, type PublicHospital } from '@/src/features/public-data/public-api';
 
 export const RECEPTION_SECTIONS = [
-  { id: 'appointments', label: 'Danh sách lịch hẹn', group: 'Tiếp nhận khám', icon: CalendarCheck },
-  { id: 'registration', label: 'Đăng ký tại quầy', group: 'Tiếp nhận khám', icon: ClipboardPlus },
-  { id: 'checkin', label: 'Check-in lịch hẹn', group: 'Tiếp nhận khám', icon: CalendarCheck },
+  { id: 'appointments', label: 'Tra cứu lịch hẹn', group: 'Tiếp nhận khám', icon: CalendarCheck },
+  { id: 'registration', label: 'Tra cứu bệnh nhân', group: 'Tiếp nhận khám', icon: ClipboardPlus },
+  { id: 'create-patient', label: 'Tạo hồ sơ bệnh nhân', group: 'Tiếp nhận khám', icon: UserRoundPlus },
   { id: 'pending-specialty', label: 'Phân chuyên khoa', group: 'Tiếp nhận khám', icon: GitBranch },
-  { id: 'checkout', label: 'Thu viện phí', group: 'Viện phí', icon: Wallet },
+  { id: 'checkout', label: 'Tra cứu hóa đơn', group: 'Viện phí', icon: Wallet },
 ] as const;
 
 export type ReceptionSection = typeof RECEPTION_SECTIONS[number]['id'];

@@ -14,7 +14,7 @@ interface DropdownResultsProps extends HTMLAttributes<HTMLDivElement> {
 export function DropdownResults({
   ref, placement = 'inline', maxHeight = 'min(24rem, 50dvh)', className, style, ...props
 }: DropdownResultsProps) {
-  return <div {...props} ref={ref}
+  return <div {...props} ref={ref} data-record-dropdown
     className={twMerge(
       'overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-1 shadow-sm',
       placement === 'overlay' && 'absolute inset-x-0 top-full z-30 mt-1', className,
@@ -42,7 +42,7 @@ export function DropdownOption({
     aria-pressed={role === 'option' ? undefined : selected}
     {...props}
     className={twMerge(
-      'flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm hover:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 aria-selected:bg-blue-50 aria-pressed:bg-blue-50 disabled:cursor-default disabled:opacity-60',
+      'flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm hover:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 aria-selected:bg-blue-50 aria-pressed:bg-blue-50 aria-checked:bg-blue-50 disabled:cursor-default disabled:opacity-60',
       active && 'ring-2 ring-inset ring-blue-400', className,
     )}>
     <span className="block min-w-0 space-y-1 [overflow-wrap:anywhere]">

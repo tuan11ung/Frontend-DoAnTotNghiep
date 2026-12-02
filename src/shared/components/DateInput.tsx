@@ -54,6 +54,7 @@ export function DateInput({ id, name, value, onChange, max, className, invalid, 
             <div className="relative flex items-center">
               <input
                 ref={textInputRef}
+                data-record-date-input
                 id={id}
                 name={submitIso ? undefined : name}
                 autoComplete={purpose === 'birth-date' ? 'bday' : 'off'}

@@ -6,6 +6,7 @@ import { BookingMode, HospitalItem } from '../types';
 import { BookingSectionHeading } from './BookingSectionHeading';
 
 interface BookingStep1ModeProps {
+  embedded?: boolean;
   hospital?: HospitalItem;
   targetSelector?: React.ReactNode;
   selectedMode: BookingMode | null;
@@ -15,6 +16,7 @@ interface BookingStep1ModeProps {
 }
 
 export const BookingStep1Mode: React.FC<BookingStep1ModeProps> = ({
+  embedded = false,
   hospital,
   targetSelector,
   selectedMode,
@@ -57,7 +59,7 @@ export const BookingStep1Mode: React.FC<BookingStep1ModeProps> = ({
       )}
 
       {/* Step Container Card */}
-      <section className="bg-white rounded-3xl shadow-sm p-6 sm:p-8 md:p-10 border border-slate-200">
+      <section className={embedded ? "space-y-6" : "bg-white rounded-3xl shadow-sm p-6 sm:p-8 md:p-10 border border-slate-200"}>
         {targetSelector && (
           <div className="mb-6 border-b border-slate-100 pb-6">{targetSelector}</div>
         )}

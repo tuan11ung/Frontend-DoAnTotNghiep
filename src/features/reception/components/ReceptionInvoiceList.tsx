@@ -1,6 +1,7 @@
 
 'use client';
 
+import { invoiceKindLabel } from './invoice-kind';
 import { useCallback, useEffect, useState } from 'react';
 import { Eye, ReceiptText } from 'lucide-react';
 
@@ -32,6 +33,7 @@ const statuses = [
 
 const columns = [
     'Bệnh nhân',
+    'Loại phí',
     'Trạng thái',
     'Bệnh nhân chi trả',
     'Thời gian tạo khoản thu',
@@ -119,7 +121,7 @@ export function ReceptionInvoiceList({
     return (
         <AdminListPanel
             appointmentListLayout
-            title="Danh sách khoản thu"
+            title="Tra cứu hóa đơn"
             headingLevel="h1"
             headingId="reception-invoice-list-title"
             aria-label="Tra cứu khoản thu"
@@ -169,14 +171,14 @@ export function ReceptionInvoiceList({
             {current?.error && (
                 <div
                     role="alert"
-                    className="space-y-2 p-5 mc-body text-rose-700"
+                    className="space-y-2 p-5 text-sm text-rose-700"
                 >
                     <p>{current.error}</p>
 
                     <button
                         type="button"
                         disabled={busy}
-                        className="mc-button-text font-semibold underline"
+                        className="font-semibold underline"
                         onClick={() => setRefresh(value => value + 1)}
                     >
                         Thử tải lại
@@ -189,7 +191,7 @@ export function ReceptionInvoiceList({
                     <AdminTable
                         stickyActions
                         compactActions
-                        label="Danh sách khoản thu của cơ sở"
+                        label="Tra cứu hóa đơn của cơ sở"
                         maxHeight="min(55dvh, 36rem)"
                         className="lg:min-h-32 lg:max-h-none!"
                         aria-busy={loading}
@@ -197,10 +199,10 @@ export function ReceptionInvoiceList({
                         <table className="w-full min-w-[820px] text-left text-sm">
                             <AdminTableColumns
                                 fixedLastColumn
-                                widths={[220, 160, 160, 200, 80]}
+                                widths={[200, 130, 150, 150, 180, 80]}
                             />
 
-                            <thead className="text-slate-600">
+                            <thead className="text-xs text-slate-500">
                                 <tr>
                                     {columns.map(label => (
                                         <th
@@ -268,7 +270,7 @@ export function ReceptionInvoiceList({
                                             </p>
                                         </td>
 
-                                        {/* Trạng thái */}
+                                        <td className="px-4 py-4">{invoiceKindLabel(invoice)}</td>
                                         <td className="px-4 py-4">
                                             <ReceptionInvoiceStatus
                                                 invoice={invoice}

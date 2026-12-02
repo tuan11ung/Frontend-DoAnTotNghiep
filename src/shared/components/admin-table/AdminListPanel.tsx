@@ -1,3 +1,6 @@
+'use client';
+
+import { useRecordStyle } from '../RecordStyleProvider';
 import type { ComponentProps, FormEventHandler, ReactNode, Ref } from 'react';
 import { twMerge } from 'tailwind-merge';
 
@@ -18,19 +21,20 @@ type AdminListPanelProps = ComponentProps<'section'> & {
 export function AdminListPanel({
   children, title, description, icon, actions, headerContent, appointmentListLayout = false, headerDivider = !appointmentListLayout, compactHeaderBottom = appointmentListLayout, headingLevel: Heading = 'h2', headingId, headingRef, className, ...props
 }: AdminListPanelProps) {
-  return <section {...props} className={twMerge(
+  const recordStyle = useRecordStyle();
+  return <section data-record-panel {...props} className={twMerge(
     'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm [&>footer]:shrink-0',
     appointmentListLayout && 'admin-appointment-list overflow-visible',
     className,
   )}>
-    <header className={`flex shrink-0 flex-wrap items-center justify-between px-5 sm:px-6 ${headerDivider ? 'border-b border-slate-100' : ''} ${headerContent ? (compactHeaderBottom ? 'gap-3 pt-4 pb-2' : 'gap-3 py-4') : (compactHeaderBottom ? 'gap-4 pt-4 pb-3' : 'gap-4 py-5')}`}>
+    <header data-record-panel-header className={`flex shrink-0 flex-wrap items-center justify-between px-5 sm:px-6 ${headerDivider ? 'border-b border-slate-100' : ''} ${headerContent ? (compactHeaderBottom ? 'gap-3 pt-4 pb-2' : 'gap-3 py-4') : (compactHeaderBottom ? 'gap-4 pt-4 pb-3' : 'gap-4 py-5')}`}>
       <div className="flex min-w-0 items-center gap-3">
         {icon && <div aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
           {icon}
         </div>}
         <div className="min-w-0">
-          <Heading id={headingId} ref={headingRef} tabIndex={headingId || headingRef ? -1 : undefined} className={`font-extrabold text-slate-950 ${Heading === 'h1' ? 'mc-panel-title' : 'mc-section-heading'}`}>{title}</Heading>
-          {description && <p className="mt-0.5 max-w-2xl mc-page-description text-slate-600">{description}</p>}
+          <Heading data-record-page-title id={headingId} ref={headingRef} tabIndex={headingId || headingRef ? -1 : undefined} className={`font-extrabold text-slate-950 ${Heading === 'h1' ? 'mc-panel-title' : 'mc-section-heading'}`}>{title}</Heading>
+          {description && <p className={recordStyle ? "max-w-2xl text-sm leading-5 text-slate-500" : "mt-0.5 max-w-2xl mc-page-description text-slate-600"}>{description}</p>}
         </div>
       </div>
       {actions}

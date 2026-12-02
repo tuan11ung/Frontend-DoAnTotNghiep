@@ -13,8 +13,8 @@ export function ReceptionCheckInResult({ code, queue, slot, onNext, paymentStatu
 }) {
   const { demo, href } = useReceptionData();
   const sms=demo ? previewQueue(code) : null;
-  return <section aria-label="Kết quả tiếp nhận" className="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5 mc-body">
-    <h2 className="mc-dialog-title font-bold text-emerald-900">Tiếp nhận thành công</h2>
+  return <section aria-label="Kết quả tiếp nhận" className="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-sm">
+    <h2 className="text-lg font-bold text-emerald-900">Tiếp nhận thành công</h2>
     <dl className="grid gap-4 sm:grid-cols-2">{[
       ['Mã lượt khám', code], ['Số thứ tự', formatQueueNumber(queue, 'Chưa cấp')],
       ['Khoa / chuyên khoa', slot?.specialtyName], ['Địa chỉ phòng', [slot?.roomName, slot?.roomLocation].filter(Boolean).join(' · ')],

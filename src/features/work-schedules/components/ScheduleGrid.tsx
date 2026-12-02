@@ -43,7 +43,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
     <>
       <ScrollableTable label="Bảng phân công lịch làm việc, cuộn để xem đầy đủ" maxHeight="clamp(16rem, 54dvh, 38rem)"
         stickyHeader={false} className="relative isolate scroll-pt-24 scroll-pl-36 sm:scroll-pl-48" key={`${pagination.pageIndex}:${pageSize}`}>
-        <table className="w-full table-fixed border-separate border-spacing-0 text-left [--schedule-room-width:9rem] sm:[--schedule-room-width:12rem]"
+        <table data-mc-specialized className="w-full table-fixed border-separate border-spacing-0 text-left [--schedule-room-width:9rem] sm:[--schedule-room-width:12rem]"
           style={{ minWidth: `calc(var(--schedule-room-width) + ${week.days.length * sessions.length * shiftColumnWidth}px)` }}>
           <caption className="sr-only">Phân công theo phòng và ngày, gồm ca sáng và ca chiều.</caption>
           <colgroup><col style={{ width: 'var(--schedule-room-width)' }} /></colgroup>

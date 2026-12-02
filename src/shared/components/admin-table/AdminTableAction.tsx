@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useRecordStyle } from '../RecordStyleProvider';
 import { createPortal } from 'react-dom';
 
 export function AdminTableAction({ label, tooltip, icon, tone = 'default', disabled, ...props }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'aria-label'> & {
@@ -9,6 +10,7 @@ export function AdminTableAction({ label, tooltip, icon, tone = 'default', disab
   icon: ReactNode;
   tone?: 'default' | 'primary' | 'danger';
 }) {
+  const recordStyle = useRecordStyle();
   const id = useId();
   const anchor = useRef<HTMLSpanElement>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -32,12 +34,12 @@ export function AdminTableAction({ label, tooltip, icon, tone = 'default', disab
     tabIndex={disabled ? 0 : undefined} aria-label={disabled ? label : undefined} aria-describedby={disabled && position ? id : undefined}
     onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={() => setPosition(null)}
     onKeyDown={event => { if (event.key === 'Escape' && position) { event.stopPropagation(); setPosition(null); } }}>
-    <button {...props} type={props.type ?? 'button'} disabled={disabled} aria-label={label} aria-describedby={position ? id : undefined}
+    <button data-record-icon-action {...props} type={props.type ?? 'button'} disabled={disabled} aria-label={label} aria-describedby={position ? id : undefined}
       className={`inline-flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 [&_svg]:size-5 ${tone === 'primary' ? 'bg-blue-700 text-white hover:enabled:bg-blue-800' : tone === 'danger' ? 'text-rose-700 hover:enabled:bg-rose-50' : 'text-slate-600 hover:enabled:bg-slate-100 hover:enabled:text-blue-700'}`}>
       <span aria-hidden="true">{icon}</span>
     </button>
     {position && createPortal(<span id={id} role="tooltip" onMouseEnter={cancelHide} onMouseLeave={hide} onClick={event => event.stopPropagation()}
-      className="fixed z-[100] w-max max-w-[min(16rem,calc(100vw-1rem))] -translate-x-1/2 rounded-lg bg-slate-900 px-3 py-2 text-left text-xs leading-4 font-medium text-white shadow-sm"
+      className={`${recordStyle ? 'record-ui' : ''} fixed z-[100] w-max max-w-[min(16rem,calc(100vw-1rem))] -translate-x-1/2 rounded-lg bg-slate-900 px-3 py-2 text-left text-xs leading-4 font-medium text-white shadow-sm`}
       style={{ top: position.top, left: position.left, transform: position.above ? 'translateY(-100%)' : undefined }}>{tooltip ?? label}</span>, document.body)}
   </span>;
 }

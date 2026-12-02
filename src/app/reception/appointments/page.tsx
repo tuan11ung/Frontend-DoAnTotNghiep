@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { ReceptionScreen } from '@/src/features/reception/ReceptionScreen';
 
 export const metadata: Metadata = {
-  title: 'Danh sách lịch hẹn | MedConnect',
+  title: 'Tra cứu lịch hẹn | MedConnect',
   description: 'Lễ tân tra cứu lịch hẹn theo ngày và tiếp nhận người khám tại cơ sở.',
   robots: { index: false, follow: false },
 };

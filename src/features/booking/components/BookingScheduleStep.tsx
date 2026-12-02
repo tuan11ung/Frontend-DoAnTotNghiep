@@ -6,6 +6,7 @@ import type { BookingSlotOption } from '../models/types/booking-view.types';
 import { bookingBackClass, bookingButtonClass } from './booking-styles';
 
 interface BookingScheduleStepProps {
+  embedded?: boolean;
   title: string;
   description: ReactNode;
   calendar: ReactNode;
@@ -28,10 +29,10 @@ interface BookingScheduleStepProps {
   onContinue: () => void;
 }
 
-export function BookingScheduleStep({ title, description, calendar, calendarNote, minDate, maxDate, date,
+export function BookingScheduleStep({ embedded = false, title, description, calendar, calendarNote, minDate, maxDate, date,
   slots, capacityMode = 'online', compactSlots = false, selectedSlotId, loading, error, bookingError, emptyMessage, continueDisabled, onRetry,
   onSlot, onBack, onContinue }: BookingScheduleStepProps) {
-  return <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+  return <section className={embedded ? "space-y-6" : "space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"}>
     <div><h2 className="text-xl font-bold text-slate-900 sm:text-2xl">{title}</h2><div className="mt-2 text-sm text-slate-500">{description}</div></div>
     {bookingError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{bookingError}</p>}
     {calendar}

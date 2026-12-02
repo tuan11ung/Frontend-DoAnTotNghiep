@@ -1,3 +1,17 @@
+export type AppointmentChannel = 'ONLINE' | 'OFFLINE';
+
+export const APPOINTMENT_CHANNEL_LABELS: Record<AppointmentChannel, string> = {
+  OFFLINE: 'Trực tiếp',
+  ONLINE: 'Online',
+};
+
+export function appointmentChannelLabel(channel?: string | null): string {
+  const key = channel?.trim().toUpperCase();
+  return key && Object.hasOwn(APPOINTMENT_CHANNEL_LABELS, key)
+    ? APPOINTMENT_CHANNEL_LABELS[key as AppointmentChannel]
+    : '-';
+}
+
 export type AppointmentStatus =
   | 'PENDING_SPECIALTY'
   | 'BOOKED'

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { ImageUp, Info } from 'lucide-react';
+import { ImageUp } from 'lucide-react';
 import { receptionQrButton } from './reception-ui';
 import { createAppointmentQrReader } from '../utils/appointment-qr-reader';
 
@@ -52,7 +52,7 @@ export function ReceptionQrImageUpload({ disabled, onReadStart, onScan }: { disa
       }
       onScan(value);
     } catch {
-      if (mounted.current) setError('Không đọc được QR trong ảnh. Hãy chọn ảnh QR rõ nét, đầy đủ các góc hoặc nhập mã lịch hẹn.');
+      if (mounted.current) setError('Không đọc được QR trong ảnh. Hãy chọn ảnh QR rõ nét, đầy đủ các góc hoặc quét QR bằng camera.');
     } finally {
       URL.revokeObjectURL(url);
       active.current = false;
@@ -64,15 +64,11 @@ export function ReceptionQrImageUpload({ disabled, onReadStart, onScan }: { disa
     <input ref={inputRef} type="file" accept={QR_IMAGE_TYPES.join(',')} aria-label="Chọn ảnh QR lịch hẹn" className="hidden" onChange={event => void readImage(event)} disabled={disabled || reading} />
     <button type="button" aria-describedby="reception-qr-image-help" className={`${receptionQrButton} border-slate-300 bg-white text-slate-800 hover:bg-slate-50`} disabled={disabled || reading} onClick={() => inputRef.current?.click()}>
       <ImageUp aria-hidden="true" className="size-4 shrink-0" />
-      {reading ? 'Đang đọc ảnh QR…' : 'Chọn ảnh QR'}
+      <span className="flex flex-col items-start gap-0.5">
+        <span>{reading ? 'Đang đọc ảnh QR…' : 'Chọn ảnh QR'}</span>
+        <span id="reception-qr-image-help" className="record-caption text-xs font-normal text-slate-500">PNG, JPEG, WebP · Tối đa {MAX_QR_IMAGE_MB} MB</span>
+      </span>
     </button>
-    <details className="mt-1.5 mc-caption text-slate-600">
-      <summary aria-label="Cách xử lý ảnh QR" className="inline-flex min-h-6 cursor-pointer list-none items-center gap-1.5 rounded hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
-        <span id="reception-qr-image-help">PNG, JPEG, WebP · Tối đa {MAX_QR_IMAGE_MB} MB</span>
-        <Info aria-hidden="true" className="size-3.5 shrink-0" />
-      </summary>
-      <p className="mt-1 leading-5">Ảnh được xử lý trực tiếp trên trình duyệt và không tải lên máy chủ.</p>
-    </details>
     {reading && <p role="status" className="sr-only">Đang tìm mã QR trong ảnh…</p>}
     {error && <p role="alert" className="mt-2 text-sm text-rose-700">{error}</p>}
   </div>;
