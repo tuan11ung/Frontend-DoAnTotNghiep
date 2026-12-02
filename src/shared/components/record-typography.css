@@ -1,6 +1,6 @@
-/* Record workspace styling is opt-in through RecordStyleProvider.
-   These are the source values for reception pages and portalled dialogs. */
-.record-ui {
+/* Typography tokens are shared by reception and admin scopes.
+   Layout/control styling below remains opt-in through RecordStyleProvider. */
+.record-ui, .medconnect-admin-scope {
   --record-body-size: 13px;
   --record-body-line: 22px;
   --record-label-size: 13px;
@@ -8,10 +8,22 @@
   --record-heading-line: 24px;
   --record-title-size: 18px;
   --record-title-line: 26px;
+  --record-identity-size: 14px;
+  --record-identity-line: 20px;
   --record-caption-size: 12px;
   --record-caption-line: 18px;
   --record-badge-size: 13px;
   --record-badge-line: 18px;
+  --record-navigation-group-size: 11px;
+  --record-navigation-group-line: 22px;
+  --record-title-weight: 800;
+  --record-heading-weight: 700;
+  --record-body-weight: 500;
+  --record-control-weight: 600;
+  --record-caption-weight: 400;
+}
+
+.record-ui {
   --record-control-height: 44px;
   --record-icon-action-size: 40px;
   --record-icon-size: 16px;
@@ -253,3 +265,9 @@
 .record-ui :is(.mc-body, .mc-body-large, .mc-control-text, .mc-button-text, .mc-form-label, .mc-page-description) { font-size: var(--record-body-size); line-height: var(--record-body-line); }
 .record-ui .mc-caption { font-size: var(--record-caption-size); line-height: var(--record-caption-line); font-weight: 400; }
 .record-ui :is(.mc-section-heading, .mc-card-heading) { font-size: var(--record-heading-size); line-height: var(--record-heading-line); }
+
+.record-ui [data-record-hospital-name],
+.record-ui button > [data-account-name] {
+  font-size: var(--record-identity-size);
+  line-height: var(--record-identity-line);
+}

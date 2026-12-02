@@ -179,8 +179,8 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
     }
   }
 
-  return <section hidden={!visible} ref={panelRef} tabIndex={-1} aria-labelledby="reception-booking-title" className="scroll-mt-6 space-y-6 outline-none">
-    <section aria-labelledby="reception-booking-title" className="space-y-5 border-b border-slate-200 pb-6">
+  return <section hidden={!visible} ref={panelRef} tabIndex={-1} aria-label="Đăng ký khám trực tiếp" className="scroll-mt-6 space-y-6 outline-none">
+    {!(step === 4 && mode === 'demand') && <section aria-labelledby="reception-booking-title" className="space-y-5 border-b border-slate-200 pb-6">
       <h2 id="reception-booking-title" className="text-base font-bold text-slate-900">Thông tin bệnh nhân</h2>
       <dl className="grid grid-cols-2 gap-x-8 gap-y-3">
         {[
@@ -195,7 +195,7 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
           <dd className={`min-w-0 break-words ${value ? 'text-slate-800' : 'text-slate-500'}`}>{value || 'Chưa cập nhật'}</dd>
         </div>)}
       </dl>
-    </section>
+    </section>}
 
     <p className="text-xs font-semibold text-slate-600" aria-live="polite">Bước {step}/4</p>
     <div key={step} className="reception-booking-step" data-back={direction < 0}>
@@ -205,7 +205,7 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
     }} onContinue={() => navigate(2)} />}
     {step === 2 && <section className="space-y-6">
       <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">Chọn chuyên khoa</h2>
-      <BookingSearchSelect label="Chuyên khoa" options={specialties ?? []} selectedId={specialtyId}
+      <BookingSearchSelect resultsPlacement="inline" label="Chuyên khoa" options={specialties ?? []} selectedId={specialtyId}
         onSelect={chooseSpecialty} placeholder={specialties === null ? 'Đang tải chuyên khoa...' : 'Chọn chuyên khoa'}
         searchLabel="Tìm theo tên chuyên khoa" emptyMessage="Không tìm thấy chuyên khoa phù hợp."
         disabled={!specialties?.length} matchesQuery={(item, query) => matchesBookingQuery(item.name, query)} />
@@ -241,6 +241,14 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
         hospitalName: 'Cơ sở đang tiếp nhận', specialtyName: specialtyName ?? '',
         pendingSpecialty: mode === 'bhyt' ? false : undefined, window: reviewedWindow,
         timeLabel: 'Ngày và khung giờ', assignmentNote: 'Bác sĩ và phòng khám sẽ được hệ thống phân tự động khi xác nhận.' }}
+      summaryContent={mode === 'demand' ? <dl className="grid grid-cols-2 gap-x-8 gap-y-4">
+        {[
+          ['Người khám', patient.fullName],
+          ['Chuyên khoa', specialtyName || 'Chưa cập nhật'],
+          ['Ngày khám', formatDisplayDate(reviewedWindow.appointmentDate)],
+          ['Khung giờ', `${reviewedWindow.startTime.slice(0, 5)} – ${reviewedWindow.endTime.slice(0, 5)}`],
+        ].map(([label, value]) => <div key={label} className="min-w-0 space-y-1"><dt className="text-slate-500">{label}</dt><dd className="break-words font-medium text-slate-800">{value}</dd></div>)}
+      </dl> : undefined}
       reason={reason} onReason={setReason} saving={busy} error={error} submitLabel="Đăng ký khám"
       note={mode === 'bhyt' ? 'Mức chi trả thực tế sẽ được xác định sau khi kiểm tra thông tin BHYT tại bệnh viện.' : undefined}
       onBack={() => navigate(3)} onSubmit={event => { event.preventDefault(); void submit(); }} />

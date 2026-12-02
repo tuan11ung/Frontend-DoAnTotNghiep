@@ -9,6 +9,7 @@ interface BookingConfirmStepProps {
   embedded?: boolean;
   title: string;
   summary: BookingSummaryData;
+  summaryContent?: ReactNode;
   reason: string;
   saving: boolean;
   error?: string;
@@ -20,7 +21,7 @@ interface BookingConfirmStepProps {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }
 
-export function BookingConfirmStep({ embedded = false, title, summary, reason, saving, error, note, submitLabel,
+export function BookingConfirmStep({ embedded = false, title, summary, summaryContent, reason, saving, error, note, submitLabel,
   savingLabel = 'Đang gửi...', onReason, onBack, onSubmit }: BookingConfirmStepProps) {
   const isBhyt = summary.pendingSpecialty !== undefined;
   const framedBhyt = isBhyt && !embedded;
@@ -29,7 +30,7 @@ export function BookingConfirmStep({ embedded = false, title, summary, reason, s
       <h1 className={framedBhyt ? 'text-2xl font-bold text-slate-900 sm:text-3xl' : 'text-xl font-bold text-slate-900 sm:text-2xl'}>{title}</h1>
       {isBhyt && <p className="mt-1 text-sm text-slate-600">Vui lòng kiểm tra thông tin trước khi tiếp tục đặt lịch.</p>}
     </header>
-    <div className={framedBhyt ? 'px-5 sm:px-7' : ''}><BookingSummary embedded={embedded} data={summary} note={isBhyt ? note : undefined} /></div>
+    <div className={framedBhyt ? 'px-5 sm:px-7' : ''}>{summaryContent ?? <BookingSummary embedded={embedded} data={summary} note={isBhyt ? note : undefined} />}</div>
     <div className={framedBhyt ? 'px-5 sm:px-7' : ''}>
       <label htmlFor="booking-reason" className="block text-sm font-semibold text-slate-900">Lý do khám / triệu chứng <span className="text-rose-600">*</span></label>
       {isBhyt && <p id="booking-reason-help" className="mt-1 text-sm text-slate-500">{summary.pendingSpecialty

@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { redirect, useSearchParams } from 'next/navigation';
 import { ClinicalAccountMenu } from '@/src/shared/components/layout/ClinicalAccountMenu';
 import { AdminListPanel } from '@/src/shared/components/admin-table/AdminListPanel';
@@ -12,6 +14,8 @@ import { ReceptionSidebar, RECEPTION_SECTIONS as sections, type ReceptionSection
 import './reception.css';
 
 export function ReceptionLiveScreen({ section, loading = false }: { section?: ReceptionSection; loading?: boolean }) {
+  const [registrationForm, setRegistrationForm] = useState(false);
+  const [bookingNotice, setBookingNotice] = useState('');
   const params = useSearchParams();
   const requestedTab = section ?? params.get('tab');
   if (requestedTab === 'checkin') {
@@ -22,12 +26,13 @@ export function ReceptionLiveScreen({ section, loading = false }: { section?: Re
   }
   const tab: ReceptionSection = requestedTab === 'patients' ? 'registration' : sections.find(section => section.id === requestedTab)?.id ?? 'registration';
   const title = sections.find(section => section.id === tab)?.label ?? 'Tra cứu bệnh nhân';
-  const isList = tab === 'registration' || tab === 'appointments' || tab === 'checkout' || tab === 'pending-specialty';
+  const isList = (tab === 'registration' && !registrationForm) || tab === 'appointments' || tab === 'checkout' || tab === 'pending-specialty';
   return <WorkspaceLayout workspace="Tiếp đón" section={title} className="reception-portal" contained={isList}
     sidebar={<ReceptionSidebar activeSection={tab} />}
     headerActions={<ClinicalAccountMenu />}>
+    <ToastMessage message={bookingNotice} onDismiss={() => setBookingNotice('')} />
     {loading ? <AdminListPanel title={title} headingLevel="h1"><div role="status" aria-busy="true" className="p-12 text-center text-sm text-slate-600">Đang kiểm tra phiên đăng nhập…</div></AdminListPanel> : <>
-    {(tab === 'registration' || tab === 'create-patient') && <ReceptionRegistration key={tab} lookupOnly={false} createOnly={tab === 'create-patient'} />}
+    {(tab === 'registration' || tab === 'create-patient') && <ReceptionRegistration key={tab} lookupOnly={false} createOnly={tab === 'create-patient'} onFormViewChange={setRegistrationForm} onBooked={name => setBookingNotice(`Đã đăng ký khám cho bệnh nhân ${name} thành công.`)} />}
     {tab === 'pending-specialty' && <ReceptionAppointments pending={tab === 'pending-specialty'} />}
     {tab === 'appointments' && <ReceptionAppointmentList />}
     {tab === 'checkout' && <ReceptionBilling key={`${params.get('keyword') ?? ''}:${params.get('invoiceId') ?? ''}:${params.get('invoiceReference') ?? ''}`} />}

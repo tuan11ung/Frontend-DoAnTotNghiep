@@ -31,9 +31,9 @@ export function WorkSchedulePage() {
               </div>
             </div>
             {week && <dl className="flex flex-wrap gap-x-6 gap-y-2 mc-caption text-slate-600" aria-live="polite">
-              <div><dt>Đã xếp</dt><dd className="mc-dialog-title font-bold tabular-nums text-slate-900">{assignedCount}/{week.totalCount}<span className="sr-only"> ca</span></dd></div>
-              <div><dt>Đã công bố</dt><dd className="mc-dialog-title font-bold tabular-nums text-blue-700">{activeCount}<span className="sr-only"> ca</span></dd></div>
-              <div><dt>Chưa lưu</dt><dd className={`mc-dialog-title font-bold tabular-nums ${dirtyCount ? 'text-amber-800' : 'text-slate-900'}`}>{dirtyCount}<span className="sr-only"> ô</span></dd></div>
+              <div><dt>Đã xếp</dt><dd data-mc-metric className="mc-dialog-title font-bold tabular-nums text-slate-900">{assignedCount}/{week.totalCount}<span className="sr-only"> ca</span></dd></div>
+              <div><dt>Đã công bố</dt><dd data-mc-metric className="mc-dialog-title font-bold tabular-nums text-blue-700">{activeCount}<span className="sr-only"> ca</span></dd></div>
+              <div><dt>Chưa lưu</dt><dd data-mc-metric className={`mc-dialog-title font-bold tabular-nums ${dirtyCount ? 'text-amber-800' : 'text-slate-900'}`}>{dirtyCount}<span className="sr-only"> ô</span></dd></div>
             </dl>}
           </div>
 

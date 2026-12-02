@@ -7,7 +7,8 @@ import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { RadioButton } from '@/src/shared/components/RadioButton';
 import { ReceptionDialog } from './ReceptionDialog';
 import { ReceptionEmergencyAction } from '@/src/features/doctor-emergency/ReceptionEmergencyAction';
-import { UsersRound } from 'lucide-react';
+import { CalendarPlus, UsersRound } from 'lucide-react';
+import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
 import { AdminTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
@@ -26,7 +27,7 @@ import { formatDisplayDate } from '@/src/shared/utils/date-format';
 
 
 
-export function ReceptionRegistration({ lookupOnly, createOnly = false }: { lookupOnly: boolean; createOnly?: boolean }) {
+export function ReceptionRegistration({ lookupOnly, createOnly = false, onFormViewChange, onBooked }: { lookupOnly: boolean; createOnly?: boolean; onFormViewChange?: (active: boolean) => void; onBooked?: (patientName: string) => void }) {
   const { api: receptionApi, href, demo } = useReceptionData();
   const router = useRouter();
   const params = useSearchParams(); const patientCode = params.get('patientCode');
@@ -38,6 +39,8 @@ export function ReceptionRegistration({ lookupOnly, createOnly = false }: { look
   const [choosingPatient, setChoosingPatient] = useState(true);
   const [bookingBusy, setBookingBusy] = useState(false);
   const bookingVisible = !lookupOnly && Boolean(patient) && !choosingPatient;
+  useEffect(() => { onFormViewChange?.(bookingVisible || creating); }, [bookingVisible, creating, onFormViewChange]);
+  useEffect(() => () => onFormViewChange?.(false), [onFormViewChange]);
   const [notice, setNotice] = useState('');
   const [resultPage, setResultPage] = useState<{ page: number; last: boolean; totalElements: number } | null>(null);
   const searchController = useRef<AbortController | null>(null);
@@ -124,17 +127,18 @@ export function ReceptionRegistration({ lookupOnly, createOnly = false }: { look
     {!creating && <div id="patient-search-panel" role="region" aria-label="Tra cứu bệnh nhân" className="flex min-h-0 min-w-0 flex-1 flex-col">
     {error && <div role="alert" className="text-sm text-rose-700"><p id="reception-search-error">{error}</p><button type="button" className="py-2 font-semibold underline" disabled={busy} onClick={() => void searchPage(failedPage.current)}>Thử lại</button></div>}
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-slate-200">
-    <AdminTable label="Danh sách hồ sơ bệnh nhân" maxHeight="min(55dvh, 36rem)" className="lg:min-h-32 lg:max-h-none!" aria-busy={busy}>
+    <AdminTable stickyActions label="Danh sách hồ sơ bệnh nhân" maxHeight="min(55dvh, 36rem)" className="lg:min-h-32 lg:max-h-none!" aria-busy={busy}>
     <table className="w-full min-w-[640px] text-left text-sm font-medium text-slate-800">
-      <AdminTableColumns widths={[240,150,180,150]} /><thead className="text-xs text-slate-600"><tr>{['Bệnh nhân', 'Ngày sinh', 'CCCD', 'Điện thoại'].map(label => <th scope="col" key={label} className="whitespace-nowrap px-4 py-3 font-semibold">{label}</th>)}</tr></thead>
+      <AdminTableColumns fixedLastColumn widths={[240,150,180,150,96]} /><thead className="text-xs text-slate-600"><tr>{['Bệnh nhân', 'Ngày sinh', 'CCCD', 'Điện thoại', 'Thao tác'].map(label => <th scope="col" key={label} className="whitespace-nowrap px-4 py-3 font-semibold">{label}</th>)}</tr></thead>
       <tbody className="divide-y divide-slate-200">
-        {busy && <tr><td colSpan={4} className="p-10 text-center text-slate-600"><span role="status">Đang tải hồ sơ…</span></td></tr>}
-        {!busy && !results && !error && <tr><td colSpan={4} className="p-10 text-center text-slate-600">Tìm theo tên, mã bệnh nhân, CCCD hoặc số điện thoại.</td></tr>}
-        {!busy && results?.length === 0 && <tr><td colSpan={4} className="p-10 text-center text-slate-600"><span role="status">Không tìm thấy hồ sơ phù hợp.</span></td></tr>}
+        {busy && <tr><td colSpan={5} className="p-10 text-center text-slate-600"><span role="status">Đang tải hồ sơ…</span></td></tr>}
+        {!busy && !results && !error && <tr><td colSpan={5} className="p-10 text-center text-slate-600">Tìm theo tên, mã bệnh nhân, CCCD hoặc số điện thoại.</td></tr>}
+        {!busy && results?.length === 0 && <tr><td colSpan={5} className="p-10 text-center text-slate-600"><span role="status">Không tìm thấy hồ sơ phù hợp.</span></td></tr>}
 {!busy && results?.map(item => <AdminDetailRow key={item.id} title={`Chọn hồ sơ ${item.fullName} · ${item.patientCode}`} aria-haspopup={false} disabled={busy}
         onOpen={() => { if (lookupOnly) router.push(href('registration', {patientCode: item.patientCode})); else confirmPatient(item); }}>
         <td className="px-4 py-4"><p className="font-semibold">{item.fullName || '-'}</p><p className="mt-1 text-xs text-slate-500">{item.patientCode || '-'}</p>{demo && <ReceptionEmergencyAction patientId={'patient-' + item.id} />}</td>
         <td className="px-4 py-4">{formatDisplayDate(item.dob) || '-'}</td><td className="px-4 py-4">{item.maskedNationalId || '-'}</td><td className="px-4 py-4">{item.maskedPhone || '-'}</td>
+        <td className="px-3 py-4 text-center"><AdminTableAction label="Đăng ký khám" icon={<CalendarPlus />} tone="primary" disabled={busy || bookingBusy} onClick={() => { if (lookupOnly) router.push(href('registration', {patientCode: item.patientCode})); else confirmPatient(item); }} /></td>
       </AdminDetailRow>)}</tbody></table></AdminTable>
     </div>
     {resultPage && <DataTablePagination className="mt-4 rounded-none border-t-0 px-0! py-0!" ariaLabel="Phân trang hồ sơ bệnh nhân" recordLabel="hồ sơ" pageIndex={resultPage.page} pageSize={pageSize} totalRecords={resultPage.totalElements} disabled={busy} onPageChange={page => void searchPage(page)} onPageSizeChange={size => { setPageSize(size); void searchPage(0, appliedKeyword, size); }} />}
@@ -152,7 +156,10 @@ Mật khẩu: ${createdAccount.initialPassword}`
       setPatient(null);
       choosePatient();
       resetSearch('');
-      setNotice(`Đã đăng ký cho bệnh nhân ${patientName} thành công`);
+      setCreating(false);
+      setBookingBusy(false);
+      if (onBooked) onBooked(patientName);
+      else setNotice(`Đã đăng ký khám cho bệnh nhân ${patientName} thành công.`);
       router.replace(href('registration'));
     }} />}
   </div></AdminListPanel>;

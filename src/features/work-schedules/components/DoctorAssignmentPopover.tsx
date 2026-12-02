@@ -81,10 +81,10 @@ export function DoctorAssignmentPopover({ trigger, roomName, dateAndShift, docto
   };
 
   return createPortal(
-    <div aria-labelledby="doctor-assignment-title" className="fixed z-[60] flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_12px_40px_-8px_rgba(15,23,42,0.25)]" id="doctor-assignment-popover" onKeyDown={handleTab} ref={panelRef} role="dialog" style={position}>
+    <div aria-labelledby="doctor-assignment-title" className="medconnect-admin-scope fixed z-[60] flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_12px_40px_-8px_rgba(15,23,42,0.25)]" id="doctor-assignment-popover" onKeyDown={handleTab} ref={panelRef} role="dialog" style={position}>
       <div className="flex shrink-0 items-start gap-2 border-b border-slate-100 px-4 py-3.5">
         <div className="min-w-0 flex-1">
-          <h3 className="mc-form-label font-bold text-slate-900" id="doctor-assignment-title">{selectedDoctorId === null ? 'Phân công bác sĩ' : 'Đổi bác sĩ'}</h3>
+          <h3 className="mc-section-heading font-bold text-slate-900" id="doctor-assignment-title">{selectedDoctorId === null ? 'Phân công bác sĩ' : 'Đổi bác sĩ'}</h3>
           <p className="mt-1 mc-body font-medium text-slate-800 [overflow-wrap:anywhere]">{roomName}</p>
           <p className="mt-0.5 mc-caption text-slate-600">{dateAndShift}</p>
           {(status || doctorName) && <p className="mt-1 mc-caption text-slate-600 [overflow-wrap:anywhere]">{[doctorName, status].filter(Boolean).join(' · ')}</p>}

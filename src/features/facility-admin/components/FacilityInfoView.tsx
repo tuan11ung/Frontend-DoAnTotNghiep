@@ -225,11 +225,11 @@ export function FacilityInfoView({ facility, onSave, onSaveFailure, onUploadLogo
             </label>
             <dl className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
               <div className="min-w-0">
-                <dt className={labelClass}>Mã cơ sở</dt>
+                <dt data-mc-detail-label className={labelClass}>Mã cơ sở</dt>
                 <dd className="break-words text-sm text-slate-900">{draft.code || 'Chưa cập nhật'}</dd>
               </div>
               <div>
-                <dt className={labelClass}>Tuyến cơ sở</dt>
+                <dt data-mc-detail-label className={labelClass}>Tuyến cơ sở</dt>
                 <dd className="text-sm text-slate-900">{facilityLevelLabels[draft.level] ?? 'Chưa cập nhật'}</dd>
               </div>
             </dl>

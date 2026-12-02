@@ -70,7 +70,7 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
           <HeartPulse aria-hidden="true" className="h-6 w-6" />
         </div>
         <div className="min-w-0">
-          <p className={receptionClass('truncate mc-card-heading font-extrabold tracking-tight', 'truncate text-base font-extrabold tracking-tight')}>MedConnect</p>
+          <p data-mc-sidebar-brand className={receptionClass('truncate mc-card-heading font-extrabold tracking-tight', 'truncate text-base font-extrabold tracking-tight')}>MedConnect</p>
           <p className={receptionClass('truncate mc-caption text-emerald-100/80', 'truncate text-xs text-emerald-100/70')}>{title}</p>
         </div>
         {closeMobileButton}
@@ -82,7 +82,7 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
             {context.avatar}
           </div>}
           <div className="min-w-0">
-            <p className={`${recordStyle ? 'text-sm' : 'mc-body'} font-bold ${context.avatar == null ? 'wrap-anywhere' : 'truncate'}`}>{context.title}</p>
+            <p data-record-hospital-name className={`${recordStyle ? 'text-sm' : 'mc-body'} font-bold ${context.avatar == null ? 'wrap-anywhere' : 'truncate'}`}>{context.title}</p>
             {context.description != null && <p className={receptionClass('mt-0.5 mc-caption text-emerald-100/75', 'mt-0.5 text-xs text-emerald-100/65')}>{context.description}</p>}
           </div>
           {!showBrandHeader && closeMobileButton}
@@ -92,7 +92,7 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
       <nav aria-label={navigationLabel} className="custom-scrollbar-hide flex-1 space-y-6 overflow-y-auto px-3 py-5">
         {groups.map((group) => (
           <div key={group.label}>
-            <p className={receptionClass('mb-2 px-3 mc-caption font-bold uppercase tracking-wider text-emerald-100/75', 'mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-100/50')}>
+            <p data-mc-sidebar-group className={receptionClass('mb-2 px-3 mc-caption font-bold uppercase tracking-wider text-emerald-100/75', 'mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-100/50')}>
               {group.label}
             </p>
             <div className="space-y-1">

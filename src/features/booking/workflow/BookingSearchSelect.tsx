@@ -14,11 +14,12 @@ interface BookingSearchSelectProps<T extends { id: string | number; name: string
   searchLabel?: string;
   emptyMessage: string;
   disabled?: boolean;
+  resultsPlacement?: 'overlay' | 'inline';
   matchesQuery: (option: T, query: string) => boolean;
 }
 
 export function BookingSearchSelect<T extends { id: string | number; name: string; address?: string; description?: string }>({
-  options, selectedId, onSelect, label, placeholder, searchLabel, emptyMessage, disabled, matchesQuery,
+  options, selectedId, onSelect, label, placeholder, searchLabel, emptyMessage, disabled, matchesQuery, resultsPlacement = 'overlay',
 }: BookingSearchSelectProps<T>) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -73,7 +74,7 @@ export function BookingSearchSelect<T extends { id: string | number; name: strin
         <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
       </button>
       {open && (
-        <DropdownResults id={`${id}-options`} placement="overlay" maxHeight="none" className="p-2">
+        <DropdownResults id={`${id}-options`} placement={resultsPlacement} maxHeight="none" className={resultsPlacement === 'inline' ? 'mt-2 p-2' : 'p-2'}>
           {searchLabel && <div className="relative">
             <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 size-4 text-slate-400" />
             <input

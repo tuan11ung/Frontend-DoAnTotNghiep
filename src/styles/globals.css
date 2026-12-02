@@ -1,5 +1,4 @@
 @import "tailwindcss" source("../");
-@import "./admin-typography.css";
 
 /* Keep the accessible app toggle without Edge's duplicate password reveal control. */
 .login-password-input::-ms-reveal {

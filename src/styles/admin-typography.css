@@ -1,7 +1,7 @@
 /*
  * MedConnect Admin Typography & Sizing Foundation
  * Scope: Super Admin, Hospital Admin (incl. Work Schedules), and Reception.
- * Anchored to 16px root via rem units; omits font-weight so existing bold utilities stay intact.
+ * Legacy fallbacks remain global. Opted-in admin uses the shared record typography below.
  */
 
 :root {
@@ -121,4 +121,95 @@
 .medconnect-admin-scope [data-mc-field-error] {
   font-size: var(--mc-text-caption);
   line-height: var(--mc-leading-caption);
+}
+
+/* Typography only. Do not opt admin into record-ui's layout/control styles. */
+.medconnect-admin-scope {
+  --mc-text-page-title: var(--record-title-size);
+  --mc-leading-page-title: var(--record-title-line);
+  --mc-text-panel-title: var(--record-title-size);
+  --mc-leading-panel-title: var(--record-title-line);
+  --mc-text-large-heading: var(--record-title-size);
+  --mc-leading-large-heading: var(--record-title-line);
+  --mc-text-modal-title: var(--record-title-size);
+  --mc-leading-modal-title: var(--record-title-line);
+  --mc-text-section: var(--record-heading-size);
+  --mc-leading-section: var(--record-heading-line);
+  --mc-text-card: var(--record-heading-size);
+  --mc-leading-card: var(--record-heading-line);
+  --mc-text-body: var(--record-body-size);
+  --mc-leading-body: var(--record-body-line);
+  --mc-text-body-lg: var(--record-body-size);
+  --mc-leading-body-lg: var(--record-body-line);
+  --mc-text-table-header: var(--record-body-size);
+  --mc-leading-table-header: 20px;
+  --mc-text-caption: var(--record-caption-size);
+  --mc-leading-caption: var(--record-caption-line);
+  font-size: var(--record-body-size);
+  line-height: var(--record-body-line);
+  font-weight: var(--record-body-weight);
+}
+.medconnect-admin-scope :is(h1, .mc-page-title, .mc-panel-title, .mc-large-heading, .mc-dialog-title):not([data-mc-specialized] *) {
+  font-size: var(--record-title-size);
+  line-height: var(--record-title-line);
+  font-weight: var(--record-title-weight);
+}
+.medconnect-admin-scope :is(.mc-section-heading, .mc-card-heading):not([data-mc-specialized] *) {
+  font-size: var(--record-heading-size);
+  line-height: var(--record-heading-line);
+  font-weight: var(--record-heading-weight);
+}
+.medconnect-admin-scope :is(.mc-body, .mc-body-large, .mc-page-description, .mc-table-cell, .text-sm, .text-base):not([data-mc-specialized] *) {
+  font-size: var(--record-body-size);
+  line-height: var(--record-body-line);
+}
+.medconnect-admin-scope :is(.mc-body, .mc-body-large, .mc-table-cell):not([data-mc-specialized] *) { font-weight: var(--record-body-weight); }
+.medconnect-admin-scope :is(.mc-form-label, .mc-control-text, .mc-button-text, .mc-table-header):not([data-mc-specialized] *) {
+  font-size: var(--record-body-size);
+  line-height: 20px;
+  font-weight: var(--record-control-weight);
+}
+.medconnect-admin-scope :is(input, textarea, select):not([type="hidden"]):not([data-mc-specialized] *) {
+  font-size: var(--record-body-size);
+  line-height: var(--record-body-line);
+  font-weight: var(--record-body-weight);
+}
+.medconnect-admin-scope :is(.mc-caption, .text-xs, [data-mc-field-error]):not([data-mc-specialized] *) {
+  font-size: var(--record-caption-size);
+  line-height: var(--record-caption-line);
+  font-weight: var(--record-caption-weight);
+}
+.medconnect-admin-scope :is(.mc-status-badge, [data-mc-status-badge]):not([data-mc-specialized] *) {
+  font-size: var(--record-badge-size);
+  line-height: var(--record-badge-line);
+  font-weight: var(--record-control-weight);
+}
+.medconnect-admin-scope [data-mc-pagination] :is([data-mc-pagination-meta], [data-mc-pagination-size], button, select) {
+  font-size: var(--record-body-size);
+  line-height: 20px;
+  font-weight: var(--record-body-weight);
+}
+.medconnect-admin-scope :is([data-record-hospital-name], button > [data-account-name]) {
+  font-size: var(--record-identity-size);
+  line-height: var(--record-identity-line);
+}
+.medconnect-admin-scope [data-mc-detail-label]:not([data-mc-specialized] *) { font-size: var(--record-label-size); line-height: var(--record-body-line); font-weight: var(--record-body-weight); }
+.medconnect-admin-scope [data-mc-detail-value]:not([data-mc-specialized] *) { font-size: var(--record-body-size); line-height: var(--record-body-line); font-weight: var(--record-body-weight); }
+.medconnect-admin-scope [data-record-hospital-name]:not([data-mc-specialized] *) { font-size: var(--record-identity-size); line-height: var(--record-identity-line); font-weight: var(--record-heading-weight); }
+.medconnect-admin-scope [data-mc-sidebar-group]:not([data-mc-specialized] *) { font-size: var(--record-navigation-group-size); line-height: var(--record-navigation-group-line); font-weight: var(--record-heading-weight); }
+.medconnect-admin-scope [data-mc-sidebar-brand]:not([data-mc-specialized] *) { font-size: var(--record-heading-size); line-height: var(--record-heading-line); font-weight: var(--record-title-weight); }
+.medconnect-admin-scope :is(h2, h3, h4):not([data-mc-specialized] *):where(:not(.mc-form-label)) { font-size: var(--record-heading-size); line-height: var(--record-heading-line); font-weight: var(--record-heading-weight); }
+.medconnect-admin-scope button:not([data-mc-specialized] *) { font-size: var(--record-body-size); line-height: 20px; font-weight: var(--record-control-weight); }
+.medconnect-admin-scope label:not([data-mc-specialized] *),
+.medconnect-admin-scope label[class]:not([data-mc-specialized] *) { font-size: var(--record-body-size); line-height: 20px; font-weight: var(--record-control-weight); }
+.medconnect-admin-scope [data-mc-specialized] { font-size: 1rem; line-height: 1.5rem; font-weight: 400; }
+.medconnect-admin-scope [data-mc-metric]:not([data-mc-specialized] *) { font-size: var(--record-title-size); line-height: var(--record-title-line); font-weight: var(--record-heading-weight); }
+.medconnect-admin-scope .mc-kpi-value { font-weight: var(--record-title-weight); }
+
+/* ScrollableTable's legacy header utilities are important. Keep this override
+   in the component layer so only the admin typography changes. */
+@layer components {
+  .medconnect-admin-scope .medconnect-admin-table thead :is(th, td) {
+    font-weight: var(--record-control-weight) !important;
+  }
 }

@@ -69,8 +69,8 @@ export function AdminDetailRow({
             </div> :
             <dl className="grid gap-4 mc-body sm:grid-cols-2">{(result ?? fields).map(([label, value]) =>
                 <div key={label} className="min-w-0">
-                    <dt className="mc-form-label font-semibold text-slate-600">{label}</dt>
-                    <dd className="mt-1 whitespace-pre-wrap mc-body text-slate-900 [overflow-wrap:anywhere]">{value == null || value === '' ? '-' : value}</dd>
+                    <dt data-mc-detail-label className="mc-form-label font-semibold text-slate-600">{label}</dt>
+                    <dd data-mc-detail-value className="mt-1 whitespace-pre-wrap mc-body text-slate-900 [overflow-wrap:anywhere]">{value == null || value === '' ? '-' : value}</dd>
                 </div>)}</dl>}
     </div>;
     return <>
