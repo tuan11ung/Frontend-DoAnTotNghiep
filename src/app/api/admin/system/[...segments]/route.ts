@@ -63,7 +63,8 @@ export async function POST(
   const path = segments.join('/');
   // Only allow this specific nested resource, never arbitrary backend paths.
   const hospitalAdmins = /^hospitals\/([1-9]\d*)\/admins$/.exec(path);
-  const endpoint = ENDPOINTS[path] ?? (hospitalAdmins ? `/system/hospitals/${hospitalAdmins[1]}/admins` : undefined);  const authorization = request.headers.get('authorization');
+  const endpoint = ENDPOINTS[path] ?? (hospitalAdmins ? `/system/hospitals/${hospitalAdmins[1]}/admins` : undefined);
+  const authorization = request.headers.get('authorization');
 
   if (!endpoint) {
     return NextResponse.json(
