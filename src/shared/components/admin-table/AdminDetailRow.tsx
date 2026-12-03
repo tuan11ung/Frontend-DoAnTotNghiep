@@ -9,6 +9,7 @@ import {useRecordStyle} from '../RecordStyleProvider';
 export type DetailField = readonly [label: string, value: ReactNode];
 
 interface AdminDetailRowProps extends Omit<ComponentPropsWithoutRef<'tr'>, 'onClick'> {
+    hoverHighlight?: boolean;
     title: string;
     fields?: readonly DetailField[];
     loadFields?: () => Promise<readonly DetailField[]>;
@@ -24,6 +25,7 @@ export function AdminDetailRow({
                                    onOpen,
                                    disabled = false,
                                    className = '',
+                                   hoverHighlight = true,
                                    children,
                                    ...props
                                }: AdminDetailRowProps) {
@@ -76,7 +78,7 @@ export function AdminDetailRow({
     return <>
         <tr {...props} ref={trigger} tabIndex={disabled ? undefined : 0} aria-label={title} aria-haspopup={props['aria-haspopup'] ?? 'dialog'}
             aria-disabled={disabled || undefined}
-            className={`${className} ${disabled ? '' : 'cursor-pointer hover:bg-blue-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600'}`}
+            className={`${className} ${disabled ? '' : `cursor-pointer ${hoverHighlight ? 'hover:bg-blue-100' : ''} focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600`}`}
             onClick={event => {
                 if ((event.target as Element).closest('button, a, input, select, textarea, label, summary, [role="button"], [role="switch"], [role="checkbox"], [contenteditable="true"], [data-row-action]')) return;
                 if (window.getSelection()?.toString()) return;

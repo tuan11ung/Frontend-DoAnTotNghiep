@@ -270,3 +270,10 @@
   font-size: var(--record-identity-size);
   line-height: var(--record-identity-line);
 }
+
+/* The schedule owns interaction feedback per shift, rather than per room row. */
+.record-ui [data-record-table][data-row-hover="none"] tbody tr:hover { background: transparent; }
+@layer utilities {
+  .record-ui [data-schedule-grid] thead th[data-today] { background: var(--color-blue-700) !important; }
+  .record-ui [data-schedule-grid] thead th[data-today] * { color: white !important; }
+}

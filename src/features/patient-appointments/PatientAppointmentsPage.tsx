@@ -208,7 +208,7 @@ export function PatientAppointmentsPage() {
         onClose={() => setQrAppointmentId(null)}
       />
 
-      <AppointmentQueueDialog appointment={queueAppointment} room={queueAppointment ? findAppointmentQueue(rooms, queueAppointment) : undefined} onClose={() => setQueueAppointmentId(null)} />
+      <AppointmentQueueDialog appointment={queueAppointment} onClose={() => setQueueAppointmentId(null)} />
 
       <CancelAppointmentDialog
         key={cancelTarget?.id || 'closed'}
