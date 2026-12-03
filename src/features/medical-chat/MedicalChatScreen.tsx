@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { LoaderCircle, Minus, Send, Trash2 } from 'lucide-react';
 import { sendChatMessage } from './chat-api';
 import { ChatReply } from './ChatReply';
@@ -24,12 +24,30 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
     if (active && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [exchanges, pending, active]);
 
+  function handleInputKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+    event.preventDefault();
+    if (requestRef.current) return;
+
+    const input = event.currentTarget;
+    if (!event.altKey) {
+      if (!event.repeat) input.form?.requestSubmit();
+      return;
+    }
+
+    const { selectionStart, selectionEnd, value, maxLength } = input;
+    if (value.length - (selectionEnd - selectionStart) >= maxLength) return;
+    input.setRangeText('\n', selectionStart, selectionEnd, 'end');
+    setDraft(input.value);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = draft.trim();
     if (!question || draft.length > 4000 || requestRef.current) return;
     const controller = new AbortController();
     requestRef.current = controller;
+    inputRef.current?.focus();
     setPending(question);
     setError('');
     try {
@@ -45,7 +63,6 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
       if (!controller.signal.aborted) {
         requestRef.current = null;
         setPending(null);
-        if (active) inputRef.current?.focus();
       }
     }
   }
@@ -56,7 +73,7 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
         <div>
           <h2 className="text-base font-bold">Trợ lý y tế</h2>
           <p className="mt-0.5 text-xs text-blue-100">
-            Chatbot tư vấn chọn chuyên khoa khám và đặt lịch hẹn
+            Hỗ trợ chọn chuyên khoa
           </p>
         </div>
         <div className="flex items-center gap-1">
@@ -119,7 +136,7 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
         <label htmlFor="medical-chat-question" className="sr-only">Câu hỏi của bạn</label>
         <div className="flex items-end gap-2">
           <textarea ref={inputRef} id="medical-chat-question" name="message" value={draft} maxLength={4000} rows={2} required
-            readOnly={pending !== null} onChange={event => setDraft(event.target.value)}
+            readOnly={pending !== null} onChange={event => setDraft(event.target.value)} onKeyDown={handleInputKeyDown}
             aria-describedby={'medical-chat-hint' + (error ? ' medical-chat-error' : '')}
             placeholder="Nhập câu hỏi của bạn…"
             className="block min-w-0 flex-1 resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-2 focus:outline-blue-100 read-only:bg-slate-50" />
@@ -130,7 +147,8 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
         </div>
         {error && <p id="medical-chat-error" role="alert" className="mt-2 text-xs text-red-700">{error} Câu hỏi vẫn được giữ để gửi lại.</p>}
         {storageError && <p role="alert" className="mt-2 text-xs text-amber-800">Không ghi được vào bộ nhớ trình duyệt. Hội thoại mới chỉ được giữ trong lần mở website này.</p>}
-        <p id="medical-chat-hint" className="mt-2 text-[10px] leading-4 text-slate-500">{draft.length}/4000 ký tự · Lưu {HISTORY_LIMIT} lượt gần nhất trên thiết bị.</p>
+        <p id="medical-chat-hint" className="mt-2 text-xs leading-4 text-slate-500">Enter để gửi · Alt+Enter để xuống dòng</p>
+        <p className="text-[10px] leading-4 text-slate-500">{draft.length}/4000 ký tự · Lưu {HISTORY_LIMIT} lượt gần nhất trên thiết bị.</p>
       </form>
     </div>
   );

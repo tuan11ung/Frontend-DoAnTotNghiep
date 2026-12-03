@@ -1,25 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { MedicalChatScreen } from './MedicalChatScreen';
-
-const OPEN_EVENT = 'medconnect:open-medical-chat';
-
-export function openMedicalChat() {
-  window.dispatchEvent(new Event(OPEN_EVENT));
-}
+import styles from './MedicalChatWidget.module.css';
 
 export function MedicalChatWidget() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(pathname === '/chatbot');
+  const [open, setOpen] = useState(false);
   const launcherRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const show = () => setOpen(true);
-    window.addEventListener(OPEN_EVENT, show);
-    return () => window.removeEventListener(OPEN_EVENT, show);
-  }, []);
 
   function close() {
     setOpen(false);
@@ -30,9 +20,9 @@ export function MedicalChatWidget() {
   if (/^\/(admin|doctor|reception|technician|leader)(\/|$)/.test(pathname)) return null;
   return (
     <>
-      <div id="medical-chat-panel" role="dialog" aria-label="Trợ lý y tế" aria-modal="false"
+      <div id="medical-chat-panel" role="dialog" aria-label="Trợ lý y tế" inert={!open} data-open={open}
         onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } }}
-        className={`${open ? 'flex' : 'hidden'} fixed right-3 bottom-23 z-[70] h-[min(640px,calc(100dvh-160px))] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:right-6 sm:bottom-24`}>
+        className={`${styles.panel} fixed right-3 bottom-23 z-[70] flex h-[min(640px,calc(100dvh-160px))] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:right-6 sm:bottom-24`}>
         <MedicalChatScreen active={open} onClose={close} />
       </div>
       <button ref={launcherRef} type="button" onClick={() => open ? close() : setOpen(true)}
