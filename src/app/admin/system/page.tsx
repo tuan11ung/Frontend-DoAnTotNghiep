@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { SystemAdminPage as SystemAdminFeaturePage } from '@/src/features/system-admin/SystemAdminPage';
+
+// This page resolves request-specific URL parameters before rendering its single UI tree.
+export const instant = false;
 
 export const metadata: Metadata = {
   title: 'Quản trị hệ thống | MedConnect',
@@ -11,12 +13,7 @@ type SystemPageProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-async function SystemAdminContent({ searchParams }: SystemPageProps) {
-  const params = await searchParams;
-  const preview = process.env.NODE_ENV !== 'production' && params.preview === 'hospital-admin';
-  return <SystemAdminFeaturePage preview={preview} />;
-}
-
-export default function SystemAdminPage(props: SystemPageProps) {
-  return <Suspense fallback={<SystemAdminFeaturePage />}><SystemAdminContent {...props} /></Suspense>;
+export default async function SystemAdminPage({ searchParams }: SystemPageProps) {
+  await searchParams;
+  return <SystemAdminFeaturePage />;
 }

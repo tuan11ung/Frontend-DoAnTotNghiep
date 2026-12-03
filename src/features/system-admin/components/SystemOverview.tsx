@@ -7,12 +7,12 @@ import {
   FileClock,
   PackageSearch,
   Pill,
-  ShieldCheck,
-  Stethoscope,
+    Stethoscope,
 } from 'lucide-react';
 import type { SystemDashboardStats, SystemSection } from '../types';
 
 interface SystemOverviewProps {
+  loading?: boolean;
   stats: SystemDashboardStats;
   onNavigate: (section: SystemSection) => void;
 }
@@ -26,7 +26,7 @@ interface StatCard {
   color: string;
 }
 
-export function SystemOverview({ stats, onNavigate }: SystemOverviewProps) {
+export function SystemOverview({ stats, onNavigate, loading = false }: SystemOverviewProps) {
   const cards: StatCard[] = [
     { label: 'Cơ sở y tế', value: stats.hospitals, note: `${stats.activeHospitals} đang hoạt động`, icon: Building2, section: 'hospitals', color: 'bg-blue-50 text-blue-700 ring-blue-100' },
     { label: 'Chuyên khoa', value: stats.specialties, note: 'Danh mục toàn hệ thống', icon: Stethoscope, section: 'specialties', color: 'bg-violet-50 text-violet-700 ring-violet-100' },
@@ -52,9 +52,9 @@ export function SystemOverview({ stats, onNavigate }: SystemOverviewProps) {
               <div className={`flex h-11 w-11 items-center justify-center rounded-xl ring-1 ${card.color}`}><card.icon className="h-5 w-5" /></div>
               <ArrowUpRight className="h-4 w-4 text-slate-400 transition group-hover:text-blue-600" />
             </div>
-            <p className="mt-5 mc-kpi-value font-extrabold tracking-tight text-slate-950">{card.value}</p>
+            <p className="mt-5 mc-kpi-value font-extrabold tracking-tight text-slate-950">{loading ? '—' : card.value}</p>
             <p className="mt-1 mc-form-label font-semibold text-slate-700">{card.label}</p>
-            <p className="mt-1 mc-caption text-slate-600">{card.note}</p>
+            <p className="mt-1 mc-caption text-slate-600">{loading ? 'Đang tải dữ liệu…' : card.note}</p>
           </button>
         ))}
       </section>
@@ -73,7 +73,7 @@ export function SystemOverview({ stats, onNavigate }: SystemOverviewProps) {
             ].map((item) => (
               <div className="bg-white p-5 sm:p-6" key={item.label}>
                 <item.icon className="h-5 w-5 text-blue-700" />
-                <p className="mt-4 mc-panel-title font-extrabold text-slate-900">{item.value}</p>
+                <p className="mt-4 mc-panel-title font-extrabold text-slate-900">{loading ? '—' : item.value}</p>
                 <p className="mt-1 mc-body font-semibold text-slate-700">{item.label}</p>
               </div>
             ))}
