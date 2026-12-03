@@ -32,7 +32,7 @@ const cards: [string, string, AdminSection?][] = [
   ['completed', 'Ca đã hoàn tất'],
 ];
 
-export function DashboardOverview({ onNavigate }: Props) {
+export function DashboardOverview({ onNavigate, enabled = true }: Props & { enabled?: boolean }) {
   const [date, setDate] = useState('');
   const [dateText, setDateText] = useState('');
   const [pageIndex, setPageIndex] = useState(0);
@@ -60,6 +60,7 @@ export function DashboardOverview({ onNavigate }: Props) {
   }
 
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     adminRequest<Overview>('dashboard/overview', { date: date || null }, controller.signal)
       .then(value => {
@@ -74,7 +75,7 @@ export function DashboardOverview({ onNavigate }: Props) {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [date, revision]);
+  }, [enabled, date, revision]);
 
   return (
     <div className="space-y-6">
@@ -92,12 +93,12 @@ export function DashboardOverview({ onNavigate }: Props) {
         </div>
       </div>
 
-      {data && (
+      {(
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {cards.map(([key, label, target]) => (
             <article key={key} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <h3 className="mc-form-label text-slate-600">{label}</h3>
-              <p className="mc-kpi-value font-extrabold text-blue-800">{data.counts[key]}</p>
+              <p className="mc-kpi-value font-extrabold text-blue-800">{data ? data.counts[key] : '—'}</p>
               {target && <button type="button" className="mc-caption font-bold text-blue-700" onClick={() => onNavigate(target)}>Quản lý →</button>}
             </article>
           ))}

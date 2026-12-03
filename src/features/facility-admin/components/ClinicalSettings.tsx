@@ -96,7 +96,7 @@ function RankPriceForm({ rank, configuredPrice, busy, saving, onSave }: {
   );
 }
 
-export function RankPrices({ ranks }: { ranks: RankCatalogItem[] }) {
+export function RankPrices({ ranks, enabled = true }: { ranks: RankCatalogItem[]; enabled?: boolean }) {
   const [prices, setPrices] = useState<Price[] | null>(null);
   const [revision, setRevision] = useState(0);
   const [loadedRevision, setLoadedRevision] = useState(-1);
@@ -109,6 +109,7 @@ export function RankPrices({ ranks }: { ranks: RankCatalogItem[] }) {
   const busy = savingRankId !== null || refreshing;
 
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
     loadAdminPages<Price>('rank-prices/search', { keyword: null })
       .then(items => {
@@ -121,7 +122,7 @@ export function RankPrices({ ranks }: { ranks: RankCatalogItem[] }) {
         if (active) setLoadError(errorText(cause));
       });
     return () => { active = false; };
-  }, [revision]);
+  }, [enabled, revision]);
 
   async function save(rankId: number, price: number, id?: number) {
     if (lock.current || refreshing) return;

@@ -30,7 +30,7 @@ const primary = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-
 const secondary = 'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 mc-button-text font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50';
 const field = 'mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 mc-control-text focus-visible:outline-2 focus-visible:outline-blue-600';
 
-export function FacilityMedicines() {
+export function FacilityMedicines({ enabled = true }: { enabled?: boolean }) {
   const [catalog, setCatalog] = useState(false);
   const [stockStatus, setStockStatus] = useState('ALL');
   const [inventory, setInventory] = useState<Medicine[] | null>(null);
@@ -52,7 +52,7 @@ export function FacilityMedicines() {
   const widths = catalog ? [320, 180, 80] : [320, 180, 120, 80];
 
   useEffect(() => {
-    if (!filtered) return;
+    if (!enabled || !filtered) return;
     const controller = new AbortController();
     loadAdminPages<Medicine>('hospital-medicines/search', { keyword: query }, controller.signal)
       .then(items => { if (!controller.signal.aborted) setInventory(items); })
@@ -60,10 +60,10 @@ export function FacilityMedicines() {
         if (!controller.signal.aborted) setListError(error instanceof Error ? error.message : 'Không thể tải tồn kho.');
       });
     return () => controller.abort();
-  }, [filtered, query, revision]);
+  }, [enabled, filtered, query, revision]);
 
   useEffect(() => {
-    if (filtered) return;
+    if (!enabled || filtered) return;
     const controller = new AbortController();
     const path = catalog ? 'hospital-medicines/catalog/search' : 'hospital-medicines/search';
     adminRequest<PageResponse<Medicine>>(path, { keyword: query, pageable: { page, size: pageSize } }, controller.signal)
@@ -79,7 +79,7 @@ export function FacilityMedicines() {
         if (!controller.signal.aborted) setListError(error instanceof Error ? error.message : 'Không thể tải danh sách thuốc.');
       });
     return () => controller.abort();
-  }, [catalog, query, page, pageSize, revision, filtered]);
+  }, [enabled, catalog, query, page, pageSize, revision, filtered]);
 
   const applySearch = useCallback((nextQuery: string) => {
     setInventory(null);

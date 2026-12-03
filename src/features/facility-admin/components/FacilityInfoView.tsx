@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type SetStateAction } from 'react';
 import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import {
   Building2,
@@ -17,6 +17,7 @@ import { AdminApiError } from '../api/admin-api-client';
 import type { FacilityInfo } from '../types';
 
 interface FacilityInfoViewProps {
+  loading?: boolean;
   facility: FacilityInfo;
   onSave: (facility: FacilityInfo) => Promise<FacilityInfo>;
   onSaveFailure: (message: string) => void;
@@ -80,8 +81,15 @@ function readSettingsErrors(failure: unknown): SettingsErrors {
 const errorTextClass = 'mt-1.5 block text-xs leading-5 font-medium text-rose-700';
 const invalidInputClass = 'aria-invalid:border-rose-400';
 
-export function FacilityInfoView({ facility, onSave, onSaveFailure, onUploadLogo }: FacilityInfoViewProps) {
-  const [draft, setDraft] = useState(facility);
+export function FacilityInfoView({ loading = false, facility, onSave, onSaveFailure, onUploadLogo }: FacilityInfoViewProps) {
+  const [edit, setEdit] = useState<{ base: FacilityInfo; value: FacilityInfo } | null>(null);
+  // Unedited fields follow the arriving server data without remounting the form.
+  // A refresh must not overwrite a user's existing edits.
+  const hasEdits = edit !== null && JSON.stringify(edit.value) !== JSON.stringify(edit.base);
+  const draft = hasEdits ? edit.value : facility;
+  function setDraft(value: SetStateAction<FacilityInfo>) {
+    setEdit({ base: facility, value: typeof value === 'function' ? value(draft) : value });
+  }
   const [saving, setSaving] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [error, setError] = useState('');
@@ -166,12 +174,13 @@ export function FacilityInfoView({ facility, onSave, onSaveFailure, onUploadLogo
       className="space-y-6"
       onSubmit={async (event) => {
         event.preventDefault();
+        if (loading) return;
         setError('');
         setSettingsErrors({});
         setSaving(true);
         try {
           const savedFacility = await onSave(draft);
-          setDraft(savedFacility);
+          setEdit({ base: savedFacility, value: savedFacility });
         } catch (saveError) {
           if (saveError instanceof AdminApiError && saveError.code === 'FACILITY_HOSPITAL_TIME_INVALID') {
             setSettingsErrors({ workingHours: saveError.message });
@@ -192,6 +201,8 @@ export function FacilityInfoView({ facility, onSave, onSaveFailure, onUploadLogo
         }
       }}
     >
+      <p role="status" className="sr-only">{loading ? 'Đang tải thông tin cơ sở…' : ''}</p>
+      <fieldset disabled={loading || saving} inert={loading} aria-busy={loading} className={loading ? "contents [&>section>:not(:first-child)]:invisible" : "contents"}>
       {error && <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700" role="alert">{error}</p>}
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -386,6 +397,7 @@ export function FacilityInfoView({ facility, onSave, onSaveFailure, onUploadLogo
           <Save className="h-4 w-4" /> {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
         </button>
       </div>
+      </fieldset>
     </form>
   );
 }

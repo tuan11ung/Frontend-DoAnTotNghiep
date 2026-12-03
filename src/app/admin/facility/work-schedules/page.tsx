@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function WorkSchedulePage() {
-  return <FacilityAdminFeaturePage />;
+  return <FacilityAdminFeaturePage sectionParam="work-schedules" />;
 }

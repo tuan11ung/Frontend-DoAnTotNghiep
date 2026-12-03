@@ -7,9 +7,8 @@ import {ToastMessage} from '@/src/shared/components/ToastMessage';
 import {ClinicalAccountMenu} from '@/src/shared/components/layout/ClinicalAccountMenu';
 import {WorkspaceLayout} from '@/src/shared/components/layout/WorkspaceLayout';
 
-import {useCallback, useEffect, useState} from 'react';
-import {usePathname, useRouter, useSearchParams} from 'next/navigation';
-import {CircleAlert, RefreshCw} from 'lucide-react';
+import {useCallback, useEffect, useRef, useState} from 'react';
+import {useRouter} from 'next/navigation';
 import {clearStoredAuthSession, getStoredAuthSession} from '../auth/auth-storage';
 import {WorkScheduleScreen} from '../work-schedules/WorkScheduleScreen';
 import {AdminApiError} from './api/admin-api-client';
@@ -67,15 +66,11 @@ function replaceOrAppend<T extends { id: number }>(items: T[], next: T) {
         : [next, ...items];
 }
 
-export function FacilityAdminPage() {
+export function FacilityAdminPage({ sectionParam }: { sectionParam?: string } = {}) {
     const router = useRouter();
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
-    const sectionParam = searchParams.get('section');
     const requestedSection = sectionParam === 'clinical-settings' ? 'rank-prices' : sectionParam;
-    const activeSection: AdminSection = pathname === '/admin/facility/work-schedules'
-        ? 'work-schedules'
-        : (Object.keys(SECTION_CONTENT) as AdminSection[]).find((section) => section !== 'work-schedules' && section === requestedSection) ?? 'overview';
+    const activeSection: AdminSection = (Object.keys(SECTION_CONTENT) as AdminSection[]).find(section => section === requestedSection) ?? 'overview';
+    const [authorized, setAuthorized] = useState(false);
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
     const [facility, setFacility] = useState<FacilityInfo>(INITIAL_FACILITY);
     const departments: Department[] = [];
@@ -88,7 +83,11 @@ export function FacilityAdminPage() {
     const [serviceCategories, setServiceCategories] = useState<ServiceCategory[]>([]);
     const [editor, setEditor] = useState<EditorState | null>(null);
     const [toast, setToast] = useState<ToastState>(null);
-    const [loading, setLoading] = useState(true);
+    const [fetching, setLoading] = useState(true);
+    const [loadedSection, setLoadedSection] = useState<AdminSection | null>(null);
+    const loading = fetching || loadedSection !== activeSection;
+    const loadRequest = useRef(0);
+    const invalidateLoad = useCallback(() => { loadRequest.current++; }, []);
     const [loadError, setLoadError] = useState('');
 
     const navigateToSection = (section: AdminSection) => {
@@ -109,19 +108,21 @@ export function FacilityAdminPage() {
     };
 
     const loadFacilityData = useCallback(async () => {
+        const request = ++loadRequest.current;
         setLoading(true);
         setLoadError('');
         try {
             const [hospital, specialtyItems, catalogItems, roomItems, staffItems, ranks, serviceItems, categories] = await Promise.all([
                 facilityAdminApi.getHospital(),
-                facilityAdminApi.searchSpecialties(),
-                facilityAdminApi.searchSpecialtyCatalog(),
-                facilityAdminApi.searchRooms(),
-                staffAdminApi.searchStaff(),
-                staffAdminApi.searchRanks(),
-                medicalServiceAdminApi.searchServices(),
-                medicalServiceAdminApi.searchCategories(),
+                ['specialties', 'rooms', 'staff', 'services', 'articles'].includes(activeSection) ? facilityAdminApi.searchSpecialties() : Promise.resolve([]),
+                activeSection === 'specialties' ? facilityAdminApi.searchSpecialtyCatalog() : Promise.resolve([]),
+                activeSection === 'rooms' ? facilityAdminApi.searchRooms() : Promise.resolve([]),
+                ['staff', 'rooms'].includes(activeSection) ? staffAdminApi.searchStaff() : Promise.resolve([]),
+                ['staff', 'rank-prices'].includes(activeSection) ? staffAdminApi.searchRanks() : Promise.resolve([]),
+                ['services', 'lab-parameters'].includes(activeSection) ? medicalServiceAdminApi.searchServices() : Promise.resolve([]),
+                activeSection === 'services' ? medicalServiceAdminApi.searchCategories() : Promise.resolve([]),
             ]);
+            if (request !== loadRequest.current) return;
             setFacility(hospital);
             setSpecialties(specialtyItems);
             setSpecialtyCatalog(catalogItems);
@@ -131,15 +132,16 @@ export function FacilityAdminPage() {
             setServices(serviceItems);
             setServiceCategories(categories);
         } catch (error) {
+            if (request !== loadRequest.current) return;
             if (error instanceof AdminApiError && (error.status === 401 || error.status === 403)) {
                 router.replace('/patient/login');
                 return;
             }
             setLoadError(error instanceof Error ? error.message : 'Không thể tải dữ liệu quản trị cơ sở.');
         } finally {
-            setLoading(false);
+            if (request === loadRequest.current) { setLoadedSection(activeSection); setLoading(false); }
         }
-    }, [router]);
+    }, [router, activeSection]);
 
     useEffect(() => {
         const authSession = getStoredAuthSession();
@@ -147,9 +149,9 @@ export function FacilityAdminPage() {
             router.replace('/patient/login');
             return;
         }
-        const initialization = window.setTimeout(() => void loadFacilityData(), 0);
-        return () => window.clearTimeout(initialization);
-    }, [loadFacilityData, router]);
+        const initialization = window.setTimeout(() => { setAuthorized(true); void loadFacilityData(); }, 0);
+        return () => { window.clearTimeout(initialization); invalidateLoad(); };
+    }, [loadFacilityData, router, invalidateLoad]);
 
     const getItems = (kind: EntityKind): AdminEntity[] => {
         if (kind === 'department') return departments;
@@ -253,25 +255,6 @@ export function FacilityAdminPage() {
         router.replace('/patient/login');
     };
 
-    if (loading) return <WorkspaceLayout workspace="Quản trị cơ sở" section={SECTION_CONTENT[activeSection].title}
-      sidebar={<AdminSidebar activeSection={activeSection} facility={facility} mobileOpen={mobileNavOpen} onCloseMobile={() => setMobileNavOpen(false)} onOpenMobile={() => setMobileNavOpen(true)} onLogout={handleLogout} onSelect={navigateToSection} />}>
-      <section aria-busy="true" className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="mc-page-title font-bold text-slate-900">{SECTION_CONTENT[activeSection].title}</h1><p role="status" className="py-12 text-center mc-body text-slate-600">Đang tải dữ liệu cơ sở y tế…</p></section>
-    </WorkspaceLayout>;
-
-    if (loadError) {
-        return (
-            <div className="medconnect-admin-scope flex min-h-screen flex-col items-center justify-center bg-[#f4f7f7] px-5 text-center">
-                <CircleAlert className="h-10 w-10 text-rose-600"/>
-                <h1 className="mt-4 mc-page-title font-extrabold text-slate-900">Không thể tải trang quản trị</h1>
-                <p className="mt-2 max-w-lg mc-body-large text-slate-600">{loadError}</p>
-                <button
-                    className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-4 mc-button-text font-bold text-white hover:bg-blue-800"
-                    onClick={() => void loadFacilityData()} type="button"><RefreshCw className="h-4 w-4"/> Thử lại
-                </button>
-            </div>
-        );
-    }
-
     const currentContent = SECTION_CONTENT[activeSection];
     const currentKind = SECTION_TO_KIND[activeSection];
     const containedList = Boolean(currentKind) || ['lab-parameters', 'medicines'].includes(activeSection) || activeSection === 'articles';
@@ -293,21 +276,24 @@ export function FacilityAdminPage() {
                     <ClinicalAccountMenu/>
                 </>}
             >
+                {loadError && <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"><p>{loadError}</p><button type="button" disabled={loading} onClick={() => void loadFacilityData()} className="mt-2 min-h-11 font-semibold underline">Thử lại</button></div>}
+                <fieldset disabled={!authorized || loading || Boolean(loadError)} inert={!authorized || loading || Boolean(loadError)} className="contents">
                 {activeSection === 'overview' &&
-                    <DashboardOverview departments={departments} onNavigate={navigateToSection} rooms={rooms}
+                    <DashboardOverview enabled={authorized} departments={departments} onNavigate={navigateToSection} rooms={rooms}
                                        services={services} specialties={specialties} staff={staff}/>}
                 {activeSection === 'facility' &&
-                    <FacilityInfoView key={facility.id} facility={facility} onSave={saveFacility}
+                    <FacilityInfoView loading={loading} facility={facility} onSave={saveFacility}
                                       onSaveFailure={message => showToast({type: 'warning', message})}
                                       onUploadLogo={uploadLogo}/>}
-                {activeSection === 'articles' && <HospitalArticles specialties={specialties}/>}
+                {activeSection === 'articles' && <HospitalArticles enabled={authorized} specialties={specialties}/>}
                 {activeSection === 'rank-prices' && <h1 className="mb-4 shrink-0 mc-page-title font-bold text-slate-900">{currentContent.title}</h1>}
-                {activeSection === 'rank-prices' && <RankPrices ranks={rankCatalog}/>}
+                {activeSection === 'rank-prices' && <RankPrices enabled={authorized && !loading} ranks={rankCatalog}/>}
                 {activeSection === 'lab-parameters' && <LabParameters services={services}/>}
-                {activeSection === 'medicines' && <FacilityMedicines/>}
-                {activeSection === 'work-schedules' && <WorkScheduleScreen/>}
+                {activeSection === 'medicines' && <FacilityMedicines enabled={authorized}/>}
+                {activeSection === 'work-schedules' && <WorkScheduleScreen enabled={authorized}/>}
                 {currentKind && (
                     <ResourceListView
+                        enabled={authorized} bootstrapLoading={loading}
                         key={currentKind}
                         defaultSlotMinutes={facility.slotMinutes}
                         departments={departments}
@@ -320,6 +306,7 @@ export function FacilityAdminPage() {
                         staff={staff}
                     />
                 )}
+                </fieldset>
             </WorkspaceLayout>
 
             {editor && (

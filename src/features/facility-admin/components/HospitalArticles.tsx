@@ -29,7 +29,7 @@ const field = 'mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 text-
 const button = 'rounded-lg bg-blue-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50';
 const message = (error: unknown) => error instanceof Error ? error.message : 'Không thể xử lý bài viết.';
 
-export function HospitalArticles({ specialties }: { specialties: Specialty[] }) {
+export function HospitalArticles({ specialties, enabled = true }: { specialties: Specialty[]; enabled?: boolean }) {
   const [data, setData] = useState<PageResponse<Article> | null>(null);
   const [page, setPage] = useState(0), [pageSize, setPageSize] = useState(20), [revision, setRevision] = useState(0);
   const [keyword, setKeyword] = useState(''), [query, setQuery] = useState('');
@@ -39,6 +39,7 @@ export function HospitalArticles({ specialties }: { specialties: Specialty[] }) 
   const [importOpen, setImportOpen] = useState(false);
   const lock = useRef(false);
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     adminRequest<PageResponse<Article>>('articles/search', {
       keyword: query || null, published: status === 'ALL' ? null : status === 'PUBLISHED',
@@ -49,7 +50,7 @@ export function HospitalArticles({ specialties }: { specialties: Specialty[] }) 
       setData(result); setListError('');
     }).catch(e => { if (!controller.signal.aborted) { setData(null); setListError(message(e)); } });
     return () => controller.abort();
-  }, [page, pageSize, revision, query, status]);
+  }, [enabled, page, pageSize, revision, query, status]);
   function refresh() { setListError(''); setData(null); setRevision(value => value + 1); }
   async function run(action: () => Promise<void>) {
     if (lock.current) return;

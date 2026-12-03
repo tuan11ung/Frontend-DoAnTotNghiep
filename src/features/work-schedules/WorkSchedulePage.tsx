@@ -9,8 +9,8 @@ import { getScheduleStatus } from './components/schedule-status';
 import { cellKey, displayedCell, scheduleDateLabel } from './schedule-utils';
 import { useWorkSchedule } from './use-work-schedule';
 
-export function WorkSchedulePage() {
-  const state = useWorkSchedule();
+export function WorkSchedulePage({ enabled = true }: { enabled?: boolean }) {
+  const state = useWorkSchedule(enabled);
   const { week, edits, dirtyCount, loading, busy, selected, selectedCell, selectedRoom, today } = state;
   const visibleCells = week?.days.flatMap((day) => day.cells.map((cell) => displayedCell(cell, day.date, edits))) ?? [];
   const assignedCount = visibleCells.filter((cell) => cell.staffId !== null).length;
@@ -26,15 +26,15 @@ export function WorkSchedulePage() {
             <div className="flex min-w-0 items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-medblue-50 text-medblue-600"><CalendarDays aria-hidden="true" className="size-5" /></span>
               <div className="min-w-0">
-                <h2 className="mc-card-heading font-bold text-slate-900">Lịch phân công ca khám</h2>
-                {week && <p className="mt-0.5 mc-caption text-slate-600">{week.rooms.length} phòng · {week.days.length} ngày làm việc</p>}
+                <h2 className="mc-card-heading font-bold text-slate-900">Phân công lịch làm việc</h2>
+
               </div>
             </div>
-            {week && <dl className="flex flex-wrap gap-x-6 gap-y-2 mc-caption text-slate-600" aria-live="polite">
-              <div><dt>Đã xếp</dt><dd data-mc-metric className="mc-dialog-title font-bold tabular-nums text-slate-900">{assignedCount}/{week.totalCount}<span className="sr-only"> ca</span></dd></div>
-              <div><dt>Đã công bố</dt><dd data-mc-metric className="mc-dialog-title font-bold tabular-nums text-blue-700">{activeCount}<span className="sr-only"> ca</span></dd></div>
-              <div><dt>Chưa lưu</dt><dd data-mc-metric className={`mc-dialog-title font-bold tabular-nums ${dirtyCount ? 'text-amber-800' : 'text-slate-900'}`}>{dirtyCount}<span className="sr-only"> ô</span></dd></div>
-            </dl>}
+            <dl className="flex flex-wrap gap-x-6 gap-y-2 mc-caption text-slate-600" aria-live="polite">
+              <div><dt>Đã xếp</dt><dd data-mc-metric className="mc-dialog-title font-bold tabular-nums text-slate-900">{loading || !week ? '—' : `${assignedCount}/${week.totalCount}`} <span className="sr-only"> ca</span></dd></div>
+              <div><dt>Đã công bố</dt><dd data-mc-metric className="mc-dialog-title font-bold tabular-nums text-blue-700">{loading || !week ? '—' : activeCount}<span className="sr-only"> ca</span></dd></div>
+              <div><dt>Chưa lưu</dt><dd data-mc-metric className={`mc-dialog-title font-bold tabular-nums ${dirtyCount ? 'text-amber-800' : 'text-slate-900'}`}>{loading ? '—' : dirtyCount}<span className="sr-only"> ô</span></dd></div>
+            </dl>
           </div>
 
           <ScheduleToolbar disabled={busy || loading} onSpecialty={state.changeSpecialty} onWeek={state.changeWeek} today={today}
@@ -51,9 +51,10 @@ export function WorkSchedulePage() {
             )}
           </div>
         )}
-        {loading ? <div className="flex items-center justify-center gap-2 border-t border-slate-200 p-12 text-sm text-slate-500" role="status"><LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin" />Đang tải lịch phân công…</div> : week ? (
+        <div className="mx-4 my-3 h-[clamp(16rem,54dvh,38rem)] min-w-0 overflow-hidden rounded-xl border border-slate-200 sm:mx-5" aria-busy={loading}>
+        {loading ? <div className="flex h-[clamp(16rem,54dvh,38rem)] items-center justify-center gap-2 text-sm text-slate-500" role="status"><LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin" />Đang tải lịch phân công…</div> : week ? (
           <>
-            <div className="border-t border-slate-200">
+            <div className="h-full">
               {!week.rooms.length ? (
                 <p className="p-10 text-center text-sm text-slate-600">Chưa có phòng thuộc chuyên khoa này. Hãy cấu hình chuyên khoa cho phòng trước khi phân công.</p>
               ) : !week.days.length ? (
@@ -63,6 +64,10 @@ export function WorkSchedulePage() {
                   onClearSelection={state.closePopover} onSelectCell={state.openCell} selectedCell={selected} today={today} week={week} />
               )}
             </div>
+
+          </>
+        ) : !state.error && <p className="p-10 text-center mc-body text-slate-600">Chưa có chuyên khoa đang hoạt động tại bệnh viện. Hãy bật chuyên khoa trước khi phân công.</p>}
+        </div>
             <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 sm:px-5">
               <div className="min-w-0 mc-body">
                 <p aria-live="polite" className={`font-semibold ${dirtyCount ? 'text-amber-800' : 'text-slate-800'}`}>{dirtyCount ? `${dirtyCount} thay đổi chưa lưu` : 'Không có thay đổi chưa lưu'}</p>
@@ -70,17 +75,15 @@ export function WorkSchedulePage() {
               </div>
               <div className="ml-auto flex flex-wrap justify-end gap-2">
                 <button className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3.5 mc-button-text font-semibold text-slate-700 hover:enabled:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={busy || loading || !dirtyCount || state.needsReload} onClick={() => void state.save('save-draft')} type="button">
+                  disabled={!enabled || busy || loading || !dirtyCount || state.needsReload} onClick={() => void state.save('save-draft')} type="button">
                   <Save aria-hidden="true" className="size-4" />Lưu nháp
                 </button>
                 <button className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-medblue-600 px-4 mc-button-text font-bold text-white hover:enabled:bg-medblue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={busy || loading || !hasDraft || state.needsReload} onClick={() => void state.save('publish')} type="button">
+                  disabled={!enabled || busy || loading || !hasDraft || state.needsReload} onClick={() => void state.save('publish')} type="button">
                   <Send aria-hidden="true" className="size-4" />{busy ? 'Đang xử lý…' : 'Công bố'}
                 </button>
               </div>
             </footer>
-          </>
-        ) : !state.error && <p className="p-10 text-center mc-body text-slate-600">Chưa có chuyên khoa đang hoạt động tại bệnh viện. Hãy bật chuyên khoa trước khi phân công.</p>}
       </div>
       <ToastMessage message={state.notice} onDismiss={state.dismissNotice} />
       {week && <details className="mc-body text-slate-700">

@@ -48,6 +48,8 @@ import type {
 } from '../types';
 
 interface ResourceListViewProps {
+  enabled?: boolean;
+  bootstrapLoading?: boolean;
   kind: EntityKind;
   items: AdminEntity[];
   departments: Department[];
@@ -123,7 +125,7 @@ function Toggle({ active, disabled = false, onClick }: { active: boolean; disabl
 
 
 
-export function ResourceListView({ kind, items, specialties, staff, defaultSlotMinutes, onAdd, onEdit, onToggle }: ResourceListViewProps) {
+export function ResourceListView({ enabled = true, bootstrapLoading = false, kind, items, specialties, staff, defaultSlotMinutes, onAdd, onEdit, onToggle }: ResourceListViewProps) {
   const [query, setQuery] = useState('');
   const [specialtyFilter, setSpecialtyFilter] = useState('ALL');
   const [roleFilter, setRoleFilter] = useState<StaffRole | 'ALL'>('ALL');
@@ -138,7 +140,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
   // before slicing so matching staff on other pages are not lost.
   const local = kind === 'department' || (kind === 'staff' && roleFilter !== 'ALL');
   useEffect(() => {
-    if (local) return;
+    if (!enabled || local) return;
     const controller = new AbortController();
     searchResourcePage(kind, query, status === 'ALL' ? null : status === 'ACTIVE', page, controller.signal, specialtyFilter, pageSize)
       .then(data => {
@@ -150,7 +152,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
       })
       .catch(e => { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Không tải được danh sách.'); });
     return () => controller.abort();
-  }, [kind, query, status, page, pageSize, items, local, specialtyFilter, attempt]);
+  }, [enabled, kind, query, status, page, pageSize, items, local, specialtyFilter, attempt]);
   const meta = SECTION_META[kind];
   const SectionIcon = meta.icon;
   const specialtyOptions = [
@@ -187,7 +189,7 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
 
   const total = local ? localItems.length : remote?.totalElements ?? 0;
   const localPagination = paginationModel(total, page, pageSize);
-  const filteredItems = local ? localItems.slice(localPagination.pageIndex * pageSize, (localPagination.pageIndex + 1) * pageSize) : remote?.content ?? [];
+  const filteredItems = bootstrapLoading ? [] : local ? localItems.slice(localPagination.pageIndex * pageSize, (localPagination.pageIndex + 1) * pageSize) : remote?.content ?? [];
   function changePage(nextPage: number) {
     setPage(nextPage); setRemote(null); setError('');
   }
@@ -200,8 +202,8 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
 
   return (
     <AdminListPanel appointmentListLayout headingLevel="h1" title={meta.title} description={meta.subtitle} icon={<SectionIcon className="size-5" />}
-      actions={<AddButton disabled={!local && !remote && !error} onClick={() => onAdd(kind)}>{meta.addLabel}</AddButton>} aria-busy={!local && !remote && !error}
-      headerContent={<AdminListToolbar className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0" disabled={!local && !remote && !error} compact>
+      actions={<AddButton disabled={bootstrapLoading || (!local && !remote && !error)} onClick={() => onAdd(kind)}>{meta.addLabel}</AddButton>} aria-busy={bootstrapLoading || (!local && !remote && !error)}
+      headerContent={<AdminListToolbar className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0" disabled={bootstrapLoading || (!local && !remote && !error)} compact>
         <AutoSearchBar className="min-w-0 flex-1 basis-48 sm:min-w-48" aria-label={meta.search} placeholder={meta.search}
           value={searchInput} appliedValue={query} onValueChange={setSearchInput} onSearch={applySearch} />
         <AdminAdvancedFilters activeCount={Number(status !== 'ALL') + Number(kind === 'room' && specialtyFilter !== 'ALL') + Number(kind === 'staff' && roleFilter !== 'ALL')}
@@ -337,21 +339,21 @@ export function ResourceListView({ kind, items, specialties, staff, defaultSlotM
           </table>
         )}
 
-        {filteredItems.length === 0 && (local || remote) && (
+        {filteredItems.length === 0 && !bootstrapLoading && (local || remote) && (
           <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
             <Search className="h-9 w-9 text-slate-300" />
             <p className="mt-3 font-bold text-slate-700">Không tìm thấy dữ liệu phù hợp</p>
             <p className="mt-1 text-sm text-slate-500">Thử thay đổi từ khóa hoặc bộ lọc.</p>
           </div>
         )}
-        {!local && !remote && !error && <p role="status" className="p-4 text-sm text-slate-500">Đang tải dữ liệu…</p>}
+        {(bootstrapLoading || (!local && !remote && !error)) && <p role="status" className="p-4 text-sm text-slate-500">Đang tải dữ liệu…</p>}
         {error && <AdminListLoadError message={error} onRetry={() => { setError(''); setRemote(null); setAttempt(value => value + 1); }} />}
       </ScrollableTable>
       <DataTablePagination
         pageIndex={local ? localPagination.pageIndex : page}
         pageSize={pageSize}
         totalRecords={total}
-        disabled={!local && (!remote || Boolean(error))}
+        disabled={bootstrapLoading || (!local && (!remote || Boolean(error)))}
         ariaLabel={`Phân trang ${meta.title.toLocaleLowerCase('vi')}`}
         onPageChange={changePage}
         onPageSizeChange={changePageSize}

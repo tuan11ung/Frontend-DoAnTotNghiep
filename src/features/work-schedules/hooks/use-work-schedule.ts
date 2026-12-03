@@ -21,7 +21,7 @@ function errorMessage(error: unknown, week: WorkScheduleWeek | null): string {
   return message;
 }
 
-export function useWorkSchedule() {
+export function useWorkSchedule(enabled = true) {
   const [specialties, setSpecialties] = useState<ScheduleSpecialty[]>([]);
   const [specialtyId, setSpecialtyId] = useState<number | null>(null);
   const [weekStart, setWeekStart] = useState(() => getScheduleMonday());
@@ -45,6 +45,7 @@ export function useWorkSchedule() {
   const closePopover = useCallback(() => setSelected(null), []);
 
   useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
     workScheduleApi.specialties(controller.signal).then((data) => {
       if (controller.signal.aborted) return;
@@ -55,10 +56,10 @@ export function useWorkSchedule() {
       if (!controller.signal.aborted) { setError(errorMessage(failure, null)); setLoading(false); }
     });
     return () => controller.abort();
-  }, [specialtyRevision]);
+  }, [enabled, specialtyRevision]);
 
   useEffect(() => {
-    if (specialtyId === null) return;
+    if (!enabled || specialtyId === null) return;
     const controller = new AbortController();
     workScheduleApi.week({ weekStart, specialtyId }, controller.signal).then((data) => {
       if (controller.signal.aborted) return;
@@ -69,7 +70,7 @@ export function useWorkSchedule() {
       if (!controller.signal.aborted) { setError(errorMessage(failure, null)); setLoading(false); }
     });
     return () => controller.abort();
-  }, [specialtyId, weekStart, revision]);
+  }, [enabled, specialtyId, weekStart, revision]);
 
   useEffect(() => {
     if (!selected || specialtyId === null) return;
