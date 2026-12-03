@@ -19,6 +19,8 @@ import { BookingStep1Mode } from '@/src/features/booking/components/BookingStep1
 import { BookingScheduleStep } from '@/src/features/booking/components/BookingScheduleStep';
 import { BookingConfirmStep } from '@/src/features/booking/components/BookingConfirmStep';
 import { BookingSearchSelect } from '@/src/features/booking/workflow/BookingSearchSelect';
+import { Stethoscope, SplitSquareVertical } from 'lucide-react';
+import { BookingStepActions, BookingStepHeader } from '@/src/features/booking/components/BookingStepHeader';
 
 const businessTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
@@ -179,10 +181,11 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
     }
   }
 
-  return <section hidden={!visible} ref={panelRef} tabIndex={-1} aria-label="Đăng ký khám trực tiếp" className="scroll-mt-6 space-y-6 outline-none">
-    {!(step === 4 && mode === 'demand') && <section aria-labelledby="reception-booking-title" className="space-y-5 border-b border-slate-200 pb-6">
+  const showPatient = !(step === 4 && mode === 'demand');
+  return <section hidden={!visible} ref={panelRef} tabIndex={-1} aria-label="Đăng ký khám trực tiếp" className={`scroll-mt-6 outline-none ${showPatient ? 'lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start lg:gap-8' : 'space-y-6'}`}>
+    {showPatient && <section aria-labelledby="reception-booking-title" className="space-y-5 border-b border-slate-200 pb-6 lg:sticky lg:top-6 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-8">
       <h2 id="reception-booking-title" className="text-base font-bold text-slate-900">Thông tin bệnh nhân</h2>
-      <dl className="grid grid-cols-2 gap-x-8 gap-y-3">
+      <dl className="grid grid-cols-1 gap-3">
         {[
           ['Họ tên', patient.fullName],
           ['Ngày sinh', formatDisplayDate(patient.dob)],
@@ -190,33 +193,33 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
           ['CCCD', patient.maskedNationalId],
           ['Điện thoại', patient.maskedPhone],
           ['Email', patient.email],
-        ].map(([label, value]) => <div key={label} className="grid min-w-0 grid-cols-[104px_minmax(0,1fr)] items-baseline gap-3">
+        ].map(([label, value]) => <div key={label} className="grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-baseline gap-3">
           <dt>{label}</dt>
           <dd className={`min-w-0 break-words ${value ? 'text-slate-800' : 'text-slate-500'}`}>{value || 'Chưa cập nhật'}</dd>
         </div>)}
       </dl>
     </section>}
 
+    <div className="min-w-0 space-y-6">
     <p className="text-xs font-semibold text-slate-600" aria-live="polite">Bước {step}/4</p>
-    <div key={step} className="reception-booking-step" data-back={direction < 0}>
+    <div key={step} className="reception-booking-step flex min-h-[32rem] flex-col" data-back={direction < 0}>
     {step === 1 && <BookingStep1Mode embedded selectedMode={mode} onSelectMode={value => {
       if (value === mode) return;
       setMode(value); setSpecialtyId(null); setRequestedDate(''); setWindowKey(null); setReviewedWindow(null);
     }} onContinue={() => navigate(2)} />}
-    {step === 2 && <section className="space-y-6">
-      <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">Chọn chuyên khoa</h2>
+    {step === 2 && <section className="flex flex-1 flex-col gap-6">
+      <BookingStepHeader icon={<Stethoscope aria-hidden="true" />} title="Chọn chuyên khoa" description="Chọn chuyên khoa phù hợp với lý do khám của bệnh nhân." />
       <BookingSearchSelect resultsPlacement="inline" label="Chuyên khoa" options={specialties ?? []} selectedId={specialtyId}
         onSelect={chooseSpecialty} placeholder={specialties === null ? 'Đang tải chuyên khoa...' : 'Chọn chuyên khoa'}
         searchLabel="Tìm theo tên chuyên khoa" emptyMessage="Không tìm thấy chuyên khoa phù hợp."
         disabled={!specialties?.length} matchesQuery={(item, query) => matchesBookingQuery(item.name, query)} />
       {specialtyError && <p role="alert">{specialtyError}{' '}<button type="button" className="underline"
         onClick={() => setSpecialtyRevision(v => v + 1)}>Thử lại</button></p>}
-      <div className="flex justify-between gap-3">
-        <button type="button" className={bookingBackClass} onClick={() => navigate(1)}>Quay lại</button>
+      <BookingStepActions onBack={() => navigate(1)}>
         <button type="button" className={bookingButtonClass} disabled={!specialtyId} onClick={() => navigate(3)}>Tiếp tục</button>
-      </div>
+      </BookingStepActions>
     </section>}
-    {step === 3 && <BookingScheduleStep embedded title={mode === 'bhyt' ? 'Chọn lịch khám BHYT' : 'Chọn lịch khám dịch vụ'}
+    {step === 3 && <BookingScheduleStep embedded slotsScrollable title={mode === 'bhyt' ? 'Chọn lịch khám BHYT' : 'Chọn lịch khám dịch vụ'}
       description={specialtyName} capacityMode="offline" date={date} minDate={today} maxDate={bookingWindow?.latestDate ?? today}
       calendar={bookingWindow && <BhytBookingCalendar hospitalId={getStoredAuthSession()?.hospitalId ?? 0} specialtyId={specialtyId}
         date={date} minDate={today} maxDate={bookingWindow.latestDate} loadDates={loadDates}
@@ -252,8 +255,9 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
       reason={reason} onReason={setReason} saving={busy} error={error} submitLabel="Đăng ký khám"
       note={mode === 'bhyt' ? 'Mức chi trả thực tế sẽ được xác định sau khi kiểm tra thông tin BHYT tại bệnh viện.' : undefined}
       onBack={() => navigate(3)} onSubmit={event => { event.preventDefault(); void submit(); }} />
-      : <div role="status" className="space-y-3"><p>Khung giờ đã thay đổi hoặc hết chỗ. Vui lòng kiểm tra lại ngày và khung giờ.</p>
-        <button type="button" className={bookingBackClass} onClick={() => navigate(3)}>Quay lại</button></div>)}
+      : <div role="status" className="flex flex-1 flex-col gap-6"><p>Khung giờ đã thay đổi hoặc hết chỗ. Vui lòng kiểm tra lại ngày và khung giờ.</p>
+        <BookingStepActions onBack={() => navigate(3)} /></div>)}
+    </div>
     </div>
   </section>;
 }

@@ -6,8 +6,7 @@ export { receptionField, receptionButton, receptionCard, receptionError } from '
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { RadioButton } from '@/src/shared/components/RadioButton';
 import { ReceptionDialog } from './ReceptionDialog';
-import { ReceptionEmergencyAction } from '@/src/features/doctor-emergency/ReceptionEmergencyAction';
-import { CalendarPlus, Info, UserRoundPlus, UsersRound } from 'lucide-react';
+import { CalendarPlus, Info, Search, UserRoundPlus, UsersRound } from 'lucide-react';
 import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
@@ -132,11 +131,11 @@ export function ReceptionRegistration({ lookupOnly, createOnly = false, onFormVi
       <AdminTableColumns fixedLastColumn widths={[240,150,180,150,96]} /><thead className="text-xs text-slate-600"><tr>{['Bệnh nhân', 'Ngày sinh', 'CCCD', 'Điện thoại', 'Thao tác'].map(label => <th scope="col" key={label} className="whitespace-nowrap px-4 py-3 font-semibold">{label}</th>)}</tr></thead>
       <tbody className="divide-y divide-slate-200">
         {busy && <tr><td colSpan={5} className="p-10 text-center text-slate-600"><span role="status">Đang tải hồ sơ…</span></td></tr>}
-        {!busy && !results && !error && <tr><td colSpan={5} className="p-10 text-center text-slate-600">Tìm theo tên, mã bệnh nhân, CCCD hoặc số điện thoại.</td></tr>}
+        {!busy && !results && !error && <tr><td colSpan={5} className="h-56 text-center align-middle"><span className="mx-auto flex max-w-md items-center justify-center gap-2 text-sm text-slate-600"><Search aria-hidden="true" className="size-4 shrink-0 text-slate-500" />Tìm theo tên, mã bệnh nhân, CCCD hoặc số điện thoại.</span></td></tr>}
         {!busy && results?.length === 0 && <tr><td colSpan={5} className="p-10 text-center text-slate-600"><span role="status">Không tìm thấy hồ sơ phù hợp.</span></td></tr>}
 {!busy && results?.map(item => <AdminDetailRow key={item.id} title={`Chọn hồ sơ ${item.fullName} · ${item.patientCode}`} aria-haspopup={false} disabled={busy}
         onOpen={() => { if (lookupOnly) router.push(href('registration', {patientCode: item.patientCode})); else confirmPatient(item); }}>
-        <td className="px-4 py-4"><p className="font-semibold">{item.fullName || '-'}</p><p className="mt-1 text-xs text-slate-500">{item.patientCode || '-'}</p>{demo && <ReceptionEmergencyAction patientId={'patient-' + item.id} />}</td>
+        <td className="px-4 py-4"><p className="font-semibold">{item.fullName || '-'}</p><p className="mt-1 text-xs text-slate-500">{item.patientCode || '-'}</p></td>
         <td className="px-4 py-4">{formatDisplayDate(item.dob) || '-'}</td><td className="px-4 py-4">{item.maskedNationalId || '-'}</td><td className="px-4 py-4">{item.maskedPhone || '-'}</td>
         <td className="px-3 py-4 text-center"><AdminTableAction label="Đăng ký khám" icon={<CalendarPlus />} tone="primary" disabled={busy || bookingBusy} onClick={() => { if (lookupOnly) router.push(href('registration', {patientCode: item.patientCode})); else confirmPatient(item); }} /></td>
       </AdminDetailRow>)}</tbody></table></AdminTable>

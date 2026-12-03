@@ -4,6 +4,8 @@ import React from 'react';
 import { Shield, Award, ArrowRight, SplitSquareVertical, Building2, MapPin } from 'lucide-react';
 import { BookingMode, HospitalItem } from '../types';
 import { BookingSectionHeading } from './BookingSectionHeading';
+import { BookingStepActions, BookingStepHeader } from './BookingStepHeader';
+import { bookingButtonClass } from './booking-styles';
 
 interface BookingStep1ModeProps {
   embedded?: boolean;
@@ -25,7 +27,7 @@ export const BookingStep1Mode: React.FC<BookingStep1ModeProps> = ({
   onContinue,
 }) => {
   return (
-    <div className="space-y-6">
+    <div className={embedded ? 'flex flex-1 flex-col gap-6' : 'space-y-6'}>
       {/* Selected Facility Context Banner */}
       {hospital && (
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-blue-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in duration-200">
@@ -59,12 +61,16 @@ export const BookingStep1Mode: React.FC<BookingStep1ModeProps> = ({
       )}
 
       {/* Step Container Card */}
-      <section className={embedded ? "space-y-6" : "bg-white rounded-3xl shadow-sm p-6 sm:p-8 md:p-10 border border-slate-200"}>
+      <section className={embedded ? "flex flex-1 flex-col gap-6" : "bg-white rounded-3xl shadow-sm p-6 sm:p-8 md:p-10 border border-slate-200"}>
         {targetSelector && (
           <div className="mb-6 border-b border-slate-100 pb-6">{targetSelector}</div>
         )}
 
         {/* Section Header */}
+        {embedded ? (
+          <BookingStepHeader icon={<SplitSquareVertical />} title="Chọn hình thức tiếp nhận khám"
+            description="Chọn hình thức khám theo thông tin bệnh nhân cung cấp." />
+        ) : (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-3">
           <div>
             <BookingSectionHeading icon={<SplitSquareVertical />}>
@@ -78,6 +84,7 @@ export const BookingStep1Mode: React.FC<BookingStep1ModeProps> = ({
           {/*  Bắt buộc*/}
           {/*</span>*/}
         </div>
+        )}
 
         {/* 2 Symmetrical Option Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -238,6 +245,13 @@ export const BookingStep1Mode: React.FC<BookingStep1ModeProps> = ({
           </div>
         </div>
 
+        {embedded ? (
+          <BookingStepActions>
+            <button type="button" onClick={onContinue} disabled={continueDisabled || selectedMode === null} className={bookingButtonClass}>
+              Tiếp tục
+            </button>
+          </BookingStepActions>
+        ) : (
         <div data-booking-continue className="mt-6 flex justify-end">
           <button
             type="button"
@@ -249,6 +263,7 @@ export const BookingStep1Mode: React.FC<BookingStep1ModeProps> = ({
             <ArrowRight aria-hidden="true" className="w-5 h-5" />
           </button>
         </div>
+        )}
       </section>
     </div>
   );

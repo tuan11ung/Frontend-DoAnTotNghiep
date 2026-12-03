@@ -4,6 +4,9 @@ import type { ReactNode } from 'react';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import type { BookingSlotOption } from '../models/types/booking-view.types';
 import { bookingBackClass, bookingButtonClass } from './booking-styles';
+import { CalendarDays } from 'lucide-react';
+import { BookingSectionHeading } from './BookingSectionHeading';
+import { BookingStepActions, BookingStepHeader } from './BookingStepHeader';
 
 interface BookingScheduleStepProps {
   embedded?: boolean;
@@ -27,17 +30,22 @@ interface BookingScheduleStepProps {
   onSlot: (id: string) => void;
   onBack?: () => void;
   onContinue: () => void;
+  /** Giữ lịch chọn ngày cố định, chỉ cuộn danh sách khung giờ. */
+  slotsScrollable?: boolean;
 }
 
 export function BookingScheduleStep({ embedded = false, title, description, calendar, calendarNote, minDate, maxDate, date,
   slots, capacityMode = 'online', compactSlots = false, selectedSlotId, loading, error, bookingError, emptyMessage, continueDisabled, onRetry,
-  onSlot, onBack, onContinue }: BookingScheduleStepProps) {
-  return <section className={embedded ? "space-y-6" : "space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"}>
-    <div><h2 className="text-xl font-bold text-slate-900 sm:text-2xl">{title}</h2><div className="mt-2 text-sm text-slate-500">{description}</div></div>
+  onSlot, onBack, onContinue, slotsScrollable = false }: BookingScheduleStepProps) {
+  return <section className={embedded ? "flex flex-1 flex-col gap-6" : "space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"}>
+    {embedded
+      ? <BookingStepHeader icon={<CalendarDays aria-hidden="true" />} title={title} description={description} />
+      : <div className="min-h-[4.5rem]"><BookingSectionHeading icon={<CalendarDays aria-hidden="true" />}>{title}</BookingSectionHeading><div className="mt-2 min-h-5 text-sm text-slate-500">{description}</div></div>}
     {bookingError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{bookingError}</p>}
     {calendar}
     <p className="text-xs text-slate-500">Có thể đặt từ {formatDisplayDate(minDate)} đến {formatDisplayDate(maxDate)}.</p>
     {calendarNote && <p className="text-sm text-slate-500">{calendarNote}</p>}
+    <div className={slotsScrollable ? 'max-h-[28rem] min-h-0 space-y-6 overflow-y-auto overscroll-contain px-1 py-1' : 'space-y-6'}>
     {loading && <p role="status" className="text-sm text-slate-500">Đang tải khung giờ...</p>}
     {error && <p role="alert" className="text-sm text-rose-700">{error}{onRetry && <> <button type="button" className="font-bold" onClick={onRetry}>Thử lại</button></>}</p>}
     {date && !loading && !error && !slots.length && <p role="status" className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">{emptyMessage ?? 'Ngày này chưa có khung giờ có thể đặt. Vui lòng chọn ngày khác.'}</p>}
@@ -59,7 +67,12 @@ export function BookingScheduleStep({ embedded = false, title, description, cale
         </button>)}</div>
       </div>;
     })}
-    <div data-booking-continue className={`flex gap-3 ${onBack ? 'justify-between' : 'justify-end'}`}>{onBack && <button type="button" className={bookingBackClass} onClick={onBack}>Quay lại</button>}
-      <button type="button" className={bookingButtonClass} disabled={loading || !selectedSlotId || Boolean(error) || continueDisabled} onClick={onContinue}>Tiếp tục</button></div>
+    </div>
+    {embedded
+      ? <BookingStepActions onBack={onBack}>
+          <button type="button" className={bookingButtonClass} disabled={loading || !selectedSlotId || Boolean(error) || continueDisabled} onClick={onContinue}>Tiếp tục</button>
+        </BookingStepActions>
+      : <div data-booking-continue className={`flex min-h-11 items-center gap-3 ${onBack ? 'justify-between' : 'justify-end'}`}>{onBack && <button type="button" className={bookingBackClass} onClick={onBack}>Quay lại</button>}
+          <button type="button" className={bookingButtonClass} disabled={loading || !selectedSlotId || Boolean(error) || continueDisabled} onClick={onContinue}>Tiếp tục</button></div>}
   </section>;
 }
