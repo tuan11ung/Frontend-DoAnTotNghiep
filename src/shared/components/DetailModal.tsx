@@ -28,7 +28,7 @@ export function DetailModal({
           {badge}
         </div>
         <button type="button" aria-label="Đóng hộp thoại" onClick={onClose}
-          className="shrink-0 rounded-lg p-2 text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white">
+          className="grid size-10 shrink-0 place-items-center rounded-lg text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white">
           <X aria-hidden="true" className="size-5" strokeWidth={3} />
         </button>
       </header>

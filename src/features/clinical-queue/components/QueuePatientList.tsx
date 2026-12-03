@@ -1,8 +1,27 @@
-import { Clock3, SearchX, Users } from 'lucide-react';
-import { CarePaymentBadge } from '@/src/shared/components/CarePaymentBadge';
+import { Check, CheckCircle2, Clock3, Megaphone, SearchX, Stethoscope, UserCheck, Users } from 'lucide-react';
+import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
+import { ScrollableTable } from '@/src/shared/components/ScrollableTable';
+import { StatusBadge, type StatusBadgeTone } from '@/src/shared/components/StatusBadge';
 import type { QueuePatient, QueueStatus } from '../types';
 import { PatientIdentity } from './PatientIdentity';
 import './queue-patient-list.css';
+
+function queueStatusTone(patient: QueuePatient): StatusBadgeTone {
+  if (patient.status === 'waiting') return patient.checkedIn === false ? 'neutral' : 'info';
+  if (patient.status === 'return-ready') return 'checkedIn';
+  if (patient.status === 'awaiting-results') return 'warning';
+  if (patient.status === 'in-room') return 'activeCare';
+  if (patient.status === 'completed') return 'success';
+  return 'neutral';
+}
+
+function waitingActionTooltip(patient: QueuePatient, isNext: boolean, callBlockedReason?: string) {
+  if (isNext && callBlockedReason) return callBlockedReason;
+  if (isNext) return 'Đang chờ gọi bệnh nhân này vào khám.';
+  if (patient.checkedIn === false) return 'Chưa thể thao tác: bệnh nhân chưa hoàn tất check-in.';
+  if (patient.paymentStatus && patient.paymentStatus !== 'PAID') return 'Chưa thể thao tác: bệnh nhân chưa hoàn tất thanh toán.';
+  return 'Chưa đến lượt gọi khám theo thứ tự hàng chờ.';
+}
 
 interface QueuePatientListProps {
   patients: QueuePatient[];
@@ -17,16 +36,19 @@ interface QueuePatientListProps {
   layout?: 'table';
   filterKind?: 'search' | 'tag';
   statusLabels?: Record<QueueStatus, string>;
+  onCallNext?: () => void;
+  calling?: boolean;
+  callBlockedReason?: string;
   onPresent?: (patient: QueuePatient) => void;
   pendingPresent?: ReadonlySet<string>;
 }
 
-export function QueuePatientList({ patients, nextId, filtered, detailLabel, emptyTitle, emptyDescription, selectedId, onSelect, onResetFilters, layout, filterKind, statusLabels, onPresent, pendingPresent }: QueuePatientListProps) {
+export function QueuePatientList({ patients, nextId, filtered, detailLabel, emptyTitle, emptyDescription, selectedId, onSelect, onResetFilters, layout, filterKind, statusLabels, onCallNext, calling = false, callBlockedReason, onPresent, pendingPresent }: QueuePatientListProps) {
   if (!patients.length) {
     if (layout === 'table') {
       const Icon = filterKind === 'search' ? SearchX : Users;
       return (
-        <div className="flex flex-col items-center gap-2 px-4 py-6 text-center">
+        <div className="flex min-h-64 flex-col items-center justify-center gap-2 px-5 py-8 text-center sm:px-6 lg:min-h-[26rem]">
           <span className="grid size-11 place-items-center rounded-xl bg-slate-100 text-slate-600">
             <Icon aria-hidden="true" className="size-6" />
           </span>
@@ -45,62 +67,102 @@ export function QueuePatientList({ patients, nextId, filtered, detailLabel, empt
 
   if (layout === 'table') {
     return (
-      <div className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600" tabIndex={0} role="region" aria-label="Bảng bệnh nhân theo trạng thái đã chọn">
-        <table className="w-full table-fixed text-left text-sm max-sm:block">
-          <caption className="sr-only">Bệnh nhân theo trạng thái đã chọn</caption>
-          <thead className="bg-slate-50 text-slate-600 max-sm:sr-only">
-            <tr>
-              <th scope="col" className="w-20 px-4 py-2.5 font-semibold">STT</th>
-              <th scope="col" className="w-[30%] px-3 py-2.5 font-semibold">Bệnh nhân</th>
-              <th scope="col" className="w-[23%] px-3 py-2.5 font-semibold">Trạng thái</th>
-              <th scope="col" className="w-28 px-3 py-2.5 font-semibold">Giờ check-in</th>
-              <th scope="col" className="px-3 py-2.5 font-semibold">{detailLabel}</th>
-              {onPresent && <th scope="col" className="w-28 px-3 py-2.5 font-semibold">Thao tác</th>}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 max-sm:block">
-            {patients.map(patient => {
-              const next = patient.id === nextId;
-              const selected = patient.id === selectedId;
-              return (
-                <tr key={patient.id}
-                  className={`transition-colors hover:bg-slate-50 focus-within:bg-blue-50 max-sm:grid max-sm:grid-cols-[3.5rem_minmax(0,1fr)] max-sm:px-2 max-sm:py-2 ${selected ? 'bg-blue-50' : next ? 'bg-blue-50/60' : ''}`}>
-                  <td className="px-4 py-3 align-top max-sm:px-2">
-                    <strong className={`text-base font-extrabold tabular-nums [overflow-wrap:anywhere] ${next ? 'text-blue-800' : 'text-slate-900'}`}>{String(patient.number).padStart(3, '0')}</strong>
-                    {next && <span className="block text-xs font-semibold text-blue-700">Tiếp theo</span>}
-                  </td>
-                  <td className="px-3 py-3 align-top wrap-anywhere"><PatientIdentity patient={patient} compact /></td>
-                  <td className="space-y-1 px-3 py-3 align-top max-sm:col-start-2 max-sm:py-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-xs font-semibold text-slate-700">{patient.status === 'waiting' && patient.checkedIn === false ? 'Chưa đến khám' : statusLabels?.[patient.status]}</span>
-                      <CarePaymentBadge status={patient.paymentStatus} />
-                    </div>
-                    {patient.checkedIn !== undefined && <p className="text-xs text-slate-600">{patient.checkedIn ? 'Đã check-in' : 'Chưa check-in'}{patient.missedTurn && patient.status === 'waiting' ? ' · Đã lỡ lượt' : ''}</p>}
-                    {patient.clinicalProgress && <p className="text-xs text-slate-600">{patient.clinicalProgress}</p>}
-                  </td>
-                  <td className="px-3 py-3 align-top tabular-nums text-slate-700 max-sm:col-start-2 max-sm:py-1">
-                    <span className="font-semibold sm:sr-only">Giờ check-in: </span>{patient.checkedIn && /^\d{2}:\d{2}$/.test(patient.checkIn) ? patient.checkIn : '-'}
-                  </td>
-                  <td className="px-3 py-3 align-top text-slate-700 wrap-anywhere max-sm:col-start-2 max-sm:pt-2">
-                    <span className="font-semibold sm:sr-only">{detailLabel}: </span>{patient.detail}
-                    {onSelect && <button type="button" aria-pressed={selected} aria-label={`Chọn ${patient.name} để tiếp tục chẩn đoán`}
-                      onClick={() => onSelect(patient)}
-                      className="mt-1 min-h-9 rounded-lg px-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-blue-700">
-                      {selected ? 'Đã chọn' : 'Chọn lượt khám'}
-                    </button>}
-                  </td>
-                  {onPresent && <td className="px-3 py-3 align-top max-sm:col-start-2 max-sm:py-1">
-                    <button type="button" disabled={pendingPresent?.has(patient.id)} onClick={() => onPresent(patient)}
-                      aria-label={`Xác nhận có mặt cho ${patient.name}`}
-                      className="min-h-11 rounded-lg border border-blue-200 px-3 text-xs font-semibold text-blue-700 enabled:hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-60">
-                      {pendingPresent?.has(patient.id) ? 'Đang xác nhận…' : 'Có mặt'}
-                    </button>
-                  </td>}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col px-5 pb-5 sm:px-6">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-slate-200">
+          <ScrollableTable label="Bảng bệnh nhân theo trạng thái đã chọn" stickyHeader stickyActions maxHeight="min(55dvh, 36rem)" className="min-h-64 lg:min-h-[26rem]">
+            <table className="w-full table-fixed text-left text-sm sm:min-w-[820px] max-sm:block">
+              <caption className="sr-only">Bệnh nhân theo trạng thái đã chọn</caption>
+              <thead className="text-xs text-slate-600 max-sm:sr-only">
+                <tr>
+                  <th scope="col" className="w-20 whitespace-nowrap px-4 py-3 font-semibold">STT</th>
+                  <th scope="col" className="w-[25%] px-3 py-3 font-semibold">Bệnh nhân</th>
+                  <th scope="col" className="w-28 whitespace-nowrap px-3 py-3 font-semibold">Năm sinh</th>
+                  <th scope="col" className="w-44 whitespace-nowrap px-3 py-3 font-semibold">Trạng thái</th>
+                  <th scope="col" className="w-32 whitespace-nowrap px-3 py-3 font-semibold">Giờ check-in</th>
+                  <th scope="col" className="px-3 py-3 font-semibold">{detailLabel}</th>
+                  <th scope="col" className="w-24 whitespace-nowrap px-2 py-3 text-center font-semibold">Thao tác</th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              </thead>
+              <tbody className="divide-y divide-slate-200 border-b border-slate-100 max-sm:block max-sm:border-b-0">
+                {patients.map(patient => {
+                  const next = patient.id === nextId;
+                  const selected = patient.id === selectedId;
+                  const statusLabel = patient.status === 'waiting' && patient.checkedIn === false
+                    ? 'Chưa đến khám'
+                    : (statusLabels?.[patient.status] ?? patient.status);
+                  return (
+                    <tr key={patient.id}
+                      className={`transition-colors hover:bg-slate-50 focus-within:bg-blue-50 max-sm:grid max-sm:grid-cols-[3.5rem_minmax(0,1fr)] max-sm:px-2 max-sm:py-2 ${selected ? 'bg-blue-50' : next ? 'bg-blue-50/60' : ''}`}>
+                      <td className="px-4 py-3.5 align-top max-sm:px-2 sm:align-middle">
+                        <strong className={`text-base font-extrabold tabular-nums [overflow-wrap:anywhere] ${next ? 'text-blue-800' : 'text-slate-900'}`}>{String(patient.number).padStart(3, '0')}</strong>
+                        {next && <span className="block text-xs font-semibold text-blue-700">Tiếp theo</span>}
+                      </td>
+                      <td className="px-3 py-3.5 align-top wrap-anywhere sm:align-middle"><PatientIdentity patient={patient} compact hideBirthYear /></td>
+                      <td className="px-3 py-3.5 align-top tabular-nums text-slate-700 max-sm:col-start-2 max-sm:py-1 sm:align-middle">
+                        <span className="font-semibold sm:sr-only">Năm sinh: </span>{patient.birthYear ?? '-'}
+                      </td>
+                      <td className="px-3 py-3.5 align-top max-sm:col-start-2 max-sm:py-1 sm:align-middle">
+                        <StatusBadge tone={queueStatusTone(patient)}>{statusLabel}</StatusBadge>
+                        {patient.status === 'return-ready' && patient.clinicalProgress && <p className="mt-1 text-xs text-slate-600">{patient.clinicalProgress}</p>}
+                      </td>
+                      <td className="px-3 py-3.5 align-top tabular-nums text-slate-700 max-sm:col-start-2 max-sm:py-1 sm:align-middle">
+                        <span className="font-semibold sm:sr-only">Giờ check-in: </span>{patient.checkedIn && /^\d{2}:\d{2}$/.test(patient.checkIn) ? patient.checkIn : '-'}
+                      </td>
+                      <td className="px-3 py-3.5 align-top text-slate-700 wrap-anywhere max-sm:col-start-2 max-sm:pt-2 sm:align-middle">
+                        <span className="font-semibold sm:sr-only">{detailLabel}: </span>{patient.detail}
+                      </td>
+                      <td className="px-3 py-3.5 text-center align-top max-sm:col-start-2 max-sm:py-1 max-sm:text-left sm:align-middle">
+                        {onPresent ? (
+                          <AdminTableAction
+                            label={`Xác nhận có mặt cho ${patient.name}`}
+                            tooltip={pendingPresent?.has(patient.id) ? 'Đang xác nhận có mặt…' : 'Xác nhận bệnh nhân có mặt'}
+                            icon={<UserCheck />}
+                            tone="primary"
+                            disabled={pendingPresent?.has(patient.id)}
+                            onClick={() => onPresent(patient)}
+                          />
+                        ) : onSelect ? (
+                          <AdminTableAction
+                            label={`Chọn ${patient.name} để tiếp tục chẩn đoán`}
+                            tooltip={selected ? 'Đã chọn lượt khám này' : 'Chọn để tiếp tục chẩn đoán'}
+                            icon={selected ? <Check /> : <Stethoscope />}
+                            tone={selected ? 'primary' : 'default'}
+                            aria-pressed={selected}
+                            onClick={() => onSelect(patient)}
+                          />
+                        ) : patient.status === 'waiting' ? (
+                          next && onCallNext && !calling ? (
+                            <AdminTableAction
+                              label={`Gọi bệnh nhân ${patient.name}`}
+                              tooltip="Gọi bệnh nhân này vào khám"
+                              icon={<Megaphone />}
+                              tone="primary"
+                              onClick={onCallNext}
+                            />
+                          ) : (
+                            <AdminTableAction
+                              label={`Chưa thể gọi ${patient.name}`}
+                              tooltip={calling && next ? 'Đang gọi bệnh nhân…' : waitingActionTooltip(patient, next, callBlockedReason)}
+                              icon={<Megaphone />}
+                              disabled
+                            />
+                          )
+                        ) : (
+                          <AdminTableAction
+                            label={`Lượt khám của ${patient.name} đã hoàn tất`}
+                            tooltip="Lượt khám đã hoàn tất, không cần thao tác thêm."
+                            icon={<CheckCircle2 />}
+                            disabled
+                          />
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </ScrollableTable>
+        </div>
       </div>
     );
   }

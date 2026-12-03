@@ -2,7 +2,7 @@ import type { CarePaymentStatus } from '@/src/shared/components/CarePaymentBadge
 
 export type QueueStatus = 'waiting' | 'return-ready' | 'absent' | 'awaiting-results' | 'completed' | 'in-room';
 export type QueueFilterStatus = Exclude<QueueStatus, 'in-room'>;
-export type PatientTag = 'priority' | 'return' | 'online';
+export type PatientTag = 'priority' | 'waiting' | 'return' | 'online';
 
 export interface QueuePatient {
   id: string;

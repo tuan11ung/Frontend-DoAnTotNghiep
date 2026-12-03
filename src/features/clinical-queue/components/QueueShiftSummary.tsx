@@ -20,8 +20,8 @@ interface QueueShiftSummaryProps {
 
 export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy, onChange, action, intake, selectionLocked = busy, statusUnknown = false, roomPaused = false }: QueueShiftSummaryProps) {
   return (
-    <section aria-label={copy.assignmentAriaLabel} className={intake ? 'min-w-0 rounded-xl bg-white' : 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm'} id="ca-truc">
-      <div className={`flex flex-wrap items-center justify-between ${intake ? 'gap-x-4 gap-y-2 px-4 py-2 sm:px-5' : 'gap-5 p-5 sm:px-6'}`}>
+    <section aria-label={copy.assignmentAriaLabel} className={intake ? 'min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm' : 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm'} id="ca-truc">
+      <div className={`flex flex-wrap items-center justify-between ${intake ? 'gap-x-4 gap-y-2 px-5 py-3.5 sm:px-6' : 'gap-5 p-5 sm:px-6'}`}>
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <span className={`flex shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ${intake ? 'size-10' : 'h-12 w-12 ring-1 ring-blue-100'}`}><DoorOpen aria-hidden="true" className="h-6 w-6" /></span>
           <div className="min-w-0">
@@ -35,7 +35,10 @@ export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy,
                 {shifts.map(item => <option key={item.id} value={item.id}>{item.room} · {item.session}</option>)}
               </select>
             </>}
-            <p className={`mt-0.5 text-slate-600 [overflow-wrap:anywhere] ${intake ? 'text-[13px]' : 'text-xs'}`}>{shift.specialty}<span className="mx-2 text-slate-400">·</span>{shift.location}</p>
+            <p className={`mt-0.5 text-slate-600 [overflow-wrap:anywhere] ${intake ? 'text-[13px]' : 'text-xs'}`}>
+              {!intake && shift.specialty ? <>{shift.specialty}<span className="mx-2 text-slate-400">·</span></> : null}
+              {shift.location}
+            </p>
           </div>
         </div>
         <div className={`flex flex-wrap items-center ${intake ? 'gap-2 sm:gap-3' : 'gap-4 sm:gap-6'}`}>
@@ -48,7 +51,7 @@ export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy,
         </div>
       </div>
       {intake ? (
-        <div className="grid min-w-0 items-center gap-x-6 gap-y-3 rounded-b-xl bg-slate-50/70 px-4 py-3 sm:px-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid min-w-0 items-center gap-x-6 gap-y-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 sm:px-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           {shifts.length > 1 ? (
             <div role="group" aria-label="Đổi ca khám" className="min-w-0 space-y-2">
               <p className="text-xs font-semibold text-slate-600">Đổi ca khám</p>
@@ -59,7 +62,7 @@ export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy,
                     onClick={() => { if (!selected) onChange(item.id); }}
                     className={`inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-55 ${selected ? 'border-blue-300 bg-blue-50 text-blue-800' : 'cursor-pointer border-slate-200 bg-white text-slate-700 enabled:hover:border-blue-300 enabled:hover:bg-blue-50/60'}`}>
                     <span className="min-w-0">
-                      <span className="block font-semibold">{item.session} · {item.specialty || item.room}</span>
+                      <span className="block font-semibold">{item.session} · {item.room}</span>
                       <span className="block text-xs tabular-nums">{item.hours}</span>
                     </span>
                     {selected && <Check aria-hidden="true" className="size-4 shrink-0" />}

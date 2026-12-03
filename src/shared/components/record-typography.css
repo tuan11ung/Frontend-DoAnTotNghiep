@@ -147,7 +147,6 @@
   font-size: var(--record-badge-size);
   line-height: var(--record-badge-line);
   font-weight: 600;
-  border-radius: var(--record-radius);
 }
 .record-ui [data-record-pagination] {
   margin-top: 16px;

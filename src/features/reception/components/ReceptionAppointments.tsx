@@ -51,8 +51,12 @@ function AppointmentPaymentStatus({
                                       appointmentCode,
                                       status,
                                       price,
-                                      onOpenInvoice
-                                  }: Pick<ReceptionAppointment, 'appointmentId' | 'appointmentCode' | 'status' | 'price'> & { onOpenInvoice?: (id: number) => void }) {
+                                      onOpenInvoice,
+                                      actions,
+                                  }: Pick<ReceptionAppointment, 'appointmentId' | 'appointmentCode' | 'status' | 'price'> & {
+    onOpenInvoice?: (id: number) => void;
+    actions?: ReactNode;
+}) {
     const {api, href} = useReceptionData();
     const [payment, setPayment] = useState<{
         status: CarePaymentStatus | 'error';
@@ -83,9 +87,14 @@ function AppointmentPaymentStatus({
     }, [api, appointmentCode, appointmentId]);
 
     const checkedIn = payment?.checkedIn && (status === 'CHECKED_IN' || status === 'COMPLETED');
+    const invoiceAction = checkedIn && payment?.invoiceId !== undefined ? (
+        onOpenInvoice
+            ? <button type="button" className={`${receptionButton} inline-flex min-h-11 items-center justify-center mc-button-text`} onClick={() => onOpenInvoice(payment.invoiceId!)}>{payment.status === 'UNPAID' ? 'Thu tiền khám' : 'Xem hóa đơn'}</button>
+            : <Link className={`${receptionButton} inline-flex min-h-11 items-center justify-center mc-button-text`} href={href('checkout', {invoiceId: String(payment.invoiceId)})}>{payment.status === 'UNPAID' ? 'Thanh toán' : 'Xem hóa đơn'}</Link>
+    ) : null;
 
-    return <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-sm">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    return <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5 text-sm">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <p className="mc-form-label font-semibold text-slate-900">Giá khám <span
                 className="ml-2 mc-dialog-title font-semibold tabular-nums text-slate-900">{price == null ? 'Chưa xác định' : money(price)}</span>
             </p>
@@ -95,9 +104,12 @@ function AppointmentPaymentStatus({
             {payment?.status === 'UNPAID' && !checkedIn &&
                 <p className="basis-full mc-caption text-slate-600">Cần check-in trước khi thu tiền.</p>}
         </div>
-        {checkedIn && payment?.invoiceId !== undefined && (onOpenInvoice
-          ? <button type="button" className={`${receptionButton} ml-auto`} onClick={() => onOpenInvoice(payment.invoiceId!)}>{payment.status === 'UNPAID' ? 'Thu tiền khám' : 'Xem hóa đơn'}</button>
-          : <Link className={`${receptionButton} ml-auto`} href={href('checkout', {invoiceId: String(payment.invoiceId)})}>{payment.status === 'UNPAID' ? 'Thanh toán' : 'Xem hóa đơn'}</Link>)}
+        {(actions || invoiceAction) && (
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
+                {actions}
+                {invoiceAction}
+            </div>
+        )}
     </div>;
 }
 
@@ -633,18 +645,56 @@ export function ReceptionAppointments({
             </>}{!(detailOnly) &&
                 <p className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">Lý do
                     khám: {appointment.appointReason}</p>}
-                {detailOnly &&
-                    <AppointmentPaymentStatus key={`${appointment.appointmentId}:${paymentRevision}:${appointment.status}`} onOpenInvoice={setPaymentInvoiceId} appointmentId={appointment.appointmentId}
-                                              appointmentCode={appointment.appointmentCode}
-                                              status={appointment.status} price={appointment.price}/>}
-                {!pending && allowCheckIn && demo && appointment.status === 'BOOKED' &&
+                {detailOnly && (
+                    <form onSubmit={act}>
+                        <AppointmentPaymentStatus
+                            key={`${appointment.appointmentId}:${paymentRevision}:${appointment.status}`}
+                            onOpenInvoice={setPaymentInvoiceId}
+                            appointmentId={appointment.appointmentId}
+                            appointmentCode={appointment.appointmentCode}
+                            status={appointment.status}
+                            price={appointment.price}
+                            actions={!pending && allowCheckIn ? <>
+                                {demo && appointment.status === 'BOOKED' && (
+                                    <button
+                                        type="button"
+                                        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 mc-button-text font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                                        onClick={() => setEdit(appointment.appointReason)}
+                                    >
+                                        Chỉnh sửa thông tin
+                                    </button>
+                                )}
+                                {appointment.canChangeSpecialty && (
+                                    <button
+                                        type="button"
+                                        disabled={busy}
+                                        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 mc-button-text font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
+                                        onClick={() => setChangingSpecialty(true)}
+                                    >
+                                        Đổi chuyên khoa
+                                    </button>
+                                )}
+                                {['BOOKED', 'ABSENT'].includes(appointment.status) && (
+                                    <button
+                                        className={`${receptionButton} inline-flex min-h-11 items-center justify-center mc-button-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600`}
+                                        type="submit"
+                                        disabled={busy || appointment.appointmentDate !== bookingToday()}
+                                    >
+                                        {busy ? 'Đang tiếp nhận…' : appointment.status === 'ABSENT' ? 'Check-in lại sau khi lỡ lượt' : 'Xác nhận check-in'}
+                                    </button>
+                                )}
+                            </> : undefined}
+                        />
+                    </form>
+                )}
+                {!detailOnly && !pending && allowCheckIn && demo && appointment.status === 'BOOKED' &&
                     <button type="button" className="font-semibold text-blue-700"
                             onClick={() => setEdit(appointment.appointReason)}>Chỉnh sửa thông tin</button>}
-                {!pending && allowCheckIn && appointment.canChangeSpecialty && <button type="button" disabled={busy}
-                                                                                       className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900"
+                {!detailOnly && !pending && allowCheckIn && appointment.canChangeSpecialty && <button type="button" disabled={busy}
+                                                                                       className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 mc-button-text font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
                                                                                        onClick={() => setChangingSpecialty(true)}>
-                    Đặt sai chuyên khoa: đổi và tiếp nhận offline</button>}
-                <form onSubmit={act} className="space-y-4">{pending && appointment.status === 'PENDING_SPECIALTY' && <>
+                    Đổi chuyên khoa</button>}
+                {(!detailOnly || pending) && <form onSubmit={act} className="space-y-4">{pending && appointment.status === 'PENDING_SPECIALTY' && <>
                     <label className="block text-sm font-bold">Chuyên khoa
                         <FormSelect label="Chuyên khoa phân công" className={receptionField} required
                                     value={assignmentSpecialtyId} disabled={busy || slots === null}
@@ -662,9 +712,9 @@ export function ReceptionAppointments({
                         khoa và gửi email
                     </button>
                 </>}
-                    {!pending && allowCheckIn && ['BOOKED', 'ABSENT'].includes(appointment.status) && <>
-                        {!detailOnly && <p className="text-sm text-slate-500">Đối chiếu giấy tờ và thông tin lịch khám trước khi xác
-                            nhận tiếp nhận.</p>}
+                    {!detailOnly && !pending && allowCheckIn && ['BOOKED', 'ABSENT'].includes(appointment.status) && <>
+                        <p className="text-sm text-slate-500">Đối chiếu giấy tờ và thông tin lịch khám trước khi xác
+                            nhận tiếp nhận.</p>
                         <div className="flex justify-end">
                             <button className={receptionButton} type="submit"
                                     disabled={busy || !['BOOKED', 'ABSENT'].includes(appointment.status) || appointment.appointmentDate !== bookingToday()}>
@@ -672,7 +722,7 @@ export function ReceptionAppointments({
                             </button>
                         </div>
                     </>}
-                </form>
+                </form>}
             </section>
         </AppointmentDetailsContainer>}
     </div>;

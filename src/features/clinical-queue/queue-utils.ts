@@ -30,7 +30,7 @@ export function filterQueuePatients(
     ? sortWaitingPatients(patients)
     : patients.filter((patient) => patient.status === status);
   return candidates.filter((patient) => (
-    (!tag || patient.tags.includes(tag)) && (!search || normalizeQueueSearch(
+    (!tag || (tag === 'waiting' ? patient.status === 'waiting' : patient.tags.includes(tag))) && (!search || normalizeQueueSearch(
       `${patient.name} ${patient.id} ${String(patient.number).padStart(3, '0')}`,
     ).includes(search))
   ));
