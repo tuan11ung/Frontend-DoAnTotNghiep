@@ -4,6 +4,9 @@ import { configuredBackendOrigin } from "./src/shared/lib/backend-origin";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: process.env.DEV_ALLOWED_ORIGINS?.split(",").map(origin => origin.trim()).filter(Boolean),
+  async redirects() {
+    return [{ source: '/chatbot', destination: '/', permanent: false }];
+  },
   async rewrites() {
     const backend = configuredBackendOrigin();
     return { beforeFiles: [{ source: '/api/notifications/ws', destination: `${backend}/api/v1/ws` }] };

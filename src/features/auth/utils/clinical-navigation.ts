@@ -1,5 +1,5 @@
 export type ClinicalWorkspace = 'doctor' | 'technician';
-export type ClinicalNavigationIcon = 'queue' | 'schedule' | 'emergency' | 'technician' | 'system' | 'facility' | 'reception';
+export type ClinicalNavigationIcon = 'queue' | 'schedule' | 'technician' | 'system' | 'facility' | 'reception';
 
 export interface ClinicalNavigationLink {
   href: string;
@@ -15,9 +15,6 @@ export function getClinicalNavigationLinks(roles: readonly string[], departmentT
       { href: '/doctor/queue', label: 'Hàng chờ phòng khám', icon: 'queue', workspace: 'doctor' },
       { href: '/doctor/work-schedules', label: 'Lịch làm việc', icon: 'schedule', workspace: 'doctor' },
     );
-    if (departmentType === 'EMERGENCY' || roles.includes('DOCTOR')) {
-      links.push({ href: '/doctor/emergency', label: 'Tra cứu hồ sơ khẩn cấp', icon: 'emergency', workspace: 'doctor' });
-    }
   }
   if (roles.includes('PARACLINICAL_TECHNICIAN')) {
     links.push({ href: '/technician/queue', label: 'Hàng chờ cận lâm sàng', icon: 'technician', workspace: 'technician' });
