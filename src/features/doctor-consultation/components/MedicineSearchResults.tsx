@@ -1,5 +1,7 @@
 'use client';
 
+import type { ClinicalAllergy } from '../api/consultation-api';
+import { checkMedicineAllergy } from '../prescription-allergy';
 import { Check, Plus } from 'lucide-react';
 import { ScrollableTable } from '@/src/shared/components/ScrollableTable';
 import { useEffect, useRef } from 'react';
@@ -20,7 +22,7 @@ export interface MedicineSearchCursorResponse {
   hasMore: boolean;
 }
 
-export function MedicineSearchResults({ catalogue, loading, error, selectedIds, disabled,
+export function MedicineSearchResults({ catalogue, loading, error, selectedIds, disabled, allergies,
   onAdd, onRetry, onLoadMore,
 }: {
   catalogue: MedicineSearchCursorResponse | null;
@@ -28,6 +30,7 @@ export function MedicineSearchResults({ catalogue, loading, error, selectedIds, 
   error: string;
   selectedIds: number[];
   disabled: boolean;
+  allergies: ClinicalAllergy[];
   onAdd: (medicine: MedicineSearchItem) => void;
   onRetry: () => void;
   onLoadMore: () => void;
@@ -59,8 +62,9 @@ export function MedicineSearchResults({ catalogue, loading, error, selectedIds, 
             : !catalogue?.content.length ? <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-500"><p role="status">Không tìm thấy thuốc phù hợp.</p></td></tr>
             : catalogue.content.map(medicine => {
               const selected = selectedIds.includes(medicine.id);
+              const reasons = checkMedicineAllergy(medicine, allergies);
               return <tr key={medicine.id} className="align-top transition-colors hover:bg-slate-50/80">
-                <td className="px-4 py-4"><p className="whitespace-normal font-bold leading-6 text-slate-900 [overflow-wrap:anywhere]">{medicine.medicineName}</p></td>
+                <td className="px-4 py-4"><p className="whitespace-normal font-bold leading-6 text-slate-900 [overflow-wrap:anywhere]">{medicine.medicineName}</p>{reasons.map(reason => <p key={reason} className="mt-2 text-xs leading-5 text-rose-800">{reason}</p>)}</td>
                 <td className="px-4 py-4"><p className="whitespace-normal font-semibold leading-6 text-slate-700 [overflow-wrap:anywhere]">{medicine.strength?.trim() || '-'}</p></td>
                 <td className="px-4 py-4"><p className="whitespace-normal leading-6 text-slate-600 [overflow-wrap:anywhere]">{medicine.route?.trim() || '-'}</p></td>
                 <td className="px-4 py-4">{medicine.ingredients?.length ? <div className="flex flex-wrap gap-1.5">{medicine.ingredients.map((ingredient, index) =>
@@ -68,7 +72,7 @@ export function MedicineSearchResults({ catalogue, loading, error, selectedIds, 
                   : <span className="text-xs text-slate-400">-</span>}</td>
                 <td className="px-4 py-4"><span className={`font-semibold tabular-nums ${medicine.total > 0 ? 'text-slate-800' : 'text-rose-600'}`}>{medicine.total.toLocaleString('vi-VN')}</span>{medicine.total <= 0 && <p className="mt-1 text-xs text-rose-600">Hết hàng</p>}</td>
                 <td className="px-4 py-4 text-right">{selected ? <span className="inline-flex items-center gap-1 whitespace-nowrap py-1.5 text-xs font-semibold text-emerald-700"><Check aria-hidden="true" className="size-4" />Đã chọn</span>
-                  : <button type="button" disabled={disabled || selectedIds.length >= 100 || medicine.total <= 0} onClick={() => onAdd(medicine)} aria-label={`Thêm thuốc ${medicine.medicineName}`} className={`${clinicalGhostButton} inline-flex items-center justify-center gap-1 whitespace-nowrap border-blue-200 text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed`}><Plus aria-hidden="true" className="size-3.5" />Thêm</button>}</td>
+                  : <button type="button" disabled={disabled || reasons.length > 0 || selectedIds.length >= 100 || medicine.total <= 0} onClick={() => onAdd(medicine)} aria-label={`Thêm thuốc ${medicine.medicineName}`} className={`${clinicalGhostButton} inline-flex items-center justify-center gap-1 whitespace-nowrap border-blue-200 text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed`}><Plus aria-hidden="true" className="size-3.5" />Thêm</button>}</td>
               </tr>;
             })}
         </tbody>

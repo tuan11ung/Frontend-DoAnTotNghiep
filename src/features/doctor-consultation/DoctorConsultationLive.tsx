@@ -1,9 +1,12 @@
 'use client';
+import { handleClinicalTextKeyDown } from './clinical-text-shortcuts';
+import { checkMedicineAllergy, resolvePrescriptionMedicine, type PrescriptionMedicineLookup } from './prescription-allergy';
 import {useConsultationTab} from './hooks/use-consultation-tab';
 import {ArrowLeft, X} from 'lucide-react';
 import {ScrollableTable} from '@/src/shared/components/ScrollableTable';
 import {ToastMessage} from '@/src/shared/components/ToastMessage';
 import {SuccessResult} from '@/src/shared/components/SuccessResult';
+import {RequiredMark} from '@/src/shared/components/RequiredMark';
 
 import {type FormEvent, useCallback, useEffect, useRef, useState} from 'react';
 import Link from 'next/link';
@@ -118,7 +121,9 @@ function ConsultationWorkspace({
     const lock = useRef(false);
     const [prescription, setPrescription] = useState<PrescriptionDraft>();
     const [prescriptionReady, setPrescriptionReady] = useState(false);
-    const onDraftChange = useCallback((draft: PrescriptionDraft | undefined, ready: boolean) => {
+    const [prescriptionMedicines, setPrescriptionMedicines] = useState<PrescriptionMedicineLookup[]>([]);
+    const onDraftChange = useCallback((draft: PrescriptionDraft | undefined, ready: boolean, medicines: PrescriptionMedicineLookup[]) => {
+        setPrescriptionMedicines(medicines);
         setPrescription(draft);
         setPrescriptionReady(ready);
     }, []);
@@ -189,6 +194,20 @@ function ConsultationWorkspace({
         void save(async () => {
             const orders = await consultationApi.orders(encounter.encounterId);
             if (orders.some(order => !['COMPLETED', 'CANCELLED'].includes(order.status))) throw new Error('Còn chỉ định CLS chưa hoàn tất. Vui lòng kiểm tra kết quả trước khi kết luận.');
+            if (prescription?.medicines.length) {
+                const freshAllergies = await consultationApi.allergies(patient.id);
+                setAllergies(freshAllergies);
+                for (const item of prescription.medicines) {
+                    const lookup = prescriptionMedicines.find(m => m.hospitalMedicineId === item.hospitalMedicineId);
+                    if (!lookup) throw new Error('Chưa kiểm tra được thành phần thuốc. Vui lòng kiểm tra lại đơn.');
+                    const medicine = await resolvePrescriptionMedicine(lookup);
+                    const reasons = checkMedicineAllergy(medicine, freshAllergies);
+                    if (reasons.length) {
+                        setTab('prescription');
+                        throw new Error(`${medicine.medicineName}: ${reasons.join(' ')}`);
+                    }
+                }
+            }
             const result = await consultationApi.complete(encounter.encounterId, conclusion.trim(), notable, notableReason.trim(), prescription);
             clearPrescriptionDraft(encounter.encounterId);
             clearEncounterDraft(encounter.encounterId, 'clinical');
@@ -203,6 +222,9 @@ function ConsultationWorkspace({
                                                            className="text-sm font-bold text-blue-700">← Hàng chờ phòng
             khám</Link>
             <h1 className="sr-only">Khám bệnh · {patient.fullName}</h1>
+            <div className="sticky top-20 z-40 border-b border-blue-200 bg-blue-50 px-4 py-3 text-sm text-slate-800 shadow-sm">
+                Đang khám cho bệnh nhân <strong className="break-words font-bold">{patient.fullName}</strong>
+            </div>
             <EncounterDraftNotice state={draftState} onChoice={() => setError('')}/>
             <nav aria-label="Các phần bệnh án"
                  className="flex flex-wrap gap-2">{[['profile', 'Hồ sơ & tiền sử'], ['history', 'Lịch sử khám'], ['clinical', 'Khám lâm sàng & chẩn đoán'], ['orders', 'Chỉ định & kết quả CLS'], ['prescription', 'Kê đơn & kết luận']].map(([id, label]) =>
@@ -237,15 +259,15 @@ function ConsultationWorkspace({
                     <fieldset disabled={!editable || busy} className="space-y-4">
                         <div>
                             <label htmlFor="clinical-notes" className="block text-sm font-bold">Ghi nhận lâm sàng</label>
-                            <textarea id="clinical-notes" maxLength={10000} rows={5} value={notes}
+                            <textarea onKeyDown={handleClinicalTextKeyDown} id="clinical-notes" maxLength={10000} rows={5} value={notes}
                                       onChange={e => setNotes(e.target.value)} className={clinicalField}
                                       aria-describedby="clinical-notes-help"/>
                             <p id="clinical-notes-help" className="text-sm text-slate-500">
-                                Ghi triệu chứng bệnh nhân mô tả và các dấu hiệu ghi nhận khi thăm khám.
+                                Ghi triệu chứng bệnh nhân mô tả và các dấu hiệu ghi nhận khi thăm khám. Enter để lưu. Alt+Enter để xuống dòng.
                             </p>
                         </div>
                         <div className="flex justify-end">
-                            <button type="submit" className={clinicalButton}
+                            <button data-clinical-save type="submit" className={clinicalButton}
                                     disabled={!symptoms.trim() && !notes.trim()}>Lưu
                             </button>
                         </div>
@@ -276,7 +298,8 @@ function ConsultationWorkspace({
                             <p className="text-sm text-slate-500">Lượt khám đã khóa chỉnh sửa.</p>}</div>
                         <div
                             className="min-w-0 space-y-4 border-t border-slate-300 pt-5 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-                            <h3 className="text-sm font-bold text-slate-700">Chẩn đoán đã chọn</h3>{!diagnoses.length &&
+                            <h3 className="text-sm font-bold text-slate-700">Chẩn đoán đã chọn<RequiredMark/></h3>
+                            <p className="text-sm text-slate-500">Chọn ít nhất một chẩn đoán và đánh dấu bệnh chính trước khi lưu.</p>{!diagnoses.length &&
                             <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-500">Chưa
                                 có chẩn đoán được chọn.</p>}{diagnoses.length > 0 &&
                             <ScrollableTable label="Danh sách chẩn đoán đã chọn" maxHeight="1500px" style={{height: '400px'}}
@@ -290,13 +313,13 @@ function ConsultationWorkspace({
                                         <div className="ml-auto flex items-center gap-3">
                                             <label
                                                 className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600">
-                                                <input name="primary" type="radio" checked={d.primary}
+                                                <input name="primary" type="radio" required checked={d.primary}
                                                        className="accent-blue-700"
                                                        onChange={() => setDiagnoses(items => items.map((item, i) => ({
                                                            ...item,
                                                            primary: i === index
                                                        })))}/>
-                                                Bệnh chính
+                                                Bệnh chính<RequiredMark/>
                                             </label>
                                             <button type="button"
                                                     aria-label={`Xóa chẩn đoán ${d.icd10Code || index + 1}`}
@@ -314,7 +337,7 @@ function ConsultationWorkspace({
 
                         </div>
                         <div className="flex justify-end lg:col-span-2">
-                            <button type="submit" disabled={!diagnoses.length || diagnoses.some(d => !d.diagnosisText.trim()) || !diagnoses.some(d => d.primary)}
+                            <button data-clinical-save type="submit" disabled={!diagnoses.length || diagnoses.some(d => !d.diagnosisText.trim()) || !diagnoses.some(d => d.primary)}
                                     className={clinicalButton}>Lưu
                             </button>
                         </div>
@@ -326,28 +349,30 @@ function ConsultationWorkspace({
                                                                                patientId={patient.id}
                                                                                editable={editable}/></div>}
             <div hidden={tab !== 'prescription'} className="space-y-5"><DoctorPrescriptionLive encounterId={encounter.encounterId}
-                                                                         editable={editable} disabled={busy}
+                                                                         patientName={patient.fullName}
+                                                                         editable={editable} disabled={busy} allergies={allergies}
                                                                          onDraftChange={onDraftChange}/>
             {tab === 'prescription' &&
                 <form className={clinicalCard} onSubmit={complete}><h2 className="text-lg font-bold">Kết luận lượt
                     khám</h2>
                     <fieldset disabled={!editable || busy} className="space-y-4"><label
-                        className="block text-sm font-bold">Kết luận cuối cùng<textarea required maxLength={1000}
+                        className="block text-sm font-bold">Kết luận cuối cùng<RequiredMark/><textarea onKeyDown={handleClinicalTextKeyDown} required maxLength={1000}
                                                                                         rows={5} value={conclusion}
                                                                                         onChange={e => setConclusion(e.target.value)}
                                                                                         className={clinicalField}/></label><label
                         className="flex items-center gap-3 text-sm"><input type="checkbox" checked={notable}
                                                                            onChange={e => setNotable(e.target.checked)}/>Đánh
                         dấu ca khám đáng chú ý để lãnh đạo xem xét</label>{notable &&
-                        <label className="block text-sm font-bold">Lý do đáng chú ý<textarea required maxLength={500}
+                        <label className="block text-sm font-bold">Lý do đáng chú ý<RequiredMark/><textarea onKeyDown={handleClinicalTextKeyDown} required maxLength={500}
                                                                                              value={notableReason}
                                                                                              onChange={e => setNotableReason(e.target.value)}
                                                                                              className={clinicalField}/></label>}
+                        <p className="text-sm text-slate-500">Alt+Enter để xuống dòng. Bấm nút xác nhận để hoàn tất khám.</p>
                         <p className="text-sm text-slate-500">Hoàn tất sẽ lưu đơn thuốc đang soạn và khóa chỉnh sửa lượt
                             khám. Tiền khám và từng đợt CLS được thu trước khi thực hiện, không tạo phiếu thu tổng để
                             thu lại. Cần lưu chẩn đoán chính và lưu hoặc hủy form dị ứng/tiền sử trước khi hoàn tất.</p>
                         <button className={clinicalButton} type="submit"
-                                disabled={!encounter.diagnoses.some(d => d.primary) || dirtyClinical || dirtyDiagnoses || healthDirty || busy}>{busy ? 'Đang lưu…' : 'Xác nhận hoàn tất khám'}</button>
+                                disabled={!prescriptionReady || !encounter.diagnoses.some(d => d.primary) || dirtyClinical || dirtyDiagnoses || healthDirty || busy}>{busy ? 'Đang lưu…' : 'Xác nhận hoàn tất khám'}</button>
                     </fieldset>
                     {!editable &&
                         <p role="status" className="text-sm text-emerald-800">Lượt khám đã đóng chỉnh sửa.</p>}</form>}

@@ -1,13 +1,17 @@
 'use client';
+import { handleClinicalTextKeyDown } from './clinical-text-shortcuts';
 import { Search, X } from 'lucide-react';
 import { MedicineSearchResults, type MedicineSearchItem, type MedicineSearchCursorResponse } from './components/MedicineSearchResults';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ClinicalApiError, clinicalRequest } from '@/src/shared/lib/clinical-api';
 import { getStoredAuthSession } from '@/src/features/auth/auth-storage';
-import type { PrescriptionDraft } from './api/consultation-api';
+import { LiveAllergyAlert } from './components/LiveAllergyAlert';
+import { checkMedicineAllergy, resolvePrescriptionMedicine, type PrescriptionMedicineLookup } from './prescription-allergy';
+import type { ClinicalAllergy, PrescriptionDraft } from './api/consultation-api';
 import { clinicalCard, clinicalField } from './components/clinical-ui';
+import { MedicineEditorModal, type PrescriptionItem } from './components/MedicineEditorModal';
 
-interface Item { hospitalMedicineId: number; medicineName: string; quantity: number; dosage: string; usageInstruction: string; durationDays: number; total: number | null }
+type Item = PrescriptionItem;
 interface Prescription { id: number; note?: string; prescriptedDate: string; medicines: { id: number; hospitalMedicineId: number; medicineName: string; strength?: string; quantity: number; dosage: string; usageInstruction?: string; durationDays?: number }[] }
 
 export function clearPrescriptionDraft(encounterId: number) {
@@ -17,7 +21,7 @@ export function clearPrescriptionDraft(encounterId: number) {
   catch { /* The clinical workspace must still close when browser storage is unavailable. */ }
 }
 
-export function DoctorPrescriptionLive({ encounterId, editable, disabled = false, onDraftChange }: { encounterId: number; editable: boolean; disabled?: boolean; onDraftChange?: (draft: PrescriptionDraft | undefined, ready: boolean) => void }) {
+export function DoctorPrescriptionLive({ encounterId, patientName, editable, disabled = false, allergies, onDraftChange }: { allergies: ClinicalAllergy[]; encounterId: number; patientName: string; editable: boolean; disabled?: boolean; onDraftChange?: (draft: PrescriptionDraft | undefined, ready: boolean, medicines: PrescriptionMedicineLookup[]) => void }) {
   const [saved, setSaved] = useState<Prescription | null>(null); const [loaded, setLoaded] = useState(false);
   const [catalogue, setCatalogue] = useState<MedicineSearchCursorResponse | null>(null); const [keyword, setKeyword] = useState(''); const [query, setQuery] = useState(''); const [afterId, setAfterId] = useState<number | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -27,11 +31,35 @@ export function DoctorPrescriptionLive({ encounterId, editable, disabled = false
   const searchTerm = keyword.trim();
   const searchPending = searchTerm !== query;
   const [items, setItems] = useState<Item[]>([]); const [note, setNote] = useState('');
+  const [editor, setEditor] = useState<{ item: Item; editing: boolean } | null>(null);
+  const editorOpener = useRef<HTMLElement | null>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [restored, setRestored] = useState(false);
+  const [verifiedMedicines, setVerifiedMedicines] = useState<Record<number, MedicineSearchItem | null>>({});
+  const [checkRevision, setCheckRevision] = useState(0);
+  const lookupKey = JSON.stringify(items.map(({ hospitalMedicineId, medicineName }) => ({ hospitalMedicineId, medicineName })));
+  const lookups = useMemo<PrescriptionMedicineLookup[]>(() => JSON.parse(lookupKey), [lookupKey]);
+  const uncheckedKey = JSON.stringify(lookups.filter(i => verifiedMedicines[i.hospitalMedicineId] === undefined));
+  useEffect(() => {
+    if (!editable || !loaded || !restored) return;
+    const pending: PrescriptionMedicineLookup[] = JSON.parse(uncheckedKey);
+    if (!pending.length) return;
+    const controller = new AbortController();
+    void Promise.all(pending.map(async item => {
+      try { return [item.hospitalMedicineId, await resolvePrescriptionMedicine(item, controller.signal)] as const; }
+      catch { return [item.hospitalMedicineId, null] as const; }
+    })).then(entries => {
+      if (!controller.signal.aborted) setVerifiedMedicines(current => ({ ...current, ...Object.fromEntries(entries) }));
+    });
+    return () => controller.abort();
+  }, [uncheckedKey, editable, loaded, restored, checkRevision]);
+  const allergyProblems = useMemo(() => Object.fromEntries(lookups.map(i => [i.hospitalMedicineId, checkMedicineAllergy(verifiedMedicines[i.hospitalMedicineId], allergies)])), [lookups, verifiedMedicines, allergies]);
+  const allergyBlocked = Object.values(allergyProblems).some(reasons => reasons.length > 0);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const hadLocalDraft = useRef(false);
   const deleteLock = useRef(false);
-  const blocked = disabled || deleting; const [restored, setRestored] = useState(false);
+  const blocked = disabled || deleting;
   const [storageError, setStorageError] = useState('');
   const session = getStoredAuthSession();
   const draftKey = `medconnect.rx-draft:${session?.hospitalId}:${session?.staffId}:${encounterId}`;
@@ -64,7 +92,7 @@ export function DoctorPrescriptionLive({ encounterId, editable, disabled = false
     !Number.isSafeInteger(i.durationDays) || i.durationDays < 1 || i.durationDays > 2147483647 ||
     !i.dosage.trim() || i.dosage.length > 255 || i.usageInstruction.length > 300);
   const draft = useMemo<PrescriptionDraft | undefined>(() => !items.length && !note.trim() && !saved ? undefined : ({ note: note.trim(), medicines: items.map(i => ({ hospitalMedicineId: i.hospitalMedicineId, quantity: i.quantity, dosage: i.dosage.trim(), usageInstruction: i.usageInstruction.trim(), durationDays: i.durationDays })) }), [items, note, saved]);
-  useEffect(() => { onDraftChange?.(draft, loaded && restored && !error && !invalidDraft); }, [draft, loaded, restored, error, invalidDraft, onDraftChange]);
+  useEffect(() => { onDraftChange?.(draft, loaded && restored && !error && !invalidDraft && !allergyBlocked && !editor, lookups); }, [draft, loaded, restored, error, invalidDraft, allergyBlocked, editor, lookups, onDraftChange]);
   useEffect(() => {
     const controller = new AbortController();
     clinicalRequest<Prescription>('prescriptions/detail', { encounterId }, controller.signal).then(p => { if (!controller.signal.aborted) { setSaved(p); setLoaded(true); setError('');
@@ -113,11 +141,13 @@ export function DoctorPrescriptionLive({ encounterId, editable, disabled = false
     setSearchLoading(true); setAfterId(catalogue.nextCursor);
   }, [blocked, searchPending, searchLoading, searchError, catalogue]);
   function addMedicine(medicine: MedicineSearchItem) {
-    if (blocked || !editable || medicine.total <= 0) return;
-    setItems(current => current.length >= 100 || current.some(item => item.hospitalMedicineId === medicine.id) ? current : [...current, {
+    if (blocked || !editable || editor || items.length >= 100 || items.some(item => item.hospitalMedicineId === medicine.id) || medicine.total <= 0 || checkMedicineAllergy(medicine, allergies).length) return;
+    setVerifiedMedicines(current => ({ ...current, [medicine.id]: medicine }));
+    editorOpener.current = document.activeElement as HTMLElement;
+    setEditor({ editing: false, item: {
       hospitalMedicineId: medicine.id, medicineName: [medicine.medicineName, medicine.strength].filter(Boolean).join(' '),
       total: medicine.total, quantity: 1, dosage: '', usageInstruction: '', durationDays: 1,
-    }]);
+    } });
   }
   async function deleteSaved() {
     if (deleteLock.current || blocked || !window.confirm('Xóa đơn thuốc đã lưu của lượt khám đang điều trị?')) return;
@@ -127,6 +157,9 @@ export function DoctorPrescriptionLive({ encounterId, editable, disabled = false
     finally { deleteLock.current = false; setDeleting(false); }
   }
   return <section className={clinicalCard}><h2 className="text-lg font-bold">Đơn thuốc</h2>
+    <LiveAllergyAlert allergies={allergies} sticky={false} />
+    {editable && allergies.some(a => a.type === 'DRUG' && a.ingredientId == null) && <p className="text-sm text-amber-800">Có khai báo thuốc chưa liên kết hoạt chất. Hãy đối chiếu tên thuốc, phản ứng và ghi chú với người bệnh; hệ thống không tự suy đoán từ tên gần giống.</p>}
+    {editable && allergyBlocked && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"><p>Chưa thể hoàn tất đơn: có thuốc xung đột dị ứng hoặc chưa kiểm tra được thành phần. Kiểm tra từng thuốc bên dưới.</p><button type="button" disabled={blocked} className="mt-2 min-h-11 font-semibold underline" onClick={() => { setVerifiedMedicines({}); setCheckRevision(v => v + 1); }}>Tải lại thành phần thuốc</button></div>}
     {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}{storageError && <p role="status" className="text-sm text-amber-800">{storageError}</p>}
     {!loaded && !error && <p role="status">Đang tải đơn thuốc…</p>}
     {saved && !editable ? <><p className="text-sm text-slate-500">Đơn #{saved.id} · {new Date(saved.prescriptedDate).toLocaleString('vi-VN')} · Đã lưu</p>{saved.note && <p className="whitespace-pre-wrap text-sm">{saved.note}</p>}<ul className="divide-y">{saved.medicines.map(m => <li key={m.id} className="space-y-1 py-3 text-sm"><h3 className="font-bold">{m.medicineName} {m.strength}</h3><p>Số lượng: {m.quantity} · {m.durationDays ? `${m.durationDays} ngày` : 'Theo chỉ dẫn'}</p><p>Liều dùng: {m.dosage}</p>{m.usageInstruction && <p>Cách dùng: {m.usageInstruction}</p>}</li>)}</ul></> : loaded && !editable ? <><p className="text-sm text-slate-500">{items.length ? 'Đơn thuốc đã lưu cùng lượt khám.' : 'Lượt khám chưa có đơn thuốc.'}</p><ul>{items.map(i => <li key={i.hospitalMedicineId} className="py-2 text-sm">{i.medicineName} · {i.quantity} · {i.dosage}</li>)}</ul></> : loaded && <>
@@ -137,7 +170,7 @@ export function DoctorPrescriptionLive({ encounterId, editable, disabled = false
           <label className="min-w-0 flex-1 text-sm font-bold text-slate-700">Tìm thuốc trong cơ sở
             <span className="relative mt-2 block">
               <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-              <input className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+              <input ref={searchInput} className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
                 maxLength={255} value={keyword} disabled={blocked} placeholder="Tìm theo tên thuốc hoặc hoạt chất"
                 onChange={e => { setKeyword(e.target.value); if (!e.target.value.trim()) resetSearch(); }} />
             </span>
@@ -147,11 +180,42 @@ export function DoctorPrescriptionLive({ encounterId, editable, disabled = false
         {!searchTerm ? <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-400">Kết quả tìm kiếm sẽ hiển thị ở đây</p>
           : searchPending ? <p role="status" className="px-4 py-10 text-center text-sm text-slate-500">Đang tìm thuốc…</p>
           : <MedicineSearchResults key={`${query}:${searchGeneration}`} catalogue={catalogue} loading={searchLoading} error={searchError}
-              selectedIds={items.map(item => item.hospitalMedicineId)} disabled={blocked}
+              selectedIds={items.map(item => item.hospitalMedicineId)} disabled={blocked} allergies={allergies}
               onAdd={addMedicine} onRetry={() => { setSearchLoading(true); setSearchRevision(v => v + 1); }}
               onLoadMore={loadMoreMedicines} />}
       </div>
-      <div className="space-y-4"><fieldset disabled={!editable || blocked} className="space-y-4">{items.map((item, index) => <div key={item.hospitalMedicineId} className="space-y-3 rounded-xl border p-4"><div className="flex justify-between gap-3"><h3 className="font-bold">{item.medicineName}</h3><button type="button" className="text-sm text-rose-700" onClick={() => { setItems(v => v.filter((_, i) => i !== index)); }}>Bỏ thuốc</button></div>{item.total != null && item.quantity > item.total && <p className="text-sm text-amber-800">Số lượng kê vượt tồn kho ({item.total}); cần thông báo người bệnh.</p>}<div className="grid gap-3 sm:grid-cols-2">{(['quantity', 'durationDays', 'dosage', 'usageInstruction'] as const).map(key => <label key={key} className="text-sm font-semibold">{{ quantity: 'Số lượng', durationDays: 'Số ngày', dosage: 'Liều dùng', usageInstruction: 'Hướng dẫn sử dụng' }[key]}<input required={key !== 'usageInstruction'} type={key === 'quantity' || key === 'durationDays' ? 'number' : 'text'} min={1} step={1} max={key === 'quantity' || key === 'durationDays' ? 2147483647 : undefined} maxLength={key === 'dosage' ? 255 : 300} className={clinicalField} value={item[key]} onChange={e => setItems(v => v.map((m, i) => i === index ? { ...m, [key]: key === 'quantity' || key === 'durationDays' ? Number(e.target.value) : e.target.value } : m))} /></label>)}</div></div>)}<label className="block text-sm font-bold">Lời dặn<textarea className={clinicalField} maxLength={500} value={note} onChange={e => setNote(e.target.value)} /></label>{invalidDraft && <p role="alert" className="text-sm text-amber-800">Kiểm tra số lượng, số ngày, liều dùng cho từng thuốc. Lời dặn tối đa 500 ký tự; có thể lưu lời dặn mà không kê thuốc.</p>}<p role="status" className="text-sm text-slate-500">{items.length ? `${items.length} thuốc trong bản nháp · Lưu cùng lúc hoàn tất khám` : 'Chưa kê thuốc cho lượt khám này.'}</p></fieldset></div>
+      <div className="space-y-4"><fieldset disabled={!editable || blocked} className="space-y-4">
+        {items.map(item => <div key={item.hospitalMedicineId} className="space-y-3 rounded-xl border p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h3 className="min-w-0 break-words font-bold">{item.medicineName}</h3>
+            <div className="flex shrink-0 gap-3">
+              <button type="button" aria-label={`Sửa thuốc ${item.medicineName}`} className="min-h-11 px-2 text-sm font-semibold text-blue-700"
+                onClick={() => { editorOpener.current = document.activeElement as HTMLElement; setEditor({ item: { ...item }, editing: true }); }}>Sửa</button>
+              <button type="button" aria-label={`Bỏ thuốc ${item.medicineName}`} className="min-h-11 px-2 text-sm font-semibold text-rose-700"
+                onClick={() => setItems(current => current.filter(row => row.hospitalMedicineId !== item.hospitalMedicineId))}>Bỏ thuốc</button>
+            </div>
+          </div>
+          {allergyProblems[item.hospitalMedicineId]?.map(reason => <p key={reason} className="text-sm text-rose-800">{reason}</p>)}
+          {item.total != null && item.quantity > item.total && <p className="text-sm text-amber-800">Số lượng kê vượt tồn kho ({item.total}); cần thông báo người bệnh.</p>}
+          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            {([['Số lượng', item.quantity], ['Số ngày', item.durationDays], ['Liều dùng', item.dosage.trim() || '-'], ['Hướng dẫn sử dụng', item.usageInstruction.trim() || '-']] as const).map(([label, value]) =>
+              <div key={label} className="min-w-0"><dt className="font-semibold text-slate-500">{label}</dt><dd className="break-words whitespace-pre-wrap">{value}</dd></div>)}
+          </dl>
+        </div>)}
+        <label className="block text-sm font-bold">Lời dặn<textarea onKeyDown={handleClinicalTextKeyDown} className={clinicalField} maxLength={500} value={note} onChange={e => setNote(e.target.value)} /></label>{invalidDraft && <p role="alert" className="text-sm text-amber-800">Kiểm tra số lượng, số ngày, liều dùng cho từng thuốc. Lời dặn tối đa 500 ký tự; có thể lưu lời dặn mà không kê thuốc.</p>}<p role="status" className="text-sm text-slate-500">{items.length ? `${items.length} thuốc trong bản nháp · Lưu cùng lúc hoàn tất khám` : 'Chưa kê thuốc cho lượt khám này.'}</p></fieldset></div>
     </>}
+    {editor && editable && <MedicineEditorModal initial={editor.item} patientName={patientName} editing={editor.editing} disabled={blocked}
+      allergyReasons={checkMedicineAllergy(verifiedMedicines[editor.item.hospitalMedicineId], allergies)}
+      onSave={item => {
+        if (blocked || checkMedicineAllergy(verifiedMedicines[item.hospitalMedicineId], allergies).length) return;
+        setItems(current => editor.editing ? current.map(row => row.hospitalMedicineId === item.hospitalMedicineId ? item : row)
+          : current.length >= 100 || current.some(row => row.hospitalMedicineId === item.hospitalMedicineId) ? current : [...current, item]);
+      }}
+      onClose={() => {
+        setEditor(null);
+        const target = editorOpener.current;
+        if (target?.isConnected && !target.matches(':disabled')) target.focus({ preventScroll: true });
+        else searchInput.current?.focus({ preventScroll: true });
+      }} />}
   </section>;
 }

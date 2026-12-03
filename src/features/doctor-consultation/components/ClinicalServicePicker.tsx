@@ -1,8 +1,9 @@
 'use client';
 
 import { Search, X } from 'lucide-react';
+import { ClinicalServicePopover } from './ClinicalServicePopover';
 import { useCallback, useEffect, useId, useRef, useState, type RefObject } from 'react';
-import { DropdownOption, DropdownResults } from '@/src/shared/components/DropdownOptions';
+import { DropdownOption } from '@/src/shared/components/DropdownOptions';
 import type { TechnicianMedicalService } from '@/src/features/technician-queue/technician-api.types';
 import { consultationApi, type ClinicalServiceCursorResponse } from '../api/consultation-api';
 
@@ -15,6 +16,7 @@ interface ClinicalServicePickerProps {
 
 export function ClinicalServicePicker({ categoryId, selectedIds, disabled, onSelect }: ClinicalServicePickerProps) {
   const id = useId();
+  const container = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -23,28 +25,38 @@ export function ClinicalServicePicker({ categoryId, selectedIds, disabled, onSel
   const searchTerm = keyword.trim();
 
   useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [open]);
+
+  useEffect(() => {
     if (query === searchTerm) return;
     const timer = setTimeout(() => setQuery(searchTerm), 300);
     return () => clearTimeout(timer);
   }, [searchTerm, query]);
 
-  return <div className="relative min-w-0" onBlur={event => {
+  return <div ref={container} className="relative min-w-0" onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
   }} onKeyDown={event => {
     if (event.nativeEvent.isComposing) return;
     if (event.key === 'Escape' && open) {
-      event.preventDefault(); event.stopPropagation(); input.current?.focus(); setOpen(false);
+      event.preventDefault(); event.stopPropagation(); input.current?.focus({ preventScroll: true }); setOpen(false);
     }
     if (event.key === 'ArrowDown' && event.target === input.current) {
       event.preventDefault();
       if (!open) setOpen(true);
-      else results.current?.querySelector<HTMLButtonElement>('button[data-service-option]:not(:disabled)')?.focus();
+      else results.current?.querySelector<HTMLButtonElement>('button[data-service-option]:not(:disabled)')?.focus({ preventScroll: true });
     }
   }}>
     <label htmlFor={id} className="mb-2 block text-sm font-bold text-slate-700">Tìm dịch vụ</label>
     <div className="relative">
       <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-      <input id={id} ref={input} type="search" autoComplete="off" maxLength={255} value={keyword} disabled={disabled}
+      <input id={id} ref={input} role="combobox" type="search" autoComplete="off" maxLength={255} value={keyword} disabled={disabled}
+        aria-expanded={open && !disabled} aria-haspopup="dialog"
         aria-controls={open && !disabled ? id + '-results' : undefined}
         placeholder="Nhập tên hoặc mã dịch vụ, ví dụ Glucose, LAB-…"
         onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
@@ -53,22 +65,23 @@ export function ClinicalServicePicker({ categoryId, selectedIds, disabled, onSel
         className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-11 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 [&::-webkit-search-cancel-button]:appearance-none" />
       {keyword && <button type="button" disabled={disabled} aria-label="Xóa từ khóa tìm dịch vụ"
         className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-500 hover:bg-slate-100"
-        onClick={() => { setKeyword(''); setQuery(''); input.current?.focus(); setOpen(true); }}>
+        onClick={() => { setKeyword(''); setQuery(''); input.current?.focus({ preventScroll: true }); setOpen(true); }}>
         <X aria-hidden="true" className="size-4" />
       </button>}
     </div>
     {open && !disabled && (query !== searchTerm
-      ? <DropdownResults placement="overlay" id={id + '-results'} role="region" aria-label="Kết quả tìm dịch vụ CLS" aria-busy="true">
+      ? <ClinicalServicePopover anchorRef={input} id={id + '-results'} role="dialog" aria-label="Kết quả tìm dịch vụ CLS" aria-busy="true">
         <p role="status" className="p-4 text-sm text-slate-500">Đang tìm dịch vụ…</p>
-      </DropdownResults>
+      </ClinicalServicePopover>
       : <ClinicalServiceResults key={JSON.stringify([query, categoryId])} query={query} categoryId={categoryId}
-        selectedIds={selectedIds} rootRef={results} id={id + '-results'}
-        onSelect={service => { onSelect(service); input.current?.focus(); }} />)}
+        selectedIds={selectedIds} rootRef={results} anchorRef={input} id={id + '-results'}
+        onSelect={service => { onSelect(service); input.current?.focus({ preventScroll: true }); }} />)}
   </div>;
 }
 
-function ClinicalServiceResults({ query, categoryId, selectedIds, rootRef, id, onSelect }: {
+function ClinicalServiceResults({ query, categoryId, selectedIds, rootRef, anchorRef, id, onSelect }: {
   query: string; categoryId: string; selectedIds: number[]; rootRef: RefObject<HTMLDivElement | null>;
+  anchorRef: RefObject<HTMLInputElement | null>;
   id: string; onSelect: (service: TechnicianMedicalService) => void;
 }) {
   const [catalogue, setCatalogue] = useState<ClinicalServiceCursorResponse | null>(null);
@@ -116,7 +129,7 @@ function ClinicalServiceResults({ query, categoryId, selectedIds, rootRef, id, o
     return () => observer.disconnect();
   }, [loading, error, catalogue?.hasMore, loadMore, rootRef]);
 
-  return <DropdownResults ref={rootRef} placement="overlay" id={id} role="region"
+  return <ClinicalServicePopover ref={rootRef} anchorRef={anchorRef} id={id} role="dialog"
     aria-label="Kết quả tìm dịch vụ CLS" aria-busy={loading}>
     <ul className="divide-y divide-slate-100">{catalogue?.content.map(service => {
       const selected = selectedIds.includes(service.id);
@@ -133,5 +146,5 @@ function ClinicalServiceResults({ query, categoryId, selectedIds, rootRef, id, o
         : catalogue?.hasMore && !error ? <button type="button" className="font-semibold text-blue-700" onClick={loadMore}>Tải thêm dịch vụ</button>
           : !!catalogue?.content.length && !error && `Đã hiển thị ${catalogue.content.length} dịch vụ`}
     </div>
-  </DropdownResults>;
+  </ClinicalServicePopover>;
 }

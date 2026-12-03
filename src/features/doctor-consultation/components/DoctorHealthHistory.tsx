@@ -1,4 +1,6 @@
 'use client';
+import { handleClinicalTextKeyDown } from '../clinical-text-shortcuts';
+import {RequiredMark} from '@/src/shared/components/RequiredMark';
 
 import {businessNow} from '@/src/shared/lib/business-time';
 
@@ -44,7 +46,8 @@ function IngredientSearch({disabled, onSelect}: {
             controller.abort();
         };
     }, [query]);
-    return <div className="space-y-2"><label className="text-sm">Tra hoạt chất gây dị ứng (không bắt buộc)<input
+    return <div className="space-y-2"><label className="text-sm">Tra hoạt chất gây dị ứng (không bắt buộc)<input type="search"
+        onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault(); }}
         disabled={disabled} value={query} onChange={e => {
         setQuery(e.target.value);
         setData([]);
@@ -166,13 +169,15 @@ export function DoctorHealthHistory({
                      className="space-y-4 overflow-y-auto p-5 sm:p-6" onSubmit={save}>
             <fieldset disabled={busy || !editable} className="grid gap-3 sm:grid-cols-2">
                 <label
-                    className="text-sm sm:col-span-2">{kind === 'allergy' ? 'Tên thuốc / thực phẩm / tác nhân' : 'Tên bệnh'}<input
-                    autoFocus key={selection?.id || entry?.id || "new"} name="name" required maxLength={255}
+                    className="text-sm sm:col-span-2">{kind === 'allergy' ? 'Tên thuốc / thực phẩm / tác nhân' : 'Tên bệnh'}<RequiredMark/><input
+                    autoFocus key={selection ? `selected:${selection.id}` : `entry:${entry?.id ?? 'new'}`} name="name" required maxLength={255}
                     defaultValue={selection?.name || entry?.name} readOnly={!!linked}
+                    aria-describedby={kind === 'allergy' ? 'doctor-allergy-name-help' : undefined}
                     className={clinicalField}/>{linked &&
                     <span className="text-xs text-slate-500">Tên đã liên kết danh mục; bản ghi này giữ liên kết khi xác minh.</span>}
                 </label>
-                {kind === 'allergy' ? <><label className="text-sm">Loại dị ứng<select name="type" value={allergyType}
+                {kind === 'allergy' && <p id="doctor-allergy-name-help" className="text-sm text-slate-600 sm:col-span-2">Nếu chưa biết tên, có thể ghi “Kháng sinh chưa rõ tên” rồi mô tả thêm trong ghi chú.</p>}
+                {kind === 'allergy' ? <><label className="text-sm">Loại dị ứng<RequiredMark/><select required name="type" value={allergyType}
                                                                                       onChange={e => {
                                                                                           setAllergyType(e.target.value);
                                                                                           setSelection(undefined);
@@ -189,7 +194,7 @@ export function DoctorHealthHistory({
                     <label className="flex items-center gap-2 text-sm"><input name="recovered" type="checkbox"
                                                                               defaultChecked={entry && 'recovered' in entry ? entry.recovered : false}/>Đã
                         khỏi</label></>}
-                {!entry && <div className="sm:col-span-2">{kind === "allergy" ? allergyType === "DRUG" &&
+                {(!entry || kind === 'allergy' && !('ingredientId' in entry && entry.ingredientId)) && <div className="sm:col-span-2">{kind === "allergy" ? allergyType === "DRUG" &&
                     <IngredientSearch disabled={busy || !editable} onSelect={setSelection}/> :
                     <Icd10Dropdown selected={selection} disabled={busy || !editable}
                                    onSelect={setSelection}/>} {selection &&
@@ -199,13 +204,14 @@ export function DoctorHealthHistory({
                         </button>
                     </p>}</div>}
                 <label className="text-sm sm:col-span-2">Ghi chú (tối đa 200 ký tự)
-                    <textarea name="note" maxLength={200} rows={3} defaultValue={entry?.note ?? ''}
+                    <textarea onKeyDown={handleClinicalTextKeyDown} name="note" aria-describedby={kind === 'allergy' ? 'doctor-allergy-note-help' : undefined} maxLength={200} rows={3} defaultValue={entry?.note ?? ''}
                               className={clinicalField}/>
                 </label>
+                {kind === 'allergy' && <p id="doctor-allergy-note-help" className="text-sm text-slate-600 sm:col-span-2">Nếu không nhớ rõ tên thuốc, ghi phần tên bạn nhớ và hoàn cảnh xảy ra phản ứng. Nếu dị ứng nhiều thuốc nhưng từng dùng một số thuốc không có phản ứng, hãy ghi rõ tên những thuốc đó. Thông tin này không tự bỏ chặn dị ứng.</p>}
                 <p className="text-xs text-slate-600 sm:col-span-2">Chỉ xác minh sau khi đối chiếu với người bệnh hoặc
-                    tài liệu y tế.</p>
+                    tài liệu y tế. Enter để lưu. Alt+Enter để xuống dòng trong ghi chú.</p>
                 <div className="flex gap-3 sm:col-span-2">
-                    <button className={clinicalButton}>{busy ? 'Đang lưu…' : 'Lưu và xác minh'}</button>
+                    <button data-clinical-save type="submit" className={clinicalButton}>{busy ? 'Đang lưu…' : 'Lưu và xác minh'}</button>
                     <button type="button" className={clinicalGhostButton} onClick={closeEditor}>Hủy
                     </button>
                 </div>

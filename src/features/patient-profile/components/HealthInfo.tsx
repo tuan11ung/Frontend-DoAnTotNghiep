@@ -112,9 +112,10 @@ export function HealthInfo({ data, actions }: { data: ProfileData; actions: Prof
             <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Field label={editor.kind === 'allergies' ? 'Tác nhân gây dị ứng *' : 'Tên bệnh *'} id="healthName">
-                  <input id="healthName" name="healthName" required maxLength={255} defaultValue={editor.entry?.name ?? ''} className={inputClass} />
+                  <input id="healthName" name="healthName" required maxLength={255} defaultValue={editor.entry?.name ?? ''} aria-describedby={editor.kind === 'allergies' ? 'allergy-name-help' : undefined} className={inputClass} />
                 </Field>
               </div>
+              {editor.kind === 'allergies' && <p id="allergy-name-help" className="text-sm text-slate-600 sm:col-span-2">Nếu chưa biết tên, có thể ghi “Kháng sinh chưa rõ tên” rồi mô tả thêm trong ghi chú.</p>}
               {editor.kind === 'allergies' ? <>
                 <Field label="Loại dị ứng" id="allergyType">
                   <select id="allergyType" name="allergyType" className={inputClass} defaultValue={editor.entry?.type ?? 'DRUG'}>
@@ -134,9 +135,10 @@ export function HealthInfo({ data, actions }: { data: ProfileData; actions: Prof
               </>}
               <div className="sm:col-span-2">
                 <Field label="Ghi chú (tối đa 200 ký tự)" id="healthNote">
-                  <textarea id="healthNote" name="healthNote" maxLength={200} rows={3} defaultValue={editor.entry?.note ?? ''} className={inputClass} />
+                  <textarea id="healthNote" name="healthNote" aria-describedby={editor.kind === 'allergies' ? 'allergy-note-help' : undefined} maxLength={200} rows={3} defaultValue={editor.entry?.note ?? ''} className={inputClass} />
                 </Field>
               </div>
+              {editor.kind === 'allergies' && <p id="allergy-note-help" className="text-sm text-slate-600 sm:col-span-2">Nếu không nhớ rõ tên thuốc, ghi phần tên bạn nhớ và hoàn cảnh xảy ra phản ứng. Nếu dị ứng nhiều thuốc nhưng từng dùng một số thuốc không có phản ứng, hãy ghi rõ tên những thuốc đó.</p>}
             </fieldset>
           </div>
           <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-slate-100 px-5 py-4 sm:px-6">
