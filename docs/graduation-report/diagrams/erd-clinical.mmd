@@ -1,0 +1,38 @@
+erDiagram
+    patient {
+        bigint id
+    }
+    encounter {
+        bigint id
+    }
+    ordered_service {
+        bigint id
+    }
+    lab_parameter {
+        bigint id
+    }
+    lab_result_value {
+        bigint id
+    }
+    prescription {
+        bigint id
+    }
+    prescribed_medicine {
+        bigint id
+    }
+    medicine {
+        bigint id
+    }
+    diagnosed_icd10 {
+        bigint id
+    }
+    icd10 {
+        bigint id
+    }
+    encounter ||--o{ diagnosed_icd10 : encounter_id
+    icd10 |o--o{ diagnosed_icd10 : icd10_id
+    lab_parameter ||--o{ lab_result_value : lab_parameter_id
+    ordered_service ||--o{ lab_result_value : ordered_service_id
+    encounter ||--o{ ordered_service : encounter_id
+    prescription ||--o{ prescribed_medicine : prescription_id
+    encounter ||--o| prescription : encounter_id

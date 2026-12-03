@@ -1,0 +1,35 @@
+erDiagram
+    account {
+        bigint id
+    }
+    role {
+        bigint id
+    }
+    account_role {
+        bigint id
+    }
+    account_patient {
+        bigint id
+    }
+    patient {
+        bigint id
+    }
+    encounter {
+        bigint id
+    }
+    record_access_revocation {
+    }
+    emergency_record_access {
+        bigint id
+    }
+    system_log {
+        bigint id
+    }
+    account ||--o{ account_patient : account_id
+    patient ||--o{ account_patient : patient_id
+    account ||--o{ account_role : account_id
+    role ||--o{ account_role : role_id
+    account ||--o{ emergency_record_access : granted_by
+    patient ||--o{ emergency_record_access : patient_id
+    account ||--o{ record_access_revocation : account_id
+    encounter ||--o| record_access_revocation : encounter_id

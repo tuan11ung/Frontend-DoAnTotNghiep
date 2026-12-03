@@ -1,0 +1,47 @@
+erDiagram
+    patient {
+        bigint id
+    }
+    hospital {
+        bigint id
+    }
+    staff {
+        bigint id
+    }
+    room {
+        bigint id
+    }
+    work_schedule {
+        bigint id
+    }
+    time_slot {
+        bigint id
+    }
+    appointment {
+        bigint id
+    }
+    appointment_slot_hold {
+    }
+    encounter {
+        bigint id
+    }
+    exam_queue_state {
+    }
+    hospital ||--o{ appointment : hospital_id
+    patient ||--o{ appointment : patient_id
+    room |o--o{ appointment : room_id
+    staff |o--o{ appointment : staff_id
+    time_slot |o--o{ appointment : time_slot_id
+    time_slot |o--o{ appointment : time_slot_id
+    appointment ||--o| appointment_slot_hold : appointment_id
+    time_slot ||--o{ appointment_slot_hold : time_slot_id
+    work_schedule ||--o{ appointment_slot_hold : work_schedule_id
+    appointment ||--o| encounter : appointment_id
+    encounter |o--o{ exam_queue_state : called_encounter_id
+    work_schedule ||--o| exam_queue_state : work_schedule_id
+    hospital ||--o{ room : hospital_id
+    staff |o--o{ room : primary_technician_id
+    hospital ||--o{ staff : hospital_id
+    work_schedule ||--o{ time_slot : work_schedule_id
+    room ||--o{ work_schedule : room_id
+    staff ||--o{ work_schedule : staff_id

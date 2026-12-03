@@ -8,7 +8,6 @@ import { AppointmentContainer } from './components/AppointmentContainer';
 // import { FeaturedDoctorsSection } from './components/FeaturedDoctorsSection';
 import { HospitalSection } from './components/HospitalSection';
 // import { MedicalSpecialtiesSection } from './components/MedicalSpecialtiesSection';
-import { FeatureGuarantees } from './components/FeatureGuarantees';
 import { HospitalNetworkSection } from './components/HospitalNetworkSection';
 import { HomeBookingJourneySection } from './components/HomeBookingJourneySection';
 import { HomeKnowledgeSection } from './components/HomeKnowledgeSection';
@@ -43,11 +42,11 @@ export function HomePage(){
     {/* Temporarily hide doctor booking; retain it for re-enabling later.
       <FeaturedDoctorsSection doctors={doctors.items}/><Notice label="bác sĩ" list={doctors}/>
     */}
-    <HospitalSection hospitals={hospitals.items} status={<Notice label="bệnh viện" list={hospitals}/>}/><FeatureGuarantees/>
+    <HospitalSection hospitals={hospitals.items} status={<Notice label="bệnh viện" list={hospitals}/>}/>
     {/* {hospitals.items.length>0 && <Specialties key={hospitals.items.map(h=>h.id).join(',')} hospitalIds={hospitals.items.slice(0,3).map(h=>h.id)}/>} */}
     </AppointmentContainer>
-    <HospitalNetworkSection hospitals={hospitals.items.slice(0,3)}/><Notice label="bệnh viện" list={hospitals}/>
     <HomeBookingJourneySection />
+    <HospitalNetworkSection hospitals={hospitals.items.slice(0,3)}/><Notice label="bệnh viện" list={hospitals}/>
     <HomeKnowledgeSection published={articles.items}/>{articles.status!=='ready' && <Notice label="bài viết" list={articles}/>}
     {/* <TrustAndValuesSection onSelectTab={choose}/> */}
   </div>;

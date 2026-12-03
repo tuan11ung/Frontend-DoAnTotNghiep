@@ -1,0 +1,616 @@
+erDiagram
+    account {
+        bigint id
+        character_varying_255_ email
+        character_varying_100_ username
+        character_varying_20_ phone
+        character_varying_255_ hashed_password
+        character_varying_100_ full_name
+        character_varying_10_ gender
+        character_varying_500_ avatar_object_key
+        character_varying_20_ status
+        timestamp_with_time_zone email_verified_at
+        integer failed_login_count
+        timestamp_with_time_zone locked_until
+        timestamp_with_time_zone last_login_at
+        integer token_version
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+    }
+    account_patient {
+        bigint id
+        bigint account_id
+        bigint patient_id
+        character_varying_20_ relationship
+        timestamp_with_time_zone created_at
+    }
+    account_role {
+        bigint id
+        bigint account_id
+        bigint role_id
+        bigint hospital_id
+        timestamp_with_time_zone granted_at
+        timestamp_with_time_zone revoked_at
+    }
+    appointment {
+        bigint id
+        character_varying_20_ appointment_code
+        bigint patient_id
+        bigint account_id
+        bigint staff_id
+        bigint room_id
+        bigint time_slot_id
+        bigint hospital_id
+        date appointment_date
+        time_without_time_zone start_time
+        numeric_12_0_ price
+        character_varying_500_ appoint_reason
+        character_varying_20_ status
+        character_varying_100_ qr_token
+        timestamp_with_time_zone booked_date
+        timestamp_with_time_zone cancelled_date
+        character_varying_255_ cancel_reason
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        character_varying_10_ channel
+        character_varying_10_ session
+        integer queue_number
+        boolean missed_call
+        time_without_time_zone requested_end_time
+        bigint work_schedule_id
+        bigint queue_deferred_until
+        timestamp_with_time_zone queue_missed_at
+        timestamp_with_time_zone queue_late_arrived_at
+        bigint queue_sort_order
+        numeric_12_0_ original_price
+        integer insurance_discount_percent
+    }
+    appointment_confirmation_email {
+        bigint appointment_id
+        character_varying_255_ recipient
+        character_varying_255_ subject
+        text body
+        integer attempts
+        timestamp_with_time_zone next_attempt_at
+        timestamp_with_time_zone sent_at
+        timestamp_with_time_zone created_at
+    }
+    appointment_slot_hold {
+        bigint appointment_id
+        bigint time_slot_id
+        bigint work_schedule_id
+        integer queue_number
+        timestamp_with_time_zone created_at
+        character_varying_10_ service_type
+        bigint requested_rank_id
+    }
+    article {
+        bigint id
+        bigint specialty_id
+        character_varying_255_ title
+        character_varying_500_ summary
+        text content
+        character_varying_500_ thumbnail_object_key
+        boolean is_published
+        timestamp_with_time_zone published_at
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        bigint hospital_id
+        character_varying_2048_ source_url
+        character_varying_2048_ source_image_url
+        timestamp_with_time_zone imported_at
+    }
+    diagnosed_icd10 {
+        bigint id
+        bigint encounter_id
+        bigint icd10_id
+        character_varying_500_ diagnosis_text
+        boolean is_primary
+        timestamp_with_time_zone created_at
+    }
+    emergency_record_access {
+        bigint id
+        bigint hospital_id
+        bigint patient_id
+        bigint staff_id
+        bigint granted_by
+        character_varying_500_ reason
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone expires_at
+        timestamp_with_time_zone revoked_at
+    }
+    encounter {
+        bigint id
+        character_varying_20_ encounter_code
+        bigint appointment_id
+        character_varying_20_ status
+        timestamp_with_time_zone checked_in_date
+        timestamp_with_time_zone checked_out_date
+        text symptoms
+        text clinical_notes
+        character_varying_1000_ final_conclusion
+        boolean is_notable
+        character_varying_500_ notable_reason
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        integer queue_number
+        integer call_count
+        timestamp_with_time_zone last_called_at
+        timestamp_with_time_zone returned_to_room_at
+        integer queue_position
+        boolean in_room
+    }
+    exam_queue_state {
+        bigint work_schedule_id
+        bigint normal_started
+        integer normal_since_late
+        bigint called_encounter_id
+    }
+    hospital {
+        bigint id
+        character_varying_20_ code
+        character_varying_255_ name
+        character_varying_20_ level
+        character_varying_100_ province
+        character_varying_300_ address
+        character_varying_20_ hotline
+        character_varying_255_ email
+        character_varying_500_ logo_object_key
+        text introduction
+        time_without_time_zone morning_start
+        time_without_time_zone morning_end
+        time_without_time_zone afternoon_start
+        time_without_time_zone afternoon_end
+        character_varying_20_ working_days
+        integer slot_minutes
+        integer booking_weeks_ahead
+        integer cancel_before_hours
+        numeric_5_2_ refund_percent
+        text policy_text
+        character_varying_20_ status
+        character_varying_300_ suspend_reason
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        integer slot_capacity
+        integer online_percent
+    }
+    hospital_medicine {
+        bigint id
+        bigint medicine_id
+        bigint hospital_id
+        integer total
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+    }
+    hospital_specialty {
+        bigint id
+        bigint hospital_id
+        bigint specialty_id
+        boolean is_active
+        timestamp_with_time_zone created_at
+    }
+    icd10 {
+        bigint id
+        character_varying_10_ code
+        character_varying_255_ name
+    }
+    ingredient {
+        bigint id
+        character_varying_255_ name
+    }
+    invoice {
+        bigint id
+        character_varying_20_ invoice_code
+        bigint encounter_id
+        numeric_12_0_ total_amount
+        character_varying_10_ status
+        timestamp_with_time_zone paid_date
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        character_varying_20_ kind
+        bigint appointment_id
+        numeric_12_0_ consultation_credit
+        numeric_12_0_ original_total_amount
+        numeric_12_0_ insurance_discount_amount
+        integer insurance_discount_percent
+    }
+    lab_parameter {
+        bigint id
+        bigint service_id
+        character_varying_20_ code
+        character_varying_255_ name
+        character_varying_50_ unit
+        numeric_12_4_ reference_low
+        numeric_12_4_ reference_high
+        integer display_order
+    }
+    lab_result_value {
+        bigint id
+        bigint ordered_service_id
+        bigint lab_parameter_id
+        numeric_12_4_ value
+        character_varying_100_ value_text
+        boolean is_abnormal
+        timestamp_with_time_zone created_at
+    }
+    medicine {
+        bigint id
+        character_varying_30_ code
+        character_varying_255_ name
+        character_varying_255_ strength
+        character_varying_100_ route
+        boolean is_active
+        character_varying_150_ dosage_form
+    }
+    medicine_ingredient {
+        bigint id
+        bigint medicine_id
+        bigint ingredient_id
+        character_varying_50_ strength
+    }
+    notification {
+        bigint id
+        bigint account_id
+        bigint patient_id
+        bigint hospital_id
+        bigint encounter_id
+        bigint ordered_service_id
+        bigint room_id
+        character_varying_40_ type
+        character_varying_150_ title
+        character_varying_500_ message
+        character_varying_500_ action_url
+        timestamp_with_time_zone read_at
+        timestamp_with_time_zone created_at
+        bigint cls_round_key
+    }
+    ordered_service {
+        bigint id
+        bigint encounter_id
+        bigint service_id
+        character_varying_20_ status
+        character_varying_500_ clinical_note
+        timestamp_with_time_zone ordered_date
+        timestamp_with_time_zone completed_date
+        numeric_12_0_ detailed_price
+        text findings
+        text conclusion
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        bigint room_id
+        timestamp_with_time_zone performed_date
+        uuid request_key
+        integer request_position
+        bigint invoice_id
+        character_varying_20_ requested_room_type
+        numeric_12_0_ original_price
+        integer insurance_discount_percent
+        character_varying_20_ queue_status
+        bigint queue_position
+        timestamp_with_time_zone queue_called_at
+    }
+    patient {
+        bigint id
+        character_varying_20_ patient_code
+        character_varying_255_ full_name
+        date dob
+        character_varying_10_ gender
+        character_varying_300_ address
+        character_varying_20_ insurance_no
+        character_varying_64_ hashed_national_id
+        character_varying_20_ masked_national_id
+        character_varying_255_ encrypted_national_id
+        character_varying_64_ hashed_phone
+        character_varying_20_ masked_phone
+        character_varying_255_ encrypted_phone
+        character_varying_20_ status
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+    }
+    patient_allergy {
+        bigint id
+        bigint patient_id
+        bigint ingredient_id
+        character_varying_255_ name
+        character_varying_10_ type
+        character_varying_255_ reaction
+        character_varying_10_ source
+        boolean is_verified
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        character_varying_200_ note
+    }
+    patient_condition {
+        bigint id
+        bigint patient_id
+        bigint icd10_id
+        character_varying_255_ name
+        character_varying_10_ source
+        smallint diagnosed_year
+        boolean has_recovered
+        boolean is_verified
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        character_varying_200_ note
+    }
+    payment_refund {
+        bigint id
+        bigint appointment_id
+        bigint invoice_id
+        bigint transaction_id
+        numeric_12_0_ amount
+        character_varying_30_ reason_type
+        character_varying_500_ reason
+        character_varying_12_ status
+        character_varying_32_ request_id
+        character_varying_100_ provider_refund_id
+        timestamp_with_time_zone provider_refund_date
+        bigint created_by
+        bigint processed_by
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone processed_at
+        timestamp_with_time_zone last_queried_at
+    }
+    prescribed_medicine {
+        bigint id
+        bigint prescription_id
+        bigint hospital_medicine_id
+        integer quantity
+        character_varying_255_ dosage
+        character_varying_300_ usage_instruction
+        integer duration_days
+    }
+    prescription {
+        bigint id
+        bigint encounter_id
+        timestamp_with_time_zone prescripted_date
+        character_varying_500_ note
+    }
+    rank {
+        bigint id
+        character_varying_20_ code
+        character_varying_100_ name
+        integer rank_order
+    }
+    rank_price {
+        bigint id
+        bigint rank_id
+        bigint hospital_id
+        numeric_12_0_ price
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+    }
+    record_access_revocation {
+        bigint encounter_id
+        bigint account_id
+        timestamp_with_time_zone revoked_at
+    }
+    role {
+        bigint id
+        character_varying_30_ code
+        character_varying_100_ name
+    }
+    room {
+        bigint id
+        bigint hospital_id
+        character_varying_20_ code
+        character_varying_255_ name
+        character_varying_255_ location
+        character_varying_20_ room_type
+        integer max_patients_per_slot
+        integer slot_minutes
+        boolean is_active
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        character_varying_10_ service_type
+        bigint specialty_id
+        bigint primary_technician_id
+    }
+    room_service {
+        bigint id
+        bigint room_id
+        bigint service_id
+        boolean is_active
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+    }
+    service {
+        bigint id
+        bigint hospital_id
+        bigint service_category_id
+        character_varying_20_ code
+        character_varying_255_ name
+        numeric_12_0_ price
+        text description
+        boolean is_active
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        character_varying_20_ room_type
+    }
+    service_category {
+        bigint id
+        bigint service_category_id
+        character_varying_20_ code
+        character_varying_255_ name
+        boolean is_active
+    }
+    service_result_media {
+        bigint id
+        bigint ordered_service_id
+        character_varying_500_ object_key
+        character_varying_255_ name
+        character_varying_10_ type
+        bigint size_bytes
+        timestamp_with_time_zone created_at
+    }
+    specialty {
+        bigint id
+        character_varying_20_ code
+        character_varying_255_ name
+        text description
+    }
+    staff {
+        bigint id
+        bigint hospital_id
+        bigint account_id
+        bigint rank_id
+        character_varying_20_ staff_code
+        character_varying_20_ status
+        date deactivated_on
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        bigint specialty_id
+    }
+    staff_operation_log {
+        bigint id
+        bigint hospital_id
+        bigint account_id
+        character_varying_60_ action
+        bigint entity_id
+        character_varying_1000_ reason
+        timestamp_with_time_zone created_at
+    }
+    storage_cleanup_job {
+        bigint id
+        character_varying_1000_ object_key
+        integer attempts
+        timestamp_with_time_zone next_attempt_at
+        timestamp_with_time_zone created_at
+    }
+    system_log {
+        bigint id
+        character_varying_40_ event_type
+        timestamp_with_time_zone logged_date
+        bigint encounter_id
+        bigint account_id
+        jsonb detail
+    }
+    time_slot {
+        bigint id
+        bigint work_schedule_id
+        time_without_time_zone start_time
+        time_without_time_zone end_time
+        integer max_patients
+        boolean is_closed
+        integer version
+        integer online_quota
+        integer online_booked
+        integer offline_booked
+        integer last_queue_number
+    }
+    transaction {
+        bigint id
+        bigint invoice_id
+        character_varying_10_ method
+        character_varying_10_ provider
+        numeric_12_0_ amount
+        character_varying_50_ transaction_ref
+        character_varying_100_ provider_transaction_id
+        character_varying_10_ status
+        timestamp_with_time_zone paid_date
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone gateway_created_at
+        timestamp_with_time_zone expires_at
+        text payment_url
+        timestamp_with_time_zone last_queried_at
+    }
+    work_schedule {
+        bigint id
+        bigint staff_id
+        bigint room_id
+        date work_date
+        character_varying_10_ session
+        time_without_time_zone start_time
+        time_without_time_zone end_time
+        character_varying_10_ status
+        character_varying_300_ cancel_reason
+        timestamp_with_time_zone created_at
+        timestamp_with_time_zone updated_at
+        boolean accepting_new_patients
+    }
+    account ||--o{ account_patient : account_id
+    patient ||--o{ account_patient : patient_id
+    account ||--o{ account_role : account_id
+    hospital |o--o{ account_role : hospital_id
+    role ||--o{ account_role : role_id
+    account ||--o{ appointment : account_id
+    hospital ||--o{ appointment : hospital_id
+    patient ||--o{ appointment : patient_id
+    room |o--o{ appointment : room_id
+    staff |o--o{ appointment : staff_id
+    time_slot |o--o{ appointment : time_slot_id
+    time_slot |o--o{ appointment : time_slot_id
+    appointment ||--o| appointment_confirmation_email : appointment_id
+    appointment ||--o| appointment_slot_hold : appointment_id
+    rank |o--o{ appointment_slot_hold : requested_rank_id
+    time_slot ||--o{ appointment_slot_hold : time_slot_id
+    work_schedule ||--o{ appointment_slot_hold : work_schedule_id
+    hospital |o--o{ article : hospital_id
+    specialty |o--o{ article : specialty_id
+    encounter ||--o{ diagnosed_icd10 : encounter_id
+    icd10 |o--o{ diagnosed_icd10 : icd10_id
+    account ||--o{ emergency_record_access : granted_by
+    hospital ||--o{ emergency_record_access : hospital_id
+    patient ||--o{ emergency_record_access : patient_id
+    staff ||--o{ emergency_record_access : staff_id
+    appointment ||--o| encounter : appointment_id
+    encounter |o--o{ exam_queue_state : called_encounter_id
+    work_schedule ||--o| exam_queue_state : work_schedule_id
+    hospital ||--o{ hospital_medicine : hospital_id
+    medicine ||--o{ hospital_medicine : medicine_id
+    hospital ||--o{ hospital_specialty : hospital_id
+    specialty ||--o{ hospital_specialty : specialty_id
+    appointment ||--o{ invoice : appointment_id
+    encounter |o--o{ invoice : encounter_id
+    encounter |o--o{ invoice : encounter_id
+    service ||--o{ lab_parameter : service_id
+    lab_parameter ||--o{ lab_result_value : lab_parameter_id
+    ordered_service ||--o{ lab_result_value : ordered_service_id
+    ingredient ||--o{ medicine_ingredient : ingredient_id
+    medicine ||--o{ medicine_ingredient : medicine_id
+    account ||--o{ notification : account_id
+    encounter |o--o{ notification : encounter_id
+    hospital |o--o{ notification : hospital_id
+    ordered_service |o--o{ notification : ordered_service_id
+    patient ||--o{ notification : patient_id
+    room |o--o{ notification : room_id
+    encounter ||--o{ ordered_service : encounter_id
+    invoice |o--o{ ordered_service : invoice_id
+    room |o--o{ ordered_service : room_id
+    service ||--o{ ordered_service : service_id
+    ingredient |o--o{ patient_allergy : ingredient_id
+    patient ||--o{ patient_allergy : patient_id
+    icd10 |o--o{ patient_condition : icd10_id
+    patient ||--o{ patient_condition : patient_id
+    appointment ||--o{ payment_refund : appointment_id
+    account |o--o{ payment_refund : created_by
+    invoice ||--o{ payment_refund : invoice_id
+    account |o--o{ payment_refund : processed_by
+    transaction ||--o{ payment_refund : transaction_id
+    transaction ||--o{ payment_refund : transaction_id
+    hospital_medicine ||--o{ prescribed_medicine : hospital_medicine_id
+    prescription ||--o{ prescribed_medicine : prescription_id
+    encounter ||--o| prescription : encounter_id
+    hospital ||--o{ rank_price : hospital_id
+    rank ||--o{ rank_price : rank_id
+    account ||--o{ record_access_revocation : account_id
+    encounter ||--o| record_access_revocation : encounter_id
+    hospital ||--o{ room : hospital_id
+    staff |o--o{ room : primary_technician_id
+    specialty |o--o{ room : specialty_id
+    room ||--o{ room_service : room_id
+    service ||--o{ room_service : service_id
+    hospital ||--o{ service : hospital_id
+    service_category ||--o{ service : service_category_id
+    service_category |o--o{ service_category : service_category_id
+    ordered_service ||--o{ service_result_media : ordered_service_id
+    account ||--o| staff : account_id
+    hospital ||--o{ staff : hospital_id
+    rank |o--o{ staff : rank_id
+    specialty |o--o{ staff : specialty_id
+    account ||--o{ staff_operation_log : account_id
+    hospital ||--o{ staff_operation_log : hospital_id
+    work_schedule ||--o{ time_slot : work_schedule_id
+    invoice ||--o{ transaction : invoice_id
+    room ||--o{ work_schedule : room_id
+    staff ||--o{ work_schedule : staff_id

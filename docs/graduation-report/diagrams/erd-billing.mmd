@@ -1,0 +1,34 @@
+erDiagram
+    hospital {
+        bigint id
+    }
+    appointment {
+        bigint id
+    }
+    encounter {
+        bigint id
+    }
+    invoice {
+        bigint id
+    }
+    transaction {
+        bigint id
+    }
+    payment_refund {
+        bigint id
+    }
+    ordered_service {
+        bigint id
+    }
+    hospital ||--o{ appointment : hospital_id
+    appointment ||--o| encounter : appointment_id
+    appointment ||--o{ invoice : appointment_id
+    encounter |o--o{ invoice : encounter_id
+    encounter |o--o{ invoice : encounter_id
+    encounter ||--o{ ordered_service : encounter_id
+    invoice |o--o{ ordered_service : invoice_id
+    appointment ||--o{ payment_refund : appointment_id
+    invoice ||--o{ payment_refund : invoice_id
+    transaction ||--o{ payment_refund : transaction_id
+    transaction ||--o{ payment_refund : transaction_id
+    invoice ||--o{ transaction : invoice_id
