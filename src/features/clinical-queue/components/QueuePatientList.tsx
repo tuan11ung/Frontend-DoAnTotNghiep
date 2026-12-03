@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, Clock3, Megaphone, SearchX, Stethoscope, UserCheck, Users } from 'lucide-react';
+import { CheckCircle2, Clock3, Megaphone, SearchX, Stethoscope, UserCheck, Users } from 'lucide-react';
 import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
 import { ScrollableTable } from '@/src/shared/components/ScrollableTable';
 import { StatusBadge, type StatusBadgeTone } from '@/src/shared/components/StatusBadge';
@@ -39,11 +39,15 @@ interface QueuePatientListProps {
   onCallNext?: () => void;
   calling?: boolean;
   callBlockedReason?: string;
+  onResumeReturn?: (patient: QueuePatient) => void;
+  canResumeReturn?: boolean;
+  resumingReturnId?: string;
+  resumeBlockedReason?: string;
   onPresent?: (patient: QueuePatient) => void;
   pendingPresent?: ReadonlySet<string>;
 }
 
-export function QueuePatientList({ patients, nextId, filtered, detailLabel, emptyTitle, emptyDescription, selectedId, onSelect, onResetFilters, layout, filterKind, statusLabels, onCallNext, calling = false, callBlockedReason, onPresent, pendingPresent }: QueuePatientListProps) {
+export function QueuePatientList({ patients, nextId, filtered, detailLabel, emptyTitle, emptyDescription, selectedId, onSelect, onResetFilters, layout, filterKind, statusLabels, onCallNext, calling = false, callBlockedReason, onResumeReturn, canResumeReturn = true, resumingReturnId, resumeBlockedReason, onPresent, pendingPresent }: QueuePatientListProps) {
   if (!patients.length) {
     if (layout === 'table') {
       const Icon = filterKind === 'search' ? SearchX : Users;
@@ -121,15 +125,23 @@ export function QueuePatientList({ patients, nextId, filtered, detailLabel, empt
                             disabled={pendingPresent?.has(patient.id)}
                             onClick={() => onPresent(patient)}
                           />
-                        ) : onSelect ? (
-                          <AdminTableAction
-                            label={`Chọn ${patient.name} để tiếp tục chẩn đoán`}
-                            tooltip={selected ? 'Đã chọn lượt khám này' : 'Chọn để tiếp tục chẩn đoán'}
-                            icon={selected ? <Check /> : <Stethoscope />}
-                            tone={selected ? 'primary' : 'default'}
-                            aria-pressed={selected}
-                            onClick={() => onSelect(patient)}
-                          />
+                        ) : onResumeReturn ? (
+                          canResumeReturn ? (
+                            <AdminTableAction
+                              label={`Tiếp tục chẩn đoán cho ${patient.name}`}
+                              tooltip="Vào trang khám bệnh để tiếp tục chẩn đoán"
+                              icon={<Stethoscope />}
+                              tone="primary"
+                              onClick={() => onResumeReturn(patient)}
+                            />
+                          ) : (
+                            <AdminTableAction
+                              label={`Chưa thể tiếp tục chẩn đoán cho ${patient.name}`}
+                              tooltip={resumingReturnId === patient.id ? 'Đang mở trang khám bệnh…' : (resumeBlockedReason || 'Đang xử lý lượt khám khác.')}
+                              icon={<Stethoscope />}
+                              disabled
+                            />
+                          )
                         ) : patient.status === 'waiting' ? (
                           next && onCallNext && !calling ? (
                             <AdminTableAction

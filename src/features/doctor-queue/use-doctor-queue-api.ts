@@ -122,6 +122,7 @@ export function useDoctorQueueApi() {
   const presentLocks = useRef(new Set<string>());
   const [pendingPresent, setPendingPresent] = useState<ReadonlySet<string>>(new Set());
   const callingLock = useRef(false);
+  const continuingLock = useRef(false);
 
   const loadQueue = useCallback(async (room: DoctorQueueRoomResponse, signal?: AbortSignal, showRefresh = false, retryFailure = false) => {
     const version = ++requestVersion.current;
@@ -305,22 +306,28 @@ export function useDoctorQueueApi() {
     }
   }
 
-  async function continueDiagnosis() {
-    if (!selectedReturnPatient?.encounterCode || !selectedRoom || currentPatient || callingRecord) return;
+  async function continueDiagnosis(encounterCode?: string) {
+    const target = encounterCode
+      ? records.find((record) => record.encounterCode === encounterCode && record.clsQueueStatus === 'RETURN_READY')
+      : selectedReturnPatient;
+    if (!target?.encounterCode || !selectedRoom || currentPatient || callingRecord || continuingLock.current) return;
+    continuingLock.current = true;
     setContinuing(true);
+    setSelectedReturnId(target.encounterCode);
     try {
-      const resumed = await doctorQueueApi.resumeAfterCls(selectedReturnPatient.encounterCode);
+      const resumed = await doctorQueueApi.resumeAfterCls(target.encounterCode);
       setRecords((previous) => previous.map((item) => (
         item.encounterCode === resumed.encounterCode ? resumed : item
       )));
       setSelectedReturnId('');
       setError('');
-      setNotice(`Đã tiếp tục lượt khám của ${selectedReturnPatient.patientName}.`);
+      setNotice(`Đã tiếp tục lượt khám của ${target.patientName}.`);
       await loadQueue(selectedRoom);
       if (resumed.encounterId) router.push(`/doctor/encounters/${resumed.encounterId}?patientId=${resumed.patientId}`);
     } catch (continueError) {
       setError(errorMessage(continueError));
     } finally {
+      continuingLock.current = false;
       setContinuing(false);
     }
   }
