@@ -15,8 +15,8 @@ export function WorkSchedulePage() {
   const visibleCells = week?.days.flatMap((day) => day.cells.map((cell) => displayedCell(cell, day.date, edits))) ?? [];
   const assignedCount = visibleCells.filter((cell) => cell.staffId !== null).length;
   const activeCount = visibleCells.filter((cell) => cell.status === 'ACTIVE').length;
-  const hasDraft = dirtyCount > 0 || Boolean(week?.days.some((day) => day.date > today && day.cells.some((cell) => cell.status === 'DRAFT')));
-  const showPopover = selected && selectedCell && selectedRoom && selected.date > today && !selectedCell.locked && !busy && !loading && !state.needsReload;
+  const hasDraft = dirtyCount > 0 || Boolean(week?.days.some((day) => day.date >= today && day.cells.some((cell) => cell.status === 'DRAFT' && !cell.locked)));
+  const showPopover = selected && selectedCell && selectedRoom && selected.date >= today && !selectedCell.locked && !busy && !loading && !state.needsReload;
   const selectedStatus = selected && getScheduleStatus(selectedCell, Boolean(edits[cellKey(selected.roomId, selected.date, selected.session)]));
   return (
     <section aria-label="Phân công lịch làm việc" aria-busy={busy || loading} className="flex min-h-0 min-w-0 flex-1 flex-col gap-5">
@@ -85,7 +85,7 @@ export function WorkSchedulePage() {
       <ToastMessage message={state.notice} onDismiss={state.dismissNotice} />
       {week && <details className="mc-body text-slate-700">
         <summary className="w-fit cursor-pointer rounded font-semibold focus-visible:outline-2 focus-visible:outline-blue-600">Quy tắc chỉnh sửa và khóa ca</summary>
-        <p className="mt-2 max-w-3xl mc-caption text-slate-600">Ca hôm nay, ca đã qua, phòng ngừng hoạt động và ca có lịch hẹn hiệu lực đều bị khóa. Nếu còn thay đổi chưa lưu, hãy lưu hoặc bỏ các thay đổi nháp trước khi sửa ca đã công bố.</p>
+        <p className="mt-2 max-w-3xl mc-caption text-slate-600">Có thể phân công vào ca trống hôm nay nếu ca chưa kết thúc. Ca hôm nay đã công bố, ca đã qua, phòng ngừng hoạt động và ca có lịch hẹn hiệu lực đều bị khóa. Nếu còn thay đổi chưa lưu, hãy lưu hoặc bỏ các thay đổi nháp trước khi sửa ca đã công bố.</p>
       </details>}
       {showPopover && (
         <DoctorAssignmentPopover error={state.optionsError} key={`${selected.roomId}-${selected.date}-${selected.session}`}

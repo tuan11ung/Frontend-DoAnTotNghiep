@@ -59,12 +59,11 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
               </th>
               {week.days.map(day => {
                 const isToday = day.date === today;
-                const locked = day.date <= today || day.locked;
+                const locked = day.date < today || day.locked;
                 const dateLabel = scheduleDateLabel(day.date);
                 const weekday = scheduleDateLabel(day.date, true).split(',')[0];
                 const notWorking = day.lockReason === 'SCHEDULE_NON_WORKING_DAY';
-                const reason = isToday ? 'Ngày hôm nay không thể chỉnh sửa.'
-                  : day.date < today ? 'Ngày đã qua không thể chỉnh sửa.'
+                const reason = day.date < today ? 'Ngày đã qua không thể chỉnh sửa.'
                   : scheduleLockLabel(day.lockReason) || 'Ngày này không thể chỉnh sửa.';
                 return (
                   <th aria-current={isToday ? 'date' : undefined} className={`border-r border-slate-200 px-2 py-1.5 text-center last:border-r-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 ${day.date === week.days[0]?.date ? 'border-l border-l-slate-300' : ''} ${isToday ? 'bg-blue-50' : 'bg-slate-50'}`}
@@ -111,10 +110,9 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                 const base = day.byCell.get(`${room.roomId}:${session}`);
                 const cell = base ? displayedCell(base, day.date, edits) : null;
                 const dirty = Boolean(edits[cellKey(room.roomId, day.date, session)]);
-                const locked = !cell || cell.locked || day.locked || day.date <= today || !room.active;
+                const locked = !cell || cell.locked || day.locked || day.date < today || !room.active;
                 const reasonCode = cell?.lockReason ?? day.lockReason;
-                const lockReason = day.date === today ? 'Ngày hôm nay không thể chỉnh sửa.'
-                  : day.date < today ? 'Ngày đã qua không thể chỉnh sửa.'
+                const lockReason = day.date < today ? 'Ngày đã qua không thể chỉnh sửa.'
                   : !room.active ? 'Phòng đã ngừng hoạt động.'
                   : scheduleLockLabel(reasonCode) || 'Ca không khả dụng.';
                 const selected = selectedCell?.roomId === room.roomId && selectedCell.date === day.date && selectedCell.session === session;

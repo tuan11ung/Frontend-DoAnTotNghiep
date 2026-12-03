@@ -52,7 +52,9 @@ export function buildDraftChanges(week: WorkScheduleWeek, edits: DraftEdits): Dr
   }));
 }
 const LOCK_REASONS: Record<string, string> = {
-  SCHEDULE_WORK_DATE_PAST: 'Hôm nay hoặc ngày đã qua, không thể sửa phân công.',
+  SCHEDULE_WORK_DATE_PAST: 'Ngày đã qua, không thể sửa phân công.',
+  SCHEDULE_SESSION_ENDED: 'Ca đã kết thúc, không thể phân công bác sĩ.',
+  SCHEDULE_TODAY_ALREADY_ASSIGNED: 'Ca hôm nay đã công bố, không thể đổi hoặc bỏ phân công.',
   SCHEDULE_ROOM_INACTIVE: 'Phòng đã ngừng hoạt động.',
   SCHEDULE_WORK_SCHEDULE_HAS_BOOKINGS: 'Ca có lịch hẹn hiệu lực, không thể sửa phân công.',
   SCHEDULE_NON_WORKING_DAY: 'Không thuộc ngày làm việc của bệnh viện.',
