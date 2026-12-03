@@ -1,4 +1,6 @@
 'use client';
+import { handleClinicalTextKeyDown } from './clinical-text-shortcuts';
+import {RequiredMark} from '@/src/shared/components/RequiredMark';
 import { watchExamQueue } from '@/src/shared/lib/exam-queue-events';
 import { CareCostBreakdown } from '@/src/shared/components/CareCostBreakdown';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
@@ -95,12 +97,12 @@ export function DoctorOrdersLive({ encounterId, editable, patientId }: { encount
         <button type="button" disabled={busy} className="font-bold underline" onClick={() => setCatalogueRevision(value => value + 1)}>Tải lại nhóm</button></p>}
       <form className="space-y-4" onSubmit={create}><fieldset disabled={busy || draftState.hasConflict} className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4">
-          <h3 className="font-bold text-slate-800">Dịch vụ đã chọn <span className="ml-1 rounded-full bg-blue-50 px-2 py-0.5 text-sm text-blue-700">{basket.length + (serviceId ? 1 : 0)}</span></h3>
+          <h3 className="font-bold text-slate-800">Dịch vụ đã chọn<RequiredMark/> <span className="ml-1 rounded-full bg-blue-50 px-2 py-0.5 text-sm text-blue-700">{basket.length + (serviceId ? 1 : 0)}</span></h3>
           <span className="text-xs text-slate-500">Chưa gửi chỉ định</span>
         </div>
         {(serviceId || note) && <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
           {serviceId && <p className="text-sm font-bold">Dịch vụ #{serviceId}</p>}
-          <label className="block text-xs font-bold">Ghi chú chỉ định<textarea className={clinicalField} maxLength={500} rows={2} value={note} onChange={event => setNote(event.target.value)} /></label>
+          <label className="block text-xs font-bold">Ghi chú chỉ định<textarea onKeyDown={handleClinicalTextKeyDown} className={clinicalField} maxLength={500} rows={2} value={note} onChange={event => setNote(event.target.value)} /></label>
           <button type="button" className="text-sm font-semibold text-rose-700" onClick={() => { setServiceId(''); setNote(''); }}>Bỏ nội dung đang chọn</button>
         </div>}
         {basket.length > 0 ? <ul aria-label="Dịch vụ chuẩn bị chỉ định" className="max-h-[28rem] divide-y overflow-y-auto overscroll-contain rounded-xl border border-slate-200 px-4">
@@ -108,13 +110,13 @@ export function DoctorOrdersLive({ encounterId, editable, patientId }: { encount
             <div className="flex items-start justify-between gap-3"><strong className="text-sm text-slate-800">{item.serviceName}</strong>
               <button type="button" aria-label={`Bỏ dịch vụ ${item.serviceName}`} className="shrink-0 text-sm font-semibold text-rose-700" onClick={() => setBasket(items => items.filter((_,i) => i !== index))}>Bỏ dịch vụ</button></div>
             <label className="block text-xs font-bold text-slate-600">Ghi chú cho {item.serviceName}
-              <textarea className={clinicalField} rows={2} maxLength={500} placeholder="Lý do chỉ định hoặc lưu ý cho kỹ thuật viên (nếu có)"
+              <textarea onKeyDown={handleClinicalTextKeyDown} className={clinicalField} rows={2} maxLength={500} placeholder="Lý do chỉ định hoặc lưu ý cho kỹ thuật viên (nếu có)"
                 value={item.clinicalNote} onChange={event => setBasket(items => items.map((row,i) => i === index ? { ...row, clinicalNote: event.target.value } : row))} /></label>
           </li>)}
         </ul> : !serviceId && <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">Chưa chọn dịch vụ. Tìm theo tên hoặc mã ở ô phía trên để thêm vào đợt.</p>}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-          <p className="text-xs text-slate-500">{basket.length + (serviceId ? 1 : 0)}/100 dịch vụ trong đợt chỉ định</p>
-          <button type="submit" disabled={!serviceId && !basket.length} className={clinicalButton}>{busy ? 'Đang lưu…' : `Lưu chỉ định${basket.length || serviceId ? ` (${basket.length + (serviceId ? 1 : 0)})` : ''}`}</button>
+          <p className="text-xs text-slate-500">{basket.length + (serviceId ? 1 : 0)}/100 dịch vụ trong đợt chỉ định. Enter để lưu. Alt+Enter để xuống dòng trong ghi chú.</p>
+          <button data-clinical-save type="submit" disabled={!serviceId && !basket.length} className={clinicalButton}>{busy ? 'Đang lưu…' : `Lưu chỉ định${basket.length || serviceId ? ` (${basket.length + (serviceId ? 1 : 0)})` : ''}`}</button>
         </div>
       </fieldset></form>
     </section>}

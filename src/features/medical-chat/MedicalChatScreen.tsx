@@ -55,7 +55,9 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
       <header className="flex shrink-0 items-center justify-between gap-2 bg-blue-600 px-4 py-3 text-white">
         <div>
           <h2 className="text-base font-bold">Trợ lý y tế</h2>
-          <p className="mt-0.5 text-xs text-blue-100">Hỏi bằng tiếng Việt · Tra cứu tài liệu</p>
+          <p className="mt-0.5 text-xs text-blue-100">
+            Chatbot tư vấn chọn chuyên khoa khám và đặt lịch hẹn
+          </p>
         </div>
         <div className="flex items-center gap-1">
           <button type="button" aria-label="Xóa hội thoại" title="Xóa hội thoại trên trình duyệt"
@@ -71,7 +73,7 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
         </div>
       </header>
       <p className="shrink-0 border-b border-slate-100 bg-blue-50 px-4 py-2 text-xs leading-5 text-slate-600">
-        Thông tin tham khảo, không thay thế khám bác sĩ. Không nhập thông tin định danh.
+        Câu trả lời của chatbot chỉ nhằm mục đích tư vấn và cung cấp thông tin. Để được chẩn đoán y tế chính xác, vui lòng hỏi ý kiến của bác sĩ.
       </p>
       <div ref={scrollRef} role="log" aria-label="Hội thoại tra cứu y tế" aria-live="polite" aria-relevant="additions"
         className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-white px-3 py-4">
@@ -109,7 +111,7 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
       </div>
       <form onSubmit={handleSubmit} className="shrink-0 border-t border-slate-200 bg-white p-3">
         {!exchanges.length && !pending && <div className="mb-2 flex flex-wrap gap-1.5" aria-label="Câu hỏi mẫu">
-          {['Mụn trứng cá là gì?', 'Triệu chứng dị ứng?'].map(example => (
+          {['Xin chào.', 'Tôi muốn đặt khám bệnh viện sớm nhất có thể'].map(example => (
             <button key={example} type="button" onClick={() => { setDraft(example); setError(''); inputRef.current?.focus(); }}
               className="rounded-lg border border-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600">{example}</button>
           ))}

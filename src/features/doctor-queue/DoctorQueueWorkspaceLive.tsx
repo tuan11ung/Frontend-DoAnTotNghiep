@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { AlertCircle, Info, Monitor, RefreshCw, Stethoscope, Users } from 'lucide-react';
+import { AlertCircle, Info, Monitor, RefreshCw, Users } from 'lucide-react';
 import { AdminListPanel } from '@/src/shared/components/admin-table/AdminListPanel';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { CallingPatientModal } from '@/src/features/clinical-queue/components/CallingPatientModal';
@@ -106,7 +106,11 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
     && !state.filtered
     && callBlocked === EMPTY_STATES.waiting.title,
   );
-  const selectedReturnVisible = state.visiblePatients.some(patient => patient.id === state.selectedReturnId);
+  const resumeBlockedReason = currentPatient
+    ? 'Hãy hoàn tất hoặc chuyển bệnh nhân đang khám sang CLS trước khi mở lượt tiếp theo.'
+    : callingPatient
+      ? 'Hãy xử lý lượt gọi hiện tại trước khi mở lượt tiếp theo.'
+      : undefined;
 
   const publicBoard = hospitalId ? (
     <Link href={{ pathname: '/queue', query: { facility: hospitalId, schedule: shift.id } }} target="_blank" rel="noopener noreferrer" className={secondary}>
@@ -161,12 +165,6 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
         compactHeaderBottom
         headerDivider={false}
         className="flex-none overflow-visible focus-visible:outline-2 focus-visible:outline-blue-700"
-        actions={state.returnQueueActive ? (
-          <button aria-busy={state.continuing} className={`${button} border border-emerald-200 bg-emerald-50 text-emerald-900 enabled:hover:bg-emerald-100`}
-            disabled={!state.selectedReturnPatient || !selectedReturnVisible || Boolean(currentPatient) || state.continuing} onClick={() => void state.continueDiagnosis()} type="button">
-            <Stethoscope aria-hidden="true" className="size-4" /> {state.continuing ? 'Đang mở lượt khám…' : 'Tiếp tục chẩn đoán'}
-          </button>
-        ) : undefined}
       >
         <QueueToolbar counts={state.queueReady ? state.counts : undefined} filters={COPY.filters} onQuery={state.setQuery}
           searchInput={state.searchInput} onSearchInput={state.setSearchInput} onStatus={state.setStatusFilter}
@@ -200,12 +198,15 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
             onCallNext={!currentPatient && !callingPatient && !state.calling ? () => void state.callNextPatient() : undefined}
             calling={state.calling}
             callBlockedReason={callBlocked}
+            onResumeReturn={state.returnQueueActive ? patient => void state.continueDiagnosis(patient.id) : undefined}
+            canResumeReturn={!currentPatient && !callingPatient && !state.calling && !state.continuing}
+            resumingReturnId={state.continuing ? state.selectedReturnId : undefined}
+            resumeBlockedReason={resumeBlockedReason}
             onPresent={state.statusFilter === 'absent' ? state.markPresent : undefined} pendingPresent={state.pendingPresent}
             emptyTitle={EMPTY_STATES[state.statusFilter].title} emptyDescription={EMPTY_STATES[state.statusFilter].description}
             filtered={state.filtered} filterKind={state.query.trim() ? 'search' : state.tagFilter ? 'tag' : undefined}
             nextId={state.returnQueueActive ? undefined : state.nextPatient?.id} onResetFilters={state.resetFilters}
-            onSelect={state.returnQueueActive ? patient => state.setSelectedReturnId(patient.id) : undefined}
-            patients={state.visiblePatients} selectedId={state.returnQueueActive ? state.selectedReturnId : undefined} />
+            patients={state.visiblePatients} />
         )}
       </AdminListPanel>
 

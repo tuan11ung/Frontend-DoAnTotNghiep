@@ -35,8 +35,8 @@ const columns = [
     'Bệnh nhân',
     'Loại phí',
     'Trạng thái',
-    'Bệnh nhân chi trả',
-    'Thời gian tạo khoản thu',
+    'Số tiền',
+    'Thời gian tạo hóa đơn',
     'Thao tác',
 ] as const;
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CalendarCheck, UserRoundPlus, ClipboardPlus, /* GitBranch, */ Wallet } from 'lucide-react';
+import { CalendarCheck, UserRoundPlus, ClipboardPlus, Wallet } from 'lucide-react';
 import { WorkspaceSidebar, type WorkspaceNavigationGroup } from '@/src/shared/components/layout/WorkspaceSidebar';
 import { useReceptionData } from '../ReceptionDataProvider';
 import { useDoctorAccess } from '@/src/features/doctor-queue/hooks/use-doctor-access';
@@ -15,7 +15,8 @@ export const RECEPTION_SECTIONS = [
   { id: 'checkout', label: 'Tra cứu hóa đơn', group: 'Viện phí', icon: Wallet },
 ] as const;
 
-export type ReceptionSection = typeof RECEPTION_SECTIONS[number]['id'];
+// A section can remain valid even when its sidebar entry is commented out.
+export type ReceptionSection = typeof RECEPTION_SECTIONS[number]['id'] | 'pending-specialty';
 
 export function ReceptionSidebar({ activeSection }: { activeSection: ReceptionSection }) {
   const { demo, href } = useReceptionData();
