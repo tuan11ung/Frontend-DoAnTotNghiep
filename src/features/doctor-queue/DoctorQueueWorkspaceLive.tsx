@@ -50,7 +50,6 @@ function callDisabledReason(state: ReturnType<typeof useDoctorQueueApi>) {
   if (!state.queueReady) return state.queueError ? 'Không tải được hàng chờ. Hãy thử tải lại.' : 'Đang tải hàng chờ…';
 
   const waiting = state.patients.filter(patient => patient.status === 'waiting');
-  if (!waiting.length) return 'Hiện chưa có bệnh nhân trong hàng chờ';
 
   const room = state.selectedRoom;
   if (room) {

@@ -54,6 +54,7 @@ export const AppointmentTabs: React.FC<AppointmentTabsProps> = ({ activeTab, onT
         </nav>
         <nav aria-label="Khám phá thông tin" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-slate-100 px-3 py-3 text-[11px] font-semibold text-slate-500 lg:border-0 lg:px-0 lg:py-0">
           <a href="#hospital-network" className="rounded-sm hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-600">Hệ thống bệnh viện ↗</a>
+          <a href="#home-journey" className="rounded-sm hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-600">Quy trình 8 bước ↗</a>
           <a href="#home-knowledge" className="rounded-sm hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-600">Cẩm nang & BHYT ↗</a>
         </nav>
       </div>
