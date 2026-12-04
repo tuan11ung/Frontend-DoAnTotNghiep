@@ -3,13 +3,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Building2, CalendarDays, ChevronDown, CircleUserRound, HeartPulse, ListOrdered, Microscope, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
+import { Building2, CalendarDays, ChevronDown, CircleUserRound, ListOrdered, Microscope, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
 import { ClinicLogoutButton } from '@/src/features/auth/components/ClinicLogoutButton';
 import { useAccountIdentity } from '@/src/features/auth/hooks/use-account-identity';
 import { getAccountNavigationLinks, isClinicalNavigationActive, type ClinicalNavigationIcon } from '@/src/features/auth/utils/clinical-navigation';
 
 export const clinicalNavigationIcons = {
-  queue: ListOrdered, schedule: CalendarDays, emergency: HeartPulse, technician: Microscope, system: ShieldCheck, facility: Building2, reception: Users,
+  queue: ListOrdered, schedule: CalendarDays, technician: Microscope, system: ShieldCheck, facility: Building2, reception: Users,
 } satisfies Record<ClinicalNavigationIcon, typeof ListOrdered>;
 
 type AccountLink = { href: string; label: string; Icon: LucideIcon; active?: boolean };
