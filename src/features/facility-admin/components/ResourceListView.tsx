@@ -238,7 +238,7 @@ export function ResourceListView({ enabled = true, bootstrapLoading = false, kin
         )}
 
         {kind === 'specialty' && (
-          <table className="w-full text-left text-sm" style={{ minWidth: 794 }}><AdminTableColumns fixedLastColumn widths={[220, 330, 140, 80]} />
+          <table className="w-full text-left text-sm" style={{ minWidth: 854 }}><AdminTableColumns fixedLastColumn widths={[220, 330, 140, 140]} />
             <thead className="bg-slate-50 mc-table-header font-bold uppercase tracking-wider text-slate-600"><tr><th scope="col" className="px-5 py-3">Chuyên khoa</th><th scope="col" className="px-4 py-3">Mô tả</th><th scope="col" className="px-4 py-3">Trạng thái</th><th scope="col" className="px-5 py-3 text-right">Thao tác</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {(filteredItems as Specialty[]).map((item) => (
@@ -246,7 +246,7 @@ export function ResourceListView({ enabled = true, bootstrapLoading = false, kin
                   <td className="px-5 py-4 font-bold text-slate-900"><AdminTableText plain text={item.name} /></td>
                   <td className="max-w-md px-4 py-4 text-slate-600"><AdminTableText plain text={item.description} /></td>
                   <td className="px-4 py-4"><StatusBadge active={item.active} /></td>
-                  <td className="px-5 py-4"><div className="flex items-center justify-center gap-2"><Toggle active={item.active} onClick={() => void onToggle('specialty', item.id)} /></div></td>
+                  <td className="px-5 py-4 text-right"><div className="flex justify-end"><Toggle active={item.active} onClick={() => void onToggle('specialty', item.id)} /></div></td>
                 </AdminDetailRow>
               ))}
             </tbody>
