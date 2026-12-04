@@ -41,6 +41,12 @@ export const searchSpecialties = (keyword = '', pageable: SystemPageable = SYSTE
   systemAdminRequest<PageResponse<SpecialtyItem>>('specialties/search', { keyword, pageable });
 export const saveSpecialty = (payload: Pick<SpecialtyItem, 'code' | 'name' | 'description'> & { id?: number }) =>
   systemAdminRequest<SpecialtyItem>('specialties/save', payload);
+export const deleteSpecialty = (id: number) => {
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('Chuyên khoa không hợp lệ.');
+  }
+  return systemAdminCommand('specialties/delete', { id });
+};
 
 export const searchServiceCategories = (filters: Record<string, unknown> = {}, pageable: SystemPageable = SYSTEM_PAGEABLE) =>
   systemAdminRequest<PageResponse<ServiceCategoryItem>>('service-categories/search', { ...filters, pageable });

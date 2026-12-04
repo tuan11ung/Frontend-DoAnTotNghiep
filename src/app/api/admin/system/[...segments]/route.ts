@@ -11,6 +11,7 @@ const ENDPOINTS: Record<string, string> = {
   'hospitals/activate': '/system/hospitals/activate',
   'specialties/search': '/system/specialties/search',
   'specialties/save': '/system/specialties/save',
+  'specialties/delete': '/system/specialties/delete',
   'service-categories/search': '/system/service-categories/search',
   'service-categories/save': '/system/service-categories/save',
   'service-categories/change-status': '/system/service-categories/change-status',

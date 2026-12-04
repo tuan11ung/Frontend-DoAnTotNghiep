@@ -7,7 +7,7 @@ import { WorkspaceLayout } from '@/src/shared/components/layout/WorkspaceLayout'
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { CalendarDays, X } from 'lucide-react';
 import { logoutAccount } from '../auth/api/auth-api';
 import { clearStoredAuthSession, getStoredAuthSession } from '../auth/auth-storage';
@@ -18,6 +18,7 @@ import {
   createHospital,
   createHospitalAdmin,
   deleteRank,
+  deleteSpecialty,
   exportSystemLogs,
   getArticleDetail,
   getHospitalDetail,
@@ -161,12 +162,17 @@ function HospitalAdminPreview() {
 
 function SystemAdminLiveScreen() {
   const deletingRank = useRef(false);
+  const deletingSpecialty = useRef(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const loadedSections = useRef(new Set<SystemSection>());
   const resourceFilters = useRef<Partial<Record<ResourceSection, { keyword: string; status: 'ALL' | 'ACTIVE' | 'INACTIVE' }>>>({});
   const resourceRequests = useRef<Partial<Record<SystemSection, number>>>({});
   const [ready, setReady] = useState(false);
-  const [activeSection, setActiveSection] = useState<SystemSection>('overview');
+  const sectionParam = searchParams.get('section');
+  const [activeSection, setActiveSection] = useState<SystemSection>(() =>
+    sectionParam && sectionParam in SECTION_TITLES ? sectionParam as SystemSection : 'overview'
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [resources, setResources] = useState(EMPTY_RESOURCES);
   const [logs, setLogs] = useState<SystemLogItem[]>([]);
@@ -180,6 +186,16 @@ function SystemAdminLiveScreen() {
   const [listFailures, setListFailures] = useState<Partial<Record<SystemSection, { message: string; retry: () => void }>>>({});
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [actionError, setActionError] = useState('');
+
+  const selectSection = useCallback((section: SystemSection) => {
+    setActiveSection(section);
+    const params = new URLSearchParams(searchParams.toString());
+    if (section === 'overview') params.delete('section');
+    else params.set('section', section);
+    const query = params.toString();
+    router.replace(query ? `?${query}` : '?', { scroll: false });
+  }, [router, searchParams]);
 
   const handleError = useCallback((caught: unknown) => {
     if (caught instanceof SystemAdminApiError && (caught.status === 401 || caught.status === 403)) {
@@ -187,6 +203,14 @@ function SystemAdminLiveScreen() {
       return;
     }
     setError(caught instanceof Error ? caught.message : 'Không thể tải dữ liệu quản trị hệ thống.');
+  }, [router]);
+
+  const handleActionError = useCallback((caught: unknown) => {
+    if (caught instanceof SystemAdminApiError && (caught.status === 401 || caught.status === 403)) {
+      router.replace('/patient/login');
+      return;
+    }
+    setActionError(caught instanceof Error ? caught.message : 'Không thể xử lý yêu cầu. Vui lòng thử lại.');
   }, [router]);
 
   const setSectionData = useCallback((section: ResourceSection, response: PageResponse<SystemResource>) => {
@@ -407,7 +431,7 @@ function SystemAdminLiveScreen() {
   const removeRank = async (rank: RankItem) => {
     if (deletingRank.current || !window.confirm(`Xóa trình độ “${rank.name}” (${rank.code})?`)) return;
     deletingRank.current = true;
-    setError('');
+    setActionError('');
     setNotice('');
     try {
       await deleteRank(rank.id);
@@ -417,12 +441,47 @@ function SystemAdminLiveScreen() {
       const page = resources.ranks.length === 1 && pagination.page > 0 ? pagination.page - 1 : pagination.page;
       await loadSection('ranks', true, page, pagination.size);
       setNotice('Đã xóa trình độ.');
-    } catch (caught) { handleError(caught); }
+    } catch (caught) { handleActionError(caught); }
     finally { deletingRank.current = false; }
   };
 
+  const removeSpecialty = async (specialty: SpecialtyItem) => {
+    if (deletingSpecialty.current) {
+      return;
+    }
+    const confirmed = window.confirm(`Xóa vĩnh viễn chuyên khoa “${specialty.name}” (${specialty.code})? Chuyên khoa sẽ bị gỡ khỏi mọi bệnh viện và không thể khôi phục.`);
+    if (!confirmed) {
+      return;
+    }
+    deletingSpecialty.current = true;
+    setActionError('');
+    setNotice('');
+    try {
+      await deleteSpecialty(specialty.id);
+      const previousRequest = resourceRequests.current.specialties;
+      if (previousRequest === undefined) {
+        resourceRequests.current.specialties = 1;
+      } else {
+        resourceRequests.current.specialties = previousRequest + 1;
+      }
+      setResources(current => ({ ...current, specialties: current.specialties.filter(item => item.id !== specialty.id) }));
+      setStats(current => ({ ...current, specialties: Math.max(0, current.specialties - 1) }));
+      const pagination = resourcePagination.specialties;
+      let page = pagination.page;
+      if (resources.specialties.length === 1 && pagination.page > 0) {
+        page = pagination.page - 1;
+      }
+      await loadSection('specialties', true, page, pagination.size);
+      setNotice('Đã xóa chuyên khoa.');
+    } catch (caught) {
+      handleActionError(caught);
+    } finally {
+      deletingSpecialty.current = false;
+    }
+  };
+
   const toggleResource = async (section: EditableSection, item: SystemResource) => {
-    setError('');
+    setActionError('');
     try {
       if (section === 'hospitals') {
         const hospital = item as HospitalSummary;
@@ -443,7 +502,7 @@ function SystemAdminLiveScreen() {
       }
       setNotice('Đã cập nhật trạng thái.');
       await refreshSection(section);
-    } catch (caught) { handleError(caught); }
+    } catch (caught) { handleActionError(caught); }
   };
 
   async function filterLogs(filters: SystemLogFilters, page = 0, size = logPagination.size) {
@@ -461,7 +520,7 @@ function SystemAdminLiveScreen() {
       anchor.click();
       URL.revokeObjectURL(url);
       setNotice('Đã xuất báo cáo nhật ký.');
-    } catch (caught) { handleError(caught); }
+    } catch (caught) { handleActionError(caught); }
   };
 
   const logout = async () => {
@@ -484,21 +543,21 @@ function SystemAdminLiveScreen() {
         workspace="Quản trị hệ thống"
         section={SECTION_TITLES[activeSection]}
         contained={activeSection !== 'overview'}
-        sidebar={<SystemAdminSidebar activeSection={activeSection} mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} onLogout={() => void logout()} onOpenMobile={() => setMobileOpen(true)} onSelect={setActiveSection} />}
+        sidebar={<SystemAdminSidebar activeSection={activeSection} mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} onLogout={() => void logout()} onOpenMobile={() => setMobileOpen(true)} onSelect={selectSection} />}
         headerActions={<>
           <div className="hidden shrink-0 items-center gap-2 mc-caption font-semibold text-slate-600 md:flex"><CalendarDays aria-hidden="true" className="size-4" /><span>{today}</span></div>
           <ClinicalAccountMenu />
         </>}
       >
-        {error && <div className="mb-5 flex shrink-0 items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 mc-body font-semibold text-rose-700" role="alert"><span className="flex-1">{error}</span><button aria-label="Đóng thông báo lỗi" onClick={() => setError('')} type="button"><X className="h-4 w-4" /></button></div>}
         <fieldset disabled={!ready} inert={!ready} className="contents">
-        {activeSection === 'overview' && <SystemOverview onNavigate={setActiveSection} stats={stats} loading={!overviewLoaded} />}
-        {resourceSection && <SystemResourceView failure={listFailures[resourceSection]} initialQuery={resourceFilters.current[resourceSection]?.keyword} initialStatus={resourceFilters.current[resourceSection]?.status} onSearch={(query, status) => searchResource(resourceSection, query, status)} onCreateHospitalAdmin={openHospitalAdmin} onDeleteRank={rank => void removeRank(rank)} items={resources[resourceSection]} key={resourceSection} loading={!ready || (!loadedSections.current.has(resourceSection) && !listFailures[resourceSection]) || loadingSection === resourceSection} onAdd={(section) => void openCreate(section)} onEdit={(section, item) => void openEdit(section, item)} onPageChange={(page) => void changeResourcePage(resourceSection, page)} onPageSizeChange={(size) => void changeResourcePage(resourceSection, 0, size)} onToggle={(section, item) => void toggleResource(section, item)} page={resourcePagination[resourceSection].page} section={resourceSection} size={resourcePagination[resourceSection].size} totalElements={resourcePagination[resourceSection].totalElements} totalPages={resourcePagination[resourceSection].totalPages} />}
+        {activeSection === 'overview' && <SystemOverview onNavigate={selectSection} stats={stats} loading={!overviewLoaded} />}
+        {resourceSection && <SystemResourceView failure={listFailures[resourceSection]} initialQuery={resourceFilters.current[resourceSection]?.keyword} initialStatus={resourceFilters.current[resourceSection]?.status} onSearch={(query, status) => searchResource(resourceSection, query, status)} onCreateHospitalAdmin={openHospitalAdmin} onDeleteRank={rank => void removeRank(rank)} onDeleteSpecialty={specialty => void removeSpecialty(specialty)} items={resources[resourceSection]} key={resourceSection} loading={!ready || (!loadedSections.current.has(resourceSection) && !listFailures[resourceSection]) || loadingSection === resourceSection} onAdd={(section) => void openCreate(section)} onEdit={(section, item) => void openEdit(section, item)} onPageChange={(page) => void changeResourcePage(resourceSection, page)} onPageSizeChange={(size) => void changeResourcePage(resourceSection, 0, size)} onToggle={(section, item) => void toggleResource(section, item)} page={resourcePagination[resourceSection].page} section={resourceSection} size={resourcePagination[resourceSection].size} totalElements={resourcePagination[resourceSection].totalElements} totalPages={resourcePagination[resourceSection].totalPages} />}
         {activeSection === 'system-logs' && <SystemLogView failure={listFailures['system-logs']} initialFilters={logFilters} items={logs} loading={!ready || (!loadedSections.current.has('system-logs') && !listFailures['system-logs']) || loadingSection === 'system-logs'} onExport={downloadLogs} onPageChange={(page) => filterLogs(logFilters, page, logPagination.size)} onPageSizeChange={(size) => filterLogs(logFilters, 0, size)} onSearch={filterLogs} page={logPagination.page} size={logPagination.size} totalElements={logPagination.totalElements} totalPages={logPagination.totalPages} />}
         </fieldset>
       </WorkspaceLayout>
 
-      {<ToastMessage message={notice} onDismiss={()=>setNotice('')}/>}
+      <ToastMessage message={actionError} tone="warning" onDismiss={() => setActionError('')} />
+      <ToastMessage message={notice} onDismiss={()=>setNotice('')}/>
       {editor?.mode === 'hospital-admin' && <SystemEditorModal hospital={editor.hospital} key={`hospital-admin-${editor.hospital.id}`} mode="hospital-admin" onClose={() => setEditor(null)} onCreateHospitalAdmin={(values) => submitHospitalAdmin(editor.hospital, values)} />}
       {editor && editor.mode !== 'hospital-admin' && <SystemEditorModal ingredients={resources.ingredients as IngredientItem[]} item={editor.item} key={`${editor.section}-${editor.item?.id ?? 'new'}`} onClose={() => setEditor(null)} onSave={saveEditor} section={editor.section} serviceCategories={resources['service-categories'] as ServiceCategoryItem[]} specialties={resources.specialties as SpecialtyItem[]} />}
     </>

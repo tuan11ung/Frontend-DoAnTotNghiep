@@ -18,6 +18,7 @@ import {
   Microscope,
   PauseCircle,
   Pencil,
+  Trash2,
   PlayCircle,
   Pill,
   Search,
@@ -71,6 +72,7 @@ interface SystemResourceViewProps {
   onToggle: (section: EditableSection, item: SystemResource) => void;
   onCreateHospitalAdmin: (hospital: HospitalSummary) => void;
   onDeleteRank?: (rank: RankItem) => void;
+  onDeleteSpecialty?: (specialty: SpecialtyItem) => void;
 }
 
 interface SectionMeta {
@@ -137,7 +139,7 @@ function RowActions({ active, item, section, onEdit, onToggle, children }: { act
   );
 }
 
-function renderCells(section: ResourceSection, item: SystemResource, items: SystemResource[], onEdit: SystemResourceViewProps['onEdit'], onToggle: SystemResourceViewProps['onToggle'], onCreateHospitalAdmin: SystemResourceViewProps['onCreateHospitalAdmin'], onDeleteRank: SystemResourceViewProps['onDeleteRank']): ReactNode {
+function renderCells(section: ResourceSection, item: SystemResource, items: SystemResource[], onEdit: SystemResourceViewProps['onEdit'], onToggle: SystemResourceViewProps['onToggle'], onCreateHospitalAdmin: SystemResourceViewProps['onCreateHospitalAdmin'], onDeleteRank: SystemResourceViewProps['onDeleteRank'], onDeleteSpecialty: SystemResourceViewProps['onDeleteSpecialty']): ReactNode {
   if (section === 'hospitals') {
     const hospital = item as HospitalSummary;
     const active = hospital.status === 'ACTIVE';
@@ -147,7 +149,9 @@ function renderCells(section: ResourceSection, item: SystemResource, items: Syst
   }
   if (section === 'specialties') {
     const specialty = item as SpecialtyItem;
-    return <><td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText plain text={specialty.name} /></p><p className="mt-1 mc-caption text-slate-600">Danh mục toàn hệ thống</p></td><td className="max-w-md px-4 py-4 text-slate-600"><AdminTableText plain text={specialty.description} /></td><td className="px-4 py-4 font-mono mc-body font-bold text-slate-600">{specialty.code}</td><td className="px-5 py-4"><RowActions item={item} onEdit={onEdit} onToggle={onToggle} section={section} /></td></>;
+    return <><td className="px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText plain text={specialty.name} /></p><p className="mt-1 mc-caption text-slate-600">Danh mục toàn hệ thống</p></td><td className="max-w-md px-4 py-4 text-slate-600"><AdminTableText plain text={specialty.description} /></td><td className="px-4 py-4 font-mono mc-body font-bold text-slate-600">{specialty.code}</td><td className="px-5 py-4"><RowActions item={item} onEdit={onEdit} onToggle={onToggle} section={section}>
+      <AdminTableAction label="Xóa" icon={<Trash2 />} tone="danger" disabled={!onDeleteSpecialty} onClick={() => { if (onDeleteSpecialty) { onDeleteSpecialty(specialty); } }} />
+    </RowActions></td></>;
   }
   if (section === 'service-categories') {
     const category = item as ServiceCategoryItem;
@@ -174,9 +178,9 @@ function renderCells(section: ResourceSection, item: SystemResource, items: Syst
   return <><td className="max-w-md px-5 py-4"><p className="font-bold text-slate-900"><AdminTableText plain text={article.title} /></p><p className="mt-1 line-clamp-1 mc-caption text-slate-600"><AdminTableText plain text={article.summary} /></p></td><td className="px-4 py-4 mc-body font-semibold text-slate-600"><AdminTableText plain text={article.specialtyName || 'Tin chung'} lines={1} /></td><td className="px-4 py-4 mc-caption text-slate-600">{formatDisplayDateTime(article.updatedAt)}</td><td className="px-4 py-4"><StatusBadge active={article.published} activeLabel="Đã đăng" inactiveLabel="Bản nháp" /></td><td className="px-5 py-4"><RowActions active={article.published} item={item} onEdit={onEdit} onToggle={onToggle} section={section} /></td></>;
 }
 
-const COLUMN_WIDTHS: Record<ResourceSection, number[]> = { hospitals: [300,160,200,180,152], specialties: [280,320,160,80], 'service-categories': [280,260,160,180,108], ranks: [280,180,160,108], icd10: [160,400,160,80], ingredients: [320,160,220,80], medicines: [300,240,320,180,108], articles: [380,220,180,160,108] };
+const COLUMN_WIDTHS: Record<ResourceSection, number[]> = { hospitals: [300,160,200,180,152], specialties: [280,320,160,108], 'service-categories': [280,260,160,180,108], ranks: [280,180,160,108], icd10: [160,400,160,80], ingredients: [320,160,220,80], medicines: [300,240,320,180,108], articles: [380,220,180,160,108] };
 
-export function SystemResourceView({ initialQuery = '', initialStatus = 'ALL', onSearch, section, items, loading, failure, page, size, totalElements, totalPages, onAdd, onEdit, onPageChange, onPageSizeChange, onToggle, onCreateHospitalAdmin, onDeleteRank }: SystemResourceViewProps) {
+export function SystemResourceView({ initialQuery = '', initialStatus = 'ALL', onSearch, section, items, loading, failure, page, size, totalElements, totalPages, onAdd, onEdit, onPageChange, onPageSizeChange, onToggle, onCreateHospitalAdmin, onDeleteRank, onDeleteSpecialty }: SystemResourceViewProps) {
   const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState(initialStatus);
   const [keyword, setKeyword] = useState(initialQuery);
@@ -213,7 +217,7 @@ export function SystemResourceView({ initialQuery = '', initialStatus = 'ALL', o
       <ScrollableTable compactActions aria-busy={loading} stickyActions label="Danh sách quản trị hệ thống" maxHeight="none" key={`${page}:${size}`}>
         <table className="w-full text-left text-sm" style={{ minWidth: COLUMN_WIDTHS[section].reduce((sum, width) => sum + width, 0) }}><AdminTableColumns fixedLastColumn widths={COLUMN_WIDTHS[section]} />
           <thead className="bg-slate-50 mc-table-header font-bold uppercase tracking-wider text-slate-600"><tr>{meta.columns.map((column, index) => <th className={`${index === 0 ? 'px-5' : 'px-4'} py-3 ${index === meta.columns.length - 1 ? 'whitespace-nowrap text-center' : ''}`} key={column}>{column}</th>)}</tr></thead>
-          <tbody className="divide-y divide-slate-100">{!loading && !failure && filteredItems.map((item) => <AdminDetailRow title={`Chi tiết ${"title" in item ? item.title : item.name}`} disabled={loading} fields={systemDetailFields(item, items)} loadFields={section === "hospitals" ? async () => hospitalDetailFields(await getHospitalDetail(item.id)) : section === "articles" ? async () => systemDetailFields(await getArticleDetail(item.id), items) : undefined} className={getActive(item) === false ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>{renderCells(section, item, items, onEdit, onToggle, onCreateHospitalAdmin, onDeleteRank)}</AdminDetailRow>)}</tbody>
+          <tbody className="divide-y divide-slate-100">{!loading && !failure && filteredItems.map((item) => <AdminDetailRow title={`Chi tiết ${"title" in item ? item.title : item.name}`} disabled={loading} fields={systemDetailFields(item, items)} loadFields={section === "hospitals" ? async () => hospitalDetailFields(await getHospitalDetail(item.id)) : section === "articles" ? async () => systemDetailFields(await getArticleDetail(item.id), items) : undefined} className={getActive(item) === false ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'} key={item.id}>{renderCells(section, item, items, onEdit, onToggle, onCreateHospitalAdmin, onDeleteRank, onDeleteSpecialty)}</AdminDetailRow>)}</tbody>
         </table>
         {!loading && !failure && filteredItems.length === 0 && <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center"><Search className="h-9 w-9 text-slate-400" /><p className="mt-3 mc-card-heading font-bold text-slate-700">Không tìm thấy dữ liệu phù hợp</p><p className="mt-1 mc-body text-slate-600">Thử thay đổi từ khóa hoặc tải lại dữ liệu.</p></div>}
         {failure && <AdminListLoadError message={failure.message} onRetry={failure.retry} />}
