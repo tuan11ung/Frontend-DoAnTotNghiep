@@ -136,7 +136,7 @@ export function useWorkSchedule(enabled = true) {
     if (writing.current || loading || needsReload) return;
     const day = week?.days.find((item) => item.date === selection.date);
     const cell = day?.cells.find((item) => item.roomId === selection.roomId && item.session === selection.session);
-    if (!cell || cell.locked || day?.locked || selection.date <= getScheduleToday()) return;
+    if (!cell || cell.locked || day?.locked || selection.date < getScheduleToday()) return;
     if (dirtyCount >= 500 && !edits[cellKey(selection.roomId, selection.date, selection.session)] && cell.status !== 'ACTIVE') {
       setError('Mỗi lần lưu tối đa 500 thay đổi. Hãy lưu nháp trước khi sửa thêm ô.'); return;
     }
@@ -164,7 +164,7 @@ export function useWorkSchedule(enabled = true) {
   }
   async function assignDoctor(doctorId: number | null) {
     if (writing.current || !selected || !selectedBase || !week || specialtyId === null || optionsLoading || optionsError || needsReload) return;
-    if (selected.date <= getScheduleToday() || selectedBase.locked || (doctorId !== null && !doctorOptions.some((doctor) => doctor.id === doctorId && !doctor.disabled))) return;
+    if (selected.date < getScheduleToday() || selectedBase.locked || (doctorId !== null && !doctorOptions.some((doctor) => doctor.id === doctorId && !doctor.disabled))) return;
     if (doctorId === selectedCell?.staffId) { closePopover(); return; }
     const doctorName = doctorOptions.find((doctor) => doctor.id === doctorId)?.name ?? null;
     if (selectedBase.status !== 'ACTIVE') {

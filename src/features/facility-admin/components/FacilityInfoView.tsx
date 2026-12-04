@@ -171,7 +171,7 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
 
   return (
     <form
-      className="space-y-6"
+      className="flex min-w-0 flex-col"
       onSubmit={async (event) => {
         event.preventDefault();
         if (loading) return;
@@ -203,14 +203,14 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
     >
       <p role="status" className="sr-only">{loading ? 'Đang tải thông tin cơ sở…' : ''}</p>
       <fieldset disabled={loading || saving} inert={loading} aria-busy={loading} className={loading ? "contents [&>section>:not(:first-child)]:invisible" : "contents"}>
-      {error && <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700" role="alert">{error}</p>}
+      {error && <p className="mx-5 mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700 sm:mx-6" role="alert">{error}</p>}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="border-b border-slate-100">
         <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
           <Building2 className="h-5 w-5 text-blue-700" />
           <div>
-            <h2 className="font-bold text-slate-900">Thông tin nhận diện</h2>
-            <p className="mt-0.5 text-xs text-slate-500">Tên, tuyến và thông tin liên hệ chính thức.</p>
+            <h2 className="mc-section-heading font-bold text-slate-900">Thông tin nhận diện</h2>
+            <p className="mt-0.5 mc-body text-slate-600">Tên, tuyến và thông tin liên hệ chính thức.</p>
           </div>
         </div>
         <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[180px_1fr]">
@@ -277,12 +277,12 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="border-b border-slate-100">
         <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
           <Clock3 className="h-5 w-5 text-blue-700" />
           <div>
-            <h2 className="font-bold text-slate-900">Giờ làm việc và lịch khám</h2>
-            <p className="mt-0.5 text-xs text-slate-600">Giờ mặc định khi tạo ca và quy tắc đặt khám của cơ sở.</p>
+            <h2 className="mc-section-heading font-bold text-slate-900">Giờ làm việc và lịch khám</h2>
+            <p className="mt-0.5 mc-body text-slate-600">Giờ mặc định khi tạo ca và quy tắc đặt khám của cơ sở.</p>
           </div>
         </div>
         <div className="@container p-5 sm:p-6">
@@ -373,12 +373,12 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="border-b border-slate-100">
         <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
           <ShieldCheck className="h-5 w-5 text-blue-700" />
           <div>
-            <h2 className="mc-card-heading font-bold text-slate-900">Chính sách đặt và hủy lịch</h2>
-            <p className="mt-0.5 mc-caption text-slate-600">Nội dung được hiển thị trước khi bệnh nhân xác nhận đặt khám.</p>
+            <h2 className="mc-section-heading font-bold text-slate-900">Chính sách đặt và hủy lịch</h2>
+            <p className="mt-0.5 mc-body text-slate-600">Nội dung được hiển thị trước khi bệnh nhân xác nhận đặt khám.</p>
           </div>
         </div>
         <div className="grid gap-4 p-5 sm:p-6 lg:grid-cols-[220px_220px_1fr]">
@@ -388,7 +388,7 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-6">
+      <div className="flex flex-wrap items-center justify-end gap-3 bg-slate-50/70 px-5 py-4 sm:px-6">
         {dirty && <StatusBadge className="mr-auto" tone="warning">Có thay đổi chưa lưu</StatusBadge>}
         <button className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 mc-button-text font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50" disabled={!dirty || saving} onClick={() => { setDraft(facility); setSettingsErrors({}); }} type="button">
           <RotateCcw className="h-4 w-4" /> Hủy

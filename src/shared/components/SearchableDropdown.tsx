@@ -90,7 +90,7 @@ export function SearchableDropdown({
         type="button"
       >
         <span className="truncate" id={id + '-value'}>{selected?.label ?? placeholder}</span>
-        <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0" />
+        <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-180' : 'rotate-0'}`} />
       </button>
       {open && (
         <div className={`mt-1 rounded-lg border border-slate-200 bg-white p-2 shadow-sm ${placement === 'overlay' ? 'absolute inset-x-0 top-full z-20 max-sm:bottom-full max-sm:top-auto max-sm:mb-1 max-sm:mt-0' : ''}`} id={id + '-options'}>

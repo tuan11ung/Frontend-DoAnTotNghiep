@@ -1,6 +1,7 @@
 import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailRow';
-import { DoorOpen, Lock, Plus } from 'lucide-react';
+import { DoorOpen, Plus } from 'lucide-react';
 import { ScrollableTable } from '@/src/shared/components/ScrollableTable';
+import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import { cellKey, displayedCell, scheduleDateLabel, scheduleLockLabel } from '../schedule-utils';
 import type { DraftEdits, SelectedScheduleCell, WorkScheduleWeek } from '../types';
 import { getScheduleStatus } from './schedule-status';
@@ -23,6 +24,15 @@ const shiftColumnWidth = 144;
 const roomDividerClass = "after:pointer-events-none after:absolute after:inset-y-0 after:-right-2 after:w-2 after:bg-[linear-gradient(to_right,rgba(15,23,42,0.12),transparent)] after:content-['']";
 // Anchor the surface to the table cell so every shift stretches to the room row's height.
 const cellContentClass = 'flex min-h-14 w-full min-w-0 items-center justify-center px-1.5 text-center text-slate-900 before:absolute before:inset-1 before:rounded-lg before:content-[\'\'] focus-visible:outline-none focus-visible:before:ring-2 focus-visible:before:ring-inset focus-visible:before:ring-blue-600';
+// Locked cells are hatched: a pattern reads as "unavailable" without competing with status colours.
+const lockedSurface = 'before:bg-[repeating-linear-gradient(135deg,#e2e8f0_0_6px,#f8fafc_6px_12px)] before:border before:border-slate-300';
+// Editable empty cells are white with a dashed outline and an explicit "Phân công" action.
+const editableEmptySurface = 'before:bg-white before:border before:border-dashed before:border-slate-400 enabled:hover:before:border-blue-500 enabled:hover:before:bg-blue-50/60';
+// Today's column is outlined on both sides; the header carries the strong accent.
+const todayColumnClass = 'bg-blue-100';
+// Cell faces in today's column move into the blue family so the band stays continuous.
+const lockedTodaySurface = 'before:bg-[repeating-linear-gradient(135deg,#bfdbfe_0_6px,#eff6ff_6px_12px)] before:border before:border-blue-300';
+const editableTodaySurface = 'before:bg-blue-50 before:border before:border-dashed before:border-blue-500 enabled:hover:before:border-blue-700 enabled:hover:before:bg-blue-100/70';
 
 export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSelectCell }: ScheduleGridProps) {
   const rooms = week.rooms;
@@ -45,37 +55,34 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
           ))}
           <thead className="sticky top-0 z-20">
             <tr>
-              <th className={`sticky left-0 z-10 border-b border-r border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-700 ${roomDividerClass}`} rowSpan={2} scope="col">
+              <th className={`sticky left-0 z-10 border-b border-r border-slate-200 bg-slate-50 px-5 py-3 mc-table-header font-bold uppercase tracking-wider text-slate-600 ${roomDividerClass}`} rowSpan={2} scope="col">
                 <span className="flex items-center gap-2"><DoorOpen aria-hidden="true" className="size-4 shrink-0" />Phòng</span>
               </th>
               {week.days.map(day => {
                 const isToday = day.date === today;
-                const locked = day.date <= today || day.locked;
+                const locked = day.date < today || day.locked;
                 const dateLabel = scheduleDateLabel(day.date);
                 const weekday = scheduleDateLabel(day.date, true).split(',')[0];
                 const notWorking = day.lockReason === 'SCHEDULE_NON_WORKING_DAY';
-                const reason = isToday ? 'Ngày hôm nay không thể chỉnh sửa.'
-                  : day.date < today ? 'Ngày đã qua không thể chỉnh sửa.'
+                const reason = day.date < today ? 'Ngày đã qua không thể chỉnh sửa.'
                   : scheduleLockLabel(day.lockReason) || 'Ngày này không thể chỉnh sửa.';
                 return (
-                  <th data-today={isToday || undefined} aria-current={isToday ? 'date' : undefined} className={`border-r border-slate-200 px-2 py-1.5 text-center last:border-r-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 ${day.date === week.days[0]?.date ? 'border-l border-l-slate-300' : ''} ${isToday ? 'bg-blue-700' : 'bg-slate-50'}`}
+                  <th data-today={isToday || undefined} aria-current={isToday ? 'date' : undefined} className={`relative border-r border-slate-200 border-b-slate-100 px-2 py-2.5 text-center last:border-r-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 ${isToday ? 'bg-blue-700' : 'bg-slate-50'}`}
                     colSpan={sessions.length} id={`schedule-day-${day.date}`} key={day.date} scope="colgroup"
                     tabIndex={locked ? 0 : undefined} {...(locked ? tooltip.bindings([dateLabel, reason]) : {})}>
-                    <div className="text-xs font-medium text-slate-600">{weekday}</div>
-                    <time className={`block text-base leading-6 font-bold tabular-nums ${isToday ? 'text-blue-700' : 'text-slate-900'}`} dateTime={day.date}>
+                    <div className={`mc-table-header font-bold uppercase tracking-wider ${isToday ? 'text-blue-100' : 'text-slate-600'}`}>{weekday}</div>
+                    <time className={`block text-base leading-6 font-bold tabular-nums ${isToday ? 'text-white' : 'text-slate-900'}`} dateTime={day.date}>
                       <span aria-hidden="true">{dateLabel.slice(0, 5)}</span><span className="sr-only">{dateLabel}</span>
                     </time>
-                    <div className="flex min-h-4 items-center justify-center gap-1 text-[11px] font-medium text-slate-600">
-                      {isToday && <span className="text-blue-700">Hôm nay</span>}
-                      {notWorking && <span>Không làm việc</span>}
-                      {locked && <><Lock aria-hidden="true" className="size-3 shrink-0" /><span className="sr-only">{reason}</span></>}
-                    </div>
+                    {isToday && <StatusBadge tone="success" className="absolute top-1.5 right-1.5">Hôm nay</StatusBadge>}
+                      {notWorking && <span className={`block text-[11px] font-medium ${isToday ? 'text-blue-100' : 'text-slate-600'}`}>Không làm việc</span>}
+                      {locked && <span className="sr-only">{reason}</span>}
                   </th>
                 );
               })}
             </tr>
             <tr>{week.days.flatMap(day => sessions.map(session => (
-              <th data-today={day.date === today || undefined} className={`h-8 border-b border-slate-200 bg-slate-50 text-center text-xs font-semibold text-slate-700 ${session === 'AFTERNOON' ? 'border-r last:border-r-0' : ''} ${session === 'MORNING' ? 'border-l border-l-slate-300' : ''}`}
+              <th data-today={day.date === today || undefined} className={`py-2.5 border-b border-slate-200 bg-slate-50 text-center mc-table-header font-bold uppercase tracking-wider text-slate-600 ${session === 'AFTERNOON' ? 'border-r last:border-r-0' : ''}`}
                 id={`${day.date}-${session}`} key={`${day.date}-${session}`} scope="col">{session === 'MORNING' ? 'Sáng' : 'Chiều'}</th>
             )))}</tr>
           </thead>
@@ -101,10 +108,9 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                 const base = day.byCell.get(`${room.roomId}:${session}`);
                 const cell = base ? displayedCell(base, day.date, edits) : null;
                 const dirty = Boolean(edits[cellKey(room.roomId, day.date, session)]);
-                const locked = !cell || cell.locked || day.locked || day.date <= today || !room.active;
+                const locked = !cell || cell.locked || day.locked || day.date < today || !room.active;
                 const reasonCode = cell?.lockReason ?? day.lockReason;
-                const lockReason = day.date === today ? 'Ngày hôm nay không thể chỉnh sửa.'
-                  : day.date < today ? 'Ngày đã qua không thể chỉnh sửa.'
+                const lockReason = day.date < today ? 'Ngày đã qua không thể chỉnh sửa.'
                   : !room.active ? 'Phòng đã ngừng hoạt động.'
                   : scheduleLockLabel(reasonCode) || 'Ca không khả dụng.';
                 const selected = selectedCell?.roomId === room.roomId && selectedCell.date === day.date && selectedCell.session === session;
@@ -117,26 +123,25 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                 const accessibleLabel = [name, context, ...detail.slice(1)].join('. ');
                 const content = <>
                   {lifecycle && <lifecycle.Icon aria-hidden="true" className={`pointer-events-none absolute top-2 left-2 size-3.5 ${lifecycle.iconColor}`} />}
-                  {locked && <Lock aria-hidden="true" className="pointer-events-none absolute top-2 right-2 size-3.5 text-slate-600" />}
-                  {doctorName ? (
+                                    {doctorName ? (
                     <span aria-hidden="true" className="relative line-clamp-2 w-full min-w-0 text-[13px] leading-4 font-semibold [overflow-wrap:anywhere]">{doctorName}</span>
                   ) : locked ? (
                     <span aria-hidden="true" className="relative text-sm text-slate-600">—</span>
                   ) : (
-                    <Plus aria-hidden="true" className="relative size-5 shrink-0 text-slate-600" />
+                    <Plus aria-hidden="true" className="relative size-5 shrink-0 text-blue-800" />
                   )}
                 </>;
                 return (
-                  <td className={`relative ${day.date === today ? 'bg-blue-50/70' : ''} border-r border-b border-slate-100 p-1 align-middle last:border-r-0 ${session === 'AFTERNOON' ? 'border-r-slate-200' : ''} ${session === 'MORNING' ? 'border-l border-l-slate-300' : ''}`}
+                  <td className={`relative ${day.date === today ? todayColumnClass : ''} border-r border-b border-slate-100 p-1 align-middle last:border-r-0 ${session === 'AFTERNOON' ? 'border-r-slate-200' : ''}`}
                     headers={`schedule-room-${room.roomId} schedule-day-${day.date} ${day.date}-${session}`} key={`${day.date}-${session}`}
                     {...tooltip.bindings(detail)}>
                     {locked ? (
                       <div aria-label={accessibleLabel}
-                        className={`${cellContentClass} pt-4 ${day.date === today ? 'before:bg-blue-100/60' : 'before:bg-slate-100'} cursor-not-allowed`} role="group" tabIndex={0}>{content}</div>
+                        className={`${cellContentClass} pt-4 ${day.date === today ? lockedTodaySurface : lockedSurface} cursor-not-allowed`} role="group" tabIndex={0}>{content}</div>
                     ) : (
                       <button aria-controls={selected ? 'doctor-assignment-popover' : undefined} aria-expanded={selected} aria-haspopup="dialog"
                         aria-label={accessibleLabel}
-                        className={`${cellContentClass} ${lifecycle ? 'pt-4' : ''} before:transition-colors enabled:cursor-pointer enabled:hover:before:bg-blue-100/70 disabled:cursor-not-allowed ${lifecycle?.surface ?? 'before:bg-slate-50'} ${selected ? 'before:ring-2 before:ring-inset before:ring-blue-500' : ''}`}
+                        className={`${cellContentClass} ${lifecycle ? 'pt-4' : ''} before:transition-colors enabled:cursor-pointer disabled:cursor-not-allowed ${lifecycle?.surface ?? (day.date === today ? editableTodaySurface : editableEmptySurface)} ${lifecycle?.edge ?? ''} ${selected ? 'before:ring-2 before:ring-inset before:ring-blue-500' : ''}`}
                         disabled={disabled} onClick={event => onSelectCell({ roomId: room.roomId, date: day.date, session, trigger: event.currentTarget })}
                         type="button">{content}</button>
                     )}

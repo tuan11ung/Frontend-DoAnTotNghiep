@@ -111,7 +111,7 @@ export function DropdownMenu({ label, value, icon, disabled, openAbove = false, 
         {icon}
         <span className={icon || hideTriggerLabel ? 'sr-only' : 'shrink-0 text-slate-500'}>{label}:</span>
         <span data-mc-dropdown-value className={`min-w-0 flex-1 py-2 font-semibold text-slate-800 ${floatingResults ? 'truncate text-left' : centered ? 'text-center' : '[overflow-wrap:anywhere] sm:max-w-60'}`}>{value}</span>
-        <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-slate-500 ${floatingResults ? `transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-180' : 'rotate-0'}` : ''}`} />
+        <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-slate-500 transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-180' : 'rotate-0'}`} />
       </button>
       {open && !disabled && <DropdownResults ref={results} popover={floatingResults ? 'manual' : undefined} aria-label={label} role={radioMenu ? 'menu' : undefined} id={id} placement="overlay"
         className={`z-40 ${openAbove ? 'bottom-full top-auto mt-0 mb-1' : ''} ${floatingResults ? 'shadow-lg' : showShadow ? '' : 'shadow-none'} ${resultsClassName ?? ''}`}>{children(close)}</DropdownResults>}

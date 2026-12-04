@@ -149,10 +149,10 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({ onSelectTab }) => {
                 </div>
               </button>
             </div>
-            <div className="flex items-center gap-2 text-[11px] text-emerald-400">
+            {/* <div className="flex items-center gap-2 text-[11px] text-emerald-400">
               <Award className="w-4 h-4 flex-shrink-0" />
               <span>Chứng nhận Bộ Y Tế &amp; Tiêu chuẩn HIPAA</span>
-            </div>
+            </div> */}
           </div>
         </div>
 
