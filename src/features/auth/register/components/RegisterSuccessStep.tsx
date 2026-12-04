@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import {
   CheckCircle2,
-  CalendarClock,
   LogIn,
   ShieldCheck,
   UserCheck,
@@ -107,8 +106,7 @@ export function RegisterSuccessStep({ registeredData }: RegisterSuccessStepProps
           href="/booking"
           className="w-full h-11 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all text-sm"
         >
-          <CalendarClock className="w-4 h-4" />
-          <span>Đặt khám ngay</span>
+          <span>Đặt khám</span>
         </Link>
 
         <Link

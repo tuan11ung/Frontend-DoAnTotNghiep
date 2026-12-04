@@ -7,9 +7,8 @@ export function ChatReply({ response, isCurrent, onClose }: {
   onClose: () => void;
 }) {
   return <>
-    {response.responseType === 'EMERGENCY_GUIDANCE'
-      ? <a href="tel:115" className="font-bold text-red-700 underline">Hãy gọi 115 ngay để liên hệ cấp cứu</a>
-      : <p className="whitespace-pre-wrap wrap-anywhere">{response.message}</p>}
+    <p className={`whitespace-pre-wrap wrap-anywhere${response.responseType === 'EMERGENCY_GUIDANCE' ? ' font-semibold text-red-700' : ''}`}>{response.message}</p>
+    {response.responseType === 'EMERGENCY_GUIDANCE' && <a href="tel:115" className="font-bold text-red-700 underline">Gọi 115 ngay</a>}
     {response.specialty && <p className="font-semibold">Chuyên khoa: {response.specialty.name}</p>}
     {response.triageLevel === 'SEE_SOON' && <p className="text-amber-800">Bạn nên đi khám sớm. Nếu không có lịch phù hợp hoặc không thể chờ, hãy đến cơ sở y tế trực tiếp.</p>}
     {isCurrent && response.allowBooking && <>
