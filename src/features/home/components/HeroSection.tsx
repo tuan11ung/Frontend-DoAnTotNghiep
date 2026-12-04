@@ -34,7 +34,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
   };
 
   return (
-    <section className="hero-bg relative text-white pt-16 pb-28 overflow-hidden" data-purpose="hero-search-banner">
+    <section className="hero-bg relative text-white pt-16 pb-20 overflow-hidden" data-purpose="hero-search-banner">
       {/* Background Ambient Elements */}
       <div className="absolute inset-0 opacity-10 pointer-events-none">
         <svg className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -64,7 +64,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
                 className="bg-white p-2 rounded-full shadow-2xl flex items-center border border-white/40 focus-within:ring-4 focus-within:ring-blue-300/40 transition-all"
               >
                 <div className="pl-4 text-slate-400">
-                  <Search className="w-5 h-5 text-blue-500" />
+                  <Search className="w-5 h-5 text-brand-600" />
                 </div>
                 <input
                   aria-label="Tìm kiếm bệnh viện hoặc chuyên khoa"
@@ -74,7 +74,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSearch }) => {
                   type="text"
                 />
                 <button
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 sm:px-8 py-3 rounded-full text-sm sm:text-base flex items-center gap-2 shadow-md hover:shadow-lg transition-all flex-shrink-0 cursor-pointer"
+                  className="bg-brand-700 hover:bg-brand-800 text-white font-bold px-6 sm:px-8 py-3 rounded-full text-sm sm:text-base flex items-center gap-2 shadow-md hover:shadow-lg transition-all flex-shrink-0 cursor-pointer"
                   style={{ borderRadius: '9999px' }}
                   type="submit"
                 >

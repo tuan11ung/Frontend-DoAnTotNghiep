@@ -120,8 +120,8 @@ export const HOSPITALS_LIST: HospitalProps[] = [
     hasInsurance: true,
     address: '201A Nguyễn Chí Thanh, Phường Chợ Lớn, TP. Hồ Chí Minh',
     iconBgClass: 'bg-blue-50',
-    iconBorderClass: 'border-blue-600',
-    iconTextClass: 'text-blue-600',
+    iconBorderClass: 'border-brand-700',
+    iconTextClass: 'text-brand-700',
     iconName: 'tooth',
   },
   {
@@ -257,7 +257,7 @@ export const SPECIALTIES_LIST: SpecialtyProps[] = [
     id: 'spec-6',
     name: 'Dị ứng - miễn dịch',
     iconBgClass: 'bg-blue-50',
-    iconColorClass: 'text-blue-500',
+    iconColorClass: 'text-brand-600',
     iconName: 'shield-alert',
   },
   {
@@ -306,7 +306,7 @@ export const SPECIALTIES_LIST: SpecialtyProps[] = [
     id: 'spec-13',
     name: 'Hồi sức cấp cứu',
     iconBgClass: 'bg-blue-50',
-    iconColorClass: 'text-blue-600',
+    iconColorClass: 'text-brand-700',
     iconName: 'ambulance',
   },
   {
@@ -355,7 +355,7 @@ export const SPECIALTIES_LIST: SpecialtyProps[] = [
     id: 'spec-20',
     name: 'Hô hấp',
     iconBgClass: 'bg-blue-50',
-    iconColorClass: 'text-blue-600',
+    iconColorClass: 'text-brand-700',
     iconName: 'wind',
   },
   {

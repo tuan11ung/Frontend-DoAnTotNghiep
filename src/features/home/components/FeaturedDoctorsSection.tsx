@@ -20,7 +20,7 @@ export function FeaturedDoctorsSection({ doctors }: { doctors: PublicDoctor[] })
             </p>
           </div>
           <Link
-            className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-full shadow-sm hover:shadow transition-all"
+            className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 text-xs sm:text-sm font-bold text-white bg-brand-700 hover:bg-brand-800 rounded-full shadow-sm hover:shadow transition-all"
             href="/search?type=doctor"
           >
             <span>Xem tất cả</span>
@@ -42,9 +42,9 @@ export function FeaturedDoctorsSection({ doctors }: { doctors: PublicDoctor[] })
                     href={`/doctors/${doctor.id}`}
                     className="w-28 h-28 rounded-full overflow-hidden bg-blue-50 p-1 ring-4 ring-blue-50 mb-4 grid place-items-center group-hover:scale-105 transition-transform"
                   >
-                    <Stethoscope aria-hidden="true" className="size-12 text-blue-500" strokeWidth={1.4}/>
+                    <Stethoscope aria-hidden="true" className="size-12 text-brand-600" strokeWidth={1.4}/>
                   </Link>
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 leading-snug transition-colors">
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-brand-700 leading-snug transition-colors">
                     <Link href={`/doctors/${doctor.id}`}>
                       {doctor.name}
                     </Link>
@@ -55,11 +55,11 @@ export function FeaturedDoctorsSection({ doctors }: { doctors: PublicDoctor[] })
                 </div>
                 <div className="pt-3 border-t border-slate-100">
                   <Link
-                    className="w-full inline-flex items-center justify-between text-xs font-bold text-slate-700 hover:text-blue-600 py-1 transition-colors"
+                    className="w-full inline-flex items-center justify-between text-xs font-bold text-slate-700 hover:text-brand-700 py-1 transition-colors"
                     href={`/booking?mode=service&hospitalId=${doctor.hospitalId}&doctorId=${doctor.id}${doctor.specialtyId ? `&specialtyId=${doctor.specialtyId}` : ""}`}
                   >
                     <span>Đặt lịch ngay</span>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-brand-700 transition-colors" />
                   </Link>
                 </div>
               </article>
@@ -69,7 +69,7 @@ export function FeaturedDoctorsSection({ doctors }: { doctors: PublicDoctor[] })
           {/* Next slide button indicator */}
           {doctors.length>4 && <button onClick={()=>setOffset(offset+4>=doctors.length?0:offset+4)}
             aria-label="Xem thêm bác sĩ tiếp theo"
-            className="hidden lg:flex absolute -right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white border border-slate-200 rounded-full items-center justify-center text-slate-700 shadow-lg hover:bg-slate-50 hover:text-blue-600 transition-colors z-10 cursor-pointer"
+            className="hidden lg:flex absolute -right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white border border-slate-200 rounded-full items-center justify-center text-slate-700 shadow-lg hover:bg-slate-50 hover:text-brand-700 transition-colors z-10 cursor-pointer"
             type="button"
           >
             <ChevronRight className="w-5 h-5" />

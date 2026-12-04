@@ -87,7 +87,7 @@ export const MedicalSpecialtiesSection: React.FC<MedicalSpecialtiesSectionProps>
               >
                 {renderIcon(spec.iconName)}
               </div>
-              <span className="text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-blue-600 transition-colors">
+              <span className="text-xs sm:text-sm font-semibold text-slate-800 group-hover:text-brand-700 transition-colors">
                 {spec.name}
               </span>
             </Link>
@@ -97,7 +97,7 @@ export const MedicalSpecialtiesSection: React.FC<MedicalSpecialtiesSectionProps>
         {/* View more specialties button */}
         <div className="mt-10 text-center">
           <Link
-            className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-700 bg-white border border-blue-200 px-6 py-2.5 rounded-full shadow-xs hover:shadow transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-bold text-brand-700 hover:text-brand-800 bg-white border border-blue-200 px-6 py-2.5 rounded-full shadow-xs hover:shadow transition-all cursor-pointer"
             href="/search?type=doctor"
           >
             <span>Tìm bác sĩ theo chuyên khoa</span>

@@ -18,6 +18,13 @@
   --color-medblue-brand: #0d6efd;
   
   --color-meddark: #0f172a;
+
+  /* Thang màu thương hiệu của trang chủ, cùng họ màu với banner (.hero-bg) nhưng sáng hơn một bậc.
+     700 = nút chính (chữ trắng ~5,2:1); 800 = chữ link xanh trên nền trắng (~6,4:1). */
+  --color-brand-600: #2f80f5;
+  --color-brand-700: #0d64e8;
+  --color-brand-800: #0056d6;
+  --color-brand-900: #004bbb;
 }
 
 :root {
@@ -57,8 +64,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Banner giữ gradient riêng (đậm hơn thang brand) để chữ trắng đủ tương phản. */
 .hero-bg {
-  background: linear-gradient(135deg, #0d64e8 0%, #0056d6 50%, #004bbb 100%);
+  background-image: linear-gradient(135deg, #0d64e8 0%, #0056d6 50%, #004bbb 100%);
 }
 
 .custom-scrollbar-hide::-webkit-scrollbar {
