@@ -10,7 +10,7 @@ import { publicContentWidth } from '@/src/shared/components/layout/public-conten
 export const metadata: Metadata = {
   title: 'Quy trình đặt khám và khám bệnh | MedConnect',
   description:
-    'Hướng dẫn đầy đủ 8 bước đặt lịch khám online, check-in tại bệnh viện, vào hàng chờ, khám và làm dịch vụ CLS, thanh toán đến khi hoàn thành nhận đơn thuốc.',
+    `Hướng dẫn đầy đủ ${BOOKING_JOURNEY_STEPS.length} bước đặt lịch khám online, check-in và vào hàng chờ, khám, thanh toán và làm dịch vụ CLS, đến khi nhận kết quả và đơn thuốc.`,
 };
 
 export default function BookingJourneyGuidePage() {
@@ -23,7 +23,7 @@ export default function BookingJourneyGuidePage() {
           <div className="max-w-3xl">
             <p className="mb-2.5 text-xs font-bold uppercase tracking-widest text-blue-700 sm:mb-3">Hướng dẫn người bệnh</p>
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-              Quy trình đặt khám – khám bệnh 8 bước
+              Quy trình đặt khám – khám bệnh {BOOKING_JOURNEY_STEPS.length} bước
             </h1>
             <p className="mt-3 text-sm leading-6 text-slate-600 sm:mt-4 sm:text-base sm:leading-7">
               Từ lúc đặt lịch online đến khi quay lại phòng khám nhận kết quả và đơn thuốc, bạn có thể theo dõi từng bước trên MedConnect. Quy trình này áp dụng cho lộ trình chung tại cơ sở; bệnh viện sẽ hướng dẫn thêm nếu có thủ tục riêng.
@@ -58,8 +58,7 @@ export default function BookingJourneyGuidePage() {
                     <div className="min-w-0 flex-1">
                       <p className="mb-1 hidden text-xs font-semibold text-blue-700 sm:block">{phase}</p>
                       <h2 className="text-base font-bold text-slate-900 sm:text-lg">{title}</h2>
-                      <p className="mt-2.5 text-sm font-bold text-slate-800">Bạn cần làm gì?</p>
-                      <ul className="mt-2 space-y-2">
+                      <ul className="mt-3 space-y-2">
                         {tasks.map(task => (
                           <li key={task} className="flex items-start gap-2.5 text-sm leading-6 text-slate-700">
                             <span
@@ -72,10 +71,12 @@ export default function BookingJourneyGuidePage() {
                           </li>
                         ))}
                       </ul>
-                      <div className="mt-3.5 rounded-xl bg-blue-50/85 px-3.5 py-3">
-                        <p className="text-xs font-bold text-blue-700">Lưu ý</p>
-                        <p className="mt-0.5 text-xs leading-5 text-slate-700">{note}</p>
-                      </div>
+                      {note && (
+                        <div className="mt-3.5 rounded-xl bg-blue-50/85 px-3.5 py-3">
+                          <p className="text-xs font-bold text-blue-700">Lưu ý</p>
+                          <p className="mt-0.5 text-xs leading-5 text-slate-700">{note}</p>
+                        </div>
+                      )}
                       {href && action && (
                         <Link
                           href={href}
@@ -105,7 +106,7 @@ export default function BookingJourneyGuidePage() {
                 <li>Lưu mã QR hoặc mở lại lịch hẹn trong tài khoản khi tới quầy.</li>
               </ul>
               <p className="mt-4 rounded-lg bg-white/80 px-3 py-2.5 text-xs leading-5 text-slate-600">
-                Nếu không có chỉ định CLS ở bước 4, bác sĩ sẽ chẩn đoán và kê đơn luôn (bỏ qua bước 5–6).
+                Nếu không có chỉ định CLS ở bước 3, bác sĩ sẽ chẩn đoán và kê đơn luôn (bỏ qua bước 4).
               </p>
               <Link
                 href="/booking"
