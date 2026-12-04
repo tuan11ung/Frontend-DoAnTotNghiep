@@ -74,7 +74,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                     <time className={`block text-base leading-6 font-bold tabular-nums ${isToday ? 'text-white' : 'text-slate-900'}`} dateTime={day.date}>
                       <span aria-hidden="true">{dateLabel.slice(0, 5)}</span><span className="sr-only">{dateLabel}</span>
                     </time>
-                    {isToday && <StatusBadge tone="success" className="absolute top-1.5 right-1.5">Hôm nay</StatusBadge>}
+                    {isToday && <StatusBadge tone="warning" className="absolute top-1.5 right-1.5 [&[data-mc-status-badge]]:!text-amber-700">Hôm nay</StatusBadge>}
                       {notWorking && <span className={`block text-[11px] font-medium ${isToday ? 'text-blue-100' : 'text-slate-600'}`}>Không làm việc</span>}
                       {locked && <span className="sr-only">{reason}</span>}
                   </th>
@@ -122,12 +122,10 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                 const detail = [name, ...(lifecycle ? [lifecycle.label] : []), availability, ...(locked ? [lockReason] : [])];
                 const accessibleLabel = [name, context, ...detail.slice(1)].join('. ');
                 const content = <>
-                  {lifecycle && <lifecycle.Icon aria-hidden="true" className={`pointer-events-none absolute top-2 left-2 size-3.5 ${lifecycle.iconColor}`} />}
+                  {lifecycle?.Icon && <lifecycle.Icon aria-hidden="true" className={`pointer-events-none absolute top-2 left-2 size-3.5 ${lifecycle.iconColor}`} />}
                                     {doctorName ? (
                     <span aria-hidden="true" className="relative line-clamp-2 w-full min-w-0 text-[13px] leading-4 font-semibold [overflow-wrap:anywhere]">{doctorName}</span>
-                  ) : locked ? (
-                    <span aria-hidden="true" className="relative text-sm text-slate-600">—</span>
-                  ) : (
+                  ) : locked ? null : (
                     <Plus aria-hidden="true" className="relative size-5 shrink-0 text-blue-800" />
                   )}
                 </>;
