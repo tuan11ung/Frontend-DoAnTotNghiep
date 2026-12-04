@@ -252,13 +252,6 @@
 }
 
 
-/* The reception workspace uses the existing control border on focus. */
-.record-ui :is(button, a, input, select, textarea, [tabindex]):is(:focus, :focus-visible),
-.record-ui input:focus-visible + span {
-  outline: none;
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-inset-ring-shadow: 0 0 #0000;
-}
 
 /* Main's semantic typography is scoped back to the existing reception scale. */
 .record-ui :is(.mc-body, .mc-body-large, .mc-control-text, .mc-button-text, .mc-form-label, .mc-page-description) { font-size: var(--record-body-size); line-height: var(--record-body-line); }

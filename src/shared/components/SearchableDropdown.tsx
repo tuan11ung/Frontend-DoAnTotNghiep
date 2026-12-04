@@ -1,8 +1,9 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { DropdownOption, DropdownResults } from './DropdownOptions';
+import { controlFocus, controlFocusInset, controlHover } from './control-states';
 
 export interface SearchableDropdownOption {
   value: string;
@@ -27,7 +28,7 @@ interface SearchableDropdownProps {
   renderResults?: (query: string, close: () => void) => ReactNode;
 }
 
-const fieldClass = 'h-11 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition-colors hover:enabled:border-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100';
+const fieldClass = `h-11 w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 text-sm text-slate-900 transition-colors ${controlHover} ${controlFocus}`;
 
 function focusSearch(input: HTMLInputElement | null) {
   input?.focus();
@@ -93,7 +94,27 @@ export function SearchableDropdown({
         <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-180' : 'rotate-0'}`} />
       </button>
       {open && (
-        <div className={`mt-1 rounded-lg border border-slate-200 bg-white p-2 shadow-sm ${placement === 'overlay' ? 'absolute inset-x-0 top-full z-20 max-sm:bottom-full max-sm:top-auto max-sm:mb-1 max-sm:mt-0' : ''}`} id={id + '-options'}>
+        <div className={placement === 'overlay'
+          ? 'mt-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm absolute inset-x-0 top-full z-20 max-sm:bottom-full max-sm:top-auto max-sm:mb-1 max-sm:mt-0'
+          : 'mt-1 rounded-lg border border-slate-200 bg-white p-2 shadow-sm'} id={id + '-options'}>
+          {placement === 'overlay' ? (
+            <div className="relative border-b border-slate-200 p-1.5">
+              <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-5 size-4 -translate-y-1/2 text-slate-400" />
+              <input
+                disabled={disabled}
+                aria-label={searchPlaceholder}
+                className={`h-11 w-full rounded-lg border-0 bg-white pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 ${controlFocusInset}`}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault();
+                }}
+                placeholder={searchPlaceholder}
+                ref={focusSearch}
+                type="search"
+                value={query}
+              />
+            </div>
+          ) : (
           <input
             disabled={disabled}
             aria-label={searchPlaceholder}
@@ -107,8 +128,9 @@ export function SearchableDropdown({
             type="search"
             value={query}
           />
+          )}
           {renderResults ? renderResults(query, () => { document.getElementById(id + '-trigger')?.focus(); close(); }) : matches.length > 0 ? placement === 'overlay' ? (
-            <DropdownResults className="mt-1 border-0 shadow-none" maxHeight="min(12rem, 24dvh)">
+            <DropdownResults className="mt-0 rounded-none border-0 shadow-none" maxHeight="min(12rem, 24dvh)">
               {matches.map(option => (
                 <DropdownOption key={option.value} label={option.label} selected={option.value === value}
                   onClick={() => {

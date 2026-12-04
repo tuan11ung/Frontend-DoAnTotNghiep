@@ -33,6 +33,7 @@ export function useWorkSchedule(enabled = true) {
   const writing = useRef(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [noticeTone, setNoticeTone] = useState<'success' | 'warning'>('success');
   const [needsReload, setNeedsReload] = useState(false);
   const [revision, setRevision] = useState(0);
   const [specialtyRevision, setSpecialtyRevision] = useState(0);
@@ -41,8 +42,11 @@ export function useWorkSchedule(enabled = true) {
   const [optionsLoading, setOptionsLoading] = useState(false);
   const [optionsError, setOptionsError] = useState('');
   const [optionsRevision, setOptionsRevision] = useState(0);
+  const [publishPending, setPublishPending] = useState(false);
+  const [discardAction, setDiscardAction] = useState<(() => void) | null>(null);
   const dirtyCount = Object.keys(edits).length;
   const closePopover = useCallback(() => setSelected(null), []);
+  const cancelPublish = useCallback(() => setPublishPending(false), []);
 
   useEffect(() => {
     if (!enabled) return;
@@ -112,26 +116,38 @@ export function useWorkSchedule(enabled = true) {
     return { ...doctor, disabled, assignedRoom: occupied ? week?.rooms.find((room) => room.roomId === occupied.roomId)?.code : disabled ? doctor.assignedRoom : undefined };
   });
 
-  function allowDiscard() {
-    return !dirtyCount || window.confirm('Bạn có thay đổi nháp chưa lưu. Bỏ các thay đổi này để tiếp tục?');
+  // Keeping the old week while a different week loads lets the grid stay mounted (and keep its scroll).
+  // A different specialty clears it, so the old specialty's grid never sits under the new dropdown value.
+  function prepareLoad(keepWeek = false) {
+    closePopover(); if (!keepWeek) setWeek(null); setEdits({}); setError(''); setNotice(''); setLoading(true); setNeedsReload(false); setPublishPending(false);
   }
-  function prepareLoad() {
-    closePopover(); setWeek(null); setEdits({}); setError(''); setNotice(''); setLoading(true); setNeedsReload(false);
+  // Runs the action now, or asks first when unsaved drafts would be discarded.
+  function guardDiscard(action: () => void) {
+    if (dirtyCount) setDiscardAction(() => action);
+    else action();
   }
   function changeWeek(date: string) {
-    if (writing.current || date === weekStart || !allowDiscard()) return;
-    prepareLoad(); setWeekStart(date);
+    if (writing.current || date === weekStart) return;
+    guardDiscard(() => { prepareLoad(true); setWeekStart(date); });
   }
   function changeSpecialty(id: number) {
-    if (writing.current || id === specialtyId || !allowDiscard()) return;
-    prepareLoad(); setSpecialtyId(id);
+    if (writing.current || id === specialtyId) return;
+    guardDiscard(() => { prepareLoad(); setSpecialtyId(id); });
   }
   function reload() {
-    if (writing.current || !allowDiscard()) return;
-    prepareLoad();
-    if (specialtyId === null) setSpecialtyRevision((value) => value + 1);
-    else setRevision((value) => value + 1);
+    if (writing.current) return;
+    guardDiscard(() => {
+      prepareLoad();
+      if (specialtyId === null) setSpecialtyRevision((value) => value + 1);
+      else setRevision((value) => value + 1);
+    });
   }
+  function confirmDiscard() {
+    const action = discardAction;
+    setDiscardAction(null);
+    action?.();
+  }
+  const cancelDiscard = useCallback(() => setDiscardAction(null), []);
   function openCell(selection: SelectedScheduleCell) {
     if (writing.current || loading || needsReload) return;
     const day = week?.days.find((item) => item.date === selection.date);
@@ -141,7 +157,7 @@ export function useWorkSchedule(enabled = true) {
       setError('Mỗi lần lưu tối đa 500 thay đổi. Hãy lưu nháp trước khi sửa thêm ô.'); return;
     }
     if (cell.status === 'ACTIVE' && dirtyCount) {
-      setError('Lưu hoặc bỏ các thay đổi nháp trước khi sửa ca đã công bố.'); return;
+      setNoticeTone('warning'); setNotice('Lưu hoặc bỏ các thay đổi nháp trước khi sửa ca đã công bố.'); return;
     }
     setOptions([]); setOptionsLoading(true); setOptionsError(''); setSelected(selection);
   }
@@ -152,15 +168,19 @@ export function useWorkSchedule(enabled = true) {
   }
   async function save(action: 'save-draft' | 'publish') {
     if (writing.current || !week || specialtyId === null || needsReload || loading) return;
-    if (action === 'publish' && !window.confirm('Công bố các ca nháp hợp lệ trong tuần và chuyên khoa đang chọn? Lịch sẽ có hiệu lực cho đặt khám.')) return;
+    setPublishPending(false);
     writing.current = true; setBusy(true); setError(''); setNotice(''); closePopover();
     try {
       const changes = buildDraftChanges(week, edits);
       if (action === 'save-draft' && !changes.length) return;
       const data = await workScheduleApi.save(action, { weekStart, specialtyId, changes });
-      setWeek(data); setEdits({}); setNotice(action === 'publish' ? 'Đã công bố các ca nháp hợp lệ và cập nhật lịch.' : 'Đã lưu nháp. Các ca nháp chưa mở đặt khám.');
+      setWeek(data); setEdits({}); setNoticeTone('success'); setNotice(action === 'publish' ? 'Đã công bố các ca nháp hợp lệ và cập nhật lịch.' : 'Đã lưu nháp. Các ca nháp chưa mở đặt khám.');
     } catch (failure) { mutationFailure(failure); }
     finally { writing.current = false; setBusy(false); }
+  }
+  function requestPublish() {
+    if (writing.current || !week || specialtyId === null || needsReload || loading) return;
+    setPublishPending(true);
   }
   async function assignDoctor(doctorId: number | null) {
     if (writing.current || !selected || !selectedBase || !week || specialtyId === null || optionsLoading || optionsError || needsReload) return;
@@ -195,7 +215,8 @@ export function useWorkSchedule(enabled = true) {
   function retryOptions() {
     setOptionsError(''); setOptionsLoading(true); setOptionsRevision((value) => value + 1);
   }
-  return { specialties, specialtyId, weekStart, today, week, edits, dirtyCount, loading, busy, error, notice, dismissNotice: () => setNotice(''), needsReload,
+  return { specialties, specialtyId, weekStart, today, week, edits, dirtyCount, loading, busy, error, notice, noticeTone, dismissNotice: () => setNotice(''), needsReload,
     selected, selectedCell, selectedRoom, doctorOptions, optionsLoading, optionsError, closePopover, changeWeek,
-    changeSpecialty, reload, openCell, assignDoctor, save, retryOptions };
+    changeSpecialty, reload, openCell, assignDoctor, save, requestPublish, publishPending,
+    cancelPublish, discardPending: discardAction !== null, confirmDiscard, cancelDiscard, retryOptions };
 }

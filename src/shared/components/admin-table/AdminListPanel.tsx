@@ -6,6 +6,8 @@ import { twMerge } from 'tailwind-merge';
 
 type AdminListPanelProps = ComponentProps<'section'> & {
   title: string;
+  /** Optional control shown beside the title, such as a help toggle. */
+  titleAction?: ReactNode;
   description?: string;
   icon?: ReactNode;
   actions?: ReactNode;
@@ -19,7 +21,7 @@ type AdminListPanelProps = ComponentProps<'section'> & {
 };
 
 export function AdminListPanel({
-  children, title, description, icon, actions, headerContent, appointmentListLayout = false, headerDivider = !appointmentListLayout, compactHeaderBottom = appointmentListLayout, headingLevel: Heading = 'h2', headingId, headingRef, className, ...props
+  children, title, titleAction, description, icon, actions, headerContent, appointmentListLayout = false, headerDivider = !appointmentListLayout, compactHeaderBottom = appointmentListLayout, headingLevel: Heading = 'h2', headingId, headingRef, className, ...props
 }: AdminListPanelProps) {
   const recordStyle = useRecordStyle();
   return <section data-record-panel {...props} className={twMerge(
@@ -33,7 +35,14 @@ export function AdminListPanel({
           {icon}
         </div>}
         <div className="min-w-0">
-          <Heading data-record-page-title id={headingId} ref={headingRef} tabIndex={headingId || headingRef ? -1 : undefined} className={`font-extrabold text-slate-950 ${Heading === 'h1' ? 'mc-panel-title' : 'mc-section-heading'}`}>{title}</Heading>
+          {titleAction ? (
+            <div className="flex min-w-0 items-center gap-2">
+              <Heading data-record-page-title id={headingId} ref={headingRef} tabIndex={headingId || headingRef ? -1 : undefined} className={`font-extrabold text-slate-950 ${Heading === 'h1' ? 'mc-panel-title' : 'mc-section-heading'}`}>{title}</Heading>
+              {titleAction}
+            </div>
+          ) : (
+            <Heading data-record-page-title id={headingId} ref={headingRef} tabIndex={headingId || headingRef ? -1 : undefined} className={`font-extrabold text-slate-950 ${Heading === 'h1' ? 'mc-panel-title' : 'mc-section-heading'}`}>{title}</Heading>
+          )}
           {description && <p className={recordStyle ? "max-w-2xl text-sm leading-5 text-slate-500" : "mt-0.5 max-w-2xl mc-page-description text-slate-600"}>{description}</p>}
         </div>
       </div>

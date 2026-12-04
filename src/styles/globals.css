@@ -70,6 +70,32 @@ body {
   scrollbar-width: none;
 }
 
+/* Slim, macOS-like overlay scrollbar for dropdown menus. */
+.mc-thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.5) transparent;
+}
+
+.mc-thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.mc-thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mc-thin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgb(148 163 184 / 0.5);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.mc-thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgb(100 116 139 / 0.7);
+  background-clip: padding-box;
+}
+
 .card-hover-transition {
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }

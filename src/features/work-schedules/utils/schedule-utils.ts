@@ -32,7 +32,7 @@ export function scheduleDateLabel(date: string, weekday = false): string {
   const label = formatDisplayDate(date);
   if (!weekday || label === '—') return label;
   const day = new Intl.DateTimeFormat('vi-VN', { timeZone: 'UTC', weekday: 'short' }).format(new Date(`${date}T12:00:00Z`));
-  return `${day}, ${label}`;
+  return `${day === 'CN' ? 'Chủ nhật' : day}, ${label}`;
 }
 export const cellKey = (roomId: number, date: string, session: ScheduleSession) => `${roomId}:${date}:${session}`;
 export function displayedCell(cell: WorkScheduleCell, date: string, edits: DraftEdits): WorkScheduleCell {

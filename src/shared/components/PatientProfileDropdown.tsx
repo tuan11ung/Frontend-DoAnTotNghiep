@@ -113,7 +113,7 @@ export const PatientProfileDropdown: FC<PatientProfileDropdownProps> = ({
             else showOptions();
           }}
           onKeyDown={onKeyDown}
-          className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border bg-white py-2.5 pr-4 pl-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60 ${open ? 'border-blue-600' : 'border-slate-200 hover:border-slate-400'}`}
+          className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border bg-white py-2.5 pr-4 pl-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60 ${open ? 'border-slate-400' : 'border-slate-200 hover:border-slate-400'}`}
         >
           <span id={valueId} className="min-w-0">
             {selected ? <TargetText target={selected} /> : <span className="text-sm text-slate-500">Chọn người khám</span>}

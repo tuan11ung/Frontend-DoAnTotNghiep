@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { ChevronDown } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
 import { DropdownResults } from '@/src/shared/components/DropdownOptions';
+import { controlFocus, controlHover } from '@/src/shared/components/control-states';
 
 export function DropdownMenu({ label, value, icon, disabled, openAbove = false, centered = false, showShadow = true, radioMenu = false, hideTriggerLabel = false, triggerClassName, resultsClassName, triggerId: suppliedTriggerId, describedBy, floatingResults = false, children }: {
   label: string;
@@ -101,7 +102,7 @@ export function DropdownMenu({ label, value, icon, disabled, openAbove = false, 
       }}>
       <button id={triggerId} data-mc-dropdown-trigger aria-describedby={describedBy} aria-controls={open ? id : undefined} aria-expanded={open} aria-haspopup={radioMenu ? 'menu' : undefined} disabled={disabled}
         className={twMerge(
-          'flex min-h-11 w-full min-w-0 items-center rounded-lg border border-slate-300 bg-white transition-colors hover:enabled:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60',
+          `flex min-h-11 w-full min-w-0 items-center rounded-lg border border-slate-300 bg-white transition-colors ${controlHover} ${controlFocus} disabled:cursor-not-allowed disabled:opacity-60`,
           showShadow && 'shadow-sm',
           centered ? 'gap-1 px-2 text-center text-[13px]' : 'gap-2 px-3 text-left text-sm',
           triggerClassName,

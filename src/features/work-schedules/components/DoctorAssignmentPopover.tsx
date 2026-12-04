@@ -90,7 +90,7 @@ export function DoctorAssignmentPopover({ trigger, roomName, dateAndShift, docto
           {(status || doctorName) && <p className="mt-1 mc-caption text-slate-600 [overflow-wrap:anywhere]">{[doctorName, status].filter(Boolean).join(' · ')}</p>}
           {published && <p className="mt-1 mc-caption font-medium text-amber-800">Đổi bác sĩ hoặc bỏ phân công sẽ áp dụng ngay sau khi xác nhận.</p>}
         </div>
-        <button aria-label="Đóng danh sách bác sĩ" className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-medblue-500" onClick={onClose} type="button"><X aria-hidden="true" className="h-4 w-4" /></button>
+        <button aria-label="Đóng danh sách bác sĩ" className="shrink-0 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" onClick={onClose} type="button"><X aria-hidden="true" className="size-5" /></button>
       </div>
       <DropdownResults className="min-h-0 rounded-none border-0 p-2 shadow-none" maxHeight="none">
         {loading && <p className="px-3 py-4 text-sm text-slate-500" role="status">Đang tải danh sách bác sĩ…</p>}

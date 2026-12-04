@@ -35,8 +35,8 @@ const NAVIGATION_GROUPS: { label: string; items: NavigationItem[] }[] = [
     label: 'Điều hành',
     items: [
       { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
-      { id: 'facility', label: 'Thông tin cơ sở', icon: Building2 },
-      { id: 'work-schedules', label: 'Phân công lịch làm việc', icon: CalendarDays },
+      { id: 'facility', label: 'Thông tin bệnh viện', icon: Building2 },
+      { id: 'work-schedules', label: 'Lịch làm việc', icon: CalendarDays },
     ],
   },
   {
@@ -44,7 +44,7 @@ const NAVIGATION_GROUPS: { label: string; items: NavigationItem[] }[] = [
     items: [
       { id: 'specialties', label: 'Chuyên khoa', icon: Stethoscope },
       { id: 'rooms', label: 'Phòng', icon: DoorOpen },
-      { id: 'medicines', label: 'Thuốc của cơ sở', icon: Pill },
+      { id: 'medicines', label: 'Thuốc ', icon: Pill },
       { id: 'lab-parameters', label: 'Chỉ số xét nghiệm', icon: Microscope },
     ],
   },
@@ -55,7 +55,7 @@ const NAVIGATION_GROUPS: { label: string; items: NavigationItem[] }[] = [
       { id: 'services', label: 'Dịch vụ & Bảng giá', icon: BadgeDollarSign, children: [
         { id: 'rank-prices', label: 'Giá khám theo trình độ', icon: Stethoscope },
       ] },
-      { id: 'articles', label: 'Quản lý bài viết', icon: Building2 },
+      { id: 'articles', label: 'Bài viết', icon: Building2 },
     ],
   },
 ];

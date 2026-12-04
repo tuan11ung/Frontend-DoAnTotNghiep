@@ -1,53 +1,53 @@
 'use client';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
+import { TopConfirmDialog } from '@/src/shared/components/TopConfirmDialog';
 import { AdminListPanel } from '@/src/shared/components/admin-table/AdminListPanel';
-
+import { useRef } from 'react';
 import { CalendarDays, LoaderCircle, Save, Send } from 'lucide-react';
 import { DoctorAssignmentPopover } from './components/DoctorAssignmentPopover';
+import { ScheduleError } from './components/ScheduleError';
 import { ScheduleGrid } from './components/ScheduleGrid';
-// import { ScheduleLegend } from './components/ScheduleLegend';
+import { ScheduleRulesInfo } from './components/ScheduleRulesInfo';
 import { ScheduleToolbar } from './components/ScheduleToolbar';
 import { getScheduleStatus } from './components/schedule-status';
 import { cellKey, displayedCell, scheduleDateLabel } from './schedule-utils';
-import { useWorkSchedule } from './use-work-schedule';
+import { useWorkSchedule } from './hooks/use-work-schedule';
+
+const gridFrameHeight = 'h-[clamp(16rem,54dvh,38rem)]';
+const footerButtonBase = 'inline-flex h-11 items-center justify-center gap-2 px-3.5 mc-button-text disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-blue-600';
+const secondaryButton = `${footerButtonBase} rounded-lg border border-slate-200 font-semibold text-slate-700 hover:enabled:bg-slate-50`;
+const primaryButton = `${footerButtonBase} rounded-lg bg-medblue-600 font-bold text-white hover:enabled:bg-medblue-700 focus-visible:outline-offset-2`;
 
 export function WorkSchedulePage({ enabled = true }: { enabled?: boolean }) {
   const state = useWorkSchedule(enabled);
+  // Kept outside the grid, which remounts on every week change and during loading.
+  const scrollLeft = useRef(0);
   const { week, edits, dirtyCount, loading, busy, selected, selectedCell, selectedRoom, today } = state;
-  const visibleCells = week?.days.flatMap((day) => day.cells.map((cell) => displayedCell(cell, day.date, edits))) ?? [];
-  const assignedCount = visibleCells.filter((cell) => cell.staffId !== null).length;
-  const activeCount = visibleCells.filter((cell) => cell.status === 'ACTIVE').length;
+
   const hasDraft = dirtyCount > 0 || Boolean(week?.days.some((day) => day.date >= today && day.cells.some((cell) => cell.status === 'DRAFT' && !cell.locked)));
-  const showPopover = selected && selectedCell && selectedRoom && selected.date >= today && !selectedCell.locked && !busy && !loading && !state.needsReload;
+  const canAssign = Boolean(selected && selectedCell && selectedRoom && selected.date >= today && !selectedCell.locked && !busy && !loading && !state.needsReload);
   const selectedStatus = selected && getScheduleStatus(selectedCell, Boolean(edits[cellKey(selected.roomId, selected.date, selected.session)]));
+  const disabledAction = !enabled || busy || loading || state.needsReload;
+
   return (
     <section aria-label="Phân công lịch làm việc" aria-busy={busy || loading} className="flex min-h-0 min-w-0 flex-1 flex-col gap-5">
-      <AdminListPanel appointmentListLayout headingLevel="h1" title="Phân công lịch làm việc" /* description="Xếp bác sĩ vào từng ca theo phòng. Ca chỉ mở đặt khám sau khi công bố." */
+      <AdminListPanel appointmentListLayout className="flex-none" headingLevel="h1" title="Phân công lịch làm việc"
+        description="Xếp bác sĩ vào từng ca theo phòng. Ca chỉ mở đặt khám sau khi công bố."
         icon={<CalendarDays aria-hidden="true" className="size-5" />}
-        actions={<dl className="flex flex-wrap gap-x-6 gap-y-2 mc-caption text-slate-600" aria-live="polite">
-          <div><dt>Đã xếp</dt><dd data-mc-metric className="mc-dialog-title font-bold tabular-nums text-slate-900">{loading || !week ? '—' : `${assignedCount}/${week.totalCount}`} <span className="sr-only"> ca</span></dd></div>
-          <div><dt>Đã công bố</dt><dd data-mc-metric className="mc-dialog-title font-bold tabular-nums text-blue-700">{loading || !week ? '—' : activeCount}<span className="sr-only"> ca</span></dd></div>
-          <div><dt>Chưa lưu</dt><dd data-mc-metric className={`mc-dialog-title font-bold tabular-nums ${dirtyCount ? 'text-amber-800' : 'text-slate-900'}`}>{loading ? '—' : dirtyCount}<span className="sr-only"> ô</span></dd></div>
-        </dl>}
-        headerContent={<div className="w-full min-w-0 basis-full">
-          <ScheduleToolbar disabled={busy || loading} onSpecialty={state.changeSpecialty} onWeek={state.changeWeek} today={today}
-            specialties={state.specialties} specialtyId={state.specialtyId} weekStart={state.weekStart} />
-        </div>}>
-        {state.error && (
-          <div className="mx-4 mt-4 mb-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 sm:mx-5">
-            <div role="alert">
-              <p>{state.error}</p>
-              {state.needsReload && <p className="mt-1">Các thay đổi chưa lưu vẫn được giữ trên màn hình để bạn xem lại.</p>}
-            </div>
-            {(state.needsReload || !week) && (
-              <button className="mt-2 rounded px-2 py-1 font-semibold underline disabled:opacity-60" disabled={busy || loading} onClick={state.reload} type="button">Tải lại lịch</button>
-            )}
+        titleAction={<ScheduleRulesInfo />}
+        headerContent={
+          <div className="w-full min-w-0 basis-full">
+            <ScheduleToolbar disabled={busy || loading} onSpecialty={state.changeSpecialty} onWeek={state.changeWeek} today={today}
+              specialties={state.specialties} specialtyId={state.specialtyId} weekStart={state.weekStart} />
           </div>
+        }>
+        {state.error && (
+          <ScheduleError message={state.error} needsReload={state.needsReload} showReload={state.needsReload || !week}
+            disabled={busy || loading} onReload={state.reload} />
         )}
-        {/* <ScheduleLegend /> */}
-        <div className="mx-4 my-3 h-[clamp(16rem,54dvh,38rem)] min-w-0 overflow-hidden rounded-xl border border-slate-200 sm:mx-5" aria-busy={loading}>
-        {loading ? <div className="flex h-[clamp(16rem,54dvh,38rem)] items-center justify-center gap-2 text-sm text-slate-500" role="status"><LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin" />Đang tải lịch phân công…</div> : week ? (
-          <>
+
+        <div className={`relative mx-5 mb-3 ${gridFrameHeight} min-w-0 overflow-hidden border border-slate-200 sm:mx-6`} aria-busy={loading}>
+          {week ? (
             <div className="h-full">
               {!week.rooms.length ? (
                 <p className="p-10 text-center text-sm text-slate-600">Chưa có phòng thuộc chuyên khoa này. Hãy cấu hình chuyên khoa cho phòng trước khi phân công.</p>
@@ -55,39 +55,49 @@ export function WorkSchedulePage({ enabled = true }: { enabled?: boolean }) {
                 <p className="p-10 text-center text-sm text-slate-600">Bệnh viện chưa có ngày làm việc trong tuần này.</p>
               ) : (
                 <ScheduleGrid key={`${week.specialtyId}:${week.weekStart}`} disabled={busy || state.needsReload} edits={edits}
-                  onClearSelection={state.closePopover} onSelectCell={state.openCell} selectedCell={selected} today={today} week={week} />
+                  onSelectCell={state.openCell} selectedCell={selected} today={today} week={week}
+                  getScrollLeft={() => scrollLeft.current} onScrollLeftChange={(value) => { scrollLeft.current = value; }} />
               )}
             </div>
-
-          </>
-        ) : !state.error && <p className="p-10 text-center mc-body text-slate-600">Chưa có chuyên khoa đang hoạt động tại bệnh viện. Hãy bật chuyên khoa trước khi phân công.</p>}
+          ) : !state.error && !loading && <p className="p-10 text-center mc-body text-slate-600">Chưa có chuyên khoa đang hoạt động tại bệnh viện. Hãy bật chuyên khoa trước khi phân công.</p>}
+          {loading && (
+            <div role="status" className="absolute inset-0 z-30 flex items-center justify-center bg-white/60">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 mc-caption text-slate-600 shadow-sm">
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Đang tải lịch phân công…
+              </span>
+            </div>
+          )}
         </div>
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6">
+
+        <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 px-5 py-4 sm:px-6">
           <div className="min-w-0 mc-body">
-            <p aria-live="polite" className={`font-semibold ${dirtyCount ? 'text-amber-800' : 'text-slate-800'}`}>{dirtyCount ? `${dirtyCount} thay đổi chưa lưu` : 'Không có thay đổi chưa lưu'}</p>
-            {/* <p className="mt-0.5 mc-caption text-slate-600">Công bố áp dụng cho các ca nháp hợp lệ của tuần và chuyên khoa đang xem. Ca chỉ mở đặt khám sau khi công bố.</p> */}
+            <p aria-live="polite" className={`font-semibold ${dirtyCount ? 'text-amber-800' : 'text-slate-800'}`}>
+              {dirtyCount ? `${dirtyCount} thay đổi chưa lưu` : 'Không có thay đổi chưa lưu'}
+            </p>
           </div>
           <div className="ml-auto flex flex-wrap justify-end gap-2">
-            <button className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3.5 mc-button-text font-semibold text-slate-700 hover:enabled:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={!enabled || busy || loading || !dirtyCount || state.needsReload} onClick={() => void state.save('save-draft')} type="button">
+            <button className={secondaryButton} disabled={disabledAction || !dirtyCount} onClick={() => void state.save('save-draft')} type="button">
               <Save aria-hidden="true" className="size-4" />Lưu nháp
             </button>
-            <button className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-medblue-600 px-4 mc-button-text font-bold text-white hover:enabled:bg-medblue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={!enabled || busy || loading || !hasDraft || state.needsReload} onClick={() => void state.save('publish')} type="button">
+            <button className={primaryButton} disabled={disabledAction || !hasDraft} onClick={state.requestPublish} type="button">
               <Send aria-hidden="true" className="size-4" />{busy ? 'Đang xử lý…' : 'Công bố'}
             </button>
           </div>
         </footer>
       </AdminListPanel>
-      <ToastMessage message={state.notice} onDismiss={state.dismissNotice} />
-      {/* {week && <details className="mc-body text-slate-700">
-        <summary className="w-fit cursor-pointer rounded font-semibold focus-visible:outline-2 focus-visible:outline-blue-600">Quy tắc chỉnh sửa và khóa ca</summary>
-        <p className="mt-2 max-w-3xl mc-caption text-slate-600">Có thể phân công vào ca trống hôm nay nếu ca chưa kết thúc. Ca hôm nay đã công bố, ca đã qua, phòng ngừng hoạt động và ca có lịch hẹn hiệu lực đều bị khóa. Nếu còn thay đổi chưa lưu, hãy lưu hoặc bỏ các thay đổi nháp trước khi sửa ca đã công bố.</p>
-      </details>} */}
-      {showPopover && (
+
+      <ToastMessage message={state.notice} tone={state.noticeTone} onDismiss={state.dismissNotice} />
+      <TopConfirmDialog open={state.discardPending} onCancel={state.cancelDiscard} onConfirm={state.confirmDiscard}
+        title="Bỏ thay đổi nháp?" confirmText="Bỏ thay đổi"
+        description="Bạn có thay đổi nháp chưa lưu. Bỏ các thay đổi này để tiếp tục?" />
+      <TopConfirmDialog open={state.publishPending} busy={busy} onCancel={state.cancelPublish}
+        onConfirm={() => void state.save('publish')}
+        title="Công bố lịch?" confirmText="Công bố"
+        description="Công bố các ca nháp hợp lệ của tuần và chuyên khoa đang xem. Ca sẽ mở cho đặt khám ngay sau khi công bố." />
+      {canAssign && selected && selectedCell && selectedRoom && (
         <DoctorAssignmentPopover error={state.optionsError} key={`${selected.roomId}-${selected.date}-${selected.session}`}
           loading={state.optionsLoading} onClose={state.closePopover} onRetry={state.retryOptions}
-          onSelect={id => void state.assignDoctor(id)} options={state.doctorOptions} selectedDoctorId={selectedCell.staffId}
+          onSelect={(id) => void state.assignDoctor(id)} options={state.doctorOptions} selectedDoctorId={selectedCell.staffId}
           published={selectedCell.status === 'ACTIVE'}
           status={selectedStatus?.label} roomName={selectedRoom.name} rooms={week?.rooms ?? []}
           doctorName={selectedCell.doctorName}
