@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-/** Ảnh nền của hero (ngang, 1920x1280, chỉ trang trí vì nội dung đã có trong chữ). */
-const HERO_IMAGE = '/images/home/hero-doctor-smile.jpg';
+/** Ảnh nền của hero (3200x1440, đã nới nền phía trên và hai bên; chỉ trang trí vì nội dung đã có trong chữ). */
+const HERO_IMAGE = '/images/home/hero-doctor-wide.jpg';
 
 const SYSTEM_NAME = 'MedConnect';
 
@@ -12,15 +12,18 @@ export function HeroSection() {
       aria-labelledby="hero-title"
       className="relative isolate overflow-hidden bg-hero-deep"
     >
-      {/* Từ lg ảnh chỉ chiếm 65% bên phải để gương mặt không nằm dưới cột chữ. */}
+      {/*
+        Từ lg ảnh chiếm 65% bên phải. Ảnh rất rộng nên khi khung hẹp hơn chỉ bị cắt phần
+        nền hai bên; vị trí dọc 0% giữ mép trên nên không bao giờ cắt mất đầu.
+      */}
       <div aria-hidden="true" className="absolute inset-y-0 right-0 -z-20 w-full lg:w-[65%]">
         <Image
           src={HERO_IMAGE}
           alt=""
           fill
           priority
-          sizes="(min-width: 1024px) 65vw, 100vw"
-          className="object-cover object-[50%_22%]"
+          sizes="(min-width: 1024px) 90vw, 1400px"
+          className="object-cover object-[72%_0%] lg:object-[55%_0%] xl:object-[75%_0%] 2xl:object-[90%_0%]"
         />
       </div>
       {/* Lớp phủ navy để chữ trắng luôn đọc được: dọc trên mobile, ngang từ lg. */}

@@ -1,74 +1,42 @@
-'use client';
-
-import Link from 'next/link';
 import type {LucideIcon} from 'lucide-react';
 import {BadgeCheck, CalendarClock, MessageSquareText, ReceiptText} from 'lucide-react';
-import {OPEN_MEDICAL_CHAT_EVENT} from '@/src/features/medical-chat/MedicalChatWidget';
 import {useRevealOnScroll} from '@/src/shared/hooks/useRevealOnScroll';
 
 type Reason = {
     icon: LucideIcon;
+    /** Màu nền + màu icon của ô icon. */
+    tone: string;
     title: string;
     description: string;
-    /** Nhãn của lối vào ở cuối thẻ. */
-    actionLabel: string;
-    /** Có href thì là liên kết; không có thì mở chatbot. */
-    href?: string;
 };
 
-const CHAT_PROMPT = 'Tôi nên khám chuyên khoa nào?';
-
-/** Tất cả icon dùng chung một màu để không gây nhiễu; chỉ nêu những gì ứng dụng đang làm được. */
-const ICON_TONE = 'bg-brand-50 text-brand-700';
-
+/** Chỉ nêu những gì ứng dụng đang làm được. */
 const REASONS: Reason[] = [
     {
         icon: CalendarClock,
-        title: 'Đặt theo giờ còn chỗ',
+        tone: 'bg-brand-50 text-brand-700',
+        title: 'Đặt lịch theo khung giờ còn chỗ',
         description: 'Chọn bệnh viện, chuyên khoa và giờ khám còn trống, nhận phiếu khám trước khi đến.',
-        actionLabel: 'Đặt lịch khám',
-        href: '/booking',
     },
     {
         icon: BadgeCheck,
-        title: 'Bệnh viện chính thức',
+        tone: 'bg-emerald-50 text-emerald-700',
+        title: 'Bệnh viện trong danh mục chính thức',
         description: 'Xem tuyến, địa chỉ và giờ làm việc của từng bệnh viện trước khi chọn nơi khám.',
-        actionLabel: 'Xem bệnh viện',
-        href: '/search?type=hospital',
     },
     {
         icon: ReceiptText,
+        tone: 'bg-amber-50 text-amber-700',
         title: 'Đặt khám có BHYT',
-        description: 'Nhập thông tin thẻ BHYT ngay khi đặt lịch.',
-        actionLabel: 'Đặt khám BHYT',
-        href: '/booking',
+        description: 'Có luồng đặt khám dùng thẻ BHYT, nhập thông tin thẻ ngay khi đặt lịch.',
     },
     {
         icon: MessageSquareText,
-        title: 'Gợi ý chuyên khoa',
-        description: 'Mô tả triệu chứng để biết nên khám chuyên khoa nào.',
-        actionLabel: 'Hỏi trợ lý y tế',
+        tone: 'bg-slate-100 text-slate-700',
+        title: 'Gợi ý chuyên khoa bằng chatbot',
+        description: 'Mô tả triệu chứng để được gợi ý nên khám chuyên khoa nào.',
     },
 ];
-
-const ACTION_CLASS =
-    'mt-auto pt-5 text-sm font-semibold text-brand-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700';
-
-function openMedicalChat() {
-    window.dispatchEvent(new CustomEvent(OPEN_MEDICAL_CHAT_EVENT, {detail: {prompt: CHAT_PROMPT}}));
-}
-
-/** Liên kết nếu thẻ có href, ngược lại là nút mở chatbot. */
-function ReasonAction({reason}: {reason: Reason}) {
-    if (reason.href) {
-        return <Link href={reason.href} className={ACTION_CLASS}>{reason.actionLabel}</Link>;
-    }
-    return (
-        <button type="button" onClick={openMedicalChat} className={`${ACTION_CLASS} self-start`}>
-            {reason.actionLabel}
-        </button>
-    );
-}
 
 const EASE = 'ease-[cubic-bezier(0.22,1,0.36,1)]';
 const CARD_STEP_MS = 100;
@@ -98,7 +66,8 @@ export function WhyChooseSection() {
                         Vì sao nên chọn MedConnect?
                     </h2>
                     <p className="mt-4 text-base leading-relaxed text-slate-600">
-                        Chủ động thời gian, chọn đúng chuyên khoa và biết rõ nơi mình sẽ đến khám.
+                        Đặt lịch khám trực tuyến giúp bạn chủ động thời gian, chọn đúng chuyên khoa và biết rõ nơi
+                        mình sẽ đến khám.
                     </p>
                 </div>
 
@@ -109,14 +78,13 @@ export function WhyChooseSection() {
                         return (
                             <li key={reason.title}
                                 style={{transitionDelay: `${cardDelay}ms`}}
-                                className={`flex flex-col rounded-2xl border border-slate-200 bg-white p-6 ${revealClass(armed, shown, 'translate-y-6', 'translate-y-0')}`}>
+                                className={`rounded-2xl border border-slate-200 bg-white p-6 ${revealClass(armed, shown, 'translate-y-6', 'translate-y-0')}`}>
                                 <span style={{transitionDelay: `${cardDelay + ICON_LAG_MS}ms`}}
-                                      className={`mb-5 grid size-12 place-items-center rounded-xl ${ICON_TONE} ${revealClass(armed, shown, 'scale-85', 'scale-100')}`}>
+                                      className={`mb-5 grid size-12 place-items-center rounded-xl ${reason.tone} ${revealClass(armed, shown, 'scale-85', 'scale-100')}`}>
                                     <Icon className="size-6" aria-hidden="true"/>
                                 </span>
                                 <h3 className="mb-2 text-base font-semibold text-slate-900">{reason.title}</h3>
                                 <p className="text-sm leading-relaxed text-slate-600">{reason.description}</p>
-                                <ReasonAction reason={reason}/>
                             </li>
                         );
                     })}

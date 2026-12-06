@@ -60,7 +60,6 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({ onSelectTab }) => {
           <div className="min-w-0">
             <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">Dịch vụ y tế</h4>
             <ul className="space-y-2.5 text-xs text-slate-400">
-              <li><Link className="hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" href="/guides/quy-trinh-dat-kham">Quy trình đặt khám – khám bệnh</Link></li>
               <li>
                 <button
                   onClick={() => handleServiceClick('hospital')}
