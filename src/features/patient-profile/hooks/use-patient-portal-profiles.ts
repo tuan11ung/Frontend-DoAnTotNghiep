@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { bookingApi } from '@/src/features/booking/api/booking-api';
 import { toBookingTarget } from '@/src/features/booking/models/booking-patient';
-import type { BookingPatientProfile } from '@/src/features/booking/models/types/bhyt.types';
+import type { BookingPatientProfile } from '@/src/features/booking/models/types/appointment-booking.types';
 import { rememberPatientProfile, resolvePatientProfile } from '@/src/shared/utils/patient-profile-selection';
 
 export function usePatientPortalProfiles(requested: string | null) {

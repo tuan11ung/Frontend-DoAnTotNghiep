@@ -1,5 +1,5 @@
 import { bookingRequest } from '../../booking/api/booking-api';
-import type { BookingHospital, BookingPatientProfile } from '../../booking/models/types/bhyt.types';
+import type { BookingHospital, BookingPatientProfile } from '../../booking/models/types/appointment-booking.types';
 import { normalizeAppointmentStatus, type AppointmentApiStatus, type PatientAppointment } from '@/src/shared/types/appointment';
 
 export interface AppointmentResponse {

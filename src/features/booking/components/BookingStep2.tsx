@@ -5,7 +5,7 @@ import { getGoogleMapsDirectionsHref } from '@/src/shared/lib/google-maps';
 import { BookingSearchSelect } from '../workflow/BookingSearchSelect';
 import { matchesBookingQuery, matchesHospital } from '../workflow/hospital-search';
 import { doctorQualifications, isDoctorQualification, type DoctorQualification } from '../models/doctor-qualification';
-import { bookingBackClass, bookingButtonClass, bookingInputClass } from './BhytBookingSteps';
+import { bookingBackClass, bookingButtonClass, bookingInputClass } from './BookingSteps';
 
 interface BookingStep2Props<H extends string | number, S extends string | number> {
   hospitals: { id: H; name: string; code: string; address?: string }[];

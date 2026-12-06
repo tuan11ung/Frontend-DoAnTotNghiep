@@ -1,6 +1,6 @@
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import type { ResultDetailOptions, ResultPatient } from '../models/types/patient-results.types';
-import type { BookingPatientProfile } from '@/src/features/booking/models/types/bhyt.types';
+import type { BookingPatientProfile } from '@/src/features/booking/models/types/appointment-booking.types';
 import { relationshipLabels } from '@/src/features/booking/models/booking-patient';
 
 const timeFormat = new Intl.DateTimeFormat('vi-VN', {

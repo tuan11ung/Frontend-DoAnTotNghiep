@@ -1,7 +1,7 @@
 import { authenticatedFetch } from '@/src/shared/lib/authenticated-fetch';
 import { clearStoredAuthSession, getStoredAuthSession } from '../../auth/auth-storage';
 import { loadSearchPages, type SearchPage } from '@/src/shared/lib/search-pagination';
-import type { BhytBookingWindow, BhytHospitalOption, BhytSlot, BhytSpecialty, BookedAppointment, BookingHospital, BookingPatientProfile } from '../models/types/bhyt.types';
+import type { BookingWindow, BookingHospitalOption, BookingSlot, BookingSpecialty, BookedAppointment, BookingHospital, BookingPatientProfile } from '../models/types/appointment-booking.types';
 
 export class BookingApiError extends Error {
   constructor(message: string, public status: number, public code?: string) {
@@ -42,13 +42,13 @@ export const bookingApi = {
   },
   // Các cơ sở có khám BHYT cho một chuyên khoa (chatbot dùng sau khi đã gợi ý chuyên khoa).
   hospitalsBySpecialty: (specialtyId: number, signal?: AbortSignal) =>
-    request<BhytHospitalOption[]>('appointments/bhyt/hospitals/search', { specialtyId }, signal),
+    request<BookingHospitalOption[]>('appointments/bhyt/hospitals/search', { specialtyId }, signal),
   specialties: (hospitalId: number, signal?: AbortSignal) =>
-    loadSearchPages(page => request<SearchPage<BhytSpecialty>>('appointments/bhyt/specialties/search', { hospitalId, pageable: { page, size: 100 } }, signal), signal),
+    loadSearchPages(page => request<SearchPage<BookingSpecialty>>('appointments/bhyt/specialties/search', { hospitalId, pageable: { page, size: 100 } }, signal), signal),
   slots: (hospitalId: number, specialtyId: number | null, fromDate: string, toDate: string, signal?: AbortSignal) =>
-    loadSearchPages(page => request<SearchPage<BhytSlot>>('appointments/bhyt/available-slots/search', {
-      hospitalId, specialtyId, fromDate, toDate, pageable: { page, size: 100 },
+    loadSearchPages(page => request<SearchPage<BookingSlot>>('appointments/available-windows/search', {
+      hospitalId, serviceType: 'BHYT', specialtyId, fromDate, toDate, pageable: { page, size: 100 },
     }, signal), signal),
-  create: (body: { hospitalId: number; patientId: number; specialtyId: number | null; window: BhytBookingWindow; appointReason: string }) =>
-    request<BookedAppointment>('appointments/bhyt/create', body),
+  create: (body: { hospitalId: number; patientId: number; specialtyId: number | null; window: BookingWindow; appointReason: string }) =>
+    request<BookedAppointment>('appointments/create', { ...body, serviceType: 'BHYT', rankId: null }),
 };

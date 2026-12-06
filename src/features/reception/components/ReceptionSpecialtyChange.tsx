@@ -10,7 +10,7 @@ import { ReceptionDialog } from './ReceptionDialog';
 import { receptionButton, receptionError } from './reception-ui';
 import { CareCostBreakdown } from '@/src/shared/components/CareCostBreakdown';
 import { money } from '@/src/features/patient-payments/payment.types';
-import { BhytBookingCalendar } from '@/src/features/booking/components/BhytBookingCalendar';
+import { BookingCalendar } from '@/src/features/booking/components/BookingCalendar';
 import { BookingSlotGrid } from '@/src/features/booking/components/BookingSlotGrid';
 import { getStoredAuthSession } from '@/src/features/auth/auth-storage';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
@@ -126,7 +126,7 @@ export function ReceptionSpecialtyChange({ appointment, onClose, onChanged }: {
 
         {selectedSpecialty && bookingWindow && <section aria-label="Chọn ngày và khung giờ khám" className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
           <div className="min-w-0 space-y-1.5">
-            <BhytBookingCalendar key={selectedSpecialty} hospitalId={getStoredAuthSession()?.hospitalId ?? 0} specialtyId={selectedSpecialty}
+            <BookingCalendar key={selectedSpecialty} hospitalId={getStoredAuthSession()?.hospitalId ?? 0} specialtyId={selectedSpecialty}
               date={date} minDate={today} maxDate={bookingWindow.latestDate} loadDates={loadDates} onDate={chooseDate} />
             <p className="mc-caption text-slate-500">Có thể chọn từ {formatDisplayDate(today)} đến {formatDisplayDate(bookingWindow.latestDate)}.</p>
           </div>

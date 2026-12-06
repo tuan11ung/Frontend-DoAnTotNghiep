@@ -5,7 +5,7 @@ import { watchExamQueue } from '@/src/shared/lib/exam-queue-events';
 import { usePatientNavigation } from '@/src/features/auth/hooks/use-patient-navigation';
 import { AUTH_STORAGE_KEY, getStoredPatientToken } from '@/src/features/auth/utils/auth-storage';
 import { bookingApi, BookingApiError } from '@/src/features/booking/api/booking-api';
-import type { BookingHospital, BookingPatientProfile } from '@/src/features/booking/models/types/bhyt.types';
+import type { BookingHospital, BookingPatientProfile } from '@/src/features/booking/models/types/appointment-booking.types';
 import { cancelPatientAppointment, searchPatientAppointments, toPatientAppointment } from '../api/patient-appointments-api';
 import type { PatientAppointment } from '../models/types/appointment.types';
 import type { VisitQueueRoom } from '@/src/features/appointment-tracking/types';

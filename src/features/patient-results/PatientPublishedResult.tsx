@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import type { BookingPatientProfile } from '@/src/features/booking/models/types/bhyt.types';
+import type { BookingPatientProfile } from '@/src/features/booking/models/types/appointment-booking.types';
 import { ServiceResultViewer } from './components/ServiceResultViewer';
 import { resultPanel, resultSecondary } from './components/patient-result-styles';
 import { resultService } from './api/result-service';

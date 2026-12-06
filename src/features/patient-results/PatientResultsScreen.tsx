@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import type { BookingPatientProfile } from '@/src/features/booking/models/types/bhyt.types';
+import type { BookingPatientProfile } from '@/src/features/booking/models/types/appointment-booking.types';
 import { EncounterDetail } from './components/EncounterDetail';
 import { EncounterList } from './components/EncounterList';
 import { PatientClsOrders } from './components/PatientClsOrders';

@@ -1,3 +1,4 @@
+import type { BookingSlot } from '@/src/features/booking/models/types/appointment-booking.types';
 import type { receptionApi, ReceptionAppointment, ReceptionAppointmentListItem, ReceptionBookingRequest, ReceptionInvoiceDetail, ReceptionPatient, ReceptionSlot } from './reception-api';
 import type { ApiPage } from '@/src/shared/lib/clinical-api';
 import { bookingToday, bookingLastDate } from '@/src/features/booking/utils/booking-dates';
@@ -145,6 +146,25 @@ export const receptionPreviewApi: typeof receptionApi = {
       || (slot.serviceType === (appointment.serviceType ?? 'BHYT') && slot.startTime === appointment.startTime
         && slot.endTime === appointment.endTime && slot.remainingCapacity > 0)));
   }, false, signal),
+  windows: (search, signal) => run(s => {
+    const groups = new Map<string, BookingSlot>();
+    for (const slot of s.slots) {
+      if (slot.serviceType !== search.serviceType || slot.specialtyId !== search.specialtyId || slot.appointmentDate < search.fromDate
+        || slot.appointmentDate > search.toDate || slot.remainingCapacity <= 0 || slot.bookable === false) continue;
+      const key = slot.appointmentDate + '/' + slot.startTime + '/' + slot.endTime;
+      const existing = groups.get(key);
+      if (existing) {
+        let current = 0;
+        if (typeof existing.remainingCapacity === 'number') current = existing.remainingCapacity;
+        existing.remainingCapacity = current + slot.remainingCapacity;
+        continue;
+      }
+      groups.set(key, { window: { appointmentDate: slot.appointmentDate, session: Number(slot.startTime.slice(0, 2)) < 12 ? 'MORNING' : 'AFTERNOON',
+        startTime: slot.startTime, endTime: slot.endTime }, remainingCapacity: slot.remainingCapacity });
+    }
+    return [...groups.values()];
+  }, false, signal),
+  ranks: signal => run(() => [{ id: 1, code: 'BS', name: 'Bác sĩ', rankOrder: 1 }, { id: 2, code: 'CK1', name: 'Bác sĩ Chuyên khoa I', rankOrder: 2 }, { id: 3, code: 'CK2', name: 'Bác sĩ Chuyên khoa II', rankOrder: 3 }], false, signal),
   pending: (page, signal) => run(s => pageOf(s.appointments.filter(a => a.status === 'PENDING_SPECIALTY').map(a => ({
     appointmentId: a.appointmentId, appointmentCode: a.appointmentCode, patientName: a.patientName,
     patientCode: s.patients.find(p => p.id === a.patientId)!.patientCode, appointmentDate: a.appointmentDate, startTime: a.startTime, endTime: a.endTime!, appointReason: a.appointReason,

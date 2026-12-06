@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { LoaderCircle } from 'lucide-react';
 import { BookingApiError, bookingApi } from '../booking/api/booking-api';
 import type {
-  BhytHospitalOption,
-  BhytSlot,
+  BookingHospitalOption,
+  BookingSlot,
   BookedAppointment,
   BookingPatientProfile,
-} from '../booking/models/types/bhyt.types';
+} from '../booking/models/types/appointment-booking.types';
 import { bookingLastDate, bookingToday } from '../booking/utils/booking-dates';
 import { usePatientNavigation } from '../auth/hooks/use-patient-navigation';
 import { getPatientAuthHref } from '../auth/utils/booking-return';
@@ -66,11 +66,11 @@ function formatTime(time: string): string {
   return time.slice(0, 5);
 }
 
-function formatSlotLabel(slot: BhytSlot): string {
+function formatSlotLabel(slot: BookingSlot): string {
   return formatTime(slot.window.startTime) + ' – ' + formatTime(slot.window.endTime);
 }
 
-function hasCapacity(slot: BhytSlot): boolean {
+function hasCapacity(slot: BookingSlot): boolean {
   if (slot.remainingCapacity === undefined || slot.remainingCapacity === null) {
     return true;
   }
@@ -88,7 +88,7 @@ interface WeekGroup {
 }
 
 // Tổng số chỗ còn lại của từng ngày (theo thứ tự ngày tăng dần).
-function summarizeDays(slots: BhytSlot[]): DaySummary[] {
+function summarizeDays(slots: BookingSlot[]): DaySummary[] {
   const days: DaySummary[] = [];
   for (const slot of slots) {
     const date = slot.window.appointmentDate;
@@ -147,12 +147,12 @@ function capacityColor(remaining: number): string {
   return 'text-slate-500';
 }
 
-function slotId(slot: BhytSlot): string {
+function slotId(slot: BookingSlot): string {
   return slot.window.appointmentDate + '/' + slot.window.startTime + '/' + slot.window.endTime;
 }
 
 // Đổi khung giờ BHYT sang dạng lưới khung giờ dùng chung (BookingSlotGrid) hiểu được.
-function toSlotOption(slot: BhytSlot): BookingSlotOption {
+function toSlotOption(slot: BookingSlot): BookingSlotOption {
   let remaining: number | undefined = undefined;
   if (slot.remainingCapacity !== undefined && slot.remainingCapacity !== null) {
     remaining = slot.remainingCapacity;
@@ -169,7 +169,7 @@ function toSlotOption(slot: BhytSlot): BookingSlotOption {
   };
 }
 
-function slotsOfDate(slots: BhytSlot[], date: string): BhytSlot[] {
+function slotsOfDate(slots: BookingSlot[], date: string): BookingSlot[] {
   return slots.filter((slot) => slot.window.appointmentDate === date);
 }
 
@@ -248,11 +248,11 @@ function BookingConversation({ specialty, reasonSuggestion, bookingPageHref, onC
   const [step, setStep] = useState<Step>('loading');
   const [error, setError] = useState('');
   const [profiles, setProfiles] = useState<BookingPatientProfile[]>([]);
-  const [hospitals, setHospitals] = useState<BhytHospitalOption[]>([]);
-  const [hospital, setHospital] = useState<BhytHospitalOption | null>(null);
-  const [slots, setSlots] = useState<BhytSlot[]>([]);
+  const [hospitals, setHospitals] = useState<BookingHospitalOption[]>([]);
+  const [hospital, setHospital] = useState<BookingHospitalOption | null>(null);
+  const [slots, setSlots] = useState<BookingSlot[]>([]);
   const [date, setDate] = useState('');
-  const [slot, setSlot] = useState<BhytSlot | null>(null);
+  const [slot, setSlot] = useState<BookingSlot | null>(null);
   const [patientId, setPatientId] = useState<number | null>(null);
   const [reason, setReason] = useState(reasonSuggestion.slice(0, MAX_REASON_LENGTH));
   const [appointment, setAppointment] = useState<BookedAppointment | null>(null);
@@ -307,7 +307,7 @@ function BookingConversation({ specialty, reasonSuggestion, bookingPageHref, onC
     return () => controller.abort();
   }, [specialty.id, loadRevision]);
 
-  async function loadSlots(chosenHospital: BhytHospitalOption) {
+  async function loadSlots(chosenHospital: BookingHospitalOption) {
     setStep('loadingSlots');
     setError('');
     setDate('');
@@ -331,7 +331,7 @@ function BookingConversation({ specialty, reasonSuggestion, bookingPageHref, onC
     }
   }
 
-  function chooseHospital(chosen: BhytHospitalOption) {
+  function chooseHospital(chosen: BookingHospitalOption) {
     setHospital(chosen);
     void loadSlots(chosen);
   }
@@ -342,14 +342,14 @@ function BookingConversation({ specialty, reasonSuggestion, bookingPageHref, onC
     setStep('chooseTime');
   }
 
-  function chooseSlotById(daySlots: BhytSlot[], id: string) {
+  function chooseSlotById(daySlots: BookingSlot[], id: string) {
     const chosen = daySlots.find((item) => slotId(item) === id);
     if (chosen !== undefined) {
       chooseSlot(chosen);
     }
   }
 
-  function chooseSlot(chosenSlot: BhytSlot) {
+  function chooseSlot(chosenSlot: BookingSlot) {
     setSlot(chosenSlot);
     setError('');
     setStep('confirm');

@@ -8,7 +8,7 @@ import { saveAppointment } from '@/src/shared/utils/patient-storage';
 import { getDoctorQualification, doctorQualifications, isDoctorQualification, type DoctorQualification } from '../models/doctor-qualification';
 import { bookingApi } from '../api/booking-api';
 import { toBookingTarget } from '../models/booking-patient';
-import type { BookingPatientProfile } from '../models/types/bhyt.types';
+import type { BookingPatientProfile } from '../models/types/appointment-booking.types';
 
 function withPatientProfile(state: BookingState, profile: BookingPatientProfile): BookingState {
   const target = toBookingTarget(profile);

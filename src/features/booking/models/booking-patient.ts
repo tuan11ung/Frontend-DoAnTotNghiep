@@ -1,4 +1,4 @@
-import type { BookingPatientProfile } from './types/bhyt.types';
+import type { BookingPatientProfile } from './types/appointment-booking.types';
 import type { BookingTarget } from './types/booking.types';
 
 export const relationshipLabels: Record<string, string> = {

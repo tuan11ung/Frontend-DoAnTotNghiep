@@ -1,8 +1,8 @@
 import type { CareCost } from '@/src/shared/components/CareCostBreakdown';
-import type { BhytBookingWindow, BookingPatientProfile } from './bhyt.types';
+import type { BookingWindow, BookingPatientProfile } from './appointment-booking.types';
 
 /** Display data shared by both booking modes; never used as a create-request payload. */
-export interface BookingSlotOption extends BhytBookingWindow {
+export interface BookingSlotOption extends BookingWindow {
   id: string;
   remainingCapacity?: number;
   disabled?: boolean;
@@ -15,7 +15,7 @@ export interface BookingSummaryData extends CareCost {
   hospitalName: string;
   specialtyName: string;
   pendingSpecialty?: boolean;
-  window: BhytBookingWindow;
+  window: BookingWindow;
   timeLabel: string;
   assignmentNote?: string;
   doctorName?: string;

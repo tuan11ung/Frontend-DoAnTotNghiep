@@ -11,14 +11,14 @@ import {BookingTargetSelector} from './components/BookingTargetSelector';
 import {BookingStep1Mode} from './components/BookingStep1Mode';
 import {BookingStep2} from './components/BookingStep2';
 import {
-    BhytScheduleStep,
+    ScheduleStep,
     bookingBackClass
-} from './components/BhytBookingSteps';
+} from './components/BookingSteps';
 import {ServiceBookingFlow} from './ServiceBookingFlow';
 import { BookingConfirmStep } from './components/BookingConfirmStep';
 import { BookingSuccessStep } from './components/BookingSuccessStep';
-import { toBhytSummary } from './api/booking-adapters';
-import {useBhytBooking} from './hooks/useBhytBooking';
+import { toBookingSummary } from './api/booking-adapters';
+import {useBooking} from './hooks/useBooking';
 
 export function BookingPage() {
     const router = useRouter();
@@ -33,13 +33,13 @@ export function BookingPage() {
     };
 
     return mode === 'bhyt'
-        ? <BhytBookingFlow initialPatientId={initialPatientId}
+        ? <BookingFlow initialPatientId={initialPatientId}
                            onSwitchMode={(patientId) => switchMode('demand', patientId)}/>
         : <ServiceBookingFlow initialPatientId={initialPatientId}
                               onSwitchMode={(patientId) => switchMode('bhyt', patientId)}/>;
 }
 
-function BhytBookingFlow({initialPatientId, onSwitchMode}: {
+function BookingFlow({initialPatientId, onSwitchMode}: {
     initialPatientId?: number;
     onSwitchMode: (patientId: number) => void
 }) {
@@ -51,7 +51,7 @@ function BhytBookingFlow({initialPatientId, onSwitchMode}: {
         submit, retryBootstrap, selectPatient, continueMode, selectHospital, selectSpecialty,
         selectDate, selectSlot, continueToSchedule,
         continueToConfirmation, reset,
-    } = useBhytBooking(initialPatientId, onSwitchMode);
+    } = useBooking(initialPatientId, onSwitchMode);
     return <div className="min-h-screen bg-slate-50/60">
         <PatientBreadcrumb current="Khám BHYT" parent={{ label: 'Đặt khám', href: '/booking' }} />
         <div className={`${publicContentWidth} space-y-6 py-6 sm:py-8`}>
@@ -109,7 +109,7 @@ function BhytBookingFlow({initialPatientId, onSwitchMode}: {
                 </ProgressiveBookingSection>}
 
                 {step >= 3 && step < 5 && hospital && specialtyName && <ProgressiveBookingSection active={step === 3} label="Ngày và khung giờ khám" busy={saving}>
-                    <BhytScheduleStep key={availabilityRevision} hospitalId={hospital.id}
+                    <ScheduleStep key={availabilityRevision} hospitalId={hospital.id}
                                       specialtyId={bookingSpecialtyId} bookingError={error || undefined} date={date}
                                       minDate={today} maxDate={lastDate}
                                       slots={slotData.key === slotKey ? slotData.slots : []} loading={slotsLoading}
@@ -119,7 +119,7 @@ function BhytBookingFlow({initialPatientId, onSwitchMode}: {
 
                 {step === 4 && patient && hospital && specialtyName && selectedSlot && <ProgressiveBookingSection active label="Xác nhận đặt khám" scroll>
                     <BookingConfirmStep title="Xác nhận đặt khám BHYT"
-                        summary={toBhytSummary(patient, hospital, specialtyName, pendingSpecialty, selectedSlot)}
+                        summary={toBookingSummary(patient, hospital, specialtyName, pendingSpecialty, selectedSlot)}
                         reason={reason} onReason={setReason} saving={saving} error={error || undefined}
                         note="Mức chi trả thực tế sẽ được xác định sau khi kiểm tra thông tin BHYT tại bệnh viện."
                         submitLabel={pendingSpecialty ? 'Gửi yêu cầu đặt khám' : 'Xác nhận đặt lịch'} onSubmit={submit} />

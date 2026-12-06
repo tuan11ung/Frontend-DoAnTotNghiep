@@ -5,7 +5,7 @@ import { clinicalRequest, type ApiPage } from '@/src/shared/lib/clinical-api';
 import { getStoredAuthSession } from '@/src/features/auth/auth-storage';
 import { loadSearchPages } from '@/src/shared/lib/search-pagination';
 import { publicHospitalSpecialties } from '@/src/features/public-data/public-api';
-import type { BhytBookingWindow } from '@/src/features/booking/models/types/bhyt.types';
+import type { BookingWindow, BookingSlot } from '@/src/features/booking/models/types/appointment-booking.types';
 
 export interface ReceptionPatient {
   id: number; patientCode: string; fullName: string; dob: string; gender: 'MALE' | 'FEMALE' | 'OTHER';
@@ -23,7 +23,13 @@ export interface ReceptionSlot extends CareCost {
 }
 export interface ReceptionBookingRequest {
   patientId: number; serviceType: ReceptionSlot['serviceType']; specialtyId: number;
-  window: BhytBookingWindow; appointReason: string;
+  /** Bắt buộc khi khám dịch vụ, không gửi khi khám BHYT. */
+  rankId?: number | null;
+  window: BookingWindow; appointReason: string;
+}
+export interface ReceptionRank { id: number; code: string; name: string; rankOrder: number }
+export interface ReceptionWindowSearch {
+  serviceType: ReceptionSlot['serviceType']; specialtyId: number; rankId?: number | null; fromDate: string; toDate: string;
 }
 export interface ReceptionAppointment extends CareCost {
   appointmentId: number; appointmentCode: string; status: string; patientId: number; patientName: string;
@@ -72,6 +78,11 @@ export const receptionApi = {
   /** Pass specialtyId whenever it is known: the server then loads only that specialty's rooms and doctors. */
   slots: (date: string, offline: boolean, signal?: AbortSignal, appointmentId?: number, specialtyId?: number | null) =>
     loadSearchPages(page => clinicalRequest<ApiPage<ReceptionSlot>>('reception/slots/search', { date, offline, appointmentId, specialtyId: specialtyId ?? undefined, pageable: { page, size: 100 } }, signal), signal),
+  /** Khung giờ còn chỗ tại quầy, hệ thống tự phân phòng và bác sĩ khi đăng ký. */
+  windows: (search: ReceptionWindowSearch, signal?: AbortSignal) =>
+    loadSearchPages(page => clinicalRequest<ApiPage<BookingSlot>>('appointments/available-windows/search', { ...search, pageable: { page, size: 100 } }, signal), signal),
+  ranks: (signal?: AbortSignal) =>
+    loadSearchPages(page => clinicalRequest<ApiPage<ReceptionRank>>('ranks/search', { keyword: null, pageable: { page, size: 100 } }, signal), signal),
   assign: (appointmentId: number, specialtyId: number) => clinicalRequest<ReceptionAppointment>('reception/appointments/assign-specialty', { appointmentId, specialtyId }),
   specialtyChangePreview: (appointmentId: number, timeSlotId: number, signal?: AbortSignal) => clinicalRequest<SpecialtyTransferQuote>('reception/appointments/change-specialty/preview', { appointmentId, timeSlotId }, signal),
   changeSpecialty: (appointmentId: number, timeSlotId: number, reason: string, expectedFee?: number, expectedPaidAmount?: number) =>

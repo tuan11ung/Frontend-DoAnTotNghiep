@@ -9,7 +9,7 @@ import { QRCodeCanvas } from 'qrcode.react';
 import { CircleCheck, Clock3, Download, Info } from 'lucide-react';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import { money, paymentsHref } from '@/src/features/patient-payments/payment.types';
-import type { BookedAppointment } from '../models/types/bhyt.types';
+import type { BookedAppointment } from '../models/types/appointment-booking.types';
 import { bookingButtonClass, bookingBackClass } from './booking-styles';
 
 const genderLabels = { MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' };
