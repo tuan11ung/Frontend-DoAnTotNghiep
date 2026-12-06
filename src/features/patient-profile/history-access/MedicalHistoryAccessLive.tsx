@@ -1,48 +1,162 @@
 'use client';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { useEffect, useRef, useState } from 'react';
+import { Building2, Info, ShieldCheck, ShieldOff, Stethoscope } from 'lucide-react';
 import { getStoredAuthSession } from '@/src/features/auth/auth-storage';
+import { Modal } from '@/src/shared/components/Modal';
+import { StatusBadge, type StatusBadgeTone } from '@/src/shared/components/StatusBadge';
 import { accountRequest } from '../profile-api';
 import { loadHistoryAccess, type Access, type Grant } from './load-history-access';
 import { DataTablePagination } from '@/src/shared/components/pagination';
 import { paginationModel } from '@/src/shared/components/pagination/pagination-model';
 import { HistoryAccessLogItem } from './HistoryAccessLogItem';
+
+const subPanel = '@container min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white';
+const subPanelHeader = 'flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-4 sm:px-5';
+
+/** Trạng thái hiển thị của một quyền: ca đã đóng thì quyền tự kết thúc, ca đang mở thì xét cờ thu hồi. */
+function grantState(grant: Grant): { label: string; tone: StatusBadgeTone } {
+  if (grant.status !== 'IN_PROGRESS') return { label: 'Đã kết thúc', tone: 'neutral' };
+  if (grant.revoked) return { label: 'Đã thu hồi', tone: 'warning' };
+  return { label: 'Bác sĩ đang được xem', tone: 'success' };
+}
+
+/** Ca đang điều trị (có thể thao tác) xếp lên trước, phần còn lại giữ thứ tự từ máy chủ. */
+function sortGrants(grants: Grant[]): Grant[] {
+  const active = grants.filter(grant => grant.status === 'IN_PROGRESS');
+  const closed = grants.filter(grant => grant.status !== 'IN_PROGRESS');
+  return [...active, ...closed];
+}
+
 export function MedicalHistoryAccessLive({ patientId }: { patientId: number }) {
-  const [data, setData] = useState<Access | null>(null); const [error, setError] = useState(''); const [notice, setNotice] = useState('');
-  const [page, setPage] = useState(0); const [revision, setRevision] = useState(0); const [busy, setBusy] = useState(false); const [selected, setSelected] = useState<Grant | null>(null); const lock = useRef(false);
+  const [data, setData] = useState<Access | null>(null);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [revision, setRevision] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState<Grant | null>(null);
+  const lock = useRef(false);
+  const [grantPage, setGrantPage] = useState(0);
+  const [grantPageSize, setGrantPageSize] = useState(5);
   const [logPage, setLogPage] = useState(0);
   const [logPageSize, setLogPageSize] = useState(5);
+
   useEffect(() => {
-    const controller = new AbortController(); const session = getStoredAuthSession();
+    const controller = new AbortController();
+    const session = getStoredAuthSession();
     if (!session) return;
-    loadHistoryAccess(patientId, session.accessToken, controller.signal).then(value => { if (!controller.signal.aborted) { setData(value as Access); setError(''); } }).catch(e => { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Không thể tải quyền bệnh sử.'); });
+    loadHistoryAccess(patientId, session.accessToken, controller.signal)
+      .then(value => { if (!controller.signal.aborted) { setData(value as Access); setError(''); } })
+      .catch(e => { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Không thể tải quyền bệnh sử.'); });
     return () => controller.abort();
   }, [patientId, revision]);
-  const logPagination = paginationModel(data?.logs.length ?? 0, logPage, logPageSize);
-  const grantPagination = paginationModel(data?.grants.length ?? 0, page, 20);
-  const visibleLogs = data?.logs.slice(logPagination.pageIndex * logPageSize, (logPagination.pageIndex + 1) * logPageSize);
-  const visibleGrants = data?.grants.slice(grantPagination.pageIndex * 20, (grantPagination.pageIndex + 1) * 20);
-  async function change() {
-    const session = getStoredAuthSession(); if (!selected || !session || lock.current) return;
-    lock.current = true; setBusy(true); setError('');
-    try { await accountRequest('history-access/change', session.accessToken, { patientId, encounterId: selected.encounterId, revoked: !selected.revoked }); setNotice(selected.revoked ? 'Đã mở lại quyền xem bệnh sử cho ca đang điều trị.' : 'Đã thu hồi quyền xem bệnh sử của ca này.'); setSelected(null); setRevision(v => v + 1); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Không thể thay đổi quyền.'); }
-    finally { lock.current = false; setBusy(false); }
-  }
-  return <div className="space-y-5 p-5 text-sm sm:p-6"><p className="rounded-lg bg-blue-50 p-3 leading-6 text-blue-900">Bác sĩ được xem bệnh sử trong thời gian điều trị tại cơ sở. Bạn có thể thu hồi hoặc mở lại quyền này. Thông tin của ca đang điều trị vẫn được cung cấp để khám bệnh; quyền bệnh sử tự kết thúc khi ca đóng.</p>
-    {error && <p role="alert" className="text-rose-700">{error}</p>}{<ToastMessage message={notice} onDismiss={()=>setNotice('')}/>}{!data && !error && <p role="status">Đang tải quyền truy cập…</p>}
-    <h3 className="font-bold">Quyền theo lượt khám</h3><ul className="divide-y">{visibleGrants?.map(g => <li key={g.encounterId} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-semibold">{g.doctorName} · {g.hospitalName}</p><p className="mt-1 text-xs text-slate-500">{g.encounterCode} · {g.status !== 'IN_PROGRESS' ? 'Đã kết thúc quyền theo ca' : g.revoked ? 'Bạn đã thu hồi' : 'Đang mở quyền bệnh sử'}</p></div>{g.status === 'IN_PROGRESS' && <button type="button" disabled={busy} className="font-bold text-blue-700" onClick={() => setSelected(g)}>{g.revoked ? 'Mở lại quyền' : 'Thu hồi quyền'}</button>}</li>)}</ul>{data?.grants.length === 0 && <p>Chưa có lượt khám.</p>}
-    <section aria-labelledby="history-log-heading" className="@container min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-4 sm:px-5"><div><h3 id="history-log-heading" className="text-base font-bold text-slate-900">Nhật ký đọc hồ sơ</h3><p className="mt-1 text-sm leading-6 text-slate-500">Theo dõi ai đã xem hồ sơ của bạn và thời điểm truy cập.</p></div>{data && <span className="text-xs font-medium text-slate-500">{data.logs.length} lượt truy cập</span>}</div>
-      <ol className="divide-y divide-slate-100">{visibleLogs?.map(log => <HistoryAccessLogItem key={log.id} log={log} />)}</ol>
-      {data?.logs.length === 0 && <p className="px-5 py-8 text-center text-sm text-slate-500">Chưa có nhật ký đọc hồ sơ.</p>}
-    {data && <DataTablePagination pageIndex={logPagination.pageIndex} pageSize={logPageSize} totalRecords={data.logs.length} pageSizeOptions={[5, 10, 20]} ariaLabel="Phân trang nhật ký đọc hồ sơ" disabled={busy} onPageChange={setLogPage} onPageSizeChange={size => { setLogPageSize(size); setLogPage(0); }} />}
-    </section>
-    {data && <div className="flex flex-wrap gap-5">
-      {grantPagination.pageCount > 1 && <nav aria-label="Phân trang quyền theo lượt khám" className="flex items-center gap-4"><button type="button" disabled={!grantPagination.canPrevious || busy} onClick={() => setPage(grantPagination.pageIndex - 1)}>Quyền trước</button><span>Trang quyền {grantPagination.pageIndex + 1}/{grantPagination.pageCount}</span><button type="button" disabled={busy || !grantPagination.canNext} onClick={() => setPage(grantPagination.pageIndex + 1)}>Quyền sau</button></nav>}
-      <button type="button" disabled={busy} onClick={() => setRevision(v => v + 1)}>Làm mới</button>
-    </div>}
 
-    {selected && <div role="dialog" aria-modal="true" aria-labelledby="consent-title" className="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4"><div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6"><h3 id="consent-title" className="text-lg font-bold">{selected.revoked ? 'Mở lại quyền bệnh sử?' : 'Thu hồi quyền bệnh sử?'}</h3><p className="leading-7">Bác sĩ {selected.doctorName} {selected.revoked ? 'sẽ có thể' : 'sẽ không thể'} đọc các ca khám cũ trong thời gian điều trị ca {selected.encounterCode}.</p><div className="flex justify-end gap-4"><button type="button" disabled={busy} onClick={() => setSelected(null)}>Hủy</button><button type="button" disabled={busy} onClick={() => void change()} className="rounded-lg bg-blue-700 px-4 py-2 font-bold text-white">{busy ? 'Đang lưu…' : 'Xác nhận'}</button></div></div></div>}
+  const grants = data ? sortGrants(data.grants) : [];
+  const logs = data ? data.logs : [];
+  const grantPagination = paginationModel(grants.length, grantPage, grantPageSize);
+  const logPagination = paginationModel(logs.length, logPage, logPageSize);
+  const visibleGrants = grants.slice(grantPagination.pageIndex * grantPageSize, (grantPagination.pageIndex + 1) * grantPageSize);
+  const visibleLogs = logs.slice(logPagination.pageIndex * logPageSize, (logPagination.pageIndex + 1) * logPageSize);
+  const activeCount = grants.filter(grant => grant.status === 'IN_PROGRESS' && !grant.revoked).length;
+
+  async function change() {
+    const session = getStoredAuthSession();
+    if (!selected || !session || lock.current) return;
+    lock.current = true; setBusy(true); setError('');
+    try {
+      await accountRequest('history-access/change', session.accessToken, { patientId, encounterId: selected.encounterId, revoked: !selected.revoked });
+      setNotice(selected.revoked ? 'Đã mở lại quyền xem bệnh sử cho ca đang điều trị.' : 'Đã thu hồi quyền xem bệnh sử của ca này.');
+      setSelected(null);
+      setRevision(value => value + 1);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Không thể thay đổi quyền.');
+    } finally {
+      lock.current = false; setBusy(false);
+    }
+  }
+
+  return <div className="space-y-5 p-5 text-sm sm:p-6">
+    <p className="flex gap-2 text-sm leading-6 text-slate-600"><Info aria-hidden="true" className="mt-1 size-4 shrink-0 text-blue-600" />
+      Bác sĩ đang điều trị cho bạn được xem các ca khám cũ. Bạn có thể thu hồi quyền này bất cứ lúc nào trong lúc khám; thông tin của ca hiện tại vẫn được dùng để khám. Quyền tự kết thúc khi ca khám đóng.</p>
+    {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700">{error}</p>}
+    <ToastMessage message={notice} onDismiss={() => setNotice('')} />
+
+    <section aria-labelledby="history-grants-heading" className={subPanel}>
+      <div className={subPanelHeader}>
+        <div><h3 id="history-grants-heading" className="text-base font-bold text-slate-900">Quyền theo lượt khám</h3><p className="mt-1 text-sm leading-6 text-slate-500">Mỗi lượt khám đang diễn ra có thể thu hồi hoặc mở lại quyền xem bệnh sử.</p></div>
+        {data && <span className="text-xs font-medium text-slate-500">{activeCount} quyền đang mở</span>}
+      </div>
+      {!data && !error && <GrantSkeleton />}
+      <ul className="divide-y divide-slate-100">{visibleGrants.map(grant => <GrantRow key={grant.encounterId} grant={grant} busy={busy} onToggle={() => setSelected(grant)} />)}</ul>
+      {data && grants.length === 0 && <p className="px-5 py-8 text-center text-sm text-slate-500">Chưa có lượt khám nào cấp quyền xem bệnh sử.</p>}
+      {grants.length > grantPageSize && <DataTablePagination pageIndex={grantPagination.pageIndex} pageSize={grantPageSize} totalRecords={grants.length} pageSizeOptions={[5, 10, 20]}
+        ariaLabel="Phân trang quyền theo lượt khám" recordLabel="lượt khám" disabled={busy}
+        onPageChange={setGrantPage} onPageSizeChange={size => { setGrantPageSize(size); setGrantPage(0); }} />}
+    </section>
+
+    <section aria-labelledby="history-log-heading" className={subPanel}>
+      <div className={subPanelHeader}>
+        <div><h3 id="history-log-heading" className="text-base font-bold text-slate-900">Nhật ký đọc hồ sơ</h3><p className="mt-1 text-sm leading-6 text-slate-500">Theo dõi ai đã xem hồ sơ của bạn và thời điểm truy cập.</p></div>
+        {data && <span className="text-xs font-medium text-slate-500">{logs.length} lượt truy cập</span>}
+      </div>
+      {!data && !error && <GrantSkeleton />}
+      <ol className="divide-y divide-slate-100">{visibleLogs.map(log => <HistoryAccessLogItem key={log.id} log={log} />)}</ol>
+      {data && logs.length === 0 && <p className="px-5 py-8 text-center text-sm text-slate-500">Chưa có nhật ký đọc hồ sơ.</p>}
+      {data && logs.length > 0 && <DataTablePagination pageIndex={logPagination.pageIndex} pageSize={logPageSize} totalRecords={logs.length} pageSizeOptions={[5, 10, 20]}
+        ariaLabel="Phân trang nhật ký đọc hồ sơ" disabled={busy}
+        onPageChange={setLogPage} onPageSizeChange={size => { setLogPageSize(size); setLogPage(0); }} />}
+    </section>
+
+    <Modal open={selected !== null} onClose={() => { if (!busy) setSelected(null); }} aria-label={selected && selected.revoked ? 'Mở lại quyền bệnh sử' : 'Thu hồi quyền bệnh sử'} size="md" dismissible={!busy}>
+      {selected && <div className="space-y-4 p-6">
+        <h3 className="text-lg font-bold text-slate-900">{selected.revoked ? 'Mở lại quyền xem bệnh sử?' : 'Thu hồi quyền xem bệnh sử?'}</h3>
+        <p className="text-sm leading-7 text-slate-600">
+          Bác sĩ <strong className="font-semibold text-slate-800">{selected.doctorName}</strong> {selected.revoked ? 'sẽ xem lại được' : 'sẽ không xem được'} các ca khám cũ của bạn trong lượt khám {selected.encounterCode}.
+          {!selected.revoked && ' Bạn có thể mở lại quyền khi ca khám vẫn đang diễn ra.'}
+        </p>
+        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+          <button type="button" disabled={busy} onClick={() => setSelected(null)}
+            className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50">Hủy</button>
+          <button type="button" disabled={busy} onClick={() => void change()}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${selected.revoked ? 'bg-blue-600 hover:bg-blue-700 focus-visible:outline-blue-600' : 'bg-rose-600 hover:bg-rose-700 focus-visible:outline-rose-600'}`}>
+            {selected.revoked ? <ShieldCheck aria-hidden="true" className="size-4" /> : <ShieldOff aria-hidden="true" className="size-4" />}
+            {busy ? 'Đang lưu…' : selected.revoked ? 'Mở lại quyền' : 'Thu hồi quyền'}
+          </button>
+        </div>
+      </div>}
+    </Modal>
+  </div>;
+}
+
+function GrantRow({ grant, busy, onToggle }: { grant: Grant; busy: boolean; onToggle: () => void }) {
+  const state = grantState(grant);
+  const canChange = grant.status === 'IN_PROGRESS';
+  let action = null;
+  if (canChange && grant.revoked) {
+    action = <button type="button" disabled={busy} onClick={onToggle}
+      className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-blue-200 bg-white px-3.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50">
+      <ShieldCheck aria-hidden="true" className="size-4" />Mở lại quyền</button>;
+  } else if (canChange) {
+    action = <button type="button" disabled={busy} onClick={onToggle}
+      className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-rose-200 bg-white px-3.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-rose-600 disabled:opacity-50">
+      <ShieldOff aria-hidden="true" className="size-4" />Thu hồi quyền</button>;
+  }
+
+  return <li className="flex flex-col gap-3 px-4 py-4 [overflow-wrap:anywhere] sm:px-5 @min-[36rem]:flex-row @min-[36rem]:items-center">
+    <div className="min-w-0 flex-1">
+      <p className="flex items-center gap-1.5 text-base font-semibold leading-6 text-slate-900"><Stethoscope aria-hidden="true" className="size-4 shrink-0 text-slate-400" />{grant.doctorName || 'Chưa cập nhật bác sĩ'}</p>
+      <p className="mt-1 flex items-start gap-1.5 text-sm leading-6 text-slate-600"><Building2 aria-hidden="true" className="mt-1 size-3.5 shrink-0" />{grant.hospitalName || 'Chưa cập nhật cơ sở'}</p>
+      <p className="mt-1 text-xs leading-5 text-slate-500">Lượt khám: <span className="font-medium text-slate-600">{grant.encounterCode}</span></p>
+    </div>
+    <div className="flex flex-wrap items-center gap-3 @min-[36rem]:justify-end">
+      <StatusBadge tone={state.tone}>{state.label}</StatusBadge>
+      {action}
+    </div>
+  </li>;
+}
+
+function GrantSkeleton() {
+  return <div aria-hidden="true" className="divide-y divide-slate-100 motion-safe:animate-pulse">
+    {[0, 1].map(item => <div key={item} className="space-y-2 px-4 py-5 sm:px-5"><div className="h-4 w-48 rounded bg-slate-100" /><div className="h-3 w-64 max-w-full rounded bg-slate-100" /></div>)}
   </div>;
 }

@@ -79,10 +79,10 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
   }
 
   return (
-    <section aria-labelledby="family-profiles-heading" className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-6">
+    <section aria-labelledby="family-profiles-heading" className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
           <div>
-            <h2 id="family-profiles-heading" className="text-lg font-bold text-slate-900">Hồ sơ gia đình</h2>
+            <h2 id="family-profiles-heading" className="font-bold text-slate-900">Hồ sơ gia đình</h2>
             {profiles && <p className="mt-1 text-sm text-slate-600">{members.length} hồ sơ người thân</p>}
           </div>
           <button
@@ -96,7 +96,7 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
           </button>
         </div>
 
-      <div className="p-4 sm:p-6">
+      <div className="p-5 sm:p-6">
         {loading ? (
           <div role="status" className="py-20 text-center text-slate-400 text-sm">Đang tải sổ gia đình...</div>
         ) : loadError ? (

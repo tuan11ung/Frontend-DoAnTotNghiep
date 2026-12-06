@@ -40,7 +40,7 @@ export function FeaturedDoctorsSection({ doctors }: { doctors: PublicDoctor[] })
                 <div className="flex flex-col items-center text-center">
                   <Link
                     href={`/doctors/${doctor.id}`}
-                    className="w-28 h-28 rounded-full overflow-hidden bg-blue-50 p-1 ring-4 ring-blue-50 mb-4 grid place-items-center group-hover:scale-105 transition-transform"
+                    className="w-28 h-28 rounded-full overflow-hidden bg-brand-50 p-1 ring-4 ring-brand-50 mb-4 grid place-items-center group-hover:scale-105 transition-transform"
                   >
                     <Stethoscope aria-hidden="true" className="size-12 text-brand-600" strokeWidth={1.4}/>
                   </Link>

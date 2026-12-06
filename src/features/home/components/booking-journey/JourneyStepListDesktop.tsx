@@ -1,3 +1,4 @@
+import { Reveal } from '@/src/shared/components/Reveal';
 import type { BookingJourneyStep } from '../../data/booking-journey';
 import { FOCUS_RING } from './journey-styles';
 import { useStepKeyboardNav } from './use-step-keyboard-nav';
@@ -18,6 +19,7 @@ export function JourneyStepListDesktop({ steps, activeIndex, onSelect }: Journey
         const selected = index === activeIndex;
         return (
           <li key={step.stepNumber} className="flex-1">
+            <Reveal delay={index * 70} className="h-full">
             <button
               ref={element => {
                 refs.current[index] = element;
@@ -28,7 +30,7 @@ export function JourneyStepListDesktop({ steps, activeIndex, onSelect }: Journey
               onKeyDown={event => onKeyDown(event, index)}
               className={`flex h-full min-h-11 w-full items-center gap-3 rounded-lg border px-4 py-2 text-left transition-colors ${FOCUS_RING} ${
                 selected
-                  ? 'border-blue-200 bg-blue-50/90 text-slate-900 shadow-xs'
+                  ? 'border-brand-200 bg-brand-50/90 text-slate-900 shadow-xs'
                   : 'border-transparent bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -42,12 +44,13 @@ export function JourneyStepListDesktop({ steps, activeIndex, onSelect }: Journey
               </span>
               <span
                 className={`min-w-0 flex-1 truncate text-sm ${
-                  selected ? 'font-bold text-blue-950' : 'font-semibold text-slate-800'
+                  selected ? 'font-bold text-brand-900' : 'font-semibold text-slate-800'
                 }`}
               >
                 {step.shortTitle}
               </span>
             </button>
+            </Reveal>
           </li>
         );
       })}

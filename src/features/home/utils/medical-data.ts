@@ -7,7 +7,7 @@ export const FEATURED_DOCTORS: DoctorProps[] = [
     specialty: 'Nội tiết',
     imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAcr3lnsPFgivCg2ClOBs6CEi_AdWMmeiIczUGlymA3UKoamGo8iKjGxQe2AI-cu5iJs5w5qTLUeJKhfI16XQPZgxq7fYJG7QNvvaAlW5hgYOQztdtRWFuvHMWJYiq2QATsAlGdsWDA2TzY5fbLXuW0C2xwqBPgSoQfO0FXG-zHOBaA2Kk_ODPKoGASZsEL-eA66TT24jhYuG_QMfeG77xBeopBTO4uI2Ae9wxDf3FzpJuvmsxvrqmJ',
     bgColorClass: 'bg-slate-100',
-    ringColorClass: 'ring-blue-50',
+    ringColorClass: 'ring-brand-50',
     bookingUrl: '#dat-lich',
   },
   {
@@ -119,7 +119,7 @@ export const HOSPITALS_LIST: HospitalProps[] = [
     level: 'Tuyến T.Ư',
     hasInsurance: true,
     address: '201A Nguyễn Chí Thanh, Phường Chợ Lớn, TP. Hồ Chí Minh',
-    iconBgClass: 'bg-blue-50',
+    iconBgClass: 'bg-brand-50',
     iconBorderClass: 'border-brand-700',
     iconTextClass: 'text-brand-700',
     iconName: 'tooth',
@@ -256,7 +256,7 @@ export const SPECIALTIES_LIST: SpecialtyProps[] = [
   {
     id: 'spec-6',
     name: 'Dị ứng - miễn dịch',
-    iconBgClass: 'bg-blue-50',
+    iconBgClass: 'bg-brand-50',
     iconColorClass: 'text-brand-600',
     iconName: 'shield-alert',
   },
@@ -305,7 +305,7 @@ export const SPECIALTIES_LIST: SpecialtyProps[] = [
   {
     id: 'spec-13',
     name: 'Hồi sức cấp cứu',
-    iconBgClass: 'bg-blue-50',
+    iconBgClass: 'bg-brand-50',
     iconColorClass: 'text-brand-700',
     iconName: 'ambulance',
   },
@@ -354,7 +354,7 @@ export const SPECIALTIES_LIST: SpecialtyProps[] = [
   {
     id: 'spec-20',
     name: 'Hô hấp',
-    iconBgClass: 'bg-blue-50',
+    iconBgClass: 'bg-brand-50',
     iconColorClass: 'text-brand-700',
     iconName: 'wind',
   },

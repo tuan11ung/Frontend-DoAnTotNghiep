@@ -4,7 +4,6 @@ import { PatientProfileDropdown } from '@/src/shared/components/PatientProfileDr
 import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import React, { useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
-import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
 import { useSearchParams } from 'next/navigation';
 import {
   CalendarClock,
@@ -106,13 +105,12 @@ export function PatientAppointmentsPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-16">
-      <PatientBreadcrumb current="Danh sách lịch khám" />
 
       <div className={`${publicContentWidth} pt-6 sm:pt-8`}>
         {/* Banner Top */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
-            <h1 ref={headingRef} tabIndex={-1} className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Lịch khám của tôi
             </h1>
           </div>
@@ -129,13 +127,13 @@ export function PatientAppointmentsPage() {
         </div>
 
         <section aria-label="Quản lý lịch khám" className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-3 border-b border-slate-200 px-4 py-3 sm:px-5 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="flex flex-col-reverse gap-3 border-b border-slate-200 px-4 pt-3 sm:px-5 lg:flex-row lg:items-end lg:justify-between">
             <AppointmentFilterTabs
               currentTab={currentTab}
               onTabChange={setCurrentTab}
               counts={tabCounts}
             />
-            <div className="w-full min-w-0 lg:max-w-sm lg:justify-self-end">
+            <div className="w-full min-w-0 lg:mb-2.5 lg:max-w-sm">
               <PatientProfileDropdown label="Hồ sơ khám"
                 options={profileChoices} currentTarget={profileChoices.find(profile=>profile.id===selectedProfile)}
                 onSelectTarget={profile => setSelectedProfile(profile.id)} />

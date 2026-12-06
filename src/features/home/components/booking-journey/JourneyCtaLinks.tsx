@@ -14,7 +14,7 @@ export function GuideLink({ variant, className = '' }: GuideLinkProps) {
   const base =
     variant === 'text'
       ? 'inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-brand-800 hover:text-brand-900 hover:underline'
-      : 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2.5 text-sm font-bold text-brand-800 shadow-xs transition-colors hover:bg-blue-50';
+      : 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-200 bg-white px-4 py-2.5 text-sm font-bold text-brand-800 shadow-xs transition-colors hover:bg-brand-50';
 
   return (
     <Link href={GUIDE_HREF} className={`${base} ${FOCUS_RING} ${className}`}>
@@ -31,7 +31,6 @@ export function BookNowLink({ className = '' }: { className?: string }) {
       className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-800 ${FOCUS_RING} ${className}`}
     >
       Đặt lịch ngay
-      <ArrowRight className="size-4" aria-hidden="true" />
     </Link>
   );
 }

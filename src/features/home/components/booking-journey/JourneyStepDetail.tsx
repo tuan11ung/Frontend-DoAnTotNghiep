@@ -27,7 +27,7 @@ function StepExtras({ step }: { step: BookingJourneyStep }) {
     <div className="space-y-4">
       {step.note && (
         // Hộp lưu ý chỉ dùng nền nhạt, không viền: panel cha đã có viền nên viền thứ hai là thừa.
-        <div className="rounded-xl bg-blue-50/85 px-4 py-3">
+        <div className="rounded-xl bg-brand-50/85 px-4 py-3">
           <p className="text-sm font-bold text-brand-800">Lưu ý</p>
           <p className="mt-1 text-sm leading-6 text-slate-700">{step.note}</p>
         </div>
@@ -54,6 +54,8 @@ export function JourneyStepDetail({ steps, activeIndex }: JourneyStepDetailProps
   return (
     // Nhịp dọc trong panel tăng dần theo cấp: giai đoạn → tiêu đề (12) → việc cần làm (16) → lưu ý/link (24).
     <div aria-live="polite" className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-8">
+      {/* key đổi theo bước -> nội dung gắn lại và chạy hiệu ứng mờ vào + trượt lên. */}
+      <div key={activeIndex} className="content-swap-in">
       <p className="text-xs font-semibold text-brand-800">{step.phase}</p>
 
       <StablePanel
@@ -80,6 +82,7 @@ export function JourneyStepDetail({ steps, activeIndex }: JourneyStepDetailProps
 
       {/* Giữ chỗ theo bước có nhiều nội dung nhất để chiều cao panel không đổi. */}
       <StablePanel className="mt-6" items={steps} active={step} render={s => <StepExtras step={s} />} />
+      </div>
     </div>
   );
 }

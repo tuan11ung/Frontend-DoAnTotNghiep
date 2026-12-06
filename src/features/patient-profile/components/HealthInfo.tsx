@@ -12,7 +12,8 @@ import { Feedback, Field, inputClass, primaryClass, secondaryClass } from './Pro
 type Editor = { kind: 'allergies'; entry?: Allergy } | { kind: 'conditions'; entry?: Condition };
 const allergyLabels = { DRUG: 'Thuốc', FOOD: 'Thực phẩm', OTHER: 'Khác' } satisfies Record<Allergy['type'], string>;
 
-export function HealthInfo({ data, actions }: { data: ProfileData; actions: ProfileActions }) {
+/** `embedded`: nằm trong container tab của trang hồ sơ nên bỏ khung card và đường kẻ header. */
+export function HealthInfo({ data, actions, embedded = false }: { data: ProfileData; actions: ProfileActions; embedded?: boolean }) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [deleting, setDeleting] = useState<{ kind: 'allergies' | 'conditions'; entry: Allergy | Condition } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -79,8 +80,8 @@ export function HealthInfo({ data, actions }: { data: ProfileData; actions: Prof
     ? (editor.entry ? 'Chỉnh sửa ' : 'Thêm ') + (editor.kind === 'allergies' ? 'dị ứng' : 'bệnh mạn tính')
     : '';
 
-  return <section id="health" aria-labelledby="health-heading" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white shadow-sm">
-    <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-5 sm:px-6"><span className="rounded-xl bg-rose-50 p-2.5 text-rose-500"><HeartPulse className="size-5" /></span><div><h2 id="health-heading" className="font-bold text-slate-900">Thông tin sức khỏe</h2><p className="mt-1 text-xs text-slate-500">Các thông tin y tế quan trọng như tiền sử dị ứng, tiền sử bệnh mãn tính.</p></div></div>
+  return <section id="health" aria-labelledby="health-heading" className={embedded ? 'scroll-mt-24' : 'scroll-mt-24 rounded-2xl border border-slate-200 bg-white shadow-sm'}>
+    <div className={embedded ? 'flex items-center gap-3 px-5 pt-5 sm:px-6 sm:pt-6' : 'flex items-center gap-3 border-b border-slate-100 px-5 py-5 sm:px-6'}><span className="rounded-xl bg-rose-50 p-2.5 text-rose-500"><HeartPulse className="size-5" /></span><div><h2 id="health-heading" className="font-bold text-slate-900">Thông tin sức khỏe</h2><p className="mt-1 text-xs text-slate-500">Các thông tin y tế quan trọng như tiền sử dị ứng, tiền sử bệnh mãn tính.</p></div></div>
     <div className="space-y-6 p-5 sm:p-6">
       <Feedback error={editor ? '' : error} success={success} />
       <div>

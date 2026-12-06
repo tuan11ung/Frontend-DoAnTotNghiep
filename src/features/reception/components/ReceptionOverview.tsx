@@ -40,7 +40,7 @@ export function ReceptionOverview() {
   }, [api, demo, revision]);
   const stats = [
     { label: 'Chờ check-in', value: summary.checkin, tab: 'checkin' },
-    // { label: 'Chờ phân khoa', value: summary.pending, tab: 'pending-specialty' },
+    { label: 'Chờ phân khoa', value: summary.pending, tab: 'pending-specialty' },
     { label: 'Đã tiếp nhận', value: summary.accepted, tab: 'registration' },
     { label: 'Chờ thanh toán', value: summary.unpaid, tab: 'checkout' },
   ];
@@ -51,7 +51,7 @@ export function ReceptionOverview() {
     <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6"><h2 className="text-base font-bold text-slate-900">Thao tác nhanh</h2><div className="mt-3 divide-y divide-slate-100">{[
       ['checkin', 'Check-in lịch hẹn', 'Tiếp nhận người bệnh đã đặt lịch trước.'],
       ['registration', 'Đăng ký khám mới', 'Đăng ký khám và cấp số thứ tự tại quầy.'],
-      // ['pending-specialty', 'Phân chuyên khoa', 'Chọn chuyên khoa và phòng khám cho lịch hẹn.'],
+      ['pending-specialty', 'Phân chuyên khoa', 'Chọn chuyên khoa và phòng khám cho lịch hẹn.'],
     ].map(([tab, label, description]) => <Link key={tab} href={href(tab)} className="block rounded-lg px-2 py-4 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600"><p className="text-sm font-semibold text-blue-700">{label} →</p><p className="mt-1 text-xs text-slate-500">{description}</p></Link>)}</div></section>
   </div>;
 }

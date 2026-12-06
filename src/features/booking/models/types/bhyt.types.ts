@@ -23,6 +23,14 @@ export interface BookingPatientProfile {
   status: string;
 }
 
+// Tương đương AppointmentBhytHospitalResponse của BE.
+export interface BhytHospitalOption {
+  hospitalId: number;
+  name: string;
+  address?: string | null;
+  bookingWeeksAhead: number;
+}
+
 export interface BhytSpecialty {
   specialtyId: number;
   specialtyName: string;

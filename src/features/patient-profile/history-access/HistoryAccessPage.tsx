@@ -2,7 +2,6 @@
 
 import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import Link from 'next/link';
-import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { usePatientNavigation } from '@/src/features/auth/hooks/use-patient-navigation';
@@ -47,7 +46,6 @@ function HistoryAccessContent({ token }: { token: string }) {
   if (error) return <div className="mx-auto max-w-xl space-y-4 px-4 py-16 text-center"><h1 className="text-2xl font-bold text-slate-900">Quyền truy cập bệnh sử</h1><p role="alert" className="text-sm text-rose-700">{error}</p><button type="button" className={secondaryClass} onClick={() => { setError(''); setRevision(v => v + 1); }}>Thử lại</button></div>;
   if (!profile) return <Loading />;
   return <>
-    <PatientBreadcrumb current="Quyền truy cập bệnh sử" />
     <div className={`${publicContentWidth} py-6 sm:py-8`}>
     <header className="mb-6"><h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Quyền truy cập bệnh sử</h1><p className="mt-2 text-sm leading-6 text-slate-600">Quản lý quyền xem bệnh sử và theo dõi nhật ký truy cập hồ sơ của <strong className="font-semibold text-slate-800">{profile.fullName}</strong>.</p></header>
     <MedicalHistoryAccess patientId={profile.id} />

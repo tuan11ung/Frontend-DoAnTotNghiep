@@ -34,20 +34,25 @@ function subscribe(notify: () => void) {
   };
 }
 
+function isStoredExchange(entry: unknown): entry is ChatExchange {
+  if (entry === null || typeof entry !== 'object') return false;
+  const value = entry as Record<string, unknown>;
+  if (typeof value.id !== 'string') return false;
+  if (typeof value.question !== 'string' || value.question.length > 4000) return false;
+  // Lượt lưu theo schema cũ (không có responseType) không qua được kiểm tra này và bị bỏ.
+  if (!isChatAnswer(value.response)) return false;
+  const response = value.response as ChatAnswer;
+  return response.message.length <= 30000;
+}
+
 export function parseChatHistory(raw: string): ChatExchange[] {
   try {
     const saved: unknown = JSON.parse(raw);
     if (!Array.isArray(saved)) return [];
-    return saved.filter((entry: unknown): entry is ChatExchange => {
-      if (!entry || typeof entry !== 'object') return false;
-      const value = entry as Record<string, unknown>;
-      return typeof value.id === 'string' && typeof value.question === 'string' && value.question.length <= 4000
-        && isChatAnswer(value.response) && ('message' in value.response
-          ? value.response.message.length <= 30000
-          : value.response.answer.length <= 30000 && value.response.sources.length <= 10
-            && value.response.sources.every(source => source.text.length <= 10000));
-    }).slice(-HISTORY_LIMIT);
-  } catch { return []; }
+    return saved.filter(isStoredExchange).slice(-HISTORY_LIMIT);
+  } catch {
+    return [];
+  }
 }
 
 function saveHistory(exchanges: ChatExchange[]): boolean {

@@ -1,7 +1,7 @@
 import { authenticatedFetch } from '@/src/shared/lib/authenticated-fetch';
 import { clearStoredAuthSession, getStoredAuthSession } from '../../auth/auth-storage';
 import { loadSearchPages, type SearchPage } from '@/src/shared/lib/search-pagination';
-import type { BhytBookingWindow, BhytSlot, BhytSpecialty, BookedAppointment, BookingHospital, BookingPatientProfile } from '../models/types/bhyt.types';
+import type { BhytBookingWindow, BhytHospitalOption, BhytSlot, BhytSpecialty, BookedAppointment, BookingHospital, BookingPatientProfile } from '../models/types/bhyt.types';
 
 export class BookingApiError extends Error {
   constructor(message: string, public status: number, public code?: string) {
@@ -40,6 +40,9 @@ export const bookingApi = {
       if (data.last) return items;
     }
   },
+  // Các cơ sở có khám BHYT cho một chuyên khoa (chatbot dùng sau khi đã gợi ý chuyên khoa).
+  hospitalsBySpecialty: (specialtyId: number, signal?: AbortSignal) =>
+    request<BhytHospitalOption[]>('appointments/bhyt/hospitals/search', { specialtyId }, signal),
   specialties: (hospitalId: number, signal?: AbortSignal) =>
     loadSearchPages(page => request<SearchPage<BhytSpecialty>>('appointments/bhyt/specialties/search', { hospitalId, pageable: { page, size: 100 } }, signal), signal),
   slots: (hospitalId: number, specialtyId: number | null, fromDate: string, toDate: string, signal?: AbortSignal) =>

@@ -2,8 +2,8 @@
 
 import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
+import { useSearchParams } from 'next/navigation';
+import { UnderlineTabs } from '@/src/shared/components/UnderlineTabs';
 import { HeartPulse, ShieldCheck, UserRound, Users } from 'lucide-react';
 import { usePatientNavigation, usePatientToken } from '@/src/features/auth/hooks/use-patient-navigation';
 import { FamilyProfilesPanel } from '@/src/features/patient-family/FamilyProfilesPanel';
@@ -26,58 +26,56 @@ const profileTabs = [
   { id: 'health', label: 'Thông tin sức khỏe', Icon: HeartPulse },
   { id: 'family', label: 'Hồ sơ gia đình', Icon: Users },
 ] as const;
+type ProfileTab = typeof profileTabs[number]['id'];
 
 function ProfileContent({ token }: { token: string }) {
-  const router = useRouter();
   const requestedTab = useSearchParams().get('tab');
-  const tab = profileTabs.find(item => item.id === requestedTab)?.id ?? 'personal';
-  function selectTab(id: typeof tab) {
-    if (id !== tab) router.push(id === 'personal' ? '/patient/profile' : `/patient/profile?tab=${id}`, { scroll: false });
+  let tab: ProfileTab = 'personal';
+  for (const item of profileTabs) {
+    if (item.id === requestedTab) tab = item.id;
   }
   const actions = useProfile(token);
   const { data, error, retry } = actions;
   const profileFeedback = error
-    ? <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5"><p role="alert" className="text-sm text-rose-600">{error}</p><div className="flex flex-wrap gap-2"><button type="button" onClick={retry} className={secondaryClass}>Thử lại</button><Link href="/patient/login" className={primaryClass}>Đăng nhập lại</Link></div></div>
-    : <LoadingProfile />;
-  const initials = data?.profile.fullName.trim().split(/\s+/).slice(-2).map(w => w[0]).join('');
-  return <>
-    <PatientBreadcrumb current="Hồ sơ cá nhân" />
-    <div className={`${publicContentWidth} py-6 sm:py-8`}>
+    ? <div className="space-y-4 p-5 sm:p-6"><p role="alert" className="text-sm text-rose-600">{error}</p><div className="flex flex-wrap gap-2"><button type="button" onClick={retry} className={secondaryClass}>Thử lại</button><Link href="/patient/login" className={primaryClass}>Đăng nhập lại</Link></div></div>
+    : <p role="status" className="p-5 text-sm text-slate-500 sm:p-6">Đang tải hồ sơ cá nhân…</p>;
+  const tabItems = profileTabs.map(item => ({ id: item.id, label: item.label, icon: item.Icon, href: item.id === 'personal' ? '/patient/profile' : `/patient/profile?tab=${item.id}` }));
+  return <div className={`${publicContentWidth} py-6 sm:py-8`}>
     <h1 className="mb-7 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Hồ sơ cá nhân</h1>
-    <div className={`grid items-start gap-6 ${data ? 'lg:grid-cols-[260px_minmax(0,1fr)]' : ''}`}>
-      {data && <aside className="space-y-4 lg:sticky lg:top-24"><div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:block lg:p-6 lg:text-center"><div className="flex size-16 shrink-0 items-center justify-center rounded-full border-4 border-blue-50 bg-blue-100 text-xl font-bold text-blue-600 lg:mx-auto lg:mb-4 lg:size-20 lg:text-2xl" aria-hidden="true">{initials}</div><div className="min-w-0"><h2 className="break-words text-lg font-bold text-slate-900 lg:text-xl">{data.profile.fullName}</h2><span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600"><UserRound className="size-3.5" />Hồ sơ của tôi</span></div></div>
-        <p className="hidden gap-2 px-2 text-xs leading-relaxed text-slate-400 lg:flex"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-blue-500" />Thông tin này dành riêng cho chủ tài khoản. Hồ sơ người thân được quản lý trong mục Hồ sơ gia đình.</p>
-      </aside>}
-      <div className="min-w-0 space-y-4">
-        <div role="tablist" aria-label="Các phần hồ sơ" className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
-          {profileTabs.map(({ id, label, Icon }, index) => (
-            <button key={id} id={`profile-tab-${id}`} role="tab" type="button"
-              aria-selected={tab === id} aria-controls={`profile-panel-${id}`} tabIndex={tab === id ? 0 : -1}
-              className={`flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-center text-xs font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 sm:flex-row sm:gap-2 sm:px-2 sm:text-sm ${tab === id ? 'bg-blue-50 text-blue-800' : 'text-slate-600 hover:bg-slate-50'}`}
-              onClick={() => selectTab(id)}
-              onKeyDown={event => {
-                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-                event.preventDefault();
-                const offset = event.key === 'ArrowRight' ? 1 : -1;
-                const next = profileTabs[event.key === 'Home' ? 0 : event.key === 'End' ? profileTabs.length - 1 : (index + offset + profileTabs.length) % profileTabs.length].id;
-                selectTab(next);
-                document.getElementById(`profile-tab-${next}`)?.focus();
-              }}>
-              <Icon aria-hidden="true" className="size-4 shrink-0" />{label}
-            </button>
-          ))}
+    <div className="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <aside className="space-y-4 lg:sticky lg:top-24">
+        {data ? <ProfileIdentity fullName={data.profile.fullName} /> : <ProfileIdentitySkeleton />}
+        <p className="hidden gap-2 px-2 text-xs leading-relaxed text-slate-500 lg:flex"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-blue-500" />Thông tin này dành riêng cho chủ tài khoản. Hồ sơ người thân được quản lý trong mục Hồ sơ gia đình.</p>
+      </aside>
+      <section aria-label="Các phần hồ sơ" className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-200 px-5 pt-4 sm:px-6">
+          <UnderlineTabs ariaLabel="Các phần hồ sơ" items={tabItems} current={tab} />
         </div>
-        <div id="profile-panel-personal" role="tabpanel" aria-labelledby="profile-tab-personal" hidden={tab !== 'personal'} className="space-y-6">
-          {data && !error ? <><PersonalInfo profile={data.profile} onSave={actions.savePersonal} /><PasswordInfo /></> : tab === 'personal' && profileFeedback}
-        </div>
-        <div id="profile-panel-health" role="tabpanel" aria-labelledby="profile-tab-health" hidden={tab !== 'health'}>
-          {data && !error ? <HealthInfo data={data} actions={actions} /> : tab === 'health' && profileFeedback}
-        </div>
-        <div id="profile-panel-family" role="tabpanel" aria-labelledby="profile-tab-family" hidden={tab !== 'family'}>
-          {tab === 'family' && <FamilyProfilesPanel token={token} />}
-        </div>
-      </div>
+        {tab === 'personal' && <div className="divide-y divide-slate-200">
+          {data && !error ? <><PersonalInfo profile={data.profile} onSave={actions.savePersonal} /><PasswordInfo /></> : profileFeedback}
+        </div>}
+        {tab === 'health' && (data && !error ? <HealthInfo data={data} actions={actions} embedded /> : profileFeedback)}
+        {tab === 'family' && <FamilyProfilesPanel token={token} />}
+      </section>
     </div>
+  </div>;
+}
+
+function ProfileIdentity({ fullName }: { fullName: string }) {
+  const initials = fullName.trim().split(/\s+/).slice(-2).map(word => word[0]).join('');
+  return <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:block lg:p-6 lg:text-center">
+    <div className="flex size-16 shrink-0 items-center justify-center rounded-full border-4 border-blue-50 bg-blue-100 text-xl font-bold text-blue-600 lg:mx-auto lg:mb-4 lg:size-20 lg:text-2xl" aria-hidden="true">{initials}</div>
+    <div className="min-w-0"><h2 className="break-words text-lg font-bold text-slate-900 lg:text-xl">{fullName}</h2><span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600"><UserRound className="size-3.5" />Hồ sơ của tôi</span></div>
+  </div>;
+}
+
+/** Giữ chỗ cho thẻ avatar để cột nội dung không bị giãn full-width khi chưa có dữ liệu. */
+function ProfileIdentitySkeleton() {
+  return <div aria-hidden="true" className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm motion-safe:animate-pulse lg:block lg:p-6">
+    <div className="size-16 shrink-0 rounded-full bg-slate-100 lg:mx-auto lg:mb-4 lg:size-20" />
+    <div className="min-w-0 flex-1 space-y-3 lg:flex lg:flex-col lg:items-center">
+      <div className="h-5 w-40 max-w-full rounded bg-slate-100" />
+      <div className="h-6 w-28 rounded-full bg-slate-100" />
     </div>
-  </>;
+  </div>;
 }

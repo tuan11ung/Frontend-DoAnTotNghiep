@@ -10,6 +10,8 @@ import { bookingToday, bookingLastDate } from '../utils/booking-dates';
 export function useBhytBooking(initialPatientId: number | undefined, onSwitchMode: (patientId: number) => void) {
   const params = useSearchParams();
   const requestedHospital = params.get('hospitalId');
+  // Chuyên khoa do chatbot gợi ý (id trong bảng specialty); chỉ dùng nếu bệnh viện đã chọn có khoa này.
+  const requestedSpecialty = params.get('specialtyId');
   const [step, setStep] = useState(initialPatientId === undefined ? 1 : 2);
   const [mode, setMode] = useState<BookingMode>('bhyt');
   const [bootstrap, setBootstrap] = useState<{ loaded: boolean; hospitals: BookingHospital[]; profiles: BookingPatientProfile[]; error?: string; auth?: boolean }>({ loaded: false, hospitals: [], profiles: [] });
@@ -65,12 +67,16 @@ export function useBhytBooking(initialPatientId: number | undefined, onSwitchMod
     if (hospitalId === null) return;
     const controller = new AbortController();
     bookingApi.specialties(hospitalId, controller.signal).then((specialties) => {
-      if (!controller.signal.aborted) setSpecialtyData({ hospitalId, specialties });
+      if (controller.signal.aborted) return;
+      setSpecialtyData({ hospitalId, specialties });
+      // Chọn sẵn chuyên khoa chatbot gợi ý nếu bệnh viện này có khoa đó.
+      const suggested = specialties.find((item) => String(item.specialtyId) === requestedSpecialty);
+      if (suggested !== undefined) setSpecialtyId(suggested.specialtyId);
     }).catch((caught: unknown) => {
       if (!controller.signal.aborted) setSpecialtyData({ hospitalId, specialties: [], error: caught instanceof Error ? caught.message : 'Không thể tải chuyên khoa.' });
     });
     return () => controller.abort();
-  }, [hospitalId]);
+  }, [hospitalId, requestedSpecialty]);
 
   useEffect(() => {
     if (!hospital || !specialtyName || !validDate || appointment) return;

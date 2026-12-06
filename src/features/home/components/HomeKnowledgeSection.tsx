@@ -3,24 +3,225 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, BookOpen, FileText, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import { HOME_POLICY_LINKS, HOME_RESOURCE_ARTICLES } from '../data/home-resources';
-
-type ArticleCategory = 'ALL' | 'HEALTH' | 'SYSTEM';
-
 import type { PublicArticle } from '../../public-data/public-api';
-export function HomeKnowledgeSection({published}: {published:PublicArticle[]}) {
-  const [category, setCategory] = useState<ArticleCategory>('ALL');
-  const resources = [...published.map(a=>({ id:"article-"+a.id, title:a.title, excerpt:a.summary, category:"HEALTH" as const, image:a.thumbnailUrl || "/images/home/active-living.svg", href:"/news/"+a.id, source:a.specialtyName || "MedConnect", external:false })), ...HOME_RESOURCE_ARTICLES];
-  const articles = resources.filter((article) => category === 'ALL' || article.category === category).slice(0, 3);
+import { useLoopCarousel, withLoopClones } from '@/src/shared/hooks/useLoopCarousel';
 
-  return <section id="home-knowledge" aria-labelledby="home-knowledge-title" className="scroll-mt-24 bg-white py-12 sm:py-16"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wider text-brand-700 uppercase"><BookOpen className="size-4" />Đồng hành cùng người bệnh</p><h2 id="home-knowledge-title" className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Thông tin hữu ích cho bạn</h2><p className="mt-2 text-sm leading-relaxed text-slate-500">Kiến thức sức khỏe, hướng dẫn sử dụng và chính sách cần biết trước khi đi khám.</p></div><Link href="/news" className="inline-flex items-center gap-2 rounded-lg py-2 text-xs font-bold text-brand-700 hover:text-brand-900 focus-visible:outline-2 focus-visible:outline-brand-700">Tất cả bài viết<ArrowRight className="size-4" /></Link></div>
-    <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_330px]">
-      <div><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div role="group" aria-label="Lọc loại bài viết" className="flex flex-wrap gap-2">{[{ id: 'ALL' as const, label: 'Tất cả' }, { id: 'HEALTH' as const, label: 'Sức khỏe' }, { id: 'SYSTEM' as const, label: 'Về MedConnect' }].map((tab) => <button key={tab.id} type="button" aria-pressed={category === tab.id} onClick={() => setCategory(tab.id)} className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${category === tab.id ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-200 text-slate-500 hover:border-blue-200 hover:text-brand-700'}`}>{tab.label}</button>)}</div><a href="#home-policies" className="text-xs font-semibold text-brand-700 lg:hidden">BHYT & chính sách ↓</a></div>
-        <div className="grid gap-4 sm:grid-cols-2">{articles.map((article, index) => <article key={article.id} className={`group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-shadow hover:shadow-md ${index === 0 && articles.length === 3 ? 'sm:col-span-2 sm:grid sm:grid-cols-2' : ''}`}><Link href={article.href} target={article.external ? '_blank' : undefined} rel={article.external ? 'noopener noreferrer' : undefined} className="relative block aspect-[16/10] overflow-hidden bg-slate-100"><Image unoptimized src={article.image} alt="" fill sizes="(max-width: 640px) 100vw, 380px" className="object-cover transition-transform duration-300 group-hover:scale-105" /></Link><div className="flex flex-col p-5"><span className={`mb-3 inline-flex self-start rounded-md px-2 py-1 text-[10px] font-bold ${article.category === 'HEALTH' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-brand-800'}`}>{article.category === 'HEALTH' ? 'Sức khỏe' : 'Về MedConnect'}</span><h3 className="text-base leading-relaxed font-extrabold text-slate-900"><Link href={article.href} target={article.external ? '_blank' : undefined} rel={article.external ? 'noopener noreferrer' : undefined} className="hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-700">{article.title}</Link></h3><p className="mt-2 text-xs leading-relaxed text-slate-500">{article.excerpt}</p><div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[10px]"><span className="font-medium text-slate-400">{article.source}</span><Link href={article.href} target={article.external ? '_blank' : undefined} rel={article.external ? 'noopener noreferrer' : undefined} className="inline-flex shrink-0 items-center gap-1 rounded-sm font-bold text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-700">{article.external ? 'Đọc tại nguồn' : 'Đọc tiếp'}{article.external ? <ArrowUpRight className="size-3" /> : <ArrowRight className="size-3" />}</Link></div></div></article>)}</div>
-      </div>
-      <aside id="home-policies" aria-labelledby="home-policies-title" className="scroll-mt-28 overflow-hidden rounded-2xl border border-blue-100 bg-blue-50/40"><div className="border-b border-blue-100 p-5"><span className="mb-3 grid size-10 place-items-center rounded-xl bg-white text-brand-700 ring-1 ring-blue-100"><ShieldCheck className="size-5" /></span><h3 id="home-policies-title" className="text-base font-extrabold text-slate-900">BHYT & chính sách</h3><p className="mt-2 text-xs leading-relaxed text-slate-500">Tra cứu văn bản và thủ tục từ nguồn chính thức.</p></div><div className="divide-y divide-blue-100/70">{HOME_POLICY_LINKS.map((policy) => <Link key={policy.href} href={policy.href} target={policy.external ? '_blank' : undefined} rel={policy.external ? 'noopener noreferrer' : undefined} className="group flex items-start gap-3 p-5 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand-700"><FileText className="mt-0.5 size-4 shrink-0 text-brand-600" /><span className="min-w-0 flex-1"><span className="block text-xs leading-relaxed font-bold text-slate-800 group-hover:text-brand-700">{policy.title}</span><span className="mt-1.5 block text-[11px] leading-relaxed text-slate-500">{policy.description}</span><span className="mt-2 block text-[10px] font-medium text-brand-600">{policy.source}</span></span>{policy.external ? <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-slate-400" /> : <ArrowRight className="mt-0.5 size-3.5 shrink-0 text-slate-400" />}</Link>)}</div><p className="border-t border-blue-100 px-5 py-4 text-[10px] leading-relaxed text-slate-400">Liên kết có biểu tượng ↗ mở trang nguồn trong tab mới. Chính sách đặt khám cụ thể được công bố theo từng cơ sở.</p></aside>
+type InfoTab = 'HEALTH' | 'SYSTEM' | 'POLICY';
+
+/** Số mục tối đa trong mỗi tab. */
+const MAX_SHOWN = 3;
+const FALLBACK_IMAGE = '/images/home/active-living.svg';
+const TABS: { id: InfoTab; label: string }[] = [
+  { id: 'HEALTH', label: 'Sức khỏe' },
+  { id: 'SYSTEM', label: 'Về MedConnect' },
+  { id: 'POLICY', label: 'BHYT & chính sách' },
+];
+const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700';
+
+/** Một mục trong carousel: bài viết (có ảnh) hoặc liên kết chính sách (không có ảnh). */
+interface InfoSlide {
+  id: string;
+  title: string;
+  excerpt: string | null;
+  /** null: không có ảnh, hiển thị khối biểu tượng thay thế. */
+  image: string | null;
+  href: string;
+  source: string;
+  external: boolean;
+}
+
+function slidesFor(tab: InfoTab, published: PublicArticle[]): InfoSlide[] {
+  if (tab === 'POLICY') {
+    return HOME_POLICY_LINKS.map(policy => ({
+      id: policy.href,
+      title: policy.title,
+      excerpt: policy.description,
+      image: null,
+      href: policy.href,
+      source: policy.source,
+      external: policy.external,
+    })).slice(0, MAX_SHOWN);
+  }
+
+  const fromApi: InfoSlide[] = [];
+  // Bài đăng từ CMS thuộc nhóm "Sức khỏe".
+  if (tab === 'HEALTH') {
+    for (const article of published) {
+      let image = FALLBACK_IMAGE;
+      if (article.thumbnailUrl) {
+        image = article.thumbnailUrl;
+      }
+      let source = 'MedConnect';
+      if (article.specialtyName) {
+        source = article.specialtyName;
+      }
+      let excerpt: string | null = null;
+      if (article.summary) {
+        excerpt = article.summary;
+      }
+      fromApi.push({
+        id: 'article-' + article.id,
+        title: article.title,
+        excerpt: excerpt,
+        image: image,
+        href: '/news/' + article.id,
+        source: source,
+        external: false,
+      });
+    }
+  }
+
+  const fromResources: InfoSlide[] = [];
+  for (const resource of HOME_RESOURCE_ARTICLES) {
+    if (resource.category === tab) {
+      let excerpt: string | null = null;
+      if (resource.excerpt) {
+        excerpt = resource.excerpt;
+      }
+      fromResources.push({
+        id: resource.id,
+        title: resource.title,
+        excerpt: excerpt,
+        image: resource.image,
+        href: resource.href,
+        source: resource.source,
+        external: resource.external,
+      });
+    }
+  }
+  return fromApi.concat(fromResources).slice(0, MAX_SHOWN);
+}
+
+function linkTarget(slide: InfoSlide): { target?: string; rel?: string } {
+  if (slide.external) {
+    return { target: '_blank', rel: 'noopener noreferrer' };
+  }
+  return {};
+}
+
+/** Ảnh bài viết từ CMS có thể hỏng link; khi lỗi thì quay về ảnh minh họa mặc định. */
+function SlideImage({ src, sizes }: { src: string; sizes: string }) {
+  const [current, setCurrent] = useState(src);
+  return (
+    <Image unoptimized src={current} alt="" fill sizes={sizes} className="object-cover"
+      onError={() => { if (current !== FALLBACK_IMAGE) setCurrent(FALLBACK_IMAGE); }} />
+  );
+}
+
+/** Khối thay cho ảnh khi mục không có ảnh (liên kết chính sách). */
+function DocumentTile({ iconClass }: { iconClass: string }) {
+  return (
+    <div className="grid h-full w-full place-items-center bg-brand-50 text-brand-300">
+      <FileText aria-hidden="true" className={iconClass} strokeWidth={1} />
     </div>
-  </div></section>;
+  );
+}
+
+function SlideVisual({ slide, sizes, iconClass }: { slide: InfoSlide; sizes: string; iconClass: string }) {
+  if (slide.image === null) {
+    return <DocumentTile iconClass={iconClass} />;
+  }
+  return <SlideImage src={slide.image} sizes={sizes} />;
+}
+
+function InfoCarousel({ slides }: { slides: InfoSlide[] }) {
+  const carousel = useLoopCarousel(slides.length);
+  const strip = withLoopClones(slides);
+  const slide = slides[carousel.current];
+  const link = linkTarget(slide);
+
+  let actionLabel = 'Đọc tiếp';
+  if (slide.external) {
+    actionLabel = 'Mở trang nguồn';
+  }
+
+  return (
+    <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
+        <div className={carousel.trackClass} style={carousel.trackStyle} onTransitionEnd={carousel.handleSlideEnd}>
+          {strip.map((item, position) => (
+            <div key={`${position}-${item.id}`} className="relative h-full w-full shrink-0" aria-hidden={position !== carousel.position}>
+              <SlideVisual slide={item} sizes="(max-width: 1024px) 100vw, 50vw" iconClass="size-24" />
+            </div>
+          ))}
+        </div>
+
+        {carousel.canMove && (
+          <>
+            <button type="button" onClick={() => carousel.moveBy(-1)} aria-label="Mục trước"
+              className={`absolute top-1/2 left-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-slate-700 shadow hover:bg-white ${FOCUS}`}>
+              <ChevronLeft aria-hidden="true" className="size-5" />
+            </button>
+            <button type="button" onClick={() => carousel.moveBy(1)} aria-label="Mục tiếp theo"
+              className={`absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-slate-700 shadow hover:bg-white ${FOCUS}`}>
+              <ChevronRight aria-hidden="true" className="size-5" />
+            </button>
+          </>
+        )}
+      </div>
+
+      <div>
+        {/* key đổi theo slide -> chữ mờ vào + trượt lên mỗi lần chuyển. */}
+        <div key={slide.id} aria-live="polite" className="content-swap-in min-h-44">
+          <p className="text-sm font-medium text-slate-500">{slide.source}</p>
+          <h3 className="mt-2 text-xl leading-snug font-extrabold text-slate-900 sm:text-2xl">{slide.title}</h3>
+          {slide.excerpt !== null && <p className="mt-3 line-clamp-4 max-w-prose text-base leading-relaxed text-slate-600">{slide.excerpt}</p>}
+          <Link href={slide.href} target={link.target} rel={link.rel}
+            className={`mt-5 inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-900 ${FOCUS}`}>
+            {actionLabel}
+            {slide.external ? <ArrowUpRight aria-hidden="true" className="size-4" /> : <ArrowRight aria-hidden="true" className="size-4" />}
+          </Link>
+        </div>
+
+        {carousel.canMove && (
+          <div role="group" aria-label="Chọn mục" className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
+            {slides.map((item, i) => {
+              const selected = i === carousel.current;
+              let stateClass = 'border-transparent opacity-80 hover:opacity-100';
+              if (selected) {
+                stateClass = 'border-slate-900';
+              }
+              return (
+                <button key={item.id} type="button" aria-pressed={selected} onClick={() => carousel.goTo(i)}
+                  className={`min-w-0 text-left ${FOCUS}`}>
+                  <span className={`relative block aspect-[4/3] overflow-hidden rounded-lg border-2 transition ${stateClass}`}>
+                    <SlideVisual slide={item} sizes="(max-width: 640px) 30vw, 180px" iconClass="size-8" />
+                  </span>
+                  <span className="mt-2 line-clamp-2 block text-xs font-semibold text-slate-600 sm:text-sm">{item.title}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function HomeKnowledgeSection({ published }: { published: PublicArticle[] }) {
+  const [tab, setTab] = useState<InfoTab>('HEALTH');
+  const slides = slidesFor(tab, published);
+
+  return <section id="home-knowledge" aria-labelledby="home-knowledge-title" className="scroll-mt-24 bg-white py-12 sm:py-16">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-2xl">
+          <h2 id="home-knowledge-title" className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Thông tin hữu ích cho bạn</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">Kiến thức sức khỏe, hướng dẫn sử dụng, BHYT và chính sách cần biết trước khi đi khám.</p>
+        </div>
+        <Link href="/news" className={`inline-flex items-center gap-2 rounded-lg py-2 text-sm font-semibold text-brand-700 hover:text-brand-900 ${FOCUS}`}>Tất cả bài viết<ArrowRight aria-hidden="true" className="size-4" /></Link>
+      </div>
+
+      <div role="group" aria-label="Chọn nhóm thông tin" className="mb-6 flex flex-wrap gap-2">
+        {TABS.map(item => <button key={item.id} type="button" aria-pressed={tab === item.id} onClick={() => setTab(item.id)}
+          className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${FOCUS} ${tab === item.id ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-200 text-slate-600 hover:border-brand-200 hover:text-brand-700'}`}>{item.label}</button>)}
+      </div>
+
+      {slides.length > 0
+        ? <InfoCarousel key={tab} slides={slides} />
+        : <p className="rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Chưa có nội dung trong mục này.</p>}
+    </div>
+  </section>;
 }

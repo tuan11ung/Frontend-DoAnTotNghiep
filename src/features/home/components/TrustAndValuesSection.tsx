@@ -47,9 +47,9 @@ export const TrustAndValuesSection: React.FC<TrustAndValuesSectionProps> = ({ on
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Column 1: Realistic Doctor Team Presentation Card */}
           <div className="lg:col-span-6 relative flex justify-center">
-            <div className="relative w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border border-slate-100 bg-gradient-to-tr from-blue-50 to-white p-4 sm:p-6">
+            <div className="relative w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border border-slate-100 bg-gradient-to-tr from-brand-50 to-white p-4 sm:p-6">
               {/* Background Graphic */}
-              <div className="absolute -top-10 -right-10 w-44 h-44 bg-blue-100 rounded-full filter blur-2xl opacity-60"></div>
+              <div className="absolute -top-10 -right-10 w-44 h-44 bg-brand-100 rounded-full filter blur-2xl opacity-60"></div>
 
               {/* Main Doctors Image */}
               <div className="relative rounded-2xl overflow-hidden aspect-[4/3] shadow-md">
@@ -72,7 +72,7 @@ export const TrustAndValuesSection: React.FC<TrustAndValuesSectionProps> = ({ on
                 <div className="text-xs font-bold text-slate-900 mb-2.5">Đặt lịch theo chuyên khoa</div>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-blue-100 text-brand-700 flex items-center justify-center text-xs font-bold">
+                    <div className="w-7 h-7 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold">
                       <User className="w-4 h-4" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -113,7 +113,7 @@ export const TrustAndValuesSection: React.FC<TrustAndValuesSectionProps> = ({ on
             </div>
 
             {/* Feature 2: Active / Highlighted Fast Booking Guarantee */}
-            <div className="p-6 rounded-2xl bg-blue-50/50 border-l-4 border-brand-700 border-y border-r border-slate-100 shadow-sm transition-all">
+            <div className="p-6 rounded-2xl bg-brand-50/50 border-l-4 border-brand-700 border-y border-r border-slate-100 shadow-sm transition-all">
               <h3 className="text-lg sm:text-xl font-bold text-blue-900 mb-2 flex items-center gap-2">
                 <Zap className="w-5 h-5 text-brand-700" />
                 <span>Đặt khám dễ dàng, nhanh chóng, chủ động</span>

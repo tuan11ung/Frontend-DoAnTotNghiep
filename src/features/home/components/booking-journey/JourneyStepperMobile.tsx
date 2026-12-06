@@ -9,8 +9,8 @@ interface JourneyStepperMobileProps {
 }
 
 function stepClass(index: number, activeIndex: number) {
-  if (index === activeIndex) return 'bg-brand-700 text-white shadow-xs ring-4 ring-blue-100';
-  if (index < activeIndex) return 'border border-blue-200 bg-blue-50 text-brand-800 hover:bg-blue-100/80';
+  if (index === activeIndex) return 'bg-brand-700 text-white shadow-xs ring-4 ring-brand-100';
+  if (index < activeIndex) return 'border border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100/80';
   return 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50';
 }
 

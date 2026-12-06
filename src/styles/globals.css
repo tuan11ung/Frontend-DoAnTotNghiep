@@ -19,12 +19,26 @@
   
   --color-meddark: #0f172a;
 
-  /* Thang màu thương hiệu của trang chủ, cùng họ màu với banner (.hero-bg) nhưng sáng hơn một bậc.
-     700 = nút chính (chữ trắng ~5,2:1); 800 = chữ link xanh trên nền trắng (~6,4:1). */
+  /* Thang màu thương hiệu của trang chủ (giá trị gốc).
+     700 = nút chính (chữ trắng ~5,2:1); 800 = chữ link xanh trên nền trắng (~6,4:1).
+     50–300 bằng đúng thang blue mặc định của Tailwind. */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
   --color-brand-600: #2f80f5;
   --color-brand-700: #0d64e8;
   --color-brand-800: #0056d6;
   --color-brand-900: #004bbb;
+
+  /* Token theo vai trò, trỏ về thang màu gốc. */
+  --color-hero-from: #eff6ff;     /* nền hero, phía trên (blue-50) */
+  --color-hero-to: #dbeafe;       /* nền hero, phía dưới (blue-100) */
+  --color-surface: #eff6ff;       /* nền section xen kẽ */
+  --color-accent: #2f80f5;        /* nhấn nhẹ: icon, badge */
+  --color-accent-strong: #0d64e8; /* icon/chữ nhấn trên nền trắng */
+  --color-ink: #0f172a;           /* chữ chính (slate-900) */
+  --color-ink-muted: #475569;     /* chữ phụ (slate-600) */
 }
 
 :root {
@@ -64,9 +78,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Banner giữ gradient riêng (đậm hơn thang brand) để chữ trắng đủ tương phản. */
-.hero-bg {
-  background-image: linear-gradient(135deg, #0d64e8 0%, #0056d6 50%, #004bbb 100%);
+/* Phiếu khám mẫu ở banner "in ra" từ trên xuống một lần khi tải trang. */
+@keyframes hero-ticket-print {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(-6px); }
+  to { clip-path: inset(0 0 0 0); transform: translateY(0); }
+}
+
+.hero-ticket {
+  animation: hero-ticket-print 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ticket {
+    animation: none;
+  }
 }
 
 .custom-scrollbar-hide::-webkit-scrollbar {
@@ -110,4 +135,47 @@ body {
 
 .card-hover-transition:hover {
   transform: translateY(-4px);
+}
+
+/* Nội dung đổi theo lựa chọn (bước quy trình, slide thông tin): mờ vào + trượt lên 12px. */
+@keyframes content-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.content-swap-in {
+  animation: content-swap-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Câu hỏi thường gặp: mở/đóng mượt (trình duyệt chưa hỗ trợ thì mở/đóng ngay như cũ). */
+.faq-details {
+  interpolate-size: allow-keywords;
+}
+
+.faq-details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    content-visibility 0.3s allow-discrete;
+}
+
+.faq-details[open]::details-content {
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content-swap-in {
+    animation: none;
+  }
+
+  .faq-details::details-content {
+    transition: none;
+  }
 }

@@ -4,7 +4,6 @@ import { ArrowRight, Check, FileHeart } from 'lucide-react';
 import { BOOKING_JOURNEY_STEPS } from '@/src/features/home/data/booking-journey';
 import { PublicHeader } from '@/src/shared/components/layout/PublicHeader';
 import { PublicFooter } from '@/src/shared/components/layout/PublicFooter';
-import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
 import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 
 export const metadata: Metadata = {
@@ -18,7 +17,6 @@ export default function BookingJourneyGuidePage() {
     <div className="flex min-h-screen flex-col bg-slate-50">
       <PublicHeader />
       <main className="flex-1">
-        <PatientBreadcrumb current="Quy trình đặt khám – khám bệnh" />
         <div className={`${publicContentWidth} py-6 sm:py-12`}>
           <div className="max-w-3xl">
             <p className="mb-2.5 text-xs font-bold uppercase tracking-widest text-blue-700 sm:mb-3">Hướng dẫn người bệnh</p>

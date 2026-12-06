@@ -101,7 +101,7 @@ export function PublicHeader({ onSelectTab }: PublicHeaderProps) {
         <Suspense fallback={<NavLinksFallback />}><NavLinksContent onSelectTab={onSelectTab} /></Suspense>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-          <HeaderSearch onOpen={() => setMobileMenuOpen(false)} />
+          {/*<HeaderSearch onOpen={() => setMobileMenuOpen(false)} />*/}
           {isAuthenticated && !isClinicalStaff && <PatientNotificationBell key={state} onOpen={() => setMobileMenuOpen(false)} />}
           {isClinicalStaff ? (
             <>

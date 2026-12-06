@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, Building2, ChevronLeft, ChevronRight, Search, Stethoscope } from 'lucide-react';
-import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
 import { publicApi } from '../public-data/public-api';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 
@@ -94,7 +93,6 @@ export function SearchPage() {
   const raw=params.get('type') || 'all', tab=Object.hasOwn(aliases,raw)?aliases[raw]:'all';
   const n=Number(params.get('page')),page=tab!=='all' && Number.isSafeInteger(n) && n>0 && n<=10000?n:0;
   return <div className="flex-1 bg-slate-50">
-    <PatientBreadcrumb current="Tìm kiếm" />
     <header className="relative isolate grid min-h-40 place-items-center overflow-hidden bg-blue-950 px-4 py-10 text-center text-white sm:min-h-52">
     <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(15,40,75,.95),rgba(18,61,102,.78)),url('/images/home/medical-campus.svg')] bg-cover bg-center"/>
     <div><p className="mb-2 text-xs font-bold uppercase tracking-[.18em] text-blue-100">Tra cứu MedConnect</p><h1 className="text-3xl font-extrabold sm:text-4xl">Kết quả tìm kiếm</h1></div></header>

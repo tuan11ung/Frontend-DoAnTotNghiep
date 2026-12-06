@@ -63,7 +63,7 @@ export function HospitalSection({ hospitals, status }: { hospitals: PublicHospit
               >
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 rounded-full border border-slate-200 p-1 flex items-center justify-center bg-white shadow-xs flex-shrink-0 group-hover:scale-105 transition-transform">
-                    <div className="w-full h-full rounded-full border-2 border-blue-100 text-brand-700 bg-blue-50 flex items-center justify-center">
+                    <div className="w-full h-full rounded-full border-2 border-brand-100 text-brand-700 bg-brand-50 flex items-center justify-center">
                       <Hospital className="size-6" />
                     </div>
                   </div>
@@ -79,7 +79,7 @@ export function HospitalSection({ hospitals, status }: { hospitals: PublicHospit
                         </Link>
                       </h3>
                       {hospital.level && (
-                        <span className="px-2 py-0.5 text-[10px] font-bold bg-blue-50 text-brand-700 rounded">
+                        <span className="px-2 py-0.5 text-[10px] font-bold bg-brand-50 text-brand-700 rounded">
                           {levels[hospital.level]}
                         </span>
                       )}

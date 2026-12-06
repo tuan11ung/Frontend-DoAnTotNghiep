@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { FileSearch, X } from 'lucide-react';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { DataTablePagination } from '@/src/shared/components/pagination';
@@ -12,7 +12,7 @@ import { resultFilter } from './patient-result-styles';
 
 type EncounterFilter = 'ALL' | 'COMPLETED' | 'IN_PROGRESS';
 
-export function EncounterList({ encounters, patient, refreshAction }: { encounters: ResultEncounter[]; patient: ResultPatient; refreshAction?: ReactNode }) {
+export function EncounterList({ encounters, patient }: { encounters: ResultEncounter[]; patient: ResultPatient }) {
   const [query, setQuery] = useState('');
   const [appliedQuery, setAppliedQuery] = useState('');
   const [filter, setFilter] = useState<EncounterFilter>('ALL');
@@ -39,27 +39,24 @@ export function EncounterList({ encounters, patient, refreshAction }: { encounte
   ];
 
   return <section aria-labelledby="encounter-list-title" className="space-y-4">
-    <header className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-baseline gap-x-2">
-          <h2 id="encounter-list-title" ref={heading} tabIndex={-1}
-            className="scroll-mt-24 rounded-sm text-xl font-bold text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-600 sm:text-2xl">Danh sách lần khám</h2>
-          <span role="status" className="text-sm text-slate-600"
-            aria-label={`${filtered.length} lần khám phù hợp`}>({filtered.length})</span>
-        </div>
-        {refreshAction}
+    <header className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="encounter-list-title" ref={heading} tabIndex={-1}
+          className="scroll-mt-24 rounded-sm text-sm font-semibold text-slate-800 focus-visible:outline-2 focus-visible:outline-blue-600">Danh sách lần khám</h2>
+        {encounters.length > 0 && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <AutoSearchBar aria-label="Tìm lần khám theo cơ sở, chuyên khoa hoặc bác sĩ" autoComplete="off"
+            value={query} appliedValue={appliedQuery} onValueChange={setQuery} onSearch={applySearch}
+            placeholder="Tìm cơ sở, chuyên khoa, bác sĩ…" className="w-full sm:w-72" />
+          <span role="status" aria-label={`${filtered.length} lần khám phù hợp`}
+            className="inline-flex min-h-9 items-center gap-2 rounded border border-slate-200 px-3 text-xs text-slate-500">Tổng số: <strong className="text-sm text-rose-600">{filtered.length}</strong></span>
+        </div>}
       </div>
-      {encounters.length > 0 && <div className="space-y-2">
-        <AutoSearchBar aria-label="Tìm lần khám theo cơ sở, chuyên khoa hoặc bác sĩ" autoComplete="off"
-          value={query} appliedValue={appliedQuery} onValueChange={setQuery} onSearch={applySearch}
-          placeholder="Tìm cơ sở, chuyên khoa, bác sĩ…" className="w-full" />
-        <div role="group" aria-label="Lọc trạng thái lần khám" className="flex flex-wrap gap-2">
-          {filters.map(item => <button key={item.value} type="button" aria-pressed={filter === item.value}
-            onClick={() => { setFilter(item.value); setPageIndex(0); }}
-            className={resultFilter}>
-            {item.label} ({item.count})
-          </button>)}
-        </div>
+      {encounters.length > 0 && <div role="group" aria-label="Lọc trạng thái lần khám" className="flex flex-wrap gap-2">
+        {filters.map(item => <button key={item.value} type="button" aria-pressed={filter === item.value}
+          onClick={() => { setFilter(item.value); setPageIndex(0); }}
+          className={resultFilter}>
+          {item.label} ({item.count})
+        </button>)}
       </div>}
     </header>
     {filtered.length > 0 && <>

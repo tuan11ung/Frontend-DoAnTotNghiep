@@ -1,13 +1,32 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { LoaderCircle, Minus, Send, Trash2 } from 'lucide-react';
+import { LoaderCircle, Maximize2, Minimize2, Minus, Send, Trash2 } from 'lucide-react';
 import { sendChatMessage } from './chat-api';
 import { ChatReply } from './ChatReply';
 import { appendChatHistory, clearChatHistory, HISTORY_LIMIT, useChatHistory } from './chat-history';
 
-export function MedicalChatScreen({ active, onClose }: { active: boolean; onClose: () => void }) {
+// Gợi ý "lý do khám" khi đặt lịch trong chat: ghép các câu bệnh nhân đã kể (bệnh nhân vẫn sửa được).
+function buildReasonSuggestion(exchanges: readonly { question: string }[]): string {
+  const questions: string[] = [];
+  for (const exchange of exchanges) {
+    questions.push(exchange.question.trim());
+  }
+  return questions.join('; ').slice(0, 500);
+}
+
+export function MedicalChatScreen({ active, expanded, onToggleExpanded, onClose }: {
+  active: boolean;
+  expanded: boolean;
+  onToggleExpanded: () => void;
+  onClose: () => void;
+}) {
   const exchanges = useChatHistory();
+  let lastExchangeId = '';
+  if (exchanges.length > 0) {
+    lastExchangeId = exchanges[exchanges.length - 1].id;
+  }
+  const reasonSuggestion = buildReasonSuggestion(exchanges);
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -83,6 +102,11 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
             className="rounded-lg p-2 hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40">
             <Trash2 aria-hidden="true" className="size-4" />
           </button>
+          <button type="button" onClick={onToggleExpanded} aria-pressed={expanded}
+            aria-label={expanded ? 'Thu hẹp khung chat' : 'Mở rộng khung chat'} title={expanded ? 'Thu hẹp' : 'Mở rộng'}
+            className="hidden rounded-lg p-2 hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-white sm:block">
+            {expanded ? <Minimize2 aria-hidden="true" className="size-4" /> : <Maximize2 aria-hidden="true" className="size-4" />}
+          </button>
           <button type="button" aria-label="Thu nhỏ khung chat" onClick={onClose}
             className="rounded-lg p-2 hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-white">
             <Minus aria-hidden="true" className="size-5" />
@@ -104,20 +128,7 @@ export function MedicalChatScreen({ active, onClose }: { active: boolean; onClos
               <p className="whitespace-pre-wrap wrap-anywhere">{question}</p>
             </div>
             <div className="rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-800">
-              {'responseType' in response ? <ChatReply response={response} isCurrent={id === exchanges.at(-1)?.id} onClose={onClose} /> : <><p className="mb-1 text-[11px] font-semibold text-slate-500">
-                {response.mode === 'pinecone-openai' ? 'AI · OpenAI + Pinecone' : response.mode === 'local-search' ? 'Demo · Tra cứu PDF' : 'Phản hồi mô phỏng'}
-              </p>
-              <p className="whitespace-pre-wrap wrap-anywhere">{response.answer}</p>
-              <details className="mt-3 border-t border-slate-200 pt-2">
-                <summary className="cursor-pointer text-xs font-semibold text-blue-700">Nguồn tham khảo ({response.sources.length})</summary>
-                {!response.sources.length && <p className="mt-2 text-xs text-slate-500">Không có nguồn phù hợp trong tài liệu.</p>}
-                {response.sources.map((source, index) => (
-                  <details key={index} className="mt-2 rounded-lg border border-slate-200 bg-white p-2">
-                    <summary className="cursor-pointer wrap-anywhere text-xs text-blue-700">[{index + 1}] {source.source} · {source.page != null ? 'Trang ' + source.page : 'Chưa có số trang'}</summary>
-                    <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-xs leading-5 text-slate-600">{source.text}</p>
-                  </details>
-                ))}
-              </details></>}
+              <ChatReply response={response} isCurrent={id === lastExchangeId} reasonSuggestion={reasonSuggestion} onClose={onClose} />
             </div>
           </article>
         ))}

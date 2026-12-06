@@ -5,6 +5,7 @@ const ENDPOINTS: Record<string, string> = {
   'profiles/list': '/patient/profiles/list',
   'hospitals/search': '/patient/hospitals/search',
   'hospitals/specialties/search': '/public/hospitals/specialties/search',
+  'appointments/bhyt/hospitals/search': '/patient/appointments/bhyt/hospitals/search',
   'appointments/bhyt/specialties/search': '/patient/appointments/bhyt/specialties/search',
   'appointments/bhyt/available-slots/search': '/patient/appointments/bhyt/available-slots/search',
   'appointments/bhyt/create': '/patient/appointments/bhyt/create',

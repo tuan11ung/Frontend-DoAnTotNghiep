@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 // import type { AppointmentTabType } from '@/src/shared/types/medical';
 import { publicApi } from '../public-data/public-api';
 import { HeroSection } from './components/HeroSection';
+import { WhyChooseSection } from './components/WhyChooseSection';
 // import { AppointmentContainer } from './components/AppointmentContainer';
 // import { FeaturedDoctorsSection } from './components/FeaturedDoctorsSection';
 // import { HospitalSection } from './components/HospitalSection';
@@ -11,6 +12,10 @@ import { HeroSection } from './components/HeroSection';
 import { HospitalNetworkSection } from './components/HospitalNetworkSection';
 import { HomeBookingJourneySection } from './components/HomeBookingJourneySection';
 import { HomeKnowledgeSection } from './components/HomeKnowledgeSection';
+import { QuickSearchBar } from './components/QuickSearchBar';
+import { HomeSpecialtiesSection } from './components/HomeSpecialtiesSection';
+import { HomeFaqSection } from './components/HomeFaqSection';
+import { HomeFinalCta } from './components/HomeFinalCta';
 // import { TrustAndValuesSection } from './components/TrustAndValuesSection';
 
 // const loadDoctors = (signal: AbortSignal) => publicApi.doctors('',0,8,signal).then(p=>p.content);
@@ -37,7 +42,13 @@ export function HomePage(){
   // const doctors=useList(loadDoctors);
   const hospitals=useList(loadHospitals), articles=useList(loadArticles);
   return <div className="flex flex-1 flex-col">
+    {/* Thứ tự: Hero → tìm nhanh → Vì sao chọn → Hành trình đặt lịch → Bệnh viện → Chuyên khoa + trợ lý → Bài viết → FAQ → CTA */}
     <HeroSection/>
+    <QuickSearchBar/>
+    <WhyChooseSection/>
+    <HomeBookingJourneySection />
+    <HospitalNetworkSection hospitals={hospitals.items} status={hospitals.status}/>{hospitals.status!=='loading' && <Notice label="bệnh viện" list={hospitals}/>}
+    <HomeSpecialtiesSection/>
     {/* Tạm ẩn danh sách "Đặt khám trực tuyến với các Bệnh viện" (và khung chứa nó); giữ code để bật lại.
     <AppointmentContainer currentTab={tab} onTabChange={choose}>
       <FeaturedDoctorsSection doctors={doctors.items}/><Notice label="bác sĩ" list={doctors}/>
@@ -45,9 +56,9 @@ export function HomePage(){
       {hospitals.items.length>0 && <Specialties key={hospitals.items.map(h=>h.id).join(',')} hospitalIds={hospitals.items.slice(0,3).map(h=>h.id)}/>}
     </AppointmentContainer>
     */}
-    <HomeBookingJourneySection />
-    <HospitalNetworkSection hospitals={hospitals.items.slice(0,3)}/><Notice label="bệnh viện" list={hospitals}/>
     <HomeKnowledgeSection published={articles.items}/>{articles.status!=='ready' && <Notice label="bài viết" list={articles}/>}
+    <HomeFaqSection/>
+    <HomeFinalCta/>
     {/* <TrustAndValuesSection onSelectTab={choose}/> */}
   </div>;
 }
@@ -59,7 +70,7 @@ function Specialties({hospitalIds}:{hospitalIds:number[]}) {
     return [...new Map(groups.flatMap(g=>g.content).map(s=>[s.specialtyId,s])).values()].slice(0,12);
   },[ids]);
   const list=useList(load);
-  return <><MedicalSpecialtiesSection specialties={list.items.map(s=>({id:String(s.specialtyId),name:s.name,iconName:'activity',iconBgClass:'bg-blue-50',iconColorClass:'text-brand-700'}))}/><Notice label="chuyên khoa" list={list}/></>;
+  return <><MedicalSpecialtiesSection specialties={list.items.map(s=>({id:String(s.specialtyId),name:s.name,iconName:'activity',iconBgClass:'bg-brand-50',iconColorClass:'text-brand-700'}))}/><Notice label="chuyên khoa" list={list}/></>;
 }
 */
 export {HomePage as HomeScreen};

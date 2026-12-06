@@ -3,7 +3,6 @@
 import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, Bell, CheckCheck, LoaderCircle, RefreshCw } from 'lucide-react';
 import { usePatientNotifications } from './hooks/use-patient-notifications';
@@ -34,7 +33,6 @@ export function NotificationsPage() {
   const visible = unreadOnly ? items.filter(item => !item.readAt) : items;
   const destination = selected ? notificationHref(selected) : null;
   return <>
-    <PatientBreadcrumb current="Thông báo" />
     <div className={`${publicContentWidth} py-6 sm:py-8`}>
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-600">MedConnect · Cổng bệnh nhân</p><h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Thông báo của bạn</h1><p className="mt-2 text-sm text-slate-500">Theo dõi cập nhật về ca khám và hồ sơ tại một nơi.</p></div><button type="button" disabled={refreshing} onClick={() => void feed?.refresh()} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-blue-50 disabled:opacity-50"><RefreshCw className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`} />Làm mới</button></div>
 

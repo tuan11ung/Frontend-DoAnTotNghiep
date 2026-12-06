@@ -36,7 +36,7 @@ export function PasswordInfo() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Không thể xử lý mật khẩu. Vui lòng thử lại.'); }
     finally { setBusy(false); }
   }
-  return <section id="password" aria-labelledby="password-heading" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="flex items-center gap-3 border-b border-slate-100 px-5 py-5 sm:px-6"><span className="rounded-xl bg-amber-50 p-2.5 text-amber-600"><LockKeyhole className="size-5" /></span><div><h2 id="password-heading" className="font-bold text-slate-900">Đổi mật khẩu</h2><p className="mt-1 text-xs text-slate-500">Bảo vệ tài khoản của bạn</p></div></div>
+  return <section id="password" aria-labelledby="password-heading" className="scroll-mt-24"><div className="flex items-center gap-3 px-5 pt-5 sm:px-6 sm:pt-6"><span className="rounded-xl bg-amber-50 p-2.5 text-amber-600"><LockKeyhole className="size-5" /></span><div><h2 id="password-heading" className="font-bold text-slate-900">Đổi mật khẩu</h2><p className="mt-1 text-xs text-slate-500">Bảo vệ tài khoản của bạn</p></div></div>
     <form onSubmit={save} aria-label="Đổi mật khẩu" className="space-y-5 p-5 sm:p-6">
       <Feedback error={error} />
       <fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2">
