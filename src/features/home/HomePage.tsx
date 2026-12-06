@@ -56,9 +56,10 @@ export function HomePage(){
       {hospitals.items.length>0 && <Specialties key={hospitals.items.map(h=>h.id).join(',')} hospitalIds={hospitals.items.slice(0,3).map(h=>h.id)}/>}
     </AppointmentContainer>
     */}
+    <HomeFinalCta/>
     <HomeKnowledgeSection published={articles.items}/>{articles.status!=='ready' && <Notice label="bài viết" list={articles}/>}
     <HomeFaqSection/>
-    <HomeFinalCta/>
+
     {/* <TrustAndValuesSection onSelectTab={choose}/> */}
   </div>;
 }

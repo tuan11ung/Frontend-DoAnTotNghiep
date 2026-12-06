@@ -15,11 +15,12 @@ function buildReasonSuggestion(exchanges: readonly { question: string }[]): stri
   return questions.join('; ').slice(0, 500);
 }
 
-export function MedicalChatScreen({ active, expanded, onToggleExpanded, onClose }: {
+export function MedicalChatScreen({ active, expanded, onToggleExpanded, onClose, draftRequest }: {
   active: boolean;
   expanded: boolean;
   onToggleExpanded: () => void;
   onClose: () => void;
+  draftRequest: { text: string; id: number } | null;
 }) {
   const exchanges = useChatHistory();
   let lastExchangeId = '';
@@ -28,6 +29,7 @@ export function MedicalChatScreen({ active, expanded, onToggleExpanded, onClose 
   }
   const reasonSuggestion = buildReasonSuggestion(exchanges);
   const [draft, setDraft] = useState('');
+  const [appliedDraftId, setAppliedDraftId] = useState(0);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [storageError, setStorageError] = useState(false);
@@ -39,6 +41,16 @@ export function MedicalChatScreen({ active, expanded, onToggleExpanded, onClose 
   useEffect(() => {
     if (active) inputRef.current?.focus();
   }, [active]);
+  // Điền sẵn câu gợi ý từ nơi khác (vd. trang chủ). Chỉ điền, không tự gửi.
+  // So sánh id đã áp dụng ngay khi render (không setState trong effect) để tránh render thừa.
+  if (draftRequest && draftRequest.id !== appliedDraftId) {
+    setAppliedDraftId(draftRequest.id);
+    setDraft(draftRequest.text);
+    setError('');
+  }
+  useEffect(() => {
+    if (draftRequest) inputRef.current?.focus();
+  }, [draftRequest]);
   useEffect(() => {
     if (active && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [exchanges, pending, active]);
