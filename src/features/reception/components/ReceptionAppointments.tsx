@@ -14,7 +14,7 @@ import {AdminListPanel, AdminPanelBody} from '@/src/shared/components/admin-tabl
 import {AdminTable, AdminTableColumns} from '@/src/shared/components/admin-table/AdminTable';
 import {AdminDetailRow} from '@/src/shared/components/admin-table/AdminDetailRow';
 import {AdminTableAction} from '@/src/shared/components/admin-table/AdminTableAction';
-import {PaginationBar} from '@/src/shared/components/pagination';
+import {DataTablePagination} from '@/src/shared/components/pagination';
 import Link from 'next/link';
 import {editPreviewBooking} from '../api/reception-preview-api';
 import {ReceptionDialog} from './ReceptionDialog';
@@ -39,6 +39,9 @@ import {ReceptionSpecialtyChange} from './ReceptionSpecialtyChange';
 import { bookingToday } from '@/src/features/booking/utils/booking-dates';
 import {formatDisplayDate} from '@/src/shared/utils/date-format';
 import {AppointmentStatusBadge} from '@/src/shared/components/AppointmentStatusBadge';
+
+/** Số dòng mặc định của danh sách chờ phân chuyên khoa (giữ như cấu hình cũ). */
+const PENDING_PAGE_SIZE = 20;
 
 function canSearchReference(value: string) {
     if (/^LH\d*$/i.test(value)) return value.length >= 20;
@@ -144,6 +147,7 @@ export function ReceptionAppointments({
     }, [appointment, onDetailChange]);
     const [records, setRecords] = useState<ApiPage<PendingAppointment> | null>(null);
     const [page, setPage] = useState(0);
+    const [size, setSize] = useState(PENDING_PAGE_SIZE);
     const [revision, setRevision] = useState(0);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
@@ -186,13 +190,21 @@ export function ReceptionAppointments({
     useEffect(() => {
         if (!pending) return;
         const controller = new AbortController();
-        receptionApi.pending(page, controller.signal).then(data => {
-            if (!controller.signal.aborted) setRecords(data);
+        receptionApi.pending(page, controller.signal, size).then(data => {
+            if (controller.signal.aborted) return;
+            // Trang hiện tại không còn dữ liệu (vừa phân hết dòng cuối): quay về trang đầu.
+            if (page > 0 && page >= Math.max(1, data.totalPages)) {
+                setPage(0);
+                return;
+            }
+            setRecords(data);
         }).catch(e => {
             if (!controller.signal.aborted) setError(receptionError(e));
         });
         return () => controller.abort();
-    }, [page, revision, pending, receptionApi]);
+    }, [page, size, revision, pending, receptionApi]);
+    // Đang tải khi chưa có dữ liệu, hoặc dữ liệu đang giữ thuộc trang/số dòng khác với lựa chọn hiện tại.
+    const pendingLoading = !error && (records === null || records.page !== page || records.size !== size);
     useEffect(() => {
         if (!pending || appointment?.status !== 'PENDING_SPECIALTY') return;
         const controller = new AbortController();
@@ -501,7 +513,7 @@ export function ReceptionAppointments({
                 </div>}
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col px-5 pb-4 sm:px-6">
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-slate-200">
-                <AdminTable stickyActions label="Lịch hẹn chờ phân chuyên khoa" aria-busy={!records && !error}
+                <AdminTable stickyActions label="Lịch hẹn chờ phân chuyên khoa" aria-busy={pendingLoading}
                             maxHeight="min(60dvh, 40rem)" className="lg:min-h-32 lg:max-h-none!">
                     <table className="w-full min-w-[960px] text-left text-sm">
                         <AdminTableColumns fixedLastColumn widths={[220, 160, 160, 280, 180, 80]}/>
@@ -541,16 +553,15 @@ export function ReceptionAppointments({
                     </table>
                 </AdminTable>
                 </div>
+                {records && <DataTablePagination pageIndex={page} pageSize={size} totalRecords={records.totalElements}
+                                                 disabled={busy || pendingLoading} onPageChange={setPage}
+                                                 onPageSizeChange={value => {
+                                                     setSize(value);
+                                                     setPage(0);
+                                                 }}
+                                                 recordLabel="lịch hẹn" ariaLabel="Phân trang lịch chờ phân chuyên khoa"
+                                                 className="mt-4 rounded-none border-t-0 px-0! py-0!"/>}
                 </div>
-                {records && <PaginationBar className="shrink-0 px-5 py-3 sm:px-6" ariaLabel="Phân trang lịch chờ phân chuyên khoa"
-                                           currentPage={page + 1} totalPages={records.totalPages} disabled={busy}
-                                           onPrevious={() => {
-                                               setRecords(null);
-                                               setPage(v => v - 1);
-                                           }} onNext={() => {
-                    setRecords(null);
-                    setPage(v => v + 1);
-                }}/>}
             </AdminListPanel>}
 
         {detailOnly && lookingUp && <p role="status" className="text-sm text-slate-500">Đang tải chi tiết lịch hẹn…</p>}

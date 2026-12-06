@@ -165,10 +165,10 @@ export const receptionPreviewApi: typeof receptionApi = {
     return [...groups.values()];
   }, false, signal),
   ranks: signal => run(() => [{ id: 1, code: 'BS', name: 'Bác sĩ', rankOrder: 1 }, { id: 2, code: 'CK1', name: 'Bác sĩ Chuyên khoa I', rankOrder: 2 }, { id: 3, code: 'CK2', name: 'Bác sĩ Chuyên khoa II', rankOrder: 3 }], false, signal),
-  pending: (page, signal) => run(s => pageOf(s.appointments.filter(a => a.status === 'PENDING_SPECIALTY').map(a => ({
+  pending: (page, signal, size = 20) => run(s => pageOf(s.appointments.filter(a => a.status === 'PENDING_SPECIALTY').map(a => ({
     appointmentId: a.appointmentId, appointmentCode: a.appointmentCode, patientName: a.patientName,
     patientCode: s.patients.find(p => p.id === a.patientId)!.patientCode, appointmentDate: a.appointmentDate, startTime: a.startTime, endTime: a.endTime!, appointReason: a.appointReason,
-  })), page), false, signal),
+  })), page, size), false, signal),
   assign: (appointmentId, specialtyId) => run(s => {
     const a = s.appointments.find(item => item.appointmentId === appointmentId);
     const slot = a && s.slots.filter(item => item.specialtyId === specialtyId

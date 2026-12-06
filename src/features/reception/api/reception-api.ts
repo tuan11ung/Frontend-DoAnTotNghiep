@@ -91,10 +91,10 @@ export const receptionApi = {
   createBooking: (request: ReceptionBookingRequest) =>
     clinicalRequest<{ appointmentId: number; appointmentCode: string; qrToken: string; queueNumber?: number }>(
       'appointments/create', request),
-  async pending(page: number, signal?: AbortSignal): Promise<ApiPage<PendingAppointment>> {
+  async pending(page: number, signal?: AbortSignal, size = 20): Promise<ApiPage<PendingAppointment>> {
     const session = getStoredAuthSession();
     if (!session) throw new Error('Vui lòng đăng nhập tài khoản lễ tân.');
-    const response = await authenticatedFetch(`/api/clinic/appointments/pending-specialty?page=${page}`, { headers: { Authorization: `Bearer ${session.accessToken}` }, cache: 'no-store', signal });
+    const response = await authenticatedFetch(`/api/clinic/appointments/pending-specialty?page=${page}&size=${size}`, { headers: { Authorization: `Bearer ${session.accessToken}` }, cache: 'no-store', signal });
     const result = await response.json().catch(() => null);
     if (!response.ok || !result?.success || !Array.isArray(result.data?.content)) throw new Error(result?.message || 'Không thể tải lịch chờ.');
     return result.data;

@@ -110,8 +110,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ segm
   }
   const page = new URL(request.url).searchParams.get('page') ?? '0';
   if (!/^\d{1,6}$/.test(page)) return NextResponse.json({ success: false, message: 'Trang không hợp lệ.' }, { status: 400 });
+  // Chỉ nhận các cỡ trang mà giao diện cho chọn; giá trị khác quay về mặc định 20.
+  const requestedSize = new URL(request.url).searchParams.get('size') ?? '20';
+  let size = '20';
+  if (['10', '20', '50'].includes(requestedSize)) size = requestedSize;
   try {
-    const response = await fetch(`${await resolveBackendOrigin()}/api/v1/clinic/appointments/pending-specialty?page=${page}&size=20`, { headers: { Authorization: authorization }, cache: 'no-store', signal: AbortSignal.timeout(15_000) });
+    const response = await fetch(`${await resolveBackendOrigin()}/api/v1/clinic/appointments/pending-specialty?page=${page}&size=${size}`, { headers: { Authorization: authorization }, cache: 'no-store', signal: AbortSignal.timeout(15_000) });
     return new NextResponse(await response.text(), { status: response.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   } catch { return NextResponse.json({ success: false, message: 'Không thể tải lịch chờ. Vui lòng thử lại.' }, { status: 502 }); }
 }
