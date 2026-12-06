@@ -95,11 +95,12 @@ export function BookingStep2<H extends string | number, S extends string | numbe
               disabled={!hasSpecialty}
               onChange={(event) => {
                 const value = event.target.value;
-                if (value === '') qualification.onSelect(null);
-                else if (isDoctorQualification(value)) qualification.onSelect(value);
+                if (isDoctorQualification(value)) qualification.onSelect(value);
               }}
             >
-              <option value="">Tất cả trình độ</option>
+              <option value="" disabled hidden>
+                {hasSpecialty ? 'Chọn trình độ bác sĩ' : 'Vui lòng chọn chuyên khoa trước'}
+              </option>
               {Object.entries(doctorQualifications).map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
               ))}
