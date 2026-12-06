@@ -8,8 +8,7 @@ import { bookingBackClass, bookingButtonClass } from '@/src/features/booking/com
 import type { BhytBookingWindow } from '@/src/features/booking/models/types/bhyt.types';
 import type { BookingMode } from '@/src/features/booking/types';
 import { bookingToday } from '@/src/features/booking/utils/booking-dates';
-import { groupReceptionSlots, isBookable } from '../utils/reception-slot-windows';
-import { businessNow } from '@/src/shared/lib/business-time';
+import { businessClock, canChooseWindow as windowChoosable, groupReceptionSlots, loadAvailableDates, toSlotOptions } from '../utils/reception-slot-windows';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import type { ReceptionPatient, ReceptionSlot } from '../api/reception-api';
 import { useReceptionData } from '../ReceptionDataProvider';
@@ -21,10 +20,6 @@ import { BookingConfirmStep } from '@/src/features/booking/components/BookingCon
 import { BookingSearchSelect } from '@/src/features/booking/workflow/BookingSearchSelect';
 import { Stethoscope, SplitSquareVertical } from 'lucide-react';
 import { BookingStepActions, BookingStepHeader } from '@/src/features/booking/components/BookingStepHeader';
-
-const businessTime = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
-});
 
 function toBookingWindow(date: string, key: string): BhytBookingWindow {
   const [startTime, endTime] = key.split('/');
@@ -62,29 +57,10 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
   const showSpecialties = visible && step >= 2;
   const showSchedule = showSpecialties && specialtyId !== null && step >= 3;
 
-  const loadDates = useCallback(async (fromDate: string, toDate: string, signal: AbortSignal) => {
-    const dates: string[] = [];
-    const cursor = new Date(`${fromDate}T00:00:00Z`);
-    while (cursor.toISOString().slice(0, 10) <= toDate) {
-      dates.push(cursor.toISOString().slice(0, 10));
-      cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
-    const available: string[] = [];
-    let next = 0;
-    // The reception endpoint accepts one date; limit concurrent daily requests.
-    await Promise.all(Array.from({ length: Math.min(4, dates.length) }, async () => {
-      while (next < dates.length) {
-        signal.throwIfAborted();
-        const day = dates[next++];
-        const items = await api.slots(day, true, signal);
-        const time = businessTime.format(businessNow());
-        if (items.some(slot => slot.specialtyId === specialtyId
-          && slot.serviceType === (mode === 'bhyt' ? 'BHYT' : 'SERVICE')
-          && isBookable(slot) && (day !== today || slot.endTime.slice(0, 8) > time))) available.push(day);
-      }
-    }));
-    return available;
-  }, [api, specialtyId, mode, today]);
+  const loadDates = useCallback((fromDate: string, toDate: string, signal: AbortSignal) => loadAvailableDates({
+    fromDate, toDate, today, signal, fetchDay: (day, daySignal) => api.slots(day, true, daySignal),
+    matches: slot => slot.specialtyId === specialtyId && slot.serviceType === (mode === 'bhyt' ? 'BHYT' : 'SERVICE'),
+  }), [api, specialtyId, mode, today]);
 
   useEffect(() => {
     if (!visible) return;
@@ -133,10 +109,9 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
   const daySchedule = schedule?.date === date ? schedule : undefined;
   const slots = daySchedule?.slots.filter(slot => slot.specialtyId === specialtyId
     && slot.serviceType === (mode === 'bhyt' ? 'BHYT' : 'SERVICE')) ?? [];
-  const currentTime = businessTime.format(businessNow());
+  const currentTime = businessClock();
   const windows = groupReceptionSlots(slots);
-  const canChooseWindow = (window: typeof windows[number]) => window.remaining > 0 && !window.closed
-    && (date !== today || window.key.split('/')[1] > currentTime);
+  const canChooseWindow = (window: typeof windows[number]) => windowChoosable(window, date, today, currentTime);
   const firstAvailable = windows.find(canChooseWindow);
   const selectedWindow = windowKey === null ? firstAvailable : windows.find(window => window.key === windowKey);
   const choice = !windowError && selectedWindow && canChooseWindow(selectedWindow) ? selectedWindow : undefined;
@@ -225,16 +200,7 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
         date={date} minDate={today} maxDate={bookingWindow.latestDate} loadDates={loadDates}
         onDate={value => { if (value === date) return; setRequestedDate(value); setWindowKey(null); setReviewedWindow(null); setError(''); }} />}
       loading={!daySchedule && !windowError} error={windowError || daySchedule?.error} bookingError={error}
-      onRetry={() => setRevision(v => v + 1)} slots={windows.map(group => {
-        const [startTime, endTime] = group.key.split('/');
-        const available = canChooseWindow(group);
-        return { id: group.key, appointmentDate: date, startTime, endTime,
-          session: Number(startTime.slice(0, 2)) < 12 ? 'MORNING' : 'AFTERNOON',
-          remainingCapacity: available ? group.remaining : undefined,
-          current: date === today && startTime <= currentTime && currentTime < endTime,
-          disabled: !available, detail: available ? undefined : group.closed ? 'Ngừng nhận'
-            : date === today && endTime <= currentTime ? 'Đã qua giờ' : 'Hết chỗ' };
-      })}
+      onRetry={() => setRevision(v => v + 1)} slots={toSlotOptions(windows, date, today, currentTime)}
       selectedSlotId={choice ? selectedWindow?.key ?? null : null} continueDisabled={!choice}
       onBack={() => navigate(2)} onSlot={key => { setWindowKey(key); setReviewedWindow(null); setError(''); }}
       onContinue={() => { if (choice) { setWindowKey(choice.key); setReviewedWindow(toBookingWindow(date, choice.key)); navigate(4); } }} />}
