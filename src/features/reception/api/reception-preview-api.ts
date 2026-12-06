@@ -114,11 +114,6 @@ export const receptionPreviewApi: typeof receptionApi = {
     const a = findAppointment(s, reference), encounter = s.encounters.find(e => e.appointmentId === a.appointmentId);
     return { ...a, channel: a.channel ?? 'ONLINE', canChangeSpecialty: (a.channel ?? 'ONLINE') === 'ONLINE' && a.appointmentDate === s.date && ['BOOKED', 'CHECKED_IN'].includes(a.status) && !encounter?.completed && Boolean(a.specialtyName) };
   }, false, signal),
-  specialtyChangeSlots: (appointmentId, signal) => run(s => {
-    const a = s.appointments.find(item => item.appointmentId === appointmentId);
-    if (!a || (a.channel ?? 'ONLINE') !== 'ONLINE' || !['BOOKED', 'CHECKED_IN'].includes(a.status) || a.appointmentDate !== s.date || s.encounters.some(e => e.appointmentId === appointmentId && e.completed)) throw new Error('Lịch này không còn được phép đổi chuyên khoa.');
-    return s.slots.filter(slot => slot.appointmentDate === a.appointmentDate && slot.serviceType === a.serviceType && slot.specialtyName !== a.specialtyName && slot.remainingCapacity > 0);
-  }, false, signal),
   specialtyChangePreview: (appointmentId, timeSlotId, signal) => run(s => {
     const a = s.appointments.find(item => item.appointmentId === appointmentId), slot = s.slots.find(item => item.timeSlotId === timeSlotId);
     if (!a || !slot) throw new Error('Không tìm thấy lịch hoặc phòng.');
@@ -128,10 +123,16 @@ export const receptionPreviewApi: typeof receptionApi = {
   changeSpecialty: (appointmentId, timeSlotId, reason) => run(s => {
     const a = s.appointments.find(item => item.appointmentId === appointmentId), slot = s.slots.find(item => item.timeSlotId === timeSlotId);
     let encounter = s.encounters.find(e => e.appointmentId === appointmentId);
-    if (!a || (a.channel ?? 'ONLINE') !== 'ONLINE' || !['BOOKED', 'CHECKED_IN'].includes(a.status) || a.appointmentDate !== s.date || encounter?.completed || !slot || slot.appointmentDate !== a.appointmentDate || slot.serviceType !== a.serviceType || slot.specialtyName === a.specialtyName || slot.remainingCapacity < 1 || !reason.trim() || reason.trim().length > 300) throw new Error('Lịch hoặc phòng mới không còn phù hợp để chuyển chuyên khoa.');
+    if (!a || (a.channel ?? 'ONLINE') !== 'ONLINE' || !['BOOKED', 'CHECKED_IN'].includes(a.status) || a.appointmentDate !== s.date || encounter?.completed || !slot || slot.appointmentDate < s.date || slot.serviceType !== a.serviceType || slot.specialtyName === a.specialtyName || slot.remainingCapacity < 1 || !reason.trim() || reason.trim().length > 300) throw new Error('Lịch hoặc phòng mới không còn phù hợp để chuyển chuyên khoa.');
     const oldSlot = s.slots.find(item => item.appointmentDate === a.appointmentDate && item.roomName === a.roomName && item.startTime === a.startTime);
     const queue = 1 + Math.max(10, ...s.appointments.filter(item => item.roomName === slot.roomName && item.appointmentDate === slot.appointmentDate).map(item => item.queueNumber ?? 0));
     allocate(s, a, slot); if (oldSlot) oldSlot.remainingCapacity++;
+    if (slot.appointmentDate !== s.date) {
+      // A later day keeps the online booking; the patient checks in on that day.
+      s.encounters = s.encounters.filter(e => e.appointmentId !== appointmentId);
+      Object.assign(a, {appointmentDate: slot.appointmentDate, channel: 'ONLINE', canChangeSpecialty: false, queueNumber: queue, status: 'BOOKED', qrToken: 'DEMO:TRANSFER:' + a.appointmentId, emailStatus: 'QUEUED'});
+      return {appointment: a};
+    }
     Object.assign(a, {channel: 'OFFLINE', canChangeSpecialty: false, queueNumber: queue, status: 'CHECKED_IN', qrToken: 'DEMO:TRANSFER:' + a.appointmentId, emailStatus: undefined});
     if (!encounter) { encounter = {id: ++s.nextId, code: 'LK-' + s.nextId, appointmentId: a.appointmentId, completed: false}; s.encounters.push(encounter); }
     return {appointment: a, encounterId: encounter.id, encounterCode: encounter.code};

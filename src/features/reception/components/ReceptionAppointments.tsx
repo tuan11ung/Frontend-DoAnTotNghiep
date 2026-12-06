@@ -473,10 +473,16 @@ export function ReceptionAppointments({
                                       onClose={() => setChangingSpecialty(false)} onChanged={result => {
                 setChangingSpecialty(false);
                 setAppointment(result.appointment);
-                setAcceptedSettlement(result.settlement);
-                setAcceptedCode(result.encounterCode);
-                setAcceptedPaymentStatus(result.settlement?.paymentStatus);
                 setError('');
+                if (result.encounterCode) {
+                    setAcceptedSettlement(result.settlement);
+                    setAcceptedCode(result.encounterCode);
+                    setAcceptedPaymentStatus(result.settlement?.paymentStatus);
+                } else {
+                    // Moved to a later day: still an online booking, checked in on that day.
+                    const moved = result.appointment;
+                    setNotice(`Đã chuyển lịch sang ${moved.specialtyName ?? 'chuyên khoa mới'}, ngày ${formatDisplayDate(moved.appointmentDate)} ${moved.startTime.slice(0, 5)}. ${demo ? 'Dữ liệu demo không gửi email thật.' : 'Email xác nhận kèm mã QR mới đang được gửi cho bệnh nhân.'}`);
+                }
                 onUpdated?.();
             }}/>}
         {scanning && <ReceptionQrScanner onClose={closeScanner} onScan={value => {
