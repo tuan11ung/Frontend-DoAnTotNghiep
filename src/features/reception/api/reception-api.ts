@@ -69,8 +69,9 @@ export const receptionApi = {
   patients: async (keyword: string, signal?: AbortSignal) => (await clinicalRequest<ApiPage<ReceptionPatient>>('reception/patients/search', { keyword, pageable: { page: 0, size: 20 } }, signal)).content,
   createPatient: (input: object) => clinicalRequest<ReceptionPatientCreated>('reception/patients/create', input),
   appointment: (reference: string, signal?: AbortSignal) => clinicalRequest<ReceptionAppointment>('reception/appointments/detail', { reference }, signal),
-  slots: (date: string, offline: boolean, signal?: AbortSignal, appointmentId?: number) =>
-    loadSearchPages(page => clinicalRequest<ApiPage<ReceptionSlot>>('reception/slots/search', { date, offline, appointmentId, pageable: { page, size: 100 } }, signal), signal),
+  /** Pass specialtyId whenever it is known: the server then loads only that specialty's rooms and doctors. */
+  slots: (date: string, offline: boolean, signal?: AbortSignal, appointmentId?: number, specialtyId?: number | null) =>
+    loadSearchPages(page => clinicalRequest<ApiPage<ReceptionSlot>>('reception/slots/search', { date, offline, appointmentId, specialtyId: specialtyId ?? undefined, pageable: { page, size: 100 } }, signal), signal),
   assign: (appointmentId: number, specialtyId: number) => clinicalRequest<ReceptionAppointment>('reception/appointments/assign-specialty', { appointmentId, specialtyId }),
   specialtyChangePreview: (appointmentId: number, timeSlotId: number, signal?: AbortSignal) => clinicalRequest<SpecialtyTransferQuote>('reception/appointments/change-specialty/preview', { appointmentId, timeSlotId }, signal),
   changeSpecialty: (appointmentId: number, timeSlotId: number, reason: string, expectedFee?: number, expectedPaidAmount?: number) =>

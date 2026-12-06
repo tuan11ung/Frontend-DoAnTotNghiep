@@ -55,19 +55,19 @@ export function ReceptionSpecialtyChange({ appointment, onClose, onChanged }: {
   const date = requestedDate && bookingWindow && requestedDate >= today && requestedDate <= bookingWindow.latestDate ? requestedDate : today;
   const sameDay = date === today;
   const selectedSpecialty = Number(specialtyId) || null;
-  const scheduleKey = `${date}/${revision}`;
+  const scheduleKey = `${date}/${selectedSpecialty}/${revision}`;
 
   const matches = useCallback((slot: ReceptionSlot) => slot.specialtyId === selectedSpecialty && slot.serviceType === serviceType,
     [selectedSpecialty, serviceType]);
   // Today is an offline check-in at the desk; later days keep the online booking and its quota.
   const loadDates = useCallback((fromDate: string, toDate: string, signal: AbortSignal) => loadAvailableDates({
-    fromDate, toDate, today, signal, matches, fetchDay: (day, daySignal) => api.slots(day, day === today, daySignal),
-  }), [api, matches, today]);
+    fromDate, toDate, today, signal, matches, fetchDay: (day, daySignal) => api.slots(day, day === today, daySignal, undefined, selectedSpecialty),
+  }), [api, matches, selectedSpecialty, today]);
 
   useEffect(() => {
     if (!selectedSpecialty || !date) return;
     const controller = new AbortController();
-    api.slots(date, date === today, controller.signal).then(slots => {
+    api.slots(date, date === today, controller.signal, undefined, selectedSpecialty).then(slots => {
       if (!controller.signal.aborted) setSchedule({ key: scheduleKey, slots });
     }).catch(cause => {
       if (!controller.signal.aborted) setSchedule({ key: scheduleKey, slots: [], error: receptionError(cause) });

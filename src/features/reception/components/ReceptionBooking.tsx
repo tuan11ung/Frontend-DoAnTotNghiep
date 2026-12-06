@@ -46,7 +46,7 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
   const [windowError, setWindowError] = useState('');
   const [specialties, setSpecialties] = useState<{ id: number; name: string }[] | null>(null);
   const [specialtyError, setSpecialtyError] = useState('');
-  const [schedule, setSchedule] = useState<{ date: string; slots: ReceptionSlot[]; error?: string }>();
+  const [schedule, setSchedule] = useState<{ key: string; slots: ReceptionSlot[]; error?: string }>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
@@ -58,7 +58,7 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
   const showSchedule = showSpecialties && specialtyId !== null && step >= 3;
 
   const loadDates = useCallback((fromDate: string, toDate: string, signal: AbortSignal) => loadAvailableDates({
-    fromDate, toDate, today, signal, fetchDay: (day, daySignal) => api.slots(day, true, daySignal),
+    fromDate, toDate, today, signal, fetchDay: (day, daySignal) => api.slots(day, true, daySignal, undefined, specialtyId),
     matches: slot => slot.specialtyId === specialtyId && slot.serviceType === (mode === 'bhyt' ? 'BHYT' : 'SERVICE'),
   }), [api, specialtyId, mode, today]);
 
@@ -92,13 +92,14 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
   useEffect(() => {
     if (!showSchedule || !bookingWindow) return;
     const controller = new AbortController();
-    api.slots(date, true, controller.signal).then(slots => {
-      if (!controller.signal.aborted) setSchedule({ date, slots });
+    const key = `${date}/${specialtyId}`;
+    api.slots(date, true, controller.signal, undefined, specialtyId).then(slots => {
+      if (!controller.signal.aborted) setSchedule({ key, slots });
     }).catch(cause => {
-      if (!controller.signal.aborted) setSchedule({ date, slots: [], error: receptionError(cause) });
+      if (!controller.signal.aborted) setSchedule({ key, slots: [], error: receptionError(cause) });
     });
     return () => controller.abort();
-  }, [api, bookingWindow, date, revision, showSchedule]);
+  }, [api, bookingWindow, date, revision, showSchedule, specialtyId]);
 
   useEffect(() => {
     if (!showSchedule || busy) return;
@@ -106,7 +107,7 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
     return () => window.clearInterval(timer);
   }, [showSchedule, busy]);
 
-  const daySchedule = schedule?.date === date ? schedule : undefined;
+  const daySchedule = schedule?.key === `${date}/${specialtyId}` ? schedule : undefined;
   const slots = daySchedule?.slots.filter(slot => slot.specialtyId === specialtyId
     && slot.serviceType === (mode === 'bhyt' ? 'BHYT' : 'SERVICE')) ?? [];
   const currentTime = businessClock();

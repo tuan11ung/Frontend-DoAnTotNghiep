@@ -139,9 +139,9 @@ export const receptionPreviewApi: typeof receptionApi = {
   }, true),
   bookingWindow: signal => run(s => ({ today: s.date, latestDate: s.date }), false, signal),
   specialties: signal => run(s => [...new Map(s.slots.map(slot => [slot.specialtyId, { id: slot.specialtyId, name: slot.specialtyName }])).values()], false, signal),
-  slots: (date, _offline, signal, appointmentId) => run(s => {
+  slots: (date, _offline, signal, appointmentId, specialtyId) => run(s => {
     const appointment = s.appointments.find(a => a.appointmentId === appointmentId);
-    return s.slots.filter(slot => slot.appointmentDate === date && (!appointment
+    return s.slots.filter(slot => slot.appointmentDate === date && (specialtyId == null || slot.specialtyId === specialtyId) && (!appointment
       || (slot.serviceType === (appointment.serviceType ?? 'BHYT') && slot.startTime === appointment.startTime
         && slot.endTime === appointment.endTime && slot.remainingCapacity > 0)));
   }, false, signal),
