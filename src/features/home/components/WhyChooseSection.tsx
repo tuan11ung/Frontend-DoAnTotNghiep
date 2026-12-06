@@ -1,5 +1,5 @@
 import type {LucideIcon} from 'lucide-react';
-import {BadgeCheck, CalendarClock, MessageSquareText, ReceiptText} from 'lucide-react';
+import {CalendarClock, FileText, MessageSquareText, Users} from 'lucide-react';
 import {useRevealOnScroll} from '@/src/shared/hooks/useRevealOnScroll';
 
 type Reason = {
@@ -15,26 +15,26 @@ const REASONS: Reason[] = [
     {
         icon: CalendarClock,
         tone: 'bg-brand-50 text-brand-700',
-        title: 'Đặt lịch theo khung giờ còn chỗ',
-        description: 'Chọn bệnh viện, chuyên khoa và giờ khám còn trống, nhận phiếu khám trước khi đến.',
-    },
-    {
-        icon: BadgeCheck,
-        tone: 'bg-emerald-50 text-emerald-700',
-        title: 'Bệnh viện trong danh mục chính thức',
-        description: 'Xem tuyến, địa chỉ và giờ làm việc của từng bệnh viện trước khi chọn nơi khám.',
-    },
-    {
-        icon: ReceiptText,
-        tone: 'bg-amber-50 text-amber-700',
-        title: 'Đặt khám có BHYT',
-        description: 'Có luồng đặt khám dùng thẻ BHYT, nhập thông tin thẻ ngay khi đặt lịch.',
+        title: 'Đặt khám online',
+        description: 'Chọn bệnh viện, chuyên khoa và giờ khám còn trống.',
     },
     {
         icon: MessageSquareText,
+        tone: 'bg-emerald-50 text-emerald-700',
+        title: 'Hỏi chatbot',
+        description: 'Mô tả triệu chứng để được gợi ý chuyên khoa.',
+    },
+    {
+        icon: FileText,
+        tone: 'bg-amber-50 text-amber-700',
+        title: 'Lịch sử và kết quả khám',
+        description: 'Theo dõi chỉ định, xem kết quả trực tuyến và lưu lại lịch sử khám.',
+    },
+    {
+        icon: Users,
         tone: 'bg-slate-100 text-slate-700',
-        title: 'Gợi ý chuyên khoa bằng chatbot',
-        description: 'Mô tả triệu chứng để được gợi ý nên khám chuyên khoa nào.',
+        title: 'Hồ sơ gia đình',
+        description: 'Đặt khám và theo dõi cho người thân trong một tài khoản.',
     },
 ];
 
@@ -66,8 +66,7 @@ export function WhyChooseSection() {
                         Vì sao nên chọn MedConnect?
                     </h2>
                     <p className="mt-4 text-base leading-relaxed text-slate-600">
-                        Đặt lịch khám trực tuyến giúp bạn chủ động thời gian, chọn đúng chuyên khoa và biết rõ nơi
-                        mình sẽ đến khám.
+                        Đặt khám, hỏi chuyên khoa và chăm sóc sức khỏe cả nhà ở một nơi.
                     </p>
                 </div>
 
