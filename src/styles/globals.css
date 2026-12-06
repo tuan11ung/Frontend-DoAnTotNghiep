@@ -34,6 +34,7 @@
   /* Token theo vai trò, trỏ về thang màu gốc. */
   --color-hero-from: #eff6ff;     /* nền hero, phía trên (blue-50) */
   --color-hero-to: #dbeafe;       /* nền hero, phía dưới (blue-100) */
+  --color-hero-deep: #0a2a63;     /* lớp phủ navy trên ảnh hero (chữ trắng ~14:1) */
   --color-surface: #eff6ff;       /* nền section xen kẽ */
   --color-accent: #2f80f5;        /* nhấn nhẹ: icon, badge */
   --color-accent-strong: #0d64e8; /* icon/chữ nhấn trên nền trắng */
