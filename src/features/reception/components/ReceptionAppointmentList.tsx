@@ -5,7 +5,7 @@ import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailR
 import {useSearchParams} from 'next/navigation';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
-import {CalendarDays, Eye, LogIn} from 'lucide-react';
+import {CalendarDays, Eye, LogIn, RefreshCw} from 'lucide-react';
 import {AutoSearchBar} from '@/src/shared/components/AutoSearchBar';
 import {DateInput, dateInputIso} from '@/src/shared/components/DateInput';
 import {AdminListPanel, AdminListToolbar} from '@/src/shared/components/admin-table/AdminListPanel';
@@ -130,6 +130,8 @@ export function ReceptionAppointmentList() {
                     setPage(0);
                 }}/>
                 </AdminAdvancedFilters>
+                <AdminTableAction size="toolbar" label="Làm mới" icon={<RefreshCw aria-hidden="true" />}
+                                  disabled={busy} onClick={() => setRevision(v => v + 1)}/>
                 {!date && <p id="appointment-list-date-error" role="status" className="basis-full text-xs text-red-700">Nhập ngày hợp lệ theo định dạng DD/MM/YYYY.</p>}
             </AdminListToolbar>}>
             {current?.error && <div role="alert" className="space-y-2 p-5 text-sm text-rose-700"><p>{current.error}</p>

@@ -681,7 +681,7 @@ export function ReceptionAppointments({
                                         Chỉnh sửa thông tin
                                     </button>
                                 )}
-                                {appointment.canChangeSpecialty && (
+                                {appointment.canChangeSpecialty && appointment.status === 'BOOKED' && (
                                     <button
                                         type="button"
                                         disabled={busy}
@@ -707,7 +707,7 @@ export function ReceptionAppointments({
                 {!detailOnly && !pending && allowCheckIn && demo && appointment.status === 'BOOKED' &&
                     <button type="button" className="font-semibold text-blue-700"
                             onClick={() => setEdit(appointment.appointReason)}>Chỉnh sửa thông tin</button>}
-                {!detailOnly && !pending && allowCheckIn && appointment.canChangeSpecialty && <button type="button" disabled={busy}
+                {!detailOnly && !pending && allowCheckIn && appointment.canChangeSpecialty && appointment.status === 'BOOKED' && <button type="button" disabled={busy}
                                                                                        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 mc-button-text font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
                                                                                        onClick={() => setChangingSpecialty(true)}>
                     Đổi chuyên khoa</button>}

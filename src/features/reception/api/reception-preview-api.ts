@@ -113,7 +113,7 @@ export const receptionPreviewApi: typeof receptionApi = {
   }, true),
   appointment: (reference, signal) => run(s => {
     const a = findAppointment(s, reference), encounter = s.encounters.find(e => e.appointmentId === a.appointmentId);
-    return { ...a, channel: a.channel ?? 'ONLINE', canChangeSpecialty: (a.channel ?? 'ONLINE') === 'ONLINE' && a.appointmentDate === s.date && ['BOOKED', 'CHECKED_IN'].includes(a.status) && !encounter?.completed && Boolean(a.specialtyName) };
+    return { ...a, channel: a.channel ?? 'ONLINE', canChangeSpecialty: (a.channel ?? 'ONLINE') === 'ONLINE' && a.appointmentDate === s.date && a.status === 'BOOKED' && !encounter?.completed && Boolean(a.specialtyName) };
   }, false, signal),
   specialtyChangePreview: (appointmentId, timeSlotId, signal) => run(s => {
     const a = s.appointments.find(item => item.appointmentId === appointmentId), slot = s.slots.find(item => item.timeSlotId === timeSlotId);
