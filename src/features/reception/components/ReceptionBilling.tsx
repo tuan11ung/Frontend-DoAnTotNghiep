@@ -23,8 +23,6 @@ function paidGuidance({ invoice, consultationPayment }: ReceptionInvoiceDetail) 
   if (invoice.kind === 'PARACLINICAL') return 'Hướng dẫn bệnh nhân đến phòng thực hiện theo danh sách chỉ định.';
   if (consultationPayment?.status === 'UNPAID') return 'Bệnh nhân cần thanh toán phí khám bổ sung trước khi được gọi khám.';
   if (invoice.kind !== 'CONSULTATION') return null;
-  return invoice.encounterId ? 'Hướng dẫn bệnh nhân chờ gọi tại phòng khám.' :
-    'Khi đến, bệnh nhân check-in rồi chờ gọi.';
 }
 
 function InvoiceSurface({ embedded, children, ...props }: ComponentProps<typeof ReceptionDialog> & { embedded: boolean }) {
