@@ -199,6 +199,8 @@ function SystemAdminLiveScreen() {
 
   const handleError = useCallback((caught: unknown) => {
     if (caught instanceof SystemAdminApiError && (caught.status === 401 || caught.status === 403)) {
+      // Xóa phiên trước, nếu không trang đăng nhập sẽ chuyển ngược lại đây.
+      clearStoredAuthSession();
       router.replace('/patient/login');
       return;
     }
@@ -207,6 +209,8 @@ function SystemAdminLiveScreen() {
 
   const handleActionError = useCallback((caught: unknown) => {
     if (caught instanceof SystemAdminApiError && (caught.status === 401 || caught.status === 403)) {
+      // Xóa phiên trước, nếu không trang đăng nhập sẽ chuyển ngược lại đây.
+      clearStoredAuthSession();
       router.replace('/patient/login');
       return;
     }
@@ -373,7 +377,10 @@ function SystemAdminLiveScreen() {
       setEditor(null);
       setNotice(`Đã cấp tài khoản ${account.username} cho ${account.hospitalName}. Vui lòng bàn giao mật khẩu ban đầu cho quản trị viên.`);
     } catch (caught) {
-      if (caught instanceof SystemAdminApiError && caught.status === 401) router.replace('/patient/login');
+      if (caught instanceof SystemAdminApiError && caught.status === 401) {
+        clearStoredAuthSession();
+        router.replace('/patient/login');
+      }
       // Keep the form open, including its values, for validation, conflict and business errors.
       throw caught;
     }

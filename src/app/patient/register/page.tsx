@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { RegisterPage } from '@/src/features/auth/RegisterPage';
+import { GuestOnly } from '@/src/features/auth/components/GuestOnly';
 import { PublicLayout } from '@/src/shared/components/layout/PublicLayout';
 
 export const metadata: Metadata = {
@@ -20,7 +21,9 @@ export default function PatientRegisterPage() {
   return (
     <PublicLayout>
       <Suspense fallback={<RegisterScreenFallback />}>
-        <RegisterPage />
+        <GuestOnly>
+          <RegisterPage />
+        </GuestOnly>
       </Suspense>
     </PublicLayout>
   );

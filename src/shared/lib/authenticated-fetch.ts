@@ -1,4 +1,4 @@
-import { AUTH_STORAGE_KEY, createAuthSession, getStoredAuthSession, storeAuthSession, type AuthSession } from '@/src/features/auth/auth-storage';
+import { AUTH_STORAGE_KEY, clearStoredAuthSession, createAuthSession, getStoredAuthSession, storeAuthSession, type AuthSession } from '@/src/features/auth/auth-storage';
 
 let refreshing: Promise<AuthSession | null> | null = null;
 function identity(token: string): string {
@@ -17,7 +17,14 @@ async function refreshSession(original: AuthSession): Promise<AuthSession | null
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken: current.refreshToken }), signal: AbortSignal.timeout(15000), cache: 'no-store',
     });
-    if (response.status === 401 || response.status === 403) return null;
+    if (response.status === 401 || response.status === 403) {
+      // Refresh token đã hết hiệu lực: xóa phiên để người dùng đăng nhập lại được.
+      const stored = getStoredAuthSession();
+      if (stored && stored.refreshToken === current.refreshToken) {
+        clearStoredAuthSession();
+      }
+      return null;
+    }
     const result = await response.json().catch(() => null);
     if (!response.ok || !result?.success || typeof result.data?.accessToken !== 'string' || typeof result.data?.refreshToken !== 'string') {
       throw new Error('Chưa thể làm mới phiên đăng nhập. Vui lòng thử lại; bản nháp vẫn được giữ.');
@@ -44,9 +51,9 @@ export async function authenticatedFetch(input: string, init: RequestInit = {}):
   if (!refreshing) refreshing = refreshSession(original).finally(() => { refreshing = null; });
   const next = await refreshing;
   init.signal?.throwIfAborted();
+  if (!next) return response;
   const current = getStoredAuthSession();
   if (!current || identity(current.accessToken) !== identity(original.accessToken)) throw new Error('Phiên đăng nhập đã thay đổi. Vui lòng tải lại màn hình.');
-  if (!next) return response;
   headers.set('Authorization', `Bearer ${current.accessToken}`);
   const body = input === '/api/auth/logout' && typeof init.body === 'string' ? JSON.stringify({ ...JSON.parse(init.body), refreshToken: current.refreshToken }) : init.body;
   return fetch(input, { ...init, body, headers });
