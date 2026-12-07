@@ -136,6 +136,8 @@ export function FacilityAdminPage({ sectionParam }: { sectionParam?: string } = 
         } catch (error) {
             if (request !== loadRequest.current) return;
             if (error instanceof AdminApiError && (error.status === 401 || error.status === 403)) {
+                // Xóa phiên trước, nếu không trang đăng nhập sẽ chuyển ngược lại đây.
+                clearStoredAuthSession();
                 router.replace('/patient/login');
                 return;
             }
