@@ -11,7 +11,7 @@ import { useServiceBooking } from './hooks/useServiceBooking';
 import { getMissingBookingFields, getSlotsError } from './models/booking-form';
 import { toPatientChoice } from './models/booking-patient';
 import type { BookingSlot } from './models/types/appointment-booking.types';
-import type { BookingModeHandoff } from './models/types/booking-view.types';
+import type { BookingInitialData, BookingModeHandoff } from './models/types/booking-view.types';
 import type { BookingMode } from './types';
 
 function getScheduleLockedMessage(
@@ -35,11 +35,12 @@ function getScheduleLockedMessage(
   return undefined;
 }
 
-export function ServiceBookingFlow({ initialPatientId, onSwitchMode }: {
+export function ServiceBookingFlow({ initialPatientId, initialData, onSwitchMode }: {
   initialPatientId?: number;
+  initialData?: BookingInitialData;
   onSwitchMode: (kept: BookingModeHandoff) => void;
 }) {
-  const booking = useServiceBooking(initialPatientId);
+  const booking = useServiceBooking(initialPatientId, initialData);
   const { patient, hospital, mode, slot, appointment, error } = booking;
 
   function handleSelectMode(value: BookingMode) {
@@ -50,6 +51,9 @@ export function ServiceBookingFlow({ initialPatientId, onSwitchMode }: {
     const kept: BookingModeHandoff = { hospitalId: booking.hospitalId, specialtyId: booking.specialtyId };
     if (patient) {
       kept.patientId = patient.id;
+    }
+    if (booking.loaded) {
+      kept.data = { profiles: booking.profiles, hospitals: booking.hospitals };
     }
     onSwitchMode(kept);
   }

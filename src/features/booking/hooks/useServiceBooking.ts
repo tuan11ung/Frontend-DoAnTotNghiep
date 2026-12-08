@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { bookingApi } from '../api/booking-api';
 import { serviceBookingApi, type ServiceRank, type ServiceSpecialty } from '../api/service-booking-api';
 import { toBookingSlotOption } from '../api/booking-adapters';
 import type { BookingSlot, BookedAppointment, BookingHospital, BookingPatientProfile } from '../models/types/appointment-booking.types';
+import type { BookingInitialData } from '../models/types/booking-view.types';
 import { getDoctorQualification, type DoctorQualification } from '../models/doctor-qualification';
 import type { BookingMode } from '../types';
 import { bookingToday, bookingLastDate } from '../utils/booking-dates';
+import { findRequestedHospitalId, loadBookingData } from './load-booking-data';
 
 function errorMessage(caught: unknown, fallback: string): string {
   if (caught instanceof Error) {
@@ -66,7 +67,7 @@ function chooseInitialPatientId(
 }
 
 /** State và xử lý của luồng khám theo yêu cầu (tương tự useBooking của luồng BHYT). */
-export function useServiceBooking(initialPatientId: number | undefined) {
+export function useServiceBooking(initialPatientId: number | undefined, initialData?: BookingInitialData) {
   const params = useSearchParams();
   const requestedHospital = params.get('hospitalId');
   const requestedSpecialty = params.get('specialtyId');
@@ -78,7 +79,14 @@ export function useServiceBooking(initialPatientId: number | undefined) {
     }
     return null;
   });
-  const [bootstrap, setBootstrap] = useState<{ profiles: BookingPatientProfile[]; hospitals: BookingHospital[] } | null>(null);
+  // Giữ nguyên giá trị lúc tạo component, giống một field final.
+  const [cachedData] = useState(initialData);
+  const [bootstrap, setBootstrap] = useState<BookingInitialData | null>(() => {
+    if (cachedData) {
+      return cachedData;
+    }
+    return null;
+  });
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState('');
   const [patientId, setPatientId] = useState<number | null>(() => {
@@ -87,7 +95,7 @@ export function useServiceBooking(initialPatientId: number | undefined) {
     }
     return initialPatientId;
   });
-  const [hospitalId, setHospitalId] = useState<number | null>(null);
+  const [hospitalId, setHospitalId] = useState<number | null>(() => findRequestedHospitalId(cachedData, requestedHospital));
   const [specialtyId, setSpecialtyId] = useState<number | 'unknown' | null>(null);
   const [qualification, setQualification] = useState<DoctorQualification | null>(null);
   const [specialties, setSpecialties] = useState<{ hospitalId: number; items: ServiceSpecialty[]; error?: string } | null>(null);
@@ -178,7 +186,9 @@ export function useServiceBooking(initialPatientId: number | undefined) {
 
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([bookingApi.profiles(controller.signal), bookingApi.hospitals(controller.signal)]).then(([loadedProfiles, loadedHospitals]) => {
+    loadBookingData(cachedData, controller.signal).then((data) => {
+      const loadedProfiles = data.profiles;
+      const loadedHospitals = data.hospitals;
       if (controller.signal.aborted) {
         return;
       }
@@ -200,7 +210,7 @@ export function useServiceBooking(initialPatientId: number | undefined) {
       }
     });
     return () => controller.abort();
-  }, [initialPatientId, requestedHospital, revision]);
+  }, [cachedData, initialPatientId, requestedHospital, revision]);
 
   useEffect(() => {
     if (hospitalId === null) {

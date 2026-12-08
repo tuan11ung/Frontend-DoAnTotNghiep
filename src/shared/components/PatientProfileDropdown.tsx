@@ -13,6 +13,8 @@ export interface PatientProfileChoice {
 interface PatientProfileDropdownProps {
   label?: string;
   disabled?: boolean;
+  /** Ô chọn cao cố định, tên dài bị cắt bằng "…". */
+  fixedHeight?: boolean;
   options: PatientProfileChoice[];
   currentTarget?: PatientProfileChoice;
   onSelectTarget: (target: PatientProfileChoice) => void;
@@ -21,6 +23,7 @@ interface PatientProfileDropdownProps {
 export const PatientProfileDropdown: FC<PatientProfileDropdownProps> = ({
   label = 'Chọn hồ sơ',
   disabled = false,
+  fixedHeight = false,
   options,
   currentTarget,
   onSelectTarget,
@@ -38,6 +41,15 @@ export const PatientProfileDropdown: FC<PatientProfileDropdownProps> = ({
   const selected = options[selectedIndex] ?? currentTarget;
   const active = Math.min(activeIndex, options.length - 1);
   const activeId = `${listId}-${active}`;
+
+  let triggerSize = 'min-h-11 py-2.5';
+  let triggerTitle: string | undefined;
+  if (fixedHeight) {
+    triggerSize = 'h-15';
+    if (selected) {
+      triggerTitle = `${selected.name} - ${selected.relationship}`;
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -113,10 +125,11 @@ export const PatientProfileDropdown: FC<PatientProfileDropdownProps> = ({
             else showOptions();
           }}
           onKeyDown={onKeyDown}
-          className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border bg-white py-2.5 pr-4 pl-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60 ${open ? 'border-slate-400' : 'border-slate-200 hover:border-slate-400'}`}
+          title={triggerTitle}
+          className={`flex ${triggerSize} w-full cursor-pointer items-center justify-between gap-3 rounded-xl border bg-white pr-4 pl-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60 ${open ? 'border-slate-400' : 'border-slate-200 hover:border-slate-400'}`}
         >
           <span id={valueId} className="min-w-0">
-            {selected ? <TargetText target={selected} /> : <span className="text-sm text-slate-500">Chọn người khám</span>}
+            {selected ? <TargetText target={selected} truncate={fixedHeight} /> : <span className="text-sm text-slate-500">Chọn người khám</span>}
           </span>
           <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-slate-500 ${open ? 'rotate-180' : ''}`} />
         </button>
@@ -143,11 +156,17 @@ export const PatientProfileDropdown: FC<PatientProfileDropdownProps> = ({
   );
 };
 
-function TargetText({ target }: { target: PatientProfileChoice }) {
+function TargetText({ target, truncate }: { target: PatientProfileChoice; truncate: boolean }) {
+  let wrapperClass = 'block min-w-0 wrap-anywhere';
+  let lineClass = 'block';
+  if (truncate) {
+    wrapperClass = 'block min-w-0';
+    lineClass = 'block truncate';
+  }
   return (
-    <span className="block min-w-0 wrap-anywhere">
-      <span className="block text-sm font-semibold text-slate-900">{target.name}</span>
-      <span className="block text-xs text-slate-600">
+    <span className={wrapperClass}>
+      <span className={`${lineClass} text-sm font-semibold text-slate-900`}>{target.name}</span>
+      <span className={`${lineClass} text-xs text-slate-600`}>
         {target.relationship}
       </span>
     </span>

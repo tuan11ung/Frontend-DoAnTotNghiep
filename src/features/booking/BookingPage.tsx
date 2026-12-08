@@ -12,7 +12,7 @@ import { BookingSuccessStep } from './components/BookingSuccessStep';
 import { useBooking } from './hooks/useBooking';
 import { getMissingBookingFields, getSlotsError } from './models/booking-form';
 import { toPatientChoice } from './models/booking-patient';
-import type { BookingModeHandoff } from './models/types/booking-view.types';
+import type { BookingInitialData, BookingModeHandoff } from './models/types/booking-view.types';
 import { ServiceBookingFlow } from './ServiceBookingFlow';
 import type { BookingMode } from './types';
 
@@ -23,14 +23,16 @@ export function BookingPage() {
   if (searchParams.get('mode') === 'bhyt') {
     mode = 'bhyt';
   }
-  const [handoff, setHandoff] = useState<{ mode: BookingMode; patientId?: number }>();
+  const [handoff, setHandoff] = useState<{ mode: BookingMode; patientId?: number; data?: BookingInitialData }>();
   let initialPatientId: number | undefined;
+  let initialData: BookingInitialData | undefined;
   if (handoff && handoff.mode === mode) {
     initialPatientId = handoff.patientId;
+    initialData = handoff.data;
   }
 
   function switchMode(nextMode: BookingMode, kept: BookingModeHandoff) {
-    setHandoff({ mode: nextMode, patientId: kept.patientId });
+    setHandoff({ mode: nextMode, patientId: kept.patientId, data: kept.data });
     const query = new URLSearchParams({ mode: nextMode });
     // != null: khác cả null lẫn undefined
     if (kept.hospitalId != null) {
@@ -39,15 +41,15 @@ export function BookingPage() {
     if (typeof kept.specialtyId === 'number') {
       query.set('specialtyId', String(kept.specialtyId));
     }
-    router.replace('/booking?' + query.toString());
+    router.replace('/booking?' + query.toString(), { scroll: false });
   }
 
   // key khác nhau để React tạo lại component, không giữ state của luồng kia
   if (mode === 'bhyt') {
-    return <InsuranceBookingFlow key="bhyt" initialPatientId={initialPatientId}
+    return <InsuranceBookingFlow key="bhyt" initialPatientId={initialPatientId} initialData={initialData}
       onSwitchMode={(kept) => switchMode('demand', kept)} />;
   }
-  return <ServiceBookingFlow key="demand" initialPatientId={initialPatientId}
+  return <ServiceBookingFlow key="demand" initialPatientId={initialPatientId} initialData={initialData}
     onSwitchMode={(kept) => switchMode('bhyt', kept)} />;
 }
 
@@ -61,11 +63,12 @@ function getScheduleLockedMessage(hasHospital: boolean, hasSpecialty: boolean): 
   return undefined;
 }
 
-function InsuranceBookingFlow({ initialPatientId, onSwitchMode }: {
+function InsuranceBookingFlow({ initialPatientId, initialData, onSwitchMode }: {
   initialPatientId?: number;
+  initialData?: BookingInitialData;
   onSwitchMode: (kept: BookingModeHandoff) => void;
 }) {
-  const booking = useBooking(initialPatientId);
+  const booking = useBooking(initialPatientId, initialData);
   const {
     bootstrap, patient, hospital, hospitalId, specialtyId, specialtyData, specialtyName,
     date, validDate, selectedSlot, appointment,
@@ -88,6 +91,10 @@ function InsuranceBookingFlow({ initialPatientId, onSwitchMode }: {
     const kept: BookingModeHandoff = { hospitalId, specialtyId };
     if (patient) {
       kept.patientId = patient.id;
+    }
+    // Tải lỗi (vd chưa có hồ sơ) thì để luồng kia tự tải lại
+    if (bootstrap.loaded && !bootstrap.error) {
+      kept.data = { profiles: bootstrap.profiles, hospitals: bootstrap.hospitals };
     }
     onSwitchMode(kept);
   }

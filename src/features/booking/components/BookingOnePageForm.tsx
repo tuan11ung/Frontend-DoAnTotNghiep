@@ -12,7 +12,7 @@ import type { BookingSlotOption } from '../models/types/booking-view.types';
 import type { BookingMode } from '../types';
 import { BookingSlotGrid } from './BookingSlotGrid';
 
-const selectClass = `h-11 w-full rounded-xl border border-slate-300 bg-white px-4 outline-none focus:ring-4 disabled:cursor-not-allowed disabled:opacity-60 ${FIELD_TEXT} ${FIELD_FOCUS}`;
+const selectClass = `h-15 w-full rounded-xl border border-slate-300 bg-white px-4 outline-none focus:ring-4 disabled:cursor-not-allowed disabled:opacity-60 ${FIELD_TEXT} ${FIELD_FOCUS}`;
 const noticeClass = 'text-sm font-medium text-ink-muted';
 const modes: { value: BookingMode; label: string }[] = [
   { value: 'bhyt', label: 'Khám BHYT' },
@@ -176,16 +176,16 @@ export function BookingOnePageForm<H extends string | number, S extends string |
     className="space-y-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 lg:p-10">
     <h1 className={PAGE_TITLE}>Đặt lịch khám</h1>
 
-    <div className="grid gap-x-10 gap-y-5 lg:grid-cols-2">
+    <div className="grid gap-x-10 gap-y-5 *:min-w-0 lg:grid-cols-2">
       <div>
         <span aria-hidden="true" className={`mb-2 block ${FIELD_LABEL}`}>Người khám</span>
-        <PatientProfileDropdown label="Người khám" disabled={saving} options={patient.options}
+        <PatientProfileDropdown label="Người khám" fixedHeight disabled={saving} options={patient.options}
           currentTarget={patient.current} onSelectTarget={(target) => patient.onSelect(target.id)} />
       </div>
 
       <fieldset disabled={saving}>
         <legend className={`mb-2 ${FIELD_LABEL}`}>Hình thức khám <span className="text-rose-600">*</span></legend>
-        <div className="flex min-h-11 flex-wrap items-center gap-x-8 gap-y-2">
+        <div className="flex min-h-15 flex-wrap items-center gap-x-8 gap-y-2">
           {modes.map((item) => <label key={item.value} className={`inline-flex cursor-pointer items-center gap-2 ${FIELD_TEXT}`}>
             <input type="radio" name="booking-mode" value={item.value} checked={mode.value === item.value}
               onChange={() => mode.onSelect(item.value)} className="size-4 accent-primary" />
@@ -195,7 +195,7 @@ export function BookingOnePageForm<H extends string | number, S extends string |
       </fieldset>
 
       <div className="space-y-2">
-        <BookingSearchSelect labelClassName={FIELD_LABEL}
+        <BookingSearchSelect labelClassName={FIELD_LABEL} fixedHeight
           label="Cơ sở y tế"
           options={hospital.options}
           selectedId={hospital.selectedId}
@@ -218,7 +218,7 @@ export function BookingOnePageForm<H extends string | number, S extends string |
       </div>
 
       <div className="space-y-2">
-        <BookingSearchSelect key={String(hospital.selectedId)} labelClassName={FIELD_LABEL}
+        <BookingSearchSelect key={String(hospital.selectedId)} labelClassName={FIELD_LABEL} fixedHeight
           label="Chuyên khoa"
           options={specialty.options}
           selectedId={specialty.selectedId}

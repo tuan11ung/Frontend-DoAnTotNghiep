@@ -3,19 +3,28 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { BookingApiError, bookingApi } from '../api/booking-api';
+import type { BookingInitialData } from '../models/types/booking-view.types';
 import type { BookingSlot, BookingSpecialty, BookedAppointment, BookingHospital, BookingPatientProfile } from '../models/types/appointment-booking.types';
 import { bookingToday, bookingLastDate } from '../utils/booking-dates';
+import { findRequestedHospitalId, loadBookingData } from './load-booking-data';
 
-export function useBooking(initialPatientId: number | undefined) {
+export function useBooking(initialPatientId: number | undefined, initialData?: BookingInitialData) {
   const params = useSearchParams();
   const requestedHospital = params.get('hospitalId');
   // Chuyên khoa do chatbot gợi ý (id trong bảng specialty); chỉ dùng nếu bệnh viện đã chọn có khoa này.
   const requestedSpecialty = params.get('specialtyId');
-  const [bootstrap, setBootstrap] = useState<{ loaded: boolean; hospitals: BookingHospital[]; profiles: BookingPatientProfile[]; error?: string; auth?: boolean }>({ loaded: false, hospitals: [], profiles: [] });
+  // Giữ nguyên giá trị lúc tạo component, giống một field final.
+  const [cachedData] = useState(initialData);
+  const [bootstrap, setBootstrap] = useState<{ loaded: boolean; hospitals: BookingHospital[]; profiles: BookingPatientProfile[]; error?: string; auth?: boolean }>(() => {
+    if (cachedData) {
+      return { loaded: true, hospitals: cachedData.hospitals, profiles: cachedData.profiles };
+    }
+    return { loaded: false, hospitals: [], profiles: [] };
+  });
   const [patientId, setPatientId] = useState<number | null>(initialPatientId ?? null);
   const patient = bootstrap.profiles.find((profile) => profile.id === patientId);
   const [revision, setRevision] = useState(0);
-  const [hospitalId, setHospitalId] = useState<number | null>(null);
+  const [hospitalId, setHospitalId] = useState<number | null>(() => findRequestedHospitalId(cachedData, requestedHospital));
   const [specialtyId, setSpecialtyId] = useState<number | 'unknown' | null>(null);
   const [specialtyData, setSpecialtyData] = useState<{ hospitalId: number | null; specialties: BookingSpecialty[]; error?: string }>({ hospitalId: null, specialties: [] });
   const [date, setDate] = useState('');
@@ -43,7 +52,7 @@ export function useBooking(initialPatientId: number | undefined) {
 
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([bookingApi.profiles(controller.signal), bookingApi.hospitals(controller.signal)]).then(([profiles, hospitals]) => {
+    loadBookingData(cachedData, controller.signal).then(({ profiles, hospitals }) => {
       if (controller.signal.aborted) return;
       const self = profiles.find((profile) => profile.relationship === 'SELF');
       setBootstrap({ loaded: true, profiles, hospitals, error: !profiles.length ? 'Chưa có hồ sơ bệnh nhân. Vui lòng tạo hồ sơ trước khi đặt khám.' : undefined });
@@ -57,7 +66,7 @@ export function useBooking(initialPatientId: number | undefined) {
       if (!controller.signal.aborted) setBootstrap({ loaded: true, hospitals: [], profiles: [], auth: caught instanceof BookingApiError && caught.status === 401, error: caught instanceof Error ? caught.message : 'Không thể tải dữ liệu đặt khám.' });
     });
     return () => controller.abort();
-  }, [initialPatientId, requestedHospital, revision]);
+  }, [cachedData, initialPatientId, requestedHospital, revision]);
 
   useEffect(() => {
     if (hospitalId === null) return;

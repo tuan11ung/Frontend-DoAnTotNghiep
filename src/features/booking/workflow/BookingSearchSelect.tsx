@@ -17,11 +17,13 @@ interface BookingSearchSelectProps<T extends { id: string | number; name: string
   resultsPlacement?: 'overlay' | 'inline';
   /** Ghi đè kiểu chữ của nhãn (mặc định đậm 700). */
   labelClassName?: string;
+  /** Ô chọn cao cố định, chữ dài bị cắt bằng "…" (rê chuột để xem đủ). */
+  fixedHeight?: boolean;
   matchesQuery: (option: T, query: string) => boolean;
 }
 
 export function BookingSearchSelect<T extends { id: string | number; name: string; address?: string; description?: string }>({
-  options, selectedId, onSelect, label, placeholder, searchLabel, emptyMessage, disabled, matchesQuery, resultsPlacement = 'overlay', labelClassName = 'text-sm font-bold',
+  options, selectedId, onSelect, label, placeholder, searchLabel, emptyMessage, disabled, matchesQuery, resultsPlacement = 'overlay', labelClassName = 'text-sm font-bold', fixedHeight = false,
 }: BookingSearchSelectProps<T>) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -30,6 +32,32 @@ export function BookingSearchSelect<T extends { id: string | number; name: strin
   const [query, setQuery] = useState('');
   const selected = options.find((option) => option.id === selectedId);
   const matches = searchLabel ? options.filter((option) => matchesQuery(option, query)) : options;
+
+  let selectedName = placeholder;
+  let selectedDetail: string | undefined;
+  if (selected) {
+    selectedName = selected.name;
+    if (selected.description) {
+      selectedDetail = selected.description;
+    } else {
+      selectedDetail = selected.address;
+    }
+  }
+
+  let triggerSize = 'py-3';
+  let valueClass = 'min-w-0 wrap-anywhere';
+  let lineClass = 'block';
+  let triggerTitle: string | undefined;
+  if (fixedHeight) {
+    triggerSize = 'h-15';
+    valueClass = 'min-w-0';
+    lineClass = 'block truncate';
+    if (selectedDetail) {
+      triggerTitle = `${selectedName} - ${selectedDetail}`;
+    } else if (selected) {
+      triggerTitle = selectedName;
+    }
+  }
 
   useEffect(() => {
     if (open) searchInput.current?.focus();
@@ -61,17 +89,16 @@ export function BookingSearchSelect<T extends { id: string | number; name: strin
         aria-labelledby={`${id}-label ${id}-value`}
         aria-expanded={open}
         aria-controls={open ? `${id}-options` : undefined}
-        className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white transition-colors hover:enabled:border-slate-400 px-4 py-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60"
+        title={triggerTitle}
+        className={`flex w-full items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white transition-colors hover:enabled:border-slate-400 px-4 ${triggerSize} text-left text-sm focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60`}
         onClick={() => {
           setQuery('');
           setOpen(!open);
         }}
       >
-        <span id={`${id}-value`} className="min-w-0 wrap-anywhere">
-          <span className="block">{selected?.name ?? placeholder}</span>
-          {(selected?.description ?? selected?.address) && (
-            <span className="mt-0.5 block text-xs text-slate-500">{selected.description ?? selected.address}</span>
-          )}
+        <span id={`${id}-value`} className={valueClass}>
+          <span className={lineClass}>{selectedName}</span>
+          {selectedDetail && <span className={`mt-0.5 text-xs text-slate-500 ${lineClass}`}>{selectedDetail}</span>}
         </span>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
       </button>
