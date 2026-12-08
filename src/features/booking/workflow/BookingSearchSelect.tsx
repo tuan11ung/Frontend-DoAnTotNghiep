@@ -15,11 +15,13 @@ interface BookingSearchSelectProps<T extends { id: string | number; name: string
   emptyMessage: string;
   disabled?: boolean;
   resultsPlacement?: 'overlay' | 'inline';
+  /** Ghi đè kiểu chữ của nhãn (mặc định đậm 700). */
+  labelClassName?: string;
   matchesQuery: (option: T, query: string) => boolean;
 }
 
 export function BookingSearchSelect<T extends { id: string | number; name: string; address?: string; description?: string }>({
-  options, selectedId, onSelect, label, placeholder, searchLabel, emptyMessage, disabled, matchesQuery, resultsPlacement = 'overlay',
+  options, selectedId, onSelect, label, placeholder, searchLabel, emptyMessage, disabled, matchesQuery, resultsPlacement = 'overlay', labelClassName = 'text-sm font-bold',
 }: BookingSearchSelectProps<T>) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -51,7 +53,7 @@ export function BookingSearchSelect<T extends { id: string | number; name: strin
         }
       }}
     >
-      <span id={`${id}-label`} className="mb-2 block text-sm font-bold">{label}</span>
+      <span id={`${id}-label`} className={`mb-2 block ${labelClassName}`}>{label}</span>
       <button
         ref={trigger}
         type="button"

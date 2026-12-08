@@ -4,16 +4,13 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { BookingApiError, bookingApi } from '../api/booking-api';
 import type { BookingSlot, BookingSpecialty, BookedAppointment, BookingHospital, BookingPatientProfile } from '../models/types/appointment-booking.types';
-import type { BookingMode } from '../types';
 import { bookingToday, bookingLastDate } from '../utils/booking-dates';
 
-export function useBooking(initialPatientId: number | undefined, onSwitchMode: (patientId: number) => void) {
+export function useBooking(initialPatientId: number | undefined) {
   const params = useSearchParams();
   const requestedHospital = params.get('hospitalId');
   // Chuyên khoa do chatbot gợi ý (id trong bảng specialty); chỉ dùng nếu bệnh viện đã chọn có khoa này.
   const requestedSpecialty = params.get('specialtyId');
-  const [step, setStep] = useState(initialPatientId === undefined ? 1 : 2);
-  const [mode, setMode] = useState<BookingMode>('bhyt');
   const [bootstrap, setBootstrap] = useState<{ loaded: boolean; hospitals: BookingHospital[]; profiles: BookingPatientProfile[]; error?: string; auth?: boolean }>({ loaded: false, hospitals: [], profiles: [] });
   const [patientId, setPatientId] = useState<number | null>(initialPatientId ?? null);
   const patient = bootstrap.profiles.find((profile) => profile.id === patientId);
@@ -51,7 +48,6 @@ export function useBooking(initialPatientId: number | undefined, onSwitchMode: (
       const self = profiles.find((profile) => profile.relationship === 'SELF');
       setBootstrap({ loaded: true, profiles, hospitals, error: !profiles.length ? 'Chưa có hồ sơ bệnh nhân. Vui lòng tạo hồ sơ trước khi đặt khám.' : undefined });
       const transferredPatient = profiles.find((profile) => profile.id === initialPatientId);
-      if (profiles.length && (initialPatientId === undefined ? !self : !transferredPatient)) setStep(1);
       setPatientId((current) => profiles.find((profile) => profile.id === current)?.id
         ?? transferredPatient?.id
         ?? (initialPatientId === undefined ? self?.id ?? null : null));
@@ -100,7 +96,6 @@ export function useBooking(initialPatientId: number | undefined, onSwitchMode: (
     try {
       const result = await bookingApi.create({ hospitalId: hospital.id, patientId: patient.id, specialtyId: bookingSpecialtyId, window: selectedSlot.window, appointReason });
       setAppointment(result);
-      setStep(5);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Không thể tạo lịch khám.');
       if (caught instanceof BookingApiError && [
@@ -109,7 +104,6 @@ export function useBooking(initialPatientId: number | undefined, onSwitchMode: (
       ].includes(caught.code ?? '')) {
         setSelectedSlot(null);
         setAvailabilityRevision((value) => value + 1);
-        setStep(3);
       }
     } finally {
       submitting.current = false;
@@ -119,15 +113,9 @@ export function useBooking(initialPatientId: number | undefined, onSwitchMode: (
 
 
   const retryBootstrap = () => setRevision(value => value + 1);
-  const selectPatient = (id: string) => { if (Number(id) === patientId) return; setPatientId(Number(id)); setStep(1); setError(''); };
-  const continueMode = () => {
-    if (!patient) return;
-    if (mode === 'bhyt') setStep(2);
-    else onSwitchMode(patient.id);
-  };
+  const selectPatient = (id: string) => { if (Number(id) === patientId) return; setPatientId(Number(id)); setError(''); };
   const selectHospital = (id: number) => {
     if (id === hospitalId) return;
-    setStep(2);
     setHospitalId(id);
     setSpecialtyId(null);
     setDate('');
@@ -137,7 +125,6 @@ export function useBooking(initialPatientId: number | undefined, onSwitchMode: (
   };
   const selectSpecialty = (id: number | 'unknown') => {
     if (id === specialtyId) return;
-    setStep(2);
     setSpecialtyId(id);
     setDate('');
     setSelectedSlot(null);
@@ -146,18 +133,12 @@ export function useBooking(initialPatientId: number | undefined, onSwitchMode: (
   };
   const selectDate = (value: string) => {
     if (value === date) return;
-    setStep(3);
     setSlotData({ key: '', slots: [] });
     setDate(value);
     setSelectedSlot(null);
     setError('');
   };
-  const selectSlot = (slot: BookingSlot) => { if (slot === selectedSlot) return; setStep(3); setSelectedSlot(slot); setError(''); };
-  const backToMode = () => setStep(1);
-  const continueToSchedule = () => setStep(3);
-  const backToSelection = () => { setError(''); setStep(2); };
-  const continueToConfirmation = () => { if (selectedSlot && validDate && slotData.key === slotKey) setStep(4); };
-  const backToSchedule = () => { setStep(3); setError(''); };
+  const selectSlot = (slot: BookingSlot) => { if (slot === selectedSlot) return; setSelectedSlot(slot); setError(''); };
   const reset = () => {
     setAppointment(null);
     setSelectedSlot(null);
@@ -165,17 +146,15 @@ export function useBooking(initialPatientId: number | undefined, onSwitchMode: (
     setReason('');
     setError('');
     setDate('');
-    setStep(2);
   };
 
   return {
-    step, mode, setMode: (value: BookingMode) => { if (value === mode) return; setMode(value); setStep(1); setError(''); }, bootstrap, patient, hospitalId, specialtyId,
+    bootstrap, patient, hospitalId, specialtyId,
     specialtyData, today, slotData, availabilityRevision, selectedSlot,
     reason, setReason, saving, error, appointment, hospital, lastDate,
     pendingSpecialty, specialtyName, bookingSpecialtyId, slotKey,
     validDate, specialtiesLoading, slotsLoading, date, submit,
-    retryBootstrap, selectPatient, continueMode, selectHospital, selectSpecialty,
-    selectDate, selectSlot, backToMode, continueToSchedule, backToSelection,
-    continueToConfirmation, backToSchedule, reset,
+    retryBootstrap, selectPatient, selectHospital, selectSpecialty,
+    selectDate, selectSlot, reset,
   };
 }

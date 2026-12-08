@@ -65,6 +65,8 @@ function getDayState({
   };
 }
 
+const disabledAvailability: { key: string; dates: Set<string>; error?: string } = { key: 'disabled', dates: new Set<string>() };
+
 function getDayLabel(state: CalendarDayState): string {
   if (!state.isInMonth) return '';
   if (state.isSelected && state.isToday) return 'Hôm nay';
@@ -110,7 +112,7 @@ function getDayClasses(state: CalendarDayState, isOutOfMonth: boolean): string {
   return `${base} border-slate-100 bg-slate-50 ${isSubdued ? 'text-slate-300' : 'text-slate-400'} cursor-not-allowed`;
 }
 
-export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDate, onDate, loadDates, autoSelectDate = true, flat = false }: {
+export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDate, onDate, loadDates, autoSelectDate = true, flat = false, disabled = false, dayLabels = 'full' }: {
   hospitalId: number;
   specialtyId: number | null;
   date: string;
@@ -120,6 +122,10 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
   loadDates?: (fromDate: string, toDate: string, signal: AbortSignal) => Promise<string[]>;
   autoSelectDate?: boolean;
   flat?: boolean;
+  /** Khóa lịch khi chưa đủ thông tin phía trước: không tải dữ liệu, mọi ngày làm mờ. */
+  disabled?: boolean;
+  /** 'today': chỉ ghi chữ "Hôm nay", ngày đã qua hoặc không đặt được chỉ làm mờ. */
+  dayLabels?: 'full' | 'today';
 }) {
   const firstMonth = minDate.slice(0, 7);
   const lastMonth = maxDate.slice(0, 7);
@@ -136,11 +142,12 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
   const fromDate = monthKey === firstMonth ? minDate : dateKey(monthStart);
   const toDate = monthKey === lastMonth ? maxDate : monthEnd;
   const requestKey = [hospitalId, specialtyId, fromDate, toDate, retry].join('/');
-  const current = availability?.key === requestKey ? availability : undefined;
+  const current = disabled ? disabledAvailability : availability?.key === requestKey ? availability : undefined;
   const leadingDays = (monthStart.getUTCDay() + 6) % 7;
   const cellCount = Math.ceil((leadingDays + Number(monthEnd.slice(-2))) / 7) * 7;
 
   useEffect(() => {
+    if (disabled) return;
     const controller = new AbortController();
     const dates = loadDates
       ? loadDates(fromDate, toDate, controller.signal)
@@ -153,7 +160,7 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
       setAvailability({ key: requestKey, dates: new Set(), error: 'Không thể tải lịch đặt khám trong tháng.' });
     });
     return () => controller.abort();
-  }, [hospitalId, specialtyId, fromDate, toDate, requestKey, loadDates]);
+  }, [hospitalId, specialtyId, fromDate, toDate, requestKey, loadDates, disabled]);
 
   // Tự động chọn ngày khả dụng gần nhất khi dữ liệu tải xong lần đầu
   useEffect(() => {
@@ -184,7 +191,7 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
 
   // Hiển thị thông báo khi hôm nay không có lịch và người dùng chưa chọn ngày nào hợp lệ khác
   const showTodayUnavailableNotice = Boolean(
-    current && !current.error && !current.dates.has(minDate) && (!date || !current.dates.has(date))
+    !disabled && current && !current.error && !current.dates.has(minDate) && (!date || !current.dates.has(date))
   );
 
   function moveMonth(offset: number) {
@@ -247,7 +254,7 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
           const isOutOfMonth = !inMonth;
 
           const state = getDayState({ key, inMonth, minDate, maxDate, selectedDate: date, current });
-          const label = getDayLabel(state);
+          const label = dayLabels === 'today' ? (state.isToday ? 'Hôm nay' : '') : getDayLabel(state);
           const classes = getDayClasses(state, isOutOfMonth);
 
           // Aria label đầy đủ

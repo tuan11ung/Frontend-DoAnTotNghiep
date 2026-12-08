@@ -20,6 +20,10 @@ interface BookingSlotGridProps {
   size?: SlotGridSize;
   /** Hiện dòng phụ "Đang diễn ra", "Hết chỗ"… dưới giờ. */
   showDetails?: boolean;
+  /** Hiện "(n/m khung còn chỗ)" cạnh tên buổi. */
+  showOpenCount?: boolean;
+  /** 'two': luôn 2 cột, dùng khi lưới nằm trong cột hẹp. */
+  columns?: 'auto' | 'two';
 }
 
 const SESSIONS = ['MORNING', 'AFTERNOON'] as const;
@@ -94,7 +98,7 @@ function SlotTile({ slot, selected, size, capacityMode, showDetails, onSlot }: {
   );
 }
 
-export function BookingSlotGrid({ slots, selectedSlotId, onSlot, capacityMode = 'online', size = 'regular', showDetails = true }: BookingSlotGridProps) {
+export function BookingSlotGrid({ slots, selectedSlotId, onSlot, capacityMode = 'online', size = 'regular', showDetails = true, showOpenCount = true, columns = 'auto' }: BookingSlotGridProps) {
   const iconClass = size === 'compact' ? 'size-3.5' : 'size-4';
   return (
     <>
@@ -111,9 +115,9 @@ export function BookingSlotGrid({ slots, selectedSlotId, onSlot, capacityMode = 
                 ? <Sun aria-hidden="true" className={iconClass + ' text-amber-500'} />
                 : <Sunset aria-hidden="true" className={iconClass + ' text-orange-500'} />}
               {sessionLabel(session)}
-              <span className="font-normal text-slate-400">({openCount}/{items.length} khung còn chỗ)</span>
+              {showOpenCount && <span className="font-normal text-slate-400">({openCount}/{items.length} khung còn chỗ)</span>}
             </h3>
-            <div className={gridClass[size]}>
+            <div className={columns === 'two' ? 'grid grid-cols-2 gap-3' : gridClass[size]}>
               {items.map((slot) => (
                 <SlotTile key={slot.id} slot={slot} selected={slot.id === selectedSlotId} size={size}
                   capacityMode={capacityMode} showDetails={showDetails} onSlot={onSlot} />

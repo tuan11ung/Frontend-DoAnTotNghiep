@@ -2,59 +2,67 @@
 
 import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import Link from 'next/link';
-import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
 import {useRouter, useSearchParams} from 'next/navigation';
 import {useState} from 'react';
 import {toBookingTarget} from './models/booking-patient';
-import {ProgressiveBookingSection} from './components/ProgressiveBookingSection';
-import {BookingTargetSelector} from './components/BookingTargetSelector';
-import {BookingStep1Mode} from './components/BookingStep1Mode';
-import {BookingStep2} from './components/BookingStep2';
-import {
-    ScheduleStep,
-    bookingBackClass
-} from './components/BookingSteps';
+import {bookingBackClass} from './components/booking-styles';
+import {BookingCalendar} from './components/BookingCalendar';
+import {BookingOnePageForm} from './components/BookingOnePageForm';
+import {toPatientChoice} from './components/booking-patient-choice';
 import {ServiceBookingFlow} from './ServiceBookingFlow';
-import { BookingConfirmStep } from './components/BookingConfirmStep';
 import { BookingSuccessStep } from './components/BookingSuccessStep';
-import { toBookingSummary } from './api/booking-adapters';
+import { toBookingSlotOption } from './api/booking-adapters';
 import {useBooking} from './hooks/useBooking';
+import type {BookingMode} from './types';
+
+/** Lựa chọn giữ lại khi đổi hình thức khám (hai hình thức là hai luồng riêng). */
+export interface BookingModeHandoff {
+    patientId?: number;
+    hospitalId?: number | null;
+    specialtyId?: number | 'unknown' | null;
+}
 
 export function BookingPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const mode = searchParams.get('mode') === 'bhyt' ? 'bhyt' : 'demand';
-    const [handoff, setHandoff] = useState<{ mode: 'bhyt' | 'demand'; patientId: number }>();
-    const initialPatientId = handoff?.mode === mode && searchParams.get('step') === '2' ? handoff.patientId : undefined;
+    const [handoff, setHandoff] = useState<{ mode: BookingMode; patientId?: number }>();
+    const initialPatientId = handoff?.mode === mode ? handoff.patientId : undefined;
 
-    const switchMode = (nextMode: 'bhyt' | 'demand', patientId: number) => {
-        setHandoff({mode: nextMode, patientId});
-        router.replace('/booking?mode=' + nextMode + '&step=2');
+    const switchMode = (nextMode: BookingMode, kept: BookingModeHandoff) => {
+        setHandoff({mode: nextMode, patientId: kept.patientId});
+        const query = new URLSearchParams({mode: nextMode});
+        if (kept.hospitalId != null) query.set('hospitalId', String(kept.hospitalId));
+        if (typeof kept.specialtyId === 'number') query.set('specialtyId', String(kept.specialtyId));
+        router.replace('/booking?' + query.toString());
     };
 
     return mode === 'bhyt'
-        ? <BookingFlow initialPatientId={initialPatientId}
-                           onSwitchMode={(patientId) => switchMode('demand', patientId)}/>
-        : <ServiceBookingFlow initialPatientId={initialPatientId}
-                              onSwitchMode={(patientId) => switchMode('bhyt', patientId)}/>;
+        ? <BookingFlow key="bhyt" initialPatientId={initialPatientId}
+                           onSwitchMode={(kept) => switchMode('demand', kept)}/>
+        : <ServiceBookingFlow key="demand" initialPatientId={initialPatientId}
+                              onSwitchMode={(kept) => switchMode('bhyt', kept)}/>;
 }
 
 function BookingFlow({initialPatientId, onSwitchMode}: {
     initialPatientId?: number;
-    onSwitchMode: (patientId: number) => void
+    onSwitchMode: (kept: BookingModeHandoff) => void;
 }) {
     const {
-        step, mode, setMode, bootstrap, patient, hospitalId, specialtyId, specialtyData,
+        bootstrap, patient, hospitalId, specialtyId, specialtyData,
         today, slotData, availabilityRevision, selectedSlot, reason, setReason, saving,
         error, appointment, hospital, lastDate, pendingSpecialty, specialtyName,
         bookingSpecialtyId, slotKey, validDate, specialtiesLoading, slotsLoading, date,
-        submit, retryBootstrap, selectPatient, continueMode, selectHospital, selectSpecialty,
-        selectDate, selectSlot, continueToSchedule,
-        continueToConfirmation, reset,
-    } = useBooking(initialPatientId, onSwitchMode);
+        submit, retryBootstrap, selectPatient, selectHospital, selectSpecialty,
+        selectDate, selectSlot, reset,
+    } = useBooking(initialPatientId);
+    const slots = slotData.key === slotKey ? slotData.slots : [];
+    const scheduleLockedMessage = !hospital
+        ? 'Chọn cơ sở y tế và chuyên khoa trước'
+        : !specialtyName ? 'Chọn chuyên khoa trước' : undefined;
+
     return <div className="min-h-screen bg-slate-50/60">
-        <PatientBreadcrumb current="Khám BHYT" parent={{ label: 'Đặt khám', href: '/booking' }} />
-        <div className={`${publicContentWidth} space-y-6 py-6 sm:py-8`}>
+        <div className={`${publicContentWidth} py-6 sm:py-8`}>
             {!bootstrap.loaded &&
                 <p className="rounded-xl bg-white p-6 text-sm text-slate-500" role="status">Đang tải thông tin đặt
                     khám...</p>}
@@ -62,73 +70,55 @@ function BookingFlow({initialPatientId, onSwitchMode}: {
                 <div className="space-y-3 rounded-xl border border-rose-200 bg-white p-6">
                     <p role="alert" className="text-sm text-rose-700">{bootstrap.error}</p>
                     {bootstrap.auth ?
-                    <Link className="inline-block font-bold text-blue-700" href="/patient/login">
+                    <Link className="inline-block font-bold text-primary" href="/patient/login">
                         Đăng nhập tài khoản
                         bệnh nhân</Link> :
                     <button className={bookingBackClass} onClick={retryBootstrap} type="button">Thử lại</button>}
                 </div>}
 
-            {bootstrap.loaded && !bootstrap.error && <>
-                {step < 5 && <ProgressiveBookingSection active={step === 1} label="Người khám và hình thức khám" busy={saving} scroll={false}>
-                    <BookingStep1Mode
-                        selectedMode={mode}
-                        continueDisabled={!patient}
-                        targetSelector={(
-                            <BookingTargetSelector
-                                options={bootstrap.profiles.map(toBookingTarget)}
-                                currentTarget={patient ? toBookingTarget(patient) : undefined}
-                                onSelectTarget={(target) => selectPatient(target.id)}
-                            />
-                        )}
-                        onSelectMode={setMode}
-                        onContinue={continueMode}
-                    />
-                </ProgressiveBookingSection>}
-
-
-                {step >= 2 && step < 5 && <ProgressiveBookingSection active={step === 2} label="Cơ sở y tế và chuyên khoa" busy={saving}>
-                    <BookingStep2<number, number | 'unknown'>
-                        hospitals={bootstrap.hospitals}
-                        hospitalId={hospitalId}
-                        patientName={patient?.fullName}
-                        specialties={[
-                            {id: 'unknown', name: 'Không rõ'},
-                            ...(specialtyData.hospitalId === hospitalId ? specialtyData.specialties : []).map((item) => ({
-                                id: item.specialtyId,
-                                name: item.specialtyName,
-                            })),
-                        ]}
-                        specialtyId={specialtyId}
-                        specialtiesLoading={specialtiesLoading}
-                        specialtyError={specialtyData.hospitalId === hospitalId ? specialtyData.error : undefined}
-                        onSelectHospital={selectHospital}
-                        onSelectSpecialty={selectSpecialty}
-                        canContinue={Boolean(patient && hospital && specialtyName && !specialtiesLoading)}
-                        onContinue={continueToSchedule}
-                    />
-                </ProgressiveBookingSection>}
-
-                {step >= 3 && step < 5 && hospital && specialtyName && <ProgressiveBookingSection active={step === 3} label="Ngày và khung giờ khám" busy={saving}>
-                    <ScheduleStep key={availabilityRevision} hospitalId={hospital.id}
-                                      specialtyId={bookingSpecialtyId} bookingError={error || undefined} date={date}
-                                      minDate={today} maxDate={lastDate}
-                                      slots={slotData.key === slotKey ? slotData.slots : []} loading={slotsLoading}
-                                      error={date && !validDate ? 'Vui lòng chọn ngày trong khoảng được phép đặt.' : slotData.key === slotKey ? slotData.error : undefined}
-                                      selectedSlot={selectedSlot} onDate={selectDate} onSlot={selectSlot}
-                                      onContinue={continueToConfirmation}/></ProgressiveBookingSection>}
-
-                {step === 4 && patient && hospital && specialtyName && selectedSlot && <ProgressiveBookingSection active label="Xác nhận đặt khám" scroll>
-                    <BookingConfirmStep title="Xác nhận đặt khám BHYT"
-                        summary={toBookingSummary(patient, hospital, specialtyName, pendingSpecialty, selectedSlot)}
-                        reason={reason} onReason={setReason} saving={saving} error={error || undefined}
-                        note="Mức chi trả thực tế sẽ được xác định sau khi kiểm tra thông tin BHYT tại bệnh viện."
-                        submitLabel={pendingSpecialty ? 'Gửi yêu cầu đặt khám' : 'Xác nhận đặt lịch'} onSubmit={submit} />
-                </ProgressiveBookingSection>}
-
-                {step === 5 && appointment &&
-                    <BookingSuccessStep appointment={appointment} specialtyName={specialtyName ?? ''} onReset={reset}/>}
-            </>}
-
+            {bootstrap.loaded && !bootstrap.error && (appointment
+                ? <BookingSuccessStep appointment={appointment} specialtyName={specialtyName ?? ''} onReset={reset}/>
+                : <BookingOnePageForm<number, number | 'unknown'>
+                    profiles={bootstrap.profiles.map((profile) => toPatientChoice(toBookingTarget(profile)))}
+                    currentProfile={patient ? toPatientChoice(toBookingTarget(patient)) : undefined}
+                    onProfile={selectPatient}
+                    mode="bhyt"
+                    onMode={(value) => { if (value !== 'bhyt') onSwitchMode({patientId: patient?.id, hospitalId, specialtyId}); }}
+                    hospitals={bootstrap.hospitals}
+                    hospitalId={hospitalId}
+                    onHospital={selectHospital}
+                    specialties={[
+                        {id: 'unknown', name: 'Không rõ'},
+                        ...(specialtyData.hospitalId === hospitalId ? specialtyData.specialties : []).map((item) => ({
+                            id: item.specialtyId,
+                            name: item.specialtyName,
+                        })),
+                    ]}
+                    specialtyId={specialtyId}
+                    onSpecialty={selectSpecialty}
+                    specialtiesLoading={specialtiesLoading}
+                    specialtyError={specialtyData.hospitalId === hospitalId ? specialtyData.error : undefined}
+                    scheduleLockedMessage={scheduleLockedMessage}
+                    calendar={hospital && specialtyName
+                        ? <BookingCalendar key={`${hospital.id}/${specialtyId}/${availabilityRevision}`} hospitalId={hospital.id}
+                            specialtyId={bookingSpecialtyId} date={date} minDate={today} maxDate={lastDate}
+                            onDate={selectDate} dayLabels="today"/>
+                        : <BookingCalendar disabled hospitalId={0} specialtyId={null} date="" minDate={today} maxDate={today}
+                            onDate={() => undefined} dayLabels="today"/>}
+                    date={date}
+                    slots={slots.map(toBookingSlotOption)}
+                    selectedSlotId={selectedSlot ? toBookingSlotOption(selectedSlot).id : null}
+                    onSlot={(id) => { const slot = slots.find((item) => toBookingSlotOption(item).id === id); if (slot) selectSlot(slot); }}
+                    slotsLoading={slotsLoading}
+                    slotsError={date && !validDate ? 'Vui lòng chọn ngày trong khoảng được phép đặt.' : slotData.key === slotKey ? slotData.error : undefined}
+                    reason={reason}
+                    onReason={setReason}
+                    error={error || undefined}
+                    saving={saving}
+                    canSubmit={Boolean(patient && hospital && specialtyName && selectedSlot && validDate && !slotsLoading && reason.trim())}
+                    submitLabel={pendingSpecialty ? 'Gửi yêu cầu đặt khám' : 'Xác nhận đặt lịch'}
+                    onSubmit={submit}
+                />)}
         </div>
     </div>;
 }
