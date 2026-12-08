@@ -7,7 +7,7 @@ import {Building2, ChevronLeft, ChevronRight, MapPin} from 'lucide-react';
 import type {PublicHospital} from '../../public-data/public-api';
 import {Reveal} from '@/src/shared/components/Reveal';
 import {useLoopCarousel, withLoopClones} from '@/src/shared/hooks/useLoopCarousel';
-import {SECTION_LEAD, SECTION_TITLE} from './home-typography';
+import { CAPTION, SECTION_LEAD, SECTION_TITLE } from '@/src/shared/styles/public-typography';
 
 /** Số bệnh viện tối đa hiển thị trong carousel. */
 const MAX_SHOWN = 3;
@@ -205,14 +205,14 @@ export function HospitalNetworkSection({hospitals, status}: { hospitals: PublicH
                                 {levelLabel !== null && (
                                     <p className="text-sm font-medium text-white/85">{levelLabel}</p>
                                 )}
-                                <h3 className="text-lg font-bold sm:text-xl">
+                                <h3 className="text-xl leading-snug font-bold">
                                     <Link href={`/hospitals/${hospital.id}`}
                                           className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                                         {hospital.name}
                                     </Link>
                                 </h3>
                                 {!isBlank(hospital.address) && (
-                                    <p className="mt-1 flex items-start gap-1.5 text-sm text-white/85">
+                                    <p className="mt-1 flex items-start gap-1.5 text-sm font-medium text-white/85">
                                         <MapPin className="mt-0.5 size-4 shrink-0"/>
                                         {hospital.address}
                                     </p>
@@ -230,11 +230,11 @@ export function HospitalNetworkSection({hospitals, status}: { hospitals: PublicH
                         {canMove && (
                             <>
                                 <button type="button" onClick={() => carousel.moveBy(-1)} aria-label="Bệnh viện trước"
-                                        className="absolute top-1/2 left-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-slate-700 shadow hover:bg-white focus-visible:outline-2 focus-visible:outline-primary">
+                                        className="absolute top-1/2 left-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-ink-muted shadow hover:bg-white focus-visible:outline-2 focus-visible:outline-primary">
                                     <ChevronLeft className="size-5"/>
                                 </button>
                                 <button type="button" onClick={() => carousel.moveBy(1)} aria-label="Bệnh viện tiếp theo"
-                                        className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-slate-700 shadow hover:bg-white focus-visible:outline-2 focus-visible:outline-primary">
+                                        className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-ink-muted shadow hover:bg-white focus-visible:outline-2 focus-visible:outline-primary">
                                     <ChevronRight className="size-5"/>
                                 </button>
                             </>
@@ -261,7 +261,7 @@ export function HospitalNetworkSection({hospitals, status}: { hospitals: PublicH
                                             <HospitalPhotoImage photo={photoFor(item, i)}
                                                                 sizes="(max-width: 640px) 30vw, 180px"/>
                                         </span>
-                                        <span className="mt-2 block truncate text-xs font-semibold text-slate-600 sm:text-sm">
+                                        <span className={`mt-2 block truncate ${CAPTION}`}>
                                             {item.name}
                                         </span>
                                     </button>

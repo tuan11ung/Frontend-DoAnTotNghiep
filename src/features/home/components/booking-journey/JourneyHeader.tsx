@@ -1,5 +1,5 @@
 import { BookNowLink } from './JourneyCtaLinks';
-import { SECTION_LEAD, SECTION_TITLE } from '../home-typography';
+import { SECTION_LEAD, SECTION_TITLE } from '@/src/shared/styles/public-typography';
 
 export function JourneyHeader() {
   return (

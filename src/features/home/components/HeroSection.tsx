@@ -53,13 +53,12 @@ export function HeroSection() {
         <h1
           id="hero-title"
           style={{ animationDelay: '80ms' }}
-          className="hero-fade-in mt-2 text-[clamp(3rem,8vw,6rem)] leading-[0.9] font-extrabold tracking-[-0.045em] text-white"
+          className="hero-fade-in mt-2 text-[clamp(2rem,5vw,4rem)] leading-[0.9] font-extrabold tracking-[-0.045em] text-white"
         >
           {SYSTEM_NAME}
         </h1>
-        <p style={{ animationDelay: '160ms' }} className="hero-fade-in mt-6 max-w-[34rem] text-lg leading-relaxed font-medium text-white/90">
-          Tìm bệnh viện, chọn chuyên khoa và khung giờ còn trống, nhận phiếu khám trước khi đến.
-          Có hỗ trợ đặt khám dùng thẻ BHYT.
+        <p style={{ animationDelay: '160ms' }} className="hero-fade-in mt-6 max-w-[34rem] text-lg leading-relaxed font-medium text-white/85">
+          MedConnect là nền tảng kết nối người bệnh với bệnh viện, giúp việc tiếp cận dịch vụ y tế và quản lý lịch khám trở nên thuận tiện hơn.
         </p>
         <Link
           href="/booking"

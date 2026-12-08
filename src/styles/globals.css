@@ -40,12 +40,14 @@
 
   /* Bảng màu mới. Các token cũ ở trên sẽ được xóa khi mọi trang đã chuyển xong. */
   --color-ink: #0f1a33;             /* chữ chính */
-  --color-ink-muted: #5b6b82;       /* chữ phụ; không đặt trên nền tint-border */
+  --color-ink-muted: #475569;       /* chữ phụ (7,6:1 trên trắng, 5,8:1 trên tint-border) */
   --color-navy: #013a65;            /* overlay hero, footer, nút CTA */
   --color-primary: #1b5a8a;         /* nút, link, band CTA, tab đang chọn */
   --color-primary-pressed: #0f4a77; /* hover, active, tiêu đề nhấn */
   --color-tint: #edf4f9;            /* nền section xen kẽ */
   --color-tint-border: #d3e4f0;     /* viền card, chip, nền icon */
+  --color-brand-teal: #0f7a67;      /* chữ "Connect" ở logo trên nền sáng (5,25:1) */
+  --color-brand-teal-on-dark: #4cc4ab; /* chữ "Connect" ở logo trên nền navy (5,5:1) */
   --color-danger: #d92332;          /* thông báo, lỗi */
   --color-cta: #d92332;             /* nút đặt lịch (CTA chính) */
   --color-cta-pressed: #b51d2a;     /* hover, active của nút đặt lịch */

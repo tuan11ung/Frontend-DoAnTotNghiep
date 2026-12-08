@@ -1,7 +1,7 @@
 import type {LucideIcon} from 'lucide-react';
 import {CalendarClock, FileText, MessageSquareText, Users} from 'lucide-react';
 import {useRevealOnScroll} from '@/src/shared/hooks/useRevealOnScroll';
-import {BODY_SMALL, ITEM_TITLE, SECTION_LEAD, SECTION_TITLE} from './home-typography';
+import {BODY_SMALL, ITEM_TITLE, SECTION_LEAD, SECTION_TITLE} from '@/src/shared/styles/public-typography';
 
 type Reason = {
     icon: LucideIcon;
@@ -15,7 +15,7 @@ type Reason = {
 const REASONS: Reason[] = [
     {
         icon: CalendarClock,
-        tone: 'bg-brand-50 text-brand-700',
+        tone: 'bg-tint text-primary',
         title: 'Đặt khám online',
         description: 'Chọn bệnh viện, chuyên khoa và giờ khám còn trống.',
     },
@@ -33,7 +33,7 @@ const REASONS: Reason[] = [
     },
     {
         icon: Users,
-        tone: 'bg-slate-100 text-slate-700',
+        tone: 'bg-slate-100 text-ink-muted',
         title: 'Hồ sơ gia đình',
         description: 'Đặt khám và theo dõi cho người thân trong một tài khoản.',
     },

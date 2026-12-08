@@ -8,7 +8,7 @@ import { HOME_POLICY_LINKS, HOME_RESOURCE_ARTICLES } from '../data/home-resource
 import type { PublicArticle } from '../../public-data/public-api';
 import { useLoopCarousel, withLoopClones } from '@/src/shared/hooks/useLoopCarousel';
 import { Reveal } from '@/src/shared/components/Reveal';
-import { BODY_TEXT, DETAIL_TITLE, SECTION_LEAD, SECTION_TITLE } from './home-typography';
+import { BODY_TEXT, CAPTION, DETAIL_TITLE, SECTION_LEAD, SECTION_TITLE } from '@/src/shared/styles/public-typography';
 
 type InfoTab = 'HEALTH' | 'SYSTEM' | 'POLICY';
 
@@ -153,11 +153,11 @@ function InfoCarousel({ slides }: { slides: InfoSlide[] }) {
         {carousel.canMove && (
           <>
             <button type="button" onClick={() => carousel.moveBy(-1)} aria-label="Mục trước"
-              className={`absolute top-1/2 left-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-slate-700 shadow hover:bg-white ${FOCUS}`}>
+              className={`absolute top-1/2 left-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-ink-muted shadow hover:bg-white ${FOCUS}`}>
               <ChevronLeft aria-hidden="true" className="size-5" />
             </button>
             <button type="button" onClick={() => carousel.moveBy(1)} aria-label="Mục tiếp theo"
-              className={`absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-slate-700 shadow hover:bg-white ${FOCUS}`}>
+              className={`absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-ink-muted shadow hover:bg-white ${FOCUS}`}>
               <ChevronRight aria-hidden="true" className="size-5" />
             </button>
           </>
@@ -167,7 +167,7 @@ function InfoCarousel({ slides }: { slides: InfoSlide[] }) {
       <div>
         {/* key đổi theo slide -> chữ mờ vào + trượt lên mỗi lần chuyển. */}
         <div key={slide.id} aria-live="polite" className="content-swap-in min-h-44">
-          <p className="text-sm font-medium text-slate-600">{slide.source}</p>
+          <p className="text-sm font-medium text-ink-muted">{slide.source}</p>
           <h3 className={`mt-2 ${DETAIL_TITLE}`}>{slide.title}</h3>
           {slide.excerpt !== null && <p className={`mt-3 line-clamp-4 max-w-prose ${BODY_TEXT}`}>{slide.excerpt}</p>}
           <Link href={slide.href} target={link.target} rel={link.rel}
@@ -191,7 +191,7 @@ function InfoCarousel({ slides }: { slides: InfoSlide[] }) {
                   <span className={`relative block aspect-[4/3] overflow-hidden rounded-lg border-2 transition ${stateClass}`}>
                     <SlideVisual slide={item} sizes="(max-width: 640px) 30vw, 180px" iconClass="size-8" />
                   </span>
-                  <span className="mt-2 line-clamp-2 block text-xs font-semibold text-slate-600 sm:text-sm">{item.title}</span>
+                  <span className={`mt-2 line-clamp-2 block ${CAPTION}`}>{item.title}</span>
                 </button>
               );
             })}
@@ -219,12 +219,12 @@ export function HomeKnowledgeSection({ published }: { published: PublicArticle[]
       <Reveal delay={100}>
         <div role="group" aria-label="Chọn nhóm thông tin" className="mb-6 flex flex-wrap gap-2">
           {TABS.map(item => <button key={item.id} type="button" aria-pressed={tab === item.id} onClick={() => setTab(item.id)}
-            className={`rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors ${FOCUS} ${tab === item.id ? 'border-primary bg-primary text-white' : 'border-slate-200 text-slate-600 hover:border-tint-border hover:text-primary'}`}>{item.label}</button>)}
+            className={`rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors ${FOCUS} ${tab === item.id ? 'border-primary bg-primary text-white' : 'border-slate-200 text-ink-muted hover:border-tint-border hover:text-primary'}`}>{item.label}</button>)}
         </div>
 
         {slides.length > 0
           ? <InfoCarousel key={tab} slides={slides} />
-          : <p className="rounded-2xl border border-slate-200 p-8 text-center text-sm font-medium text-slate-600">Chưa có nội dung trong mục này.</p>}
+          : <p className="rounded-2xl border border-slate-200 p-8 text-center text-sm font-medium text-ink-muted">Chưa có nội dung trong mục này.</p>}
       </Reveal>
     </div>
   </section>;

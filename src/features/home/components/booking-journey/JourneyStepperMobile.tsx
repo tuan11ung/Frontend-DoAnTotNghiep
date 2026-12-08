@@ -11,7 +11,7 @@ interface JourneyStepperMobileProps {
 function stepClass(index: number, activeIndex: number) {
   if (index === activeIndex) return 'bg-primary text-white shadow-xs ring-4 ring-tint-border';
   if (index < activeIndex) return 'border border-tint-border bg-tint text-primary hover:bg-tint-border';
-  return 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50';
+  return 'border border-slate-200 bg-white text-ink-muted hover:border-slate-300 hover:bg-slate-50';
 }
 
 /** Mobile/tablet (< lg): thanh tiến trình 1..8 gọn, không cắt chữ. */

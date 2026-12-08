@@ -37,7 +37,7 @@ export function QuickSearchBar() {
           <Search aria-hidden="true" className="ml-3 size-5 shrink-0 text-primary" />
           <input
             aria-label="Tìm bệnh viện hoặc chuyên khoa"
-            className="min-w-0 flex-1 bg-transparent px-2 py-3 text-base text-ink placeholder:text-slate-500 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent px-2 py-3 text-base text-ink placeholder:text-ink-muted focus:outline-none"
             name="query"
             placeholder="Tìm bệnh viện hoặc chuyên khoa"
             type="text"
@@ -50,7 +50,7 @@ export function QuickSearchBar() {
           </button>
         </form>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className="mr-1 font-medium text-slate-600">Hay được tìm:</span>
+          <span className="mr-1 font-medium text-ink-muted">Hay được tìm:</span>
           {POPULAR_SPECIALTIES.map(specialty => (
             <button
               key={specialty}

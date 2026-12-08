@@ -11,17 +11,45 @@ DetailModal.tsx
 DetailModal quản lý khung modal, header, badge và nút đóng, dùng lại Modal.tsx.
 DetailInformationSection quản lý tiêu đề nhóm, giãn dòng, nhãn màu nhạt và giá trị thiếu hiển thị “Chưa cập nhật” cùng mức nhạt.
 
-Styling phân hệ lễ tân
-- Nguồn chuẩn là src/shared/components/record-typography.css. Chỉnh token theo vai trò tại .record-ui thay vì sửa từng màn.
-- RecordStyleProvider trong ReceptionDataProvider áp dụng chế độ này cho WorkspaceLayout và Modal, gồm modal mở qua portal.
-- Nội dung 13px/22px, nhãn chỉ đọc 13px/22px, heading nhóm 16px/24px, tiêu đề trang/modal 18px/26px, chữ phụ 12px/18px, badge 13px/18px.
-- Không dùng zoom để thu nhỏ giao diện lễ tân. Dùng data-record-* và data-detail-* trên component chung để nhận kiểu hiển thị.
+Styling trang công khai và phân hệ bệnh nhân (chuẩn từ HomePage, PublicHeader, PublicFooter)
+- Nguồn chuẩn: thang chữ ở src/shared/styles/public-typography.ts, token màu ở khối @theme "Bảng màu mới" trong src/styles/globals.css.
+- Đang áp dụng cho HomePage, PublicHeader, PublicFooter. Các trang bệnh nhân khác chuyển dần từng trang, chỉ làm khi được yêu cầu đúng trang đó; không sửa hàng loạt.
+- Không áp các quy tắc này cho lễ tân, admin, bác sĩ, kỹ thuật viên (các phân hệ đó dùng record-typography.css / admin-typography.css).
 
-- Khi ghép main: RecordStyleProvider chỉ bật cho lễ tân; admin giữ admin-typography.css và medconnect-admin-scope. Không bật provider trong layout /admin.
+Màu (chỉ dùng token, không dùng blue-*, brand-*, medblue-* hay mã hex viết tay)
+- ink #0f1a33: tiêu đề, chữ chính trên nền sáng.
+- ink-muted #475569: mọi chữ phụ trên nền sáng (thay slate-600, slate-700, slate-500). Đủ tương phản trên trắng, tint và tint-border.
+- primary #1b5a8a: link, nhãn nhấn, tab/chip đang chọn, viền focus. primary-pressed #0f4a77: hover/active của primary và navy.
+- navy #013a65: nút chính đặc, nền footer, lớp phủ hero, band CTA.
+- tint #edf4f9: nền section xen kẽ, nền nút phụ. tint-border #d3e4f0: viền card, chip, nền ô icon.
+- brand-teal #0f7a67 / brand-teal-on-dark #4cc4ab: chỉ cho chữ "Connect" ở logo (nền sáng / nền navy).
+- cta, cta-pressed, danger #d92332: đã khai báo, chưa dùng; chỉ dùng cho lỗi, cảnh báo hoặc khi được chỉ định.
+- Trên nền tối (navy, ảnh): chỉ 2 mức chữ là white (tiêu đề) và white/85 (chữ phụ). Đường kẻ trên nền navy dùng white/15.
+- Viền, nền trung tính (slate-50, slate-100, slate-200) vẫn dùng slate.
 
-Typography admin
-- Token chữ được khai báo chung cho .record-ui và .medconnect-admin-scope trong record-typography.css; token bố cục vẫn chỉ thuộc .record-ui.
-- admin-typography.css ánh xạ mc-* sang token chữ chung trong phạm vi admin, gồm font-size, line-height và font-weight. Không đổi các fallback :root.
-- Không bật RecordStyleProvider cho admin: màu, padding, control, modal và các hành vi admin giữ nguyên.
-- KPI giữ mc-kpi-value; bảng lịch có data-mc-specialized để giữ chữ chuyên biệt. Popover phân công có scope admin riêng vì được mở qua portal.
-- Tên bệnh viện và tên user header dùng identity 14px/20px; nhãn chỉ đọc dùng data-mc-detail-label 13px/22px, weight 500.
+Độ đậm (chỉ 4 mức)
+- 800 font-extrabold: tên hệ thống ở hero và logo, không dùng chỗ khác.
+- 700 font-bold: tiêu đề section, tiêu đề card chi tiết, nút.
+- 600 font-semibold: tiêu đề mục, menu, nhãn nhấn, chú thích, tab/chip.
+- 500 font-medium: mọi chữ thường. Không dùng font-normal hay font-black.
+
+Cỡ chữ (dùng hằng số, không viết lại chuỗi class)
+- LOGO_WORDMARK: 18px, từ sm lên 24px, 800.
+- SECTION_TITLE (h2): 24px, từ sm lên 30px, 700, ink. Trên nền navy dùng SECTION_TITLE_ON_DARK.
+- DETAIL_TITLE (h3 card chi tiết): 20px, 700, ink.
+- ITEM_TITLE (h4 mục trong danh sách): 16px, 600, ink. Tiêu đề cột footer dùng FOOTER_COLUMN_TITLE (16px, 600, white).
+- SECTION_LEAD, BODY_TEXT: 16px leading-relaxed, 500, ink-muted. Trên nền tối dùng LEAD_ON_DARK.
+- BODY_SMALL: 14px leading-relaxed, 500, ink-muted (mô tả trong card, link footer).
+- ACCENT_LABEL: 14px, 600, primary (giai đoạn, "Lưu ý", link "Xem thêm").
+- CAPTION: 12px leading-4, 600, ink-muted (nhãn thẻ, ngày, tên bài trong thẻ thu nhỏ).
+- Nút: 14px 700 (BUTTON_PRIMARY, nút viền navy); nút lớn ở hero/CTA 16px 700 (BUTTON_ON_NAVY).
+- Menu header: 14px 600 navy.
+- Không dùng cỡ nhỏ hơn 12px (text-[9px], text-[10px], text-[11px]). Không đổi cỡ theo breakpoint (text-xs sm:text-sm) cho cùng một vai trò, trừ SECTION_TITLE và logo.
+
+Cách áp cho một trang bệnh nhân mới
+1. Chỉ làm đúng trang được yêu cầu. Liệt kê các class chữ/màu đang có: grep text-*, font-*, bg-*, border-* và mã #hex trong thư mục feature của trang.
+2. Gán mỗi chỗ vào một vai trò ở bảng trên, rồi thay bằng hằng số import từ '@/src/shared/styles/public-typography'. Thiếu vai trò thì thêm hằng số mới vào file đó (có comment), không viết chuỗi class riêng trong component.
+3. Đổi màu: blue-600/700, brand-700, medblue-* → primary hoặc navy theo vai trò (nút đặc → navy, link/nhãn/tab chọn → primary, hover → primary-pressed); blue-50/brand-50 → tint; blue-100/200 viền → tint-border; slate-500/600/700 cho chữ → ink-muted; slate-900 cho chữ → ink; mã hex → token.
+4. Không đổi bố cục, khoảng cách, bo góc trong lượt chuẩn hóa chữ/màu.
+5. Kiểm tra: ESLint, next build, xem trang ở 375px và 1280px; chữ phụ trên nền tint-border vẫn đọc được; focus ring vẫn hiện.
+6. Khi trang cuối cùng chuyển xong mới xóa token cũ (medblue-*, brand-*, meddark) trong globals.css.

@@ -9,7 +9,7 @@ import {
 import { publicApi, type PublicSpecialty } from '@/src/features/public-data/public-api';
 import { Reveal } from '@/src/shared/components/Reveal';
 import { useLoopCarousel, withLoopClones } from '@/src/shared/hooks/useLoopCarousel';
-import { BODY_TEXT, BUTTON_PRIMARY, DETAIL_TITLE, SECTION_LEAD, SECTION_TITLE } from './home-typography';
+import { BODY_TEXT, BUTTON_PRIMARY, DETAIL_TITLE, SECTION_LEAD, SECTION_TITLE } from '@/src/shared/styles/public-typography';
 
 /** Mỗi trang: 12 khoa (3 cột x 4 hàng; màn hình hẹp là 2 cột x 6 hàng). */
 const CARDS_PER_PAGE = 12;
@@ -102,7 +102,7 @@ function tileClass(isSelected: boolean): string {
 }
 
 /** Giống nút trái/phải của carousel "Khám phá bệnh viện", thêm viền vì nằm trên nền trắng. */
-const ARROW_CLASS = 'size-9 shrink-0 place-items-center rounded-full border border-tint-border bg-white text-slate-700 shadow-sm hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy';
+const ARROW_CLASS = 'size-9 shrink-0 place-items-center rounded-full border border-tint-border bg-white text-ink-muted shadow-sm hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy';
 
 /** Tên và mô tả trong card bên phải. key đổi thì chữ mờ vào lại. */
 function SpecialtyDetail({ specialty }: { specialty: PublicSpecialty }) {
@@ -158,16 +158,16 @@ export function HomeSpecialtiesSection() {
 
   let body = null;
   if (status === 'loading') {
-    body = <p role="status" className="mt-8 text-sm font-medium text-slate-600">Đang tải chuyên khoa…</p>;
+    body = <p role="status" className="mt-8 text-sm font-medium text-ink-muted">Đang tải chuyên khoa…</p>;
   } else if (status === 'error') {
     body = (
-      <p role="status" className="mt-8 text-sm font-medium text-slate-600">
+      <p role="status" className="mt-8 text-sm font-medium text-ink-muted">
         Chưa tải được chuyên khoa.{' '}
         <button type="button" className="font-semibold text-primary underline" onClick={retry}>Thử lại</button>
       </p>
     );
   } else if (selected === null) {
-    body = <p role="status" className="mt-8 text-sm font-medium text-slate-600">Chưa có chuyên khoa trong danh mục.</p>;
+    body = <p role="status" className="mt-8 text-sm font-medium text-ink-muted">Chưa có chuyên khoa trong danh mục.</p>;
   } else {
     body = (
       <Reveal delay={100} className="mt-8">
@@ -210,7 +210,7 @@ export function HomeSpecialtiesSection() {
                 <button type="button" aria-label="Trang chuyên khoa trước" onClick={() => carousel.moveBy(-1)} className={`grid place-items-center sm:hidden ${ARROW_CLASS}`}>
                   <ChevronLeft aria-hidden="true" className="size-5" />
                 </button>
-                <p className="text-sm font-medium text-slate-600 tabular-nums">
+                <p className="text-sm font-medium text-ink-muted tabular-nums">
                   Trang {carousel.current + 1} / {pages.length}
                 </p>
                 <button type="button" aria-label="Trang chuyên khoa tiếp theo" onClick={() => carousel.moveBy(1)} className={`grid place-items-center sm:hidden ${ARROW_CLASS}`}>

@@ -2,7 +2,7 @@
 
 import { OPEN_MEDICAL_CHAT_EVENT } from '@/src/features/medical-chat/MedicalChatWidget';
 import { Reveal } from '@/src/shared/components/Reveal';
-import { BUTTON_ON_NAVY } from './home-typography';
+import { BUTTON_ON_NAVY, LEAD_ON_DARK, SECTION_TITLE_ON_DARK } from '@/src/shared/styles/public-typography';
 
 const SUGGESTED_QUESTION = 'Tôi nên khám chuyên khoa nào?';
 
@@ -15,10 +15,10 @@ export function HomeFinalCta() {
     <section aria-labelledby="final-cta-title" className="bg-navy">
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center lg:px-8">
         <Reveal>
-          <h2 id="final-cta-title" className="text-2xl leading-tight font-bold tracking-tight text-white sm:text-3xl">
+          <h2 id="final-cta-title" className={SECTION_TITLE_ON_DARK}>
             Chưa biết nên khám chuyên khoa nào?
           </h2>
-          <p className="mt-2 text-base leading-relaxed font-medium text-white/85">
+          <p className={`mt-2 ${LEAD_ON_DARK}`}>
             Mô tả triệu chứng bạn đang gặp, trợ lý chatbot sẽ gợi ý chuyên khoa phù hợp để đặt khám.
           </p>
         </Reveal>

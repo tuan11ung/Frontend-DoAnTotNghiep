@@ -30,21 +30,21 @@ export function JourneyStepListDesktop({ steps, activeIndex, onSelect }: Journey
               onKeyDown={event => onKeyDown(event, index)}
               className={`flex h-full min-h-11 w-full items-center gap-3 rounded-lg border px-4 py-2 text-left transition-colors ${FOCUS_RING} ${
                 selected
-                  ? 'border-tint-border bg-tint text-slate-900 shadow-xs'
-                  : 'border-transparent bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-tint-border bg-tint text-ink shadow-xs'
+                  : 'border-transparent bg-white text-ink-muted hover:bg-slate-50'
               }`}
             >
               <span
                 aria-hidden="true"
                 className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums transition-colors ${
-                  selected ? 'bg-primary text-white' : 'bg-slate-100 text-slate-600'
+                  selected ? 'bg-primary text-white' : 'bg-slate-100 text-ink-muted'
                 }`}
               >
                 {step.stepNumber}
               </span>
               <span
                 className={`min-w-0 flex-1 truncate text-sm ${
-                  selected ? 'font-semibold text-primary-pressed' : 'font-semibold text-slate-700'
+                  selected ? 'font-semibold text-primary-pressed' : 'font-semibold text-ink-muted'
                 }`}
               >
                 {step.shortTitle}

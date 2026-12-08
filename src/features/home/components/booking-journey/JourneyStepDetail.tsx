@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import type { BookingJourneyStep } from '../../data/booking-journey';
 import { FOCUS_RING } from './journey-styles';
 import { StablePanel } from './StablePanel';
-import { ACCENT_LABEL, DETAIL_TITLE } from '../home-typography';
+import { ACCENT_LABEL, DETAIL_TITLE } from '@/src/shared/styles/public-typography';
 
 interface JourneyStepDetailProps {
   steps: readonly BookingJourneyStep[];
@@ -12,7 +12,7 @@ interface JourneyStepDetailProps {
 
 function TaskRow({ text }: { text: string }) {
   return (
-    <div className="flex items-start gap-3 text-sm leading-6 font-medium text-slate-700">
+    <div className="flex items-start gap-3 text-sm leading-6 font-medium text-ink-muted">
       <span aria-hidden="true" className="mt-[9px] size-1.5 shrink-0 rounded-full bg-primary" />
       <span>{text}</span>
     </div>
@@ -30,7 +30,7 @@ function StepExtras({ step }: { step: BookingJourneyStep }) {
         // Hộp lưu ý chỉ dùng nền nhạt, không viền: panel cha đã có viền nên viền thứ hai là thừa.
         <div className="rounded-xl bg-white px-4 py-3">
           <p className={ACCENT_LABEL}>Lưu ý</p>
-          <p className="mt-1 text-sm leading-6 font-medium text-slate-700">{step.note}</p>
+          <p className="mt-1 text-sm leading-6 font-medium text-ink-muted">{step.note}</p>
         </div>
       )}
       {hasAction && (

@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { Reveal } from '@/src/shared/components/Reveal';
-import { BODY_TEXT, SECTION_TITLE } from './home-typography';
+import { BODY_TEXT, SECTION_TITLE } from '@/src/shared/styles/public-typography';
 
 type Faq = { question: string; answer: string[] }; // answer: mỗi phần tử là một đoạn văn
 
@@ -78,7 +78,7 @@ export function HomeFaqSection() {
               <details key={item.question} className="faq-details group py-1">
                 <summary className="flex list-none items-center justify-between gap-4 rounded-lg py-4 text-left text-base font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
                   {item.question}
-                  <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-slate-600 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+                  <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-ink-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" />
                 </summary>
                 <div className={`space-y-3 pb-5 pr-9 ${BODY_TEXT}`}>
                   {item.answer.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
