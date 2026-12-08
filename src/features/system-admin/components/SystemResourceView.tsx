@@ -246,7 +246,7 @@ function renderCells(section: ResourceSection, item: SystemResource, items: Syst
         const specialty = item as SpecialtyItem;
         return <>
             <td className="px-5 py-4">
-                <p className="font-bold text-slate-900"><AdminTableText plaintext={specialty.name}/>
+                <p className="font-bold text-slate-900"><AdminTableText plain text={specialty.name}/>
                 </p>
             </td>
             <td className="max-w-md px-4 py-4 text-slate-600"><AdminTableText plain text={specialty.description}/></td>
