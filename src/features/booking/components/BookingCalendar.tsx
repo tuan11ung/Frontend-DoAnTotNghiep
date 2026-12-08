@@ -2,7 +2,7 @@
 
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { bookingApi } from '../api/booking-api';
 
 const weekdays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
@@ -66,6 +66,41 @@ function getDayState({
 }
 
 const disabledAvailability: { key: string; dates: Set<string>; error?: string } = { key: 'disabled', dates: new Set<string>() };
+
+/** Dữ liệu của lịch đang xem; undefined nghĩa là còn đang tải. */
+function getCurrentAvailability(
+  disabled: boolean,
+  loaded: typeof disabledAvailability | undefined,
+  requestKey: string,
+): typeof disabledAvailability | undefined {
+  if (disabled) {
+    return disabledAvailability;
+  }
+  if (loaded && loaded.key === requestKey) {
+    return loaded;
+  }
+  return undefined;
+}
+
+/** Ngày đặt được sớm nhất; null khi chưa có dữ liệu hoặc ngày đang chọn vẫn đặt được. */
+function findNearestBookable(
+  current: typeof disabledAvailability | undefined,
+  date: string,
+  minDate: string,
+  maxDate: string,
+): string | null {
+  if (!current || current.error || !date) {
+    return null;
+  }
+  if (current.dates.has(date)) {
+    return null;
+  }
+  const sorted = Array.from(current.dates).filter((item) => item >= minDate && item <= maxDate).sort();
+  if (sorted.length === 0) {
+    return null;
+  }
+  return sorted[0];
+}
 
 function getDayLabel(state: CalendarDayState): string {
   if (!state.isInMonth) return '';
@@ -142,7 +177,7 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
   const fromDate = monthKey === firstMonth ? minDate : dateKey(monthStart);
   const toDate = monthKey === lastMonth ? maxDate : monthEnd;
   const requestKey = [hospitalId, specialtyId, fromDate, toDate, retry].join('/');
-  const current = disabled ? disabledAvailability : availability?.key === requestKey ? availability : undefined;
+  const current = getCurrentAvailability(disabled, availability, requestKey);
   const leadingDays = (monthStart.getUTCDay() + 6) % 7;
   const cellCount = Math.ceil((leadingDays + Number(monthEnd.slice(-2))) / 7) * 7;
 
@@ -180,14 +215,8 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
     }
   }, [current, date, minDate, maxDate, monthKey, onDate, autoSelectDate]);
 
-  // Tính toán ngày gần nhất có thể đặt để hiển thị thông báo (chỉ khi có dữ liệu)
-  const nearestBookable = useMemo(() => {
-    if (!current || current.error || !date) return null;
-    if (current.dates.has(date)) return null; // ngày đang chọn vẫn OK
-    // Nếu hôm nay không đặt được, tìm ngày gần nhất
-    const sorted = Array.from(current.dates).filter(d => d >= minDate && d <= maxDate).sort();
-    return sorted.length > 0 ? sorted[0] : null;
-  }, [current, date, minDate, maxDate]);
+  // Ngày gần nhất có thể đặt, dùng cho thông báo khi ngày đang chọn không còn lịch
+  const nearestBookable = findNearestBookable(current, date, minDate, maxDate);
 
   // Hiển thị thông báo khi hôm nay không có lịch và người dùng chưa chọn ngày nào hợp lệ khác
   const showTodayUnavailableNotice = Boolean(
@@ -254,7 +283,13 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
           const isOutOfMonth = !inMonth;
 
           const state = getDayState({ key, inMonth, minDate, maxDate, selectedDate: date, current });
-          const label = dayLabels === 'today' ? (state.isToday ? 'Hôm nay' : '') : getDayLabel(state);
+          let label = getDayLabel(state);
+          if (dayLabels === 'today') {
+            label = '';
+            if (state.isToday) {
+              label = 'Hôm nay';
+            }
+          }
           const classes = getDayClasses(state, isOutOfMonth);
 
           // Aria label đầy đủ

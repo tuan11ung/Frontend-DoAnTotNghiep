@@ -23,3 +23,14 @@ export interface BookingSummaryData extends CareCost {
   roomLocation?: string;
   price?: number | null;
 }
+
+/**
+ * Lựa chọn giữ lại khi đổi hình thức khám (BHYT và theo yêu cầu là hai luồng riêng).
+ * Chỉ giữ người khám, cơ sở và chuyên khoa. Ngày, khung giờ, trình độ bác sĩ và lý do khám
+ * được nhập lại từ đầu vì lịch và giá của hai hình thức khác nhau.
+ */
+export interface BookingModeHandoff {
+  patientId?: number;
+  hospitalId?: number | null;
+  specialtyId?: number | 'unknown' | null;
+}
