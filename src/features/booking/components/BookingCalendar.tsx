@@ -4,6 +4,7 @@ import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { bookingApi } from '../api/booking-api';
+import { RequiredMark } from '@/src/shared/components/RequiredMark';
 
 const weekdays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
 
@@ -147,7 +148,7 @@ function getDayClasses(state: CalendarDayState, isOutOfMonth: boolean): string {
   return `${base} border-slate-100 bg-slate-50 ${isSubdued ? 'text-slate-300' : 'text-slate-400'} cursor-not-allowed`;
 }
 
-export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDate, onDate, loadDates, autoSelectDate = true, flat = false, disabled = false, dayLabels = 'full' }: {
+export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDate, onDate, loadDates, autoSelectDate = true, flat = false, disabled = false, dayLabels = 'full', required = false }: {
   hospitalId: number;
   specialtyId: number | null;
   date: string;
@@ -161,6 +162,8 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
   disabled?: boolean;
   /** 'today': chỉ ghi chữ "Hôm nay", ngày đã qua hoặc không đặt được chỉ làm mờ. */
   dayLabels?: 'full' | 'today';
+  /** Hiện dấu * đỏ cạnh tiêu đề lịch. */
+  required?: boolean;
 }) {
   const firstMonth = minDate.slice(0, 7);
   const lastMonth = maxDate.slice(0, 7);
@@ -240,7 +243,7 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
 
       {/* Header: tiêu đề + điều hướng tháng */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
-        <h3 className="text-base font-bold text-slate-900">Chọn ngày khám</h3>
+        <h3 className="text-base font-bold text-slate-900">Chọn ngày khám{required && <RequiredMark />}</h3>
         <div className="flex items-center gap-1 rounded-lg bg-blue-50 p-1 text-blue-950">
           <button
             type="button"

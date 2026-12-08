@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
 
 import { DropdownOption, DropdownResults } from '@/src/shared/components/DropdownOptions';
+import { RequiredMark } from '@/src/shared/components/RequiredMark';
 
 interface BookingSearchSelectProps<T extends { id: string | number; name: string; address?: string; description?: string }> {
   options: T[];
@@ -19,11 +20,13 @@ interface BookingSearchSelectProps<T extends { id: string | number; name: string
   labelClassName?: string;
   /** Ô chọn cao cố định, chữ dài bị cắt bằng "…" (rê chuột để xem đủ). */
   fixedHeight?: boolean;
+  /** Hiện dấu * đỏ cạnh nhãn. */
+  required?: boolean;
   matchesQuery: (option: T, query: string) => boolean;
 }
 
 export function BookingSearchSelect<T extends { id: string | number; name: string; address?: string; description?: string }>({
-  options, selectedId, onSelect, label, placeholder, searchLabel, emptyMessage, disabled, matchesQuery, resultsPlacement = 'overlay', labelClassName = 'text-sm font-bold', fixedHeight = false,
+  options, selectedId, onSelect, label, placeholder, searchLabel, emptyMessage, disabled, matchesQuery, resultsPlacement = 'overlay', labelClassName = 'text-sm font-bold', fixedHeight = false, required = false,
 }: BookingSearchSelectProps<T>) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -81,7 +84,7 @@ export function BookingSearchSelect<T extends { id: string | number; name: strin
         }
       }}
     >
-      <span id={`${id}-label`} className={`mb-2 block ${labelClassName}`}>{label}</span>
+      <span id={`${id}-label`} className={`mb-2 block ${labelClassName}`}>{label}{required && <RequiredMark />}</span>
       <button
         ref={trigger}
         type="button"

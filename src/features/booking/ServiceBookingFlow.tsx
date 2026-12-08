@@ -76,10 +76,10 @@ export function ServiceBookingFlow({ initialPatientId, initialData, onSwitchMode
     if (!scheduleLockedMessage && hospital) {
       calendar = <BookingCalendar key={`${booking.hospitalId}/${booking.specialtyId}/${booking.rankId}/${booking.slotRevision}`}
         hospitalId={hospital.id} specialtyId={booking.selectedSpecialty} date={booking.date} minDate={booking.today}
-        maxDate={booking.lastDate} loadDates={booking.loadDates} dayLabels="today" onDate={booking.selectDate} />;
+        maxDate={booking.lastDate} loadDates={booking.loadDates} dayLabels="today" required onDate={booking.selectDate} />;
     } else {
       calendar = <BookingCalendar disabled hospitalId={0} specialtyId={null} date="" minDate={booking.today}
-        maxDate={booking.today} onDate={() => undefined} dayLabels="today" />;
+        maxDate={booking.today} onDate={() => undefined} dayLabels="today" required />;
     }
 
     const specialtyOptions: { id: number | 'unknown'; name: string }[] = [{ id: 'unknown', name: 'Không rõ' }];

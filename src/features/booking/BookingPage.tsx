@@ -114,10 +114,10 @@ function InsuranceBookingFlow({ initialPatientId, initialData, onSwitchMode }: {
     if (hospital && specialtyName) {
       calendar = <BookingCalendar key={`${hospital.id}/${specialtyId}/${booking.availabilityRevision}`}
         hospitalId={hospital.id} specialtyId={booking.bookingSpecialtyId} date={date} minDate={booking.today}
-        maxDate={booking.lastDate} onDate={booking.selectDate} dayLabels="today" />;
+        maxDate={booking.lastDate} onDate={booking.selectDate} dayLabels="today" required />;
     } else {
       calendar = <BookingCalendar disabled hospitalId={0} specialtyId={null} date="" minDate={booking.today}
-        maxDate={booking.today} onDate={() => undefined} dayLabels="today" />;
+        maxDate={booking.today} onDate={() => undefined} dayLabels="today" required />;
     }
 
     const specialtyOptions: { id: number | 'unknown'; name: string }[] = [{ id: 'unknown', name: 'Không rõ' }];

@@ -3,6 +3,7 @@
 import { useId, type FormEvent, type ReactNode } from 'react';
 import { ExternalLink, MapPin } from 'lucide-react';
 import { getGoogleMapsDirectionsHref } from '@/src/shared/lib/google-maps';
+import { RequiredMark } from '@/src/shared/components/RequiredMark';
 import { PatientProfileDropdown, type PatientProfileChoice } from '@/src/shared/components/PatientProfileDropdown';
 import { BUTTON_PRIMARY, FIELD_FOCUS, FIELD_LABEL, FIELD_TEXT, PAGE_TITLE } from '@/src/shared/styles/public-typography';
 import { BookingSearchSelect } from '../workflow/BookingSearchSelect';
@@ -175,16 +176,16 @@ export function BookingOnePageForm<H extends string | number, S extends string |
 
     <div className="grid gap-x-10 gap-y-5 *:min-w-0 lg:grid-cols-2">
       <div>
-        <span aria-hidden="true" className={`mb-2 block ${FIELD_LABEL}`}>Người khám</span>
+        <span aria-hidden="true" className={`mb-2 block ${FIELD_LABEL}`}>Người khám<RequiredMark /></span>
         <PatientProfileDropdown label="Người khám" fixedHeight disabled={saving} options={patient.options}
           currentTarget={patient.current} onSelectTarget={(target) => patient.onSelect(target.id)} />
       </div>
 
       <fieldset disabled={saving}>
-        <legend className={`mb-2 ${FIELD_LABEL}`}>Hình thức khám <span className="text-rose-600">*</span></legend>
+        <legend className={`mb-2 ${FIELD_LABEL}`}>Hình thức khám<RequiredMark /></legend>
         <div className="flex min-h-15 flex-wrap items-center gap-x-8 gap-y-2">
           {modes.map((item) => <label key={item.value} className={`inline-flex cursor-pointer items-center gap-2 ${FIELD_TEXT}`}>
-            <input type="radio" name="booking-mode" value={item.value} checked={mode.value === item.value}
+            <input type="radio" required name="booking-mode" value={item.value} checked={mode.value === item.value}
               onChange={() => mode.onSelect(item.value)} className="size-4 accent-primary" />
             {item.label}
           </label>)}
@@ -192,7 +193,7 @@ export function BookingOnePageForm<H extends string | number, S extends string |
       </fieldset>
 
       <div className="space-y-2">
-        <BookingSearchSelect labelClassName={FIELD_LABEL} fixedHeight
+        <BookingSearchSelect labelClassName={FIELD_LABEL} fixedHeight required
           label="Cơ sở y tế"
           options={hospital.options}
           selectedId={hospital.selectedId}
@@ -215,7 +216,7 @@ export function BookingOnePageForm<H extends string | number, S extends string |
       </div>
 
       <div className="space-y-2">
-        <BookingSearchSelect key={String(hospital.selectedId)} labelClassName={FIELD_LABEL} fixedHeight
+        <BookingSearchSelect key={String(hospital.selectedId)} labelClassName={FIELD_LABEL} fixedHeight required
           label="Chuyên khoa"
           options={specialty.options}
           selectedId={specialty.selectedId}
@@ -232,8 +233,8 @@ export function BookingOnePageForm<H extends string | number, S extends string |
 
       {qualification && <div className="space-y-2">
         <label className="block">
-          <span className={`mb-2 block ${FIELD_LABEL}`}>Trình độ bác sĩ</span>
-          <select className={selectClass} value={qualificationValue} disabled={saving || !hasSpecialty}
+          <span className={`mb-2 block ${FIELD_LABEL}`}>Trình độ bác sĩ<RequiredMark /></span>
+          <select required className={selectClass} value={qualificationValue} disabled={saving || !hasSpecialty}
             onChange={(event) => { if (isDoctorQualification(event.target.value)) qualification.onSelect(event.target.value); }}>
             <option value="" disabled hidden>{qualificationPlaceholder}</option>
             {Object.entries(doctorQualifications).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -280,7 +281,7 @@ export function BookingOnePageForm<H extends string | number, S extends string |
     </div>
 
     <label className="block">
-      <span className={`mb-2 block ${FIELD_LABEL}`}>Lý do khám <span className="text-rose-600">*</span></span>
+      <span className={`mb-2 block ${FIELD_LABEL}`}>Lý do khám<RequiredMark /></span>
       <textarea className={`min-h-28 w-full rounded-xl border border-slate-300 p-3 outline-none focus:ring-4 disabled:opacity-60 ${FIELD_TEXT} ${FIELD_FOCUS}`}
         disabled={saving} maxLength={500} rows={4} required value={reason.value}
         placeholder="Triệu chứng hoặc vấn đề sức khỏe cần khám" onChange={(event) => reason.onChange(event.target.value)} />
