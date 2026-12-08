@@ -225,6 +225,8 @@ export function useServiceBooking(initialPatientId: number | undefined, initialD
       const requested = items.find((item) => String(item.specialtyId) === requestedSpecialty);
       if (requested) {
         setSpecialtyId(requested.specialtyId);
+      } else if (requestedSpecialty === 'unknown') {
+        setSpecialtyId('unknown');
       } else {
         setSpecialtyId(null);
       }

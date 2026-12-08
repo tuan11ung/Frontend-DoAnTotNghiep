@@ -76,7 +76,11 @@ export function useBooking(initialPatientId: number | undefined, initialData?: B
       setSpecialtyData({ hospitalId, specialties });
       // Chọn sẵn chuyên khoa chatbot gợi ý nếu bệnh viện này có khoa đó.
       const suggested = specialties.find((item) => String(item.specialtyId) === requestedSpecialty);
-      if (suggested !== undefined) setSpecialtyId(suggested.specialtyId);
+      if (suggested !== undefined) {
+        setSpecialtyId(suggested.specialtyId);
+      } else if (requestedSpecialty === 'unknown') {
+        setSpecialtyId('unknown');
+      }
     }).catch((caught: unknown) => {
       if (!controller.signal.aborted) setSpecialtyData({ hospitalId, specialties: [], error: caught instanceof Error ? caught.message : 'Không thể tải chuyên khoa.' });
     });

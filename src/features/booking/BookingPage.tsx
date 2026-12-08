@@ -38,7 +38,8 @@ export function BookingPage() {
     if (kept.hospitalId != null) {
       query.set('hospitalId', String(kept.hospitalId));
     }
-    if (typeof kept.specialtyId === 'number') {
+    // Giữ cả lựa chọn "Không rõ" (unknown), không chỉ id chuyên khoa
+    if (kept.specialtyId != null) {
       query.set('specialtyId', String(kept.specialtyId));
     }
     router.replace('/booking?' + query.toString(), { scroll: false });

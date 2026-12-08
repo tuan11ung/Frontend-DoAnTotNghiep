@@ -114,11 +114,8 @@ export function BookingOnePageForm<H extends string | number, S extends string |
     }
   }
 
-  let hospitalPlaceholder = 'Chọn cơ sở y tế';
-  if (!mode.value) {
-    hospitalPlaceholder = 'Chọn hình thức khám trước';
-  }
-  const showNoHospitalNotice = mode.value !== null && hospital.options.length === 0;
+  // Chọn được cơ sở y tế ngay, không cần chọn hình thức khám trước
+  const hasNoHospital = hospital.options.length === 0;
 
   let specialtyPlaceholder = 'Chọn chuyên khoa';
   if (!selectedHospital) {
@@ -200,10 +197,10 @@ export function BookingOnePageForm<H extends string | number, S extends string |
           options={hospital.options}
           selectedId={hospital.selectedId}
           onSelect={hospital.onSelect}
-          placeholder={hospitalPlaceholder}
+          placeholder="Chọn cơ sở y tế"
           searchLabel="Tìm theo tên, địa chỉ hoặc mã cơ sở"
           emptyMessage="Không tìm thấy cơ sở y tế phù hợp."
-          disabled={saving || !mode.value || hospital.options.length === 0}
+          disabled={saving || hasNoHospital}
           matchesQuery={matchesHospital}
         />
         {selectedHospital && directionsHref && <a
@@ -214,7 +211,7 @@ export function BookingOnePageForm<H extends string | number, S extends string |
           Chỉ đường trên Google Maps
           <ExternalLink aria-hidden="true" className="size-3.5" />
         </a>}
-        {showNoHospitalNotice && <p role="status" className={noticeClass}>Chưa có cơ sở y tế có thể đặt khám.</p>}
+        {hasNoHospital && <p role="status" className={noticeClass}>Chưa có cơ sở y tế có thể đặt khám.</p>}
       </div>
 
       <div className="space-y-2">
