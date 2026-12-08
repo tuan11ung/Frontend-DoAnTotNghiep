@@ -122,5 +122,3 @@ function BookingFlow({initialPatientId, onSwitchMode}: {
         </div>
     </div>;
 }
-
-export {BookingPage as BookingScreen};

@@ -12,7 +12,7 @@ import {WorkspaceLayout} from '@/src/shared/components/layout/WorkspaceLayout';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {clearStoredAuthSession, getStoredAuthSession} from '../auth/auth-storage';
-import {WorkScheduleScreen} from '../work-schedules/WorkScheduleScreen';
+import {WorkSchedulePage} from '../work-schedules/WorkSchedulePage';
 import {AdminApiError} from './api/admin-api-client';
 import {facilityAdminApi} from './api/facility-admin-api';
 import {medicalServiceAdminApi} from './api/medical-service-admin-api';
@@ -298,7 +298,7 @@ export function FacilityAdminPage({ sectionParam }: { sectionParam?: string } = 
                 {activeSection === 'rank-prices' && <RankPrices enabled={authorized && !loading} ranks={rankCatalog}/>}
                 {activeSection === 'lab-parameters' && <LabParameters services={services}/>}
                 {activeSection === 'medicines' && <FacilityMedicines enabled={authorized}/>}
-                {activeSection === 'work-schedules' && <WorkScheduleScreen enabled={authorized}/>}
+                {activeSection === 'work-schedules' && <WorkSchedulePage enabled={authorized}/>}
                 {currentKind && (
                     <ResourceListView
                         enabled={authorized} bootstrapLoading={loading}
@@ -337,5 +337,3 @@ export function FacilityAdminPage({ sectionParam }: { sectionParam?: string } = 
         </>
     );
 }
-
-export {FacilityAdminPage as FacilityAdminScreen};

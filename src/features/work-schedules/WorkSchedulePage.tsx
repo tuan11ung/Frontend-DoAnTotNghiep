@@ -107,5 +107,3 @@ export function WorkSchedulePage({ enabled = true }: { enabled?: boolean }) {
     </section>
   );
 }
-
-export { WorkSchedulePage as WorkScheduleScreen };

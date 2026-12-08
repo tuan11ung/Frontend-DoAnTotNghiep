@@ -148,7 +148,7 @@ Người dùng đã yêu cầu tiếp tục triển khai sau khi phân tích. Th
 
 ### Cơ sở đánh giá
 
-- Đối chiếu source của các màn hình đang được nối vào `ReceptionLiveScreen`, các component hồ sơ, đặt khám, QR, phân khoa và viện phí, cùng các shared component liên quan.
+- Đối chiếu source của các màn hình đang được nối vào `ReceptionWorkspace`, các component hồ sơ, đặt khám, QR, phân khoa và viện phí, cùng các shared component liên quan.
 - Giữ Manrope, bảng màu blue/slate, kiểu card và action hiện có. Tham chiếu cách chia nhóm trong `FamilyMemberFormDialog.tsx`, cách trình bày thông tin đối chiếu trong `ReceptionInvoiceDetails.tsx`, và bộ danh sách `ReceptionAppointmentList.tsx`.
 - **Chưa xác minh trực quan:** công cụ đọc được accessibility tree cửa sổ lễ tân, nhưng thao tác báo thiếu geometry và screenshot trả về cửa sổ Edge khác. Không coi đây là kiểm chứng bố cục. Cần kiểm tra desktop 1366×768, 1440×900, 1920×1080 với ứng dụng đang chạy đúng phiên bản source.
 - `ReceptionDataProvider.tsx` hiện đặt `demo: false`. Không lấy select phương thức thanh toán trong nhánh demo làm yêu cầu đổi giao diện thật. `ReceptionOverview`, các component trong `ReceptionLifecycle` và `ReceptionDemoControls` không được nối vào màn hình chính hiện tại; không đưa chúng thành tác vụ mới.
@@ -212,7 +212,7 @@ Các mức chiều cao hiện có: DropdownMenu tối thiểu 44px; BookingSearc
 - Chưa chạy kiểm thử tương tác bàn phím, browser ở các kích thước desktop hoặc luồng nghiệp vụ với backend. Đây là các mục nghiệm thu thủ công còn lại.
 - Không commit/push; không khôi phục các tài liệu FE-implementation.md/plan.md đang được xóa trong thay đổi có sẵn của workspace, không sửa script QR chưa được theo dõi có sẵn.
 - Điều chỉnh theo phản hồi: giới tính cùng hàng Họ và tên từ sm; bỏ fieldset bao ngoài, dùng nhóm nút radio không hiển thị chấm tròn, giữ name/value/default/required và tương tác bàn phím.
-- Điều chỉnh tiếp theo theo RegisterScreen → RegisterPage → components/RegisterFormStep: form một luồng max-w-3xl; Họ tên toàn hàng, Ngày sinh/Giới tính cùng hàng, CCCD toàn hàng, Điện thoại/BHYT cùng hàng, Địa chỉ toàn hàng. Bỏ hai cột phân nhóm cũ; giữ giới tính dạng nút và toàn bộ xử lý dữ liệu.
+- Điều chỉnh tiếp theo theo RegisterPage → components/RegisterFormStep: form một luồng max-w-3xl; Họ tên toàn hàng, Ngày sinh/Giới tính cùng hàng, CCCD toàn hàng, Điện thoại/BHYT cùng hàng, Địa chỉ toàn hàng. Bỏ hai cột phân nhóm cũ; giữ giới tính dạng nút và toàn bộ xử lý dữ liệu.
 - Thu gọn form tạo hồ sơ cho desktop zoom 100%: card max-w-3xl padding16–20px, control40px, khoảng cách12px, giữ chữ14px; không đổi kích thước toàn hệ thống.
 
 
@@ -308,13 +308,13 @@ Kiểm tra thủ công cần nghiệm thu:
 
 ### Đồng bộ container — Nhóm lễ tân đã duyệt
 
-- ReceptionLiveScreen: đăng ký tại quầy, check-in và phân chuyên khoa đều dùng AdminListPanel với h1/description/icon trong header. Hai trang bảng lịch hẹn/viện phí không thêm wrapper thứ hai.
+- ReceptionWorkspace: đăng ký tại quầy, check-in và phân chuyên khoa đều dùng AdminListPanel với h1/description/icon trong header. Hai trang bảng lịch hẹn/viện phí không thêm wrapper thứ hai.
 - Shared AdminPanelBody mới trong AdminListPanel.tsx chỉ chuẩn hóa padding/spacing vùng form/workflow, không đổi mặc định các panel hiện có. Không tạo design system mới.
 - ReceptionRegistration: tìm/tạo hồ sơ là section trong panel, bỏ viền/nền/padding card lặp; giữ tabs, form max-w-3xl, validation, bản nháp, modal đổi bệnh nhân và toast.
 - ReceptionBooking: thông tin bệnh nhân, chọn khoa và xác nhận dùng section/đường phân cách thay card địa phương. Các bước booking shared giữ nguyên để không ảnh hưởng bệnh nhân; không đổi lựa chọn/mode/slot/API.
 - ReceptionAppointments: bỏ card lồng ở tra cứu và danh sách chờ; bỏ tiêu đề danh sách lặp; chi tiết lịch check-in dùng đường phân cách. Tra cứu/chi tiết/kết quả cùng wrapper max-w-5xl. Giữ kết quả tiếp nhận màu trạng thái và các modal/nhánh detailOnly/pending như trước.
 - Không bật contained cho workflow: vẫn cuộn trang tự nhiên. Dropdown được phép hiện ngoài panel; không sửa layout/admin/superadmin trong đợt này.
-- File sửa: ReceptionLiveScreen.tsx, ReceptionRegistration.tsx, ReceptionBooking.tsx, ReceptionAppointments.tsx, shared admin-table/AdminListPanel.tsx; tài liệu này.
+- File sửa: ReceptionWorkspace.tsx, ReceptionRegistration.tsx, ReceptionBooking.tsx, ReceptionAppointments.tsx, shared admin-table/AdminListPanel.tsx; tài liệu này.
 - Nghiệm thu desktop100%: mỗi trang1 panel chính/1 h1, không card trắng chồng card ở tìm/tạo/tra cứu; form gọn, kết quả check-in cùng trục; dropdown không bị cắt; cuộn đến slot/xác nhận vẫn đúng. Thử tìm/tạo/đổi bệnh nhân, đặt khám, camera/ảnh/mã, kết quả tiếp nhận, phân khoa và popup mở từ bảng lịch hẹn. Chưa chạy browser/keyboard/backend trong phiên này.
 - Kiểm tra nhóm container lễ tân: ESLint5 file không lỗi/cảnh báo, TypeScript toàn dự án và git diff --check đạt. Review source: giữ callbacks/state/API/nhánh popup; chưa kiểm tra thực tế nên cần nghiệm thu trước đợt admin/superadmin. Không commit/push.
 
@@ -322,7 +322,7 @@ Kiểm tra thủ công cần nghiệm thu:
 ### Loading, chiều rộng cột và tooltip — lễ tân/admin bệnh viện/superadmin
 
 - Skill: không có frontend-anthropic trong các thư mục skill đã kiểm tra; áp dụng frontend-design và ui-ux-pro-max hiện có theo thông báo trong chat.
-- Giữ sidebar/header ở bước bootstrap: SystemAdminPage, FacilityAdminPage và ReceptionScreen/LiveScreen không còn trả spinner toàn màn hình. Chỉ vùng nội dung hiển thị trạng thái tải; không dựng form/table có dữ liệu trước khi hoàn thành guard hiện tại.
+- Giữ sidebar/header ở bước bootstrap: SystemAdminPage, FacilityAdminPage và ReceptionPage/ReceptionWorkspace không còn trả spinner toàn màn hình. Chỉ vùng nội dung hiển thị trạng thái tải; không dựng form/table có dữ liệu trước khi hoàn thành guard hiện tại.
 - Rà cả route Suspense: fallback admin/system dùng client screen có shell; facility và ba route reception dùng pending shell có sidebar/header, không gọi useSearchParams trong fallback. Không sửa nghiệp vụ/auth/quyền API.
 - Shared AdminListToolbar thêm disabled opt-in: fieldset disabled + inert khóa mouse/keyboard ở search, dropdown, date và submit khi tải bảng, vẫn giữ toolbar hiển thị. Áp dụng resource admin, thuốc, bài viết, chỉ số, superadmin resource/log và danh sách lịch hẹn/hóa đơn lễ tân.
 - Danh sách tải lại dùng loading trong scroll/table region; chuyển thông báo tải bài viết/chỉ số vào vùng bảng; nhật ký không hiển thị dòng cũ khi loading. WorkSchedulePage đã giữ toolbar disabled và loading trong panel lịch nên không sửa.

@@ -61,5 +61,3 @@ export function HospitalDetailPage({ hospital }: { hospital: PublicHospitalProfi
     </div>
   </div>;
 }
-
-export { HospitalDetailPage as HospitalDetailScreen };

@@ -7,7 +7,7 @@ import { useDoctorAccess } from '@/src/features/doctor-queue/hooks/use-doctor-ac
 import { getScheduleToday } from '@/src/features/work-schedules/utils/schedule-utils';
 import { DoctorScheduleWorkspace } from './DoctorScheduleWorkspace';
 
-export function DoctorScheduleScreen() {
+export function DoctorSchedulePage() {
   const access = useDoctorAccess();
   const [today] = useState(() => getScheduleToday());
   return (

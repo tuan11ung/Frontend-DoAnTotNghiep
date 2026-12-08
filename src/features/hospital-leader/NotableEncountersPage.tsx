@@ -8,7 +8,7 @@ import { clinicalButton, clinicalCard, clinicalField } from '@/src/features/doct
 
 interface NotableEncounter { encounterId: number; status: string; appointmentDate: string; checkedInDate?: string; checkedOutDate?: string; symptoms?: string; clinicalNotes?: string; finalConclusion?: string; notableReason: string; diagnoses: EncounterDiagnosis[] }
 
-export function NotableEncountersScreen() {
+export function NotableEncountersPage() {
   const auth = useDoctorAccess();
   if (auth.loading) return <p role="status" className="p-10">Đang kiểm tra quyền truy cập…</p>;
   if (!auth.session?.roles.includes('HOSPITAL_LEADER')) return <main className="p-10 text-center"><h1 className="text-xl font-bold">Ca khám đáng chú ý</h1><p className="my-4">Chức năng dành cho lãnh đạo bệnh viện.</p><Link href="/patient/login" className="font-bold text-blue-700">Đăng nhập</Link></main>;

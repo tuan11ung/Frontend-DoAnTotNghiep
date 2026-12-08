@@ -8,7 +8,7 @@ import { usePatientPortalProfiles } from '@/src/features/patient-profile/hooks/u
 import { PatientPanel } from '@/src/shared/components/PatientPanel';
 import { UnderlineTabs } from '@/src/shared/components/UnderlineTabs';
 import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
-import { PatientResultsScreen } from './PatientResultsScreen';
+import { PatientResultsContent } from './PatientResultsContent';
 import { PatientPublishedResult } from './PatientPublishedResult';
 import { resultPrimary, resultSecondary, resultTitle, resultsContentWidth } from './components/patient-result-styles';
 import { patientResultsHref } from './utils/result-format';
@@ -49,7 +49,7 @@ function PatientResultsWorkspace() {
     ? <PatientPublishedResult key={`${selected.id}:${params.get('service')}:${encounterId}`} profile={selected}
         serviceId={Number(params.get('service'))} encounterId={encounterId === null ? null : Number(encounterId)}
         tracking={tracking} profileScope={params.get('scope') === 'profile'} />
-    : <PatientResultsScreen key={`${selected.id}:${encounterId}:${tracking}`} profile={selected} encounterId={encounterId} tracking={tracking} />);
+    : <PatientResultsContent key={`${selected.id}:${encounterId}:${tracking}`} profile={selected} encounterId={encounterId} tracking={tracking} />);
 
   if (isOverview) return <div className="min-h-[65vh]">
     <div className={`${resultsContentWidth} space-y-5 py-6 sm:py-8`}>

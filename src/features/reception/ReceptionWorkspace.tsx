@@ -13,7 +13,7 @@ import { ReceptionBilling } from './components/ReceptionBilling';
 import { ReceptionSidebar, RECEPTION_SECTIONS as sections, type ReceptionSection } from './components/ReceptionSidebar';
 import './reception.css';
 
-export function ReceptionLiveScreen({ section, loading = false }: { section?: ReceptionSection; loading?: boolean }) {
+export function ReceptionWorkspace({ section, loading = false }: { section?: ReceptionSection; loading?: boolean }) {
   const [registrationForm, setRegistrationForm] = useState(false);
   const [bookingNotice, setBookingNotice] = useState('');
   const params = useSearchParams();

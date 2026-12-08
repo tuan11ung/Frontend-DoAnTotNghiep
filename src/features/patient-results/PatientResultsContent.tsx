@@ -11,7 +11,7 @@ import { resultPanel, resultSecondary } from './components/patient-result-styles
 import { loadPatientResults } from './api/patient-results-api';
 import { patientResultsHref, resultPatient } from './utils/result-format';
 
-export function PatientResultsScreen({ profile, encounterId, tracking }: {
+export function PatientResultsContent({ profile, encounterId, tracking }: {
   profile: BookingPatientProfile; encounterId: string | null; tracking: boolean;
 }) {
   const params = useSearchParams();

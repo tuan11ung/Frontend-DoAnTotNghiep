@@ -218,5 +218,3 @@ export function RegisterPage() {
     </section>
   );
 }
-
-export { RegisterPage as RegisterScreen };

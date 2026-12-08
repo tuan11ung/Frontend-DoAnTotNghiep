@@ -3,7 +3,7 @@
 import { DoctorQueueWorkspaceLive } from './DoctorQueueWorkspaceLive';
 import { useDoctorAccess } from './hooks/use-doctor-access';
 
-export function DoctorQueueScreen() {
+export function DoctorQueuePage() {
   const access = useDoctorAccess();
 
   return (

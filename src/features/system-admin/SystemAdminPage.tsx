@@ -127,7 +127,7 @@ const PREVIEW_HOSPITALS: HospitalSummary[] = [
 ];
 
 export function SystemAdminPage({ preview = false }: { preview?: boolean }) {
-  return preview ? <HospitalAdminPreview /> : <SystemAdminLiveScreen />;
+  return preview ? <HospitalAdminPreview /> : <SystemAdminWorkspace />;
 }
 
 function HospitalAdminPreview() {
@@ -160,7 +160,7 @@ function HospitalAdminPreview() {
   );
 }
 
-function SystemAdminLiveScreen() {
+function SystemAdminWorkspace() {
   const deletingRank = useRef(false);
   const deletingSpecialty = useRef(false);
   const router = useRouter();
@@ -570,5 +570,3 @@ function SystemAdminLiveScreen() {
     </>
   );
 }
-
-export { SystemAdminPage as SystemAdminScreen };

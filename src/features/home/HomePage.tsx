@@ -74,4 +74,3 @@ function Specialties({hospitalIds}:{hospitalIds:number[]}) {
   return <><MedicalSpecialtiesSection specialties={list.items.map(s=>({id:String(s.specialtyId),name:s.name,iconName:'activity',iconBgClass:'bg-brand-50',iconColorClass:'text-brand-700'}))}/><Notice label="chuyên khoa" list={list}/></>;
 }
 */
-export {HomePage as HomeScreen};

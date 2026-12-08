@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { DoctorScheduleScreen } from '@/src/features/doctor-schedule/DoctorScheduleScreen';
+import { DoctorSchedulePage } from '@/src/features/doctor-schedule/DoctorSchedulePage';
 
 export const metadata: Metadata = {
   title: 'Lịch làm việc của tôi | MedConnect',
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function DoctorWorkSchedulesPage() {
-  return <Suspense fallback={<p className="p-8 text-sm text-slate-500" role="status">Đang tải lịch làm việc…</p>}><DoctorScheduleScreen /></Suspense>;
+  return <Suspense fallback={<p className="p-8 text-sm text-slate-500" role="status">Đang tải lịch làm việc…</p>}><DoctorSchedulePage /></Suspense>;
 }

@@ -1,7 +1,7 @@
-import { ReceptionPendingScreen } from '@/src/features/reception/ReceptionPendingScreen';
+import { ReceptionLoading } from '@/src/features/reception/ReceptionLoading';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { ReceptionScreen } from '@/src/features/reception/ReceptionScreen';
+import { ReceptionPage } from '@/src/features/reception/ReceptionPage';
 
 export const metadata: Metadata = {
   title: 'Tra cứu lịch hẹn | MedConnect',
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function ReceptionAppointmentsPage() {
-  return <Suspense fallback={<ReceptionPendingScreen section="appointments" />}>
-    <ReceptionScreen section="appointments" />
+  return <Suspense fallback={<ReceptionLoading section="appointments" />}>
+    <ReceptionPage section="appointments" />
   </Suspense>;
 }

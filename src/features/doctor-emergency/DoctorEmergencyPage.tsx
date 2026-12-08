@@ -15,7 +15,7 @@ import type { ResultDetailOptions } from '@/src/features/patient-results/models/
 import { EMERGENCY_PATIENTS, ER_DOCTOR, emergencyAccess, loadEmergencyRecords } from './emergency-demo';
 import { useEmergencyDemo } from './use-emergency-demo';
 
-function DoctorEmergencyDemoScreen() {
+function DoctorEmergencyDemo() {
   const auth = useDoctorAccess(); const state = useEmergencyDemo(); const query = useSearchParams();
   const [department, setDepartment] = useState<'EMERGENCY' | 'INTERNAL'>('INTERNAL');
   const [search, setSearch] = useState(''); const patientId = query.get('patient') || '';
@@ -47,4 +47,4 @@ function EmergencyRecords({ patientId, grantId }: { patientId: string; grantId: 
   </div>;
 }
 
-export function DoctorEmergencyScreen() { const query=useSearchParams(); const auth=useDoctorAccess(); return query.get('demo')==='1'?<DoctorEmergencyDemoScreen/>:<DoctorEmergencyLive key={auth.owner}/>; }
+export function DoctorEmergencyPage() { const query=useSearchParams(); const auth=useDoctorAccess(); return query.get('demo')==='1'?<DoctorEmergencyDemo/>:<DoctorEmergencyLive key={auth.owner}/>; }

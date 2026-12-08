@@ -1,6 +1,6 @@
 import { TechnicianQueueWorkspace } from './TechnicianQueueWorkspace';
 
-export function TechnicianQueueScreen() {
+export function TechnicianQueuePage() {
   return (
     <div className="min-h-screen bg-[#f4f7f7] text-slate-800">
       <div className="min-w-0">

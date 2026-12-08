@@ -15,7 +15,7 @@ function buildReasonSuggestion(exchanges: readonly { question: string }[]): stri
   return questions.join('; ').slice(0, 500);
 }
 
-export function MedicalChatScreen({ active, expanded, onToggleExpanded, onClose, draftRequest }: {
+export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, draftRequest }: {
   active: boolean;
   expanded: boolean;
   onToggleExpanded: () => void;

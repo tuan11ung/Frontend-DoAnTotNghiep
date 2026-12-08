@@ -1,7 +1,7 @@
-import { ReceptionPendingScreen } from '@/src/features/reception/ReceptionPendingScreen';
+import { ReceptionLoading } from '@/src/features/reception/ReceptionLoading';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { ReceptionScreen } from '@/src/features/reception/ReceptionScreen';
+import { ReceptionPage } from '@/src/features/reception/ReceptionPage';
 
 export const metadata: Metadata = {
   title: 'Cổng lễ tân | MedConnect',
@@ -9,6 +9,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function ReceptionPage() {
-  return <Suspense fallback={<ReceptionPendingScreen />}><ReceptionScreen /></Suspense>;
+export default function ReceptionRoute() {
+  return <Suspense fallback={<ReceptionLoading />}><ReceptionPage /></Suspense>;
 }

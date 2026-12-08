@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 export const OPEN_MEDICAL_CHAT_EVENT = 'medical-chat:open';
 import { MessageCircle } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { MedicalChatScreen } from './MedicalChatScreen';
+import { MedicalChatPanel } from './MedicalChatPanel';
 import styles from './MedicalChatWidget.module.css';
 
 export function MedicalChatWidget() {
@@ -47,7 +47,7 @@ export function MedicalChatWidget() {
       <div id="medical-chat-panel" role="dialog" aria-label="Trợ lý y tế" inert={!open} data-open={open}
         onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } }}
         className={`${styles.panel} fixed right-3 bottom-23 z-[70] flex ${sizeClass} flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:right-6 sm:bottom-24`}>
-        <MedicalChatScreen active={open} expanded={expanded} onToggleExpanded={() => setExpanded(!expanded)} onClose={close} draftRequest={draftRequest} />
+        <MedicalChatPanel active={open} expanded={expanded} onToggleExpanded={() => setExpanded(!expanded)} onClose={close} draftRequest={draftRequest} />
       </div>
       <button ref={launcherRef} type="button" onClick={() => open ? close() : setOpen(true)}
         aria-label={open ? 'Thu nhỏ chat y tế' : 'Mở chat y tế'} aria-expanded={open} aria-controls="medical-chat-panel"
