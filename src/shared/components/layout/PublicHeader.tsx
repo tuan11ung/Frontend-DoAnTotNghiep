@@ -4,7 +4,7 @@ import { publicContentWidth } from '@/src/shared/components/layout/public-conten
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Activity, Building2, CalendarClock, Menu, MessageCircle, Newspaper, User, X } from 'lucide-react';
+import { Menu, User, X } from 'lucide-react';
 import type { AppointmentTabType } from '@/src/shared/types/medical';
 import { clearPatientSession } from '@/src/features/auth/utils/auth-storage';
 import { usePatientNavigation } from '@/src/features/auth/hooks/use-patient-navigation';
@@ -33,16 +33,16 @@ function NavLinksContent({ onSelectTab, mobile = false, onCloseMobile }: NavLink
   const searchType = pathname === '/search' ? searchParams.get('type') : null;
   const viewingResults = pathname === '/patient/results';
   const links = [
-    { href: '/booking', label: mobile ? 'Đặt lịch khám' : 'Đặt lịch', Icon: CalendarClock, active: pathname === '/booking', tab: undefined },
+    { href: '/booking', label: mobile ? 'Đặt lịch khám' : 'Đặt lịch', active: pathname === '/booking', tab: undefined },
     // Doctor booking temporarily hidden on desktop and mobile.
     // { href: '/search?type=doctor', label: mobile ? 'Đặt khám Bác sĩ' : 'Bác sĩ', Icon: Stethoscope, active: searchType === 'doctor', tab: 'doctor' as const },
-    { href: '/search?type=hospital', label: mobile ? 'Đặt khám Bệnh viện' : 'Bệnh viện', Icon: Building2, active: pathname === '/search' && (searchType === 'hospital' || !searchType), tab: 'hospital' as const },
-    { href: '/news', label: 'Tin tức', Icon: Newspaper, active: pathname.startsWith('/news') || pathname.startsWith('/tin-tuc'), tab: undefined },
+    { href: '/search?type=hospital', label: mobile ? 'Đặt khám Bệnh viện' : 'Bệnh viện', active: pathname === '/search' && (searchType === 'hospital' || !searchType), tab: 'hospital' as const },
+    { href: '/news', label: 'Tin tức', active: pathname.startsWith('/news') || pathname.startsWith('/tin-tuc'), tab: undefined },
   ];
 
   return (
     <nav aria-label={mobile ? 'Điều hướng trên điện thoại' : 'Thanh điều hướng chính'} className={mobile ? 'space-y-1' : 'hidden items-center gap-2 text-sm font-semibold xl:flex [header:has([data-search-open=true])_&]:invisible'}>
-      {links.map(({ href, label, Icon, active, tab }) => (
+      {links.map(({ href, label, active, tab }) => (
         <Link key={href} href={href} aria-current={active ? 'page' : undefined} onClick={(event) => {
           onCloseMobile?.();
           if (tab && pathname === '/' && onSelectTab) {
@@ -53,8 +53,8 @@ function NavLinksContent({ onSelectTab, mobile = false, onCloseMobile }: NavLink
               section.scrollIntoView({ behavior: 'smooth' });
             }
           }
-        }} className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${mobile ? 'w-full' : ''} ${active ? 'bg-navy text-white shadow-sm' : href === '/booking' && !viewingResults ? 'bg-tint text-navy hover:bg-tint-border' : 'text-navy hover:bg-tint'}`}>
-          <Icon className="size-4" aria-hidden="true" />{label}
+        }} className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${mobile ? 'w-full' : ''} ${active ? 'bg-primary-pressed text-white shadow-sm' : 'text-navy hover:bg-tint'}`}>
+          {label}
         </Link>
       ))}
     </nav>
@@ -95,8 +95,7 @@ export function PublicHeader({ onSelectTab }: PublicHeaderProps) {
       <div className={`${publicContentWidth} flex h-20 items-center justify-between gap-2 sm:gap-3`}>
         <Link aria-label="MedConnect Trang chủ" className="group flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:gap-2.5" href="/" onClick={() => setMobileMenuOpen(false)}>
           {/* Chữ "Connect" dùng token brand-teal; thang chữ lấy từ shared/styles/public-typography.ts. */}
-          <span className="grid size-9 place-items-center rounded-xl bg-primary text-white shadow-md shadow-navy/20 transition-transform group-hover:scale-105 sm:size-10"><Activity className="size-5" /></span>
-          <span className="hidden flex-col min-[400px]:flex"><span className={`${LOGO_WORDMARK} text-navy`}>Med<span className="text-brand-teal">Connect</span></span><span className="mt-0.5 text-xs leading-4 font-semibold tracking-wide text-navy/70 uppercase">Y tế &amp; Sức khỏe</span></span>
+          <span className="hidden flex-col min-[400px]:flex"><span className={`${LOGO_WORDMARK} text-navy`}>Med<span className="text-danger">Connect</span></span><span className="mt-0.5 text-xs leading-4 font-semibold tracking-wide text-navy/70 uppercase">Y tế &amp; Sức khỏe</span></span>
         </Link>
 
         <Suspense fallback={<NavLinksFallback />}><NavLinksContent onSelectTab={onSelectTab} /></Suspense>

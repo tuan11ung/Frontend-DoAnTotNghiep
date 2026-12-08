@@ -82,14 +82,14 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
     <section aria-labelledby="family-profiles-heading" className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
           <div>
-            <h2 id="family-profiles-heading" className="font-bold text-slate-900">Hồ sơ gia đình</h2>
-            {profiles && <p className="mt-1 text-sm text-slate-600">{members.length} hồ sơ người thân</p>}
+            <h2 id="family-profiles-heading" className="font-bold text-ink">Hồ sơ gia đình</h2>
+            {profiles && <p className="mt-1 text-sm font-medium text-ink-muted">{members.length} hồ sơ người thân</p>}
           </div>
           <button
             onClick={() => setIsAddOpen(true)}
             type="button"
             disabled={Boolean(loading || loadError)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy px-4 text-sm font-bold text-white hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
           >
             <UserPlus className="w-4 h-4" />
             <span>Thêm người thân</span>
@@ -98,22 +98,22 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
 
       <div className="p-5 sm:p-6">
         {loading ? (
-          <div role="status" className="py-20 text-center text-slate-400 text-sm">Đang tải sổ gia đình...</div>
+          <div role="status" className="py-20 text-center text-ink-muted text-sm font-medium">Đang tải sổ gia đình...</div>
         ) : loadError ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-            <p role="alert" className="text-sm text-rose-700">{loadError}</p>
-            <button type="button" className="mt-4 font-bold text-blue-700" onClick={() => {
+            <p role="alert" className="text-sm font-medium text-rose-700">{loadError}</p>
+            <button type="button" className="mt-4 font-bold text-primary" onClick={() => {
               setLoadError('');
               setRevision(current => current + 1);
             }}>Thử lại</button>
           </div>
         ) : members.length === 0 ? (
           <div className="px-4 py-8 text-center sm:py-10">
-            <div className="w-16 h-16 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 rounded-full bg-tint text-primary flex items-center justify-center mx-auto mb-4">
               <Users className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-bold text-slate-800">Chưa có hồ sơ người thân nào</h3>
-            <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">
+            <h3 className="text-xl leading-snug font-bold text-ink">Chưa có hồ sơ người thân nào</h3>
+            <p className="mx-auto mt-1 max-w-md text-sm font-medium leading-6 text-ink-muted">
               Bạn chưa thêm người thân vào sổ sức khỏe gia đình. Hãy thêm hồ sơ để quản lý thông tin y tế thuận tiện.
             </p>
           </div>
@@ -141,7 +141,7 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
       )}
 
       {/* Modals Workflow */}
-      {openingEdit && <p role="status" className="fixed bottom-6 left-6 rounded-lg border bg-white p-4 text-sm shadow">Đang tải hồ sơ người thân…</p>}
+      {openingEdit && <p role="status" className="fixed bottom-6 left-6 rounded-lg border bg-white p-4 text-sm font-medium shadow">Đang tải hồ sơ người thân…</p>}
       {isAddOpen && <AddFamilyMemberDialog
         isOpen
         showNote={!token}

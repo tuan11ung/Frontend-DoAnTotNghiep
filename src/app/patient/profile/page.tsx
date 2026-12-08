@@ -7,5 +7,5 @@ import { PatientProfilePage } from '@/src/features/patient-profile/PatientProfil
 export const metadata: Metadata = { title: 'Hồ sơ cá nhân | MedConnect', description: 'Quản lý thông tin cá nhân, sức khỏe, mật khẩu và hồ sơ gia đình.' };
 
 export default function PatientProfileRoute() {
-  return <PublicLayout background="muted"><Suspense fallback={<div className={`${publicContentWidth} py-12 text-slate-500`}>Đang tải hồ sơ…</div>}><PatientProfilePage /></Suspense></PublicLayout>;
+  return <PublicLayout background="muted"><Suspense fallback={<div className={`${publicContentWidth} py-12 text-sm font-medium text-ink-muted`}>Đang tải hồ sơ…</div>}><PatientProfilePage /></Suspense></PublicLayout>;
 }

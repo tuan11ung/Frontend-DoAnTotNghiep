@@ -42,22 +42,22 @@ export function DeleteFamilyMemberDialog({ isOpen, member, onClose, onConfirm }:
             onClick={onClose}
             disabled={busy}
             type="button"
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
+            className="p-1.5 text-ink-muted hover:text-ink rounded-lg hover:bg-slate-100"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="py-4 text-sm text-slate-600 space-y-2">
+        <div className="py-4 text-sm font-medium text-ink-muted space-y-2">
           <p>
             Bạn có chắc chắn muốn gỡ hồ sơ của người thân{' '}
-            <strong className="text-slate-900 font-bold">
+            <strong className="text-ink font-bold">
               {member.fullName} ({RELATIONSHIP_LABELS[member.relationship]})
             </strong>{' '}
             khỏi sổ gia đình?
           </p>
           {error && <p role="alert" className="text-rose-700">{error}</p>}
-          <p className="text-xs text-slate-500">
+          <p className="text-xs font-medium text-ink-muted">
             Lịch sử các đợt khám đã hoàn tất trước đây của thành viên này vẫn được lưu trữ theo quy định bảo mật hồ sơ y tế.
           </p>
         </div>
@@ -67,7 +67,7 @@ export function DeleteFamilyMemberDialog({ isOpen, member, onClose, onConfirm }:
             onClick={onClose}
             disabled={busy}
             type="button"
-            className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+            className="px-4 py-2 text-sm font-bold text-navy border border-navy bg-white hover:bg-tint rounded-xl transition-colors cursor-pointer"
           >
             Hủy
           </button>

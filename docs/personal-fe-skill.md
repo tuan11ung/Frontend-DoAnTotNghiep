@@ -13,7 +13,7 @@ DetailInformationSection quản lý tiêu đề nhóm, giãn dòng, nhãn màu n
 
 Styling trang công khai và phân hệ bệnh nhân (chuẩn từ HomePage, PublicHeader, PublicFooter)
 - Nguồn chuẩn: thang chữ ở src/shared/styles/public-typography.ts, token màu ở khối @theme "Bảng màu mới" trong src/styles/globals.css.
-- Đang áp dụng cho HomePage, PublicHeader, PublicFooter. Các trang bệnh nhân khác chuyển dần từng trang, chỉ làm khi được yêu cầu đúng trang đó; không sửa hàng loạt.
+- Đã áp dụng: HomePage, PublicHeader, PublicFooter, trang đăng nhập (/patient/login), trang hồ sơ (/patient/profile, gồm UnderlineTabs và phần Hồ sơ gia đình dùng chung). Các trang bệnh nhân khác chuyển dần từng trang, chỉ làm khi được yêu cầu đúng trang đó; không sửa hàng loạt.
 - Không áp các quy tắc này cho lễ tân, admin, bác sĩ, kỹ thuật viên (các phân hệ đó dùng record-typography.css / admin-typography.css).
 
 Màu (chỉ dùng token, không dùng blue-*, brand-*, medblue-* hay mã hex viết tay)
@@ -44,6 +44,21 @@ Cỡ chữ (dùng hằng số, không viết lại chuỗi class)
 - CAPTION: 12px leading-4, 600, ink-muted (nhãn thẻ, ngày, tên bài trong thẻ thu nhỏ).
 - Nút: 14px 700 (BUTTON_PRIMARY, nút viền navy); nút lớn ở hero/CTA 16px 700 (BUTTON_ON_NAVY).
 - Menu header: 14px 600 navy.
+- PAGE_TITLE (h1, mỗi trang một dòng, ví dụ "Hồ sơ cá nhân"): cùng cỡ SECTION_TITLE, 700, ink.
+- Tab (UnderlineTabs): 14px 600; đang chọn primary + gạch chân primary, chưa chọn ink-muted, hover ink.
+- Tiêu đề trong card/modal (tên người, "Đăng nhập", tiêu đề dialog): DETAIL_TITLE 20px 700, không đổi cỡ theo breakpoint.
+
+Form
+- FIELD_LABEL: 14px 600 ink. FIELD_HINT: 12px 500 ink-muted.
+- Chữ trong ô nhập: 500 ink (FIELD_TEXT), placeholder và icon trong ô: ink-muted. Ô nhập trong dialog dùng 16px trên mobile (tránh iOS tự zoom), 14px từ sm.
+- Focus ô nhập: viền primary, vòng tint-border (FIELD_FOCUS). Checkbox: accent-primary.
+- Lỗi, dấu * bắt buộc, nút xóa: giữ màu rose như hiện tại. Thông báo thành công (emerald), cảnh báo (amber): giữ Tailwind.
+
+Nút
+- Nút đặc (Đăng nhập, Lưu thay đổi, Thêm...): nền navy, chữ trắng 700, hover/active primary-pressed, focus outline navy (BUTTON_PRIMARY).
+- Nút phụ (Hủy, Thử lại, Xem tất cả): nền trắng, viền navy, chữ navy 700, hover tint (BUTTON_OUTLINE).
+- Giữ nguyên chiều cao, padding, bo góc của nút trên từng trang.
+- Chữ không ghi font-* thì thêm font-medium (500); không để mặc định 400.
 - Không dùng cỡ nhỏ hơn 12px (text-[9px], text-[10px], text-[11px]). Không đổi cỡ theo breakpoint (text-xs sm:text-sm) cho cùng một vai trò, trừ SECTION_TITLE và logo.
 
 Cách áp cho một trang bệnh nhân mới
@@ -51,5 +66,7 @@ Cách áp cho một trang bệnh nhân mới
 2. Gán mỗi chỗ vào một vai trò ở bảng trên, rồi thay bằng hằng số import từ '@/src/shared/styles/public-typography'. Thiếu vai trò thì thêm hằng số mới vào file đó (có comment), không viết chuỗi class riêng trong component.
 3. Đổi màu: blue-600/700, brand-700, medblue-* → primary hoặc navy theo vai trò (nút đặc → navy, link/nhãn/tab chọn → primary, hover → primary-pressed); blue-50/brand-50 → tint; blue-100/200 viền → tint-border; slate-500/600/700 cho chữ → ink-muted; slate-900 cho chữ → ink; mã hex → token.
 4. Không đổi bố cục, khoảng cách, bo góc trong lượt chuẩn hóa chữ/màu.
+   Trang trí riêng (gradient nền, thanh gradient): nền đổi sang tint, bỏ thanh gradient. Icon trạng thái màu xanh lá (khiên bảo mật) giữ nguyên.
+   Component dùng chung (UnderlineTabs, FamilyProfilesPanel...) sửa thì báo trước, vì các trang dùng chung sẽ đổi theo.
 5. Kiểm tra: ESLint, next build, xem trang ở 375px và 1280px; chữ phụ trên nền tint-border vẫn đọc được; focus ring vẫn hiện.
 6. Khi trang cuối cùng chuyển xong mới xóa token cũ (medblue-*, brand-*, meddark) trong globals.css.

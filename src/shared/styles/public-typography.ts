@@ -8,6 +8,9 @@
  * Không dùng cỡ chữ nhỏ hơn 12px (text-xs).
  */
 
+/** Tiêu đề trang (h1), mỗi trang một dòng; cùng cỡ với tiêu đề section để chỉnh riêng sau này. */
+export const PAGE_TITLE = 'text-2xl leading-tight font-bold tracking-tight text-ink sm:text-3xl';
+
 /** Tiêu đề section (h2) trên nền sáng. */
 export const SECTION_TITLE = 'text-2xl leading-tight font-bold tracking-tight text-ink sm:text-3xl';
 
@@ -31,6 +34,18 @@ export const ACCENT_LABEL = 'text-sm font-semibold text-primary';
 
 /** Chú thích cỡ nhỏ nhất (nhãn thẻ, tên bài trong thẻ thu nhỏ, ngày). */
 export const CAPTION = 'text-xs leading-4 font-semibold text-ink-muted';
+
+/** Nhãn của field trong form. */
+export const FIELD_LABEL = 'text-sm font-semibold text-ink';
+
+/** Chữ trong ô nhập (ghép cùng class khung ô của từng form). Placeholder dùng ink-muted. */
+export const FIELD_TEXT = 'text-sm font-medium text-ink placeholder:text-ink-muted';
+
+/** Viền và vòng focus của ô nhập. */
+export const FIELD_FOCUS = 'focus:border-primary focus:ring-tint-border';
+
+/** Gợi ý ngắn dưới field. */
+export const FIELD_HINT = 'text-xs leading-relaxed font-medium text-ink-muted';
 
 /** Tiêu đề section trên nền navy (CTA cuối trang). */
 export const SECTION_TITLE_ON_DARK = 'text-2xl leading-tight font-bold tracking-tight text-white sm:text-3xl';
@@ -67,6 +82,10 @@ export const ACCENT_SOFT_BG = 'bg-[#e2fcd6]';
  */
 export const BUTTON_ACCENT =
   'inline-flex items-center justify-center rounded-lg bg-[#0f7a67] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#0b6152] active:bg-[#0b6152] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7a67]';
+
+/** Nút viền navy trên nền sáng (Hủy, Thử lại, Xem tất cả). */
+export const BUTTON_OUTLINE =
+  'inline-flex items-center justify-center rounded-lg border border-navy bg-white px-5 py-3 text-sm font-bold text-navy transition-colors hover:bg-tint active:bg-tint disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy';
 
 /** Nút chính navy đặc trên nền sáng. */
 export const BUTTON_PRIMARY =

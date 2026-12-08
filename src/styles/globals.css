@@ -48,7 +48,7 @@
   --color-tint-border: #d3e4f0;     /* viền card, chip, nền icon */
   --color-brand-teal: #0f7a67;      /* chữ "Connect" ở logo trên nền sáng (5,25:1) */
   --color-brand-teal-on-dark: #4cc4ab; /* chữ "Connect" ở logo trên nền navy (5,5:1) */
-  --color-danger: #d92332;          /* thông báo, lỗi */
+  --color-danger: #fb3e3e;          /* thông báo, lỗi */
   --color-cta: #d92332;             /* nút đặt lịch (CTA chính) */
   --color-cta-pressed: #b51d2a;     /* hover, active của nút đặt lịch */
 }

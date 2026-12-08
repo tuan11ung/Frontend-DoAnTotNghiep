@@ -24,11 +24,11 @@ export function UnderlineTabs<T extends string>({ items, current, onSelect, aria
     {items.map(item => {
       const active = item.id === current;
       const Icon = item.icon;
-      const tabClass = `inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border-b-2 pt-1 pb-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 ${active ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`;
+      const tabClass = `inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border-b-2 pt-1 pb-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${active ? 'border-primary text-primary' : 'border-transparent text-ink-muted hover:text-ink'}`;
       const content = <>
-        {Icon && <Icon aria-hidden="true" className="size-3.5 shrink-0" />}
+        {Icon && <Icon aria-hidden="true" className="size-4 shrink-0" />}
         {item.label}
-        {item.count !== undefined && <span className={`rounded-full px-1.5 text-[11px] leading-5 font-semibold tabular-nums ${active ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>{item.count}</span>}
+        {item.count !== undefined && <span className={`rounded-full px-1.5 text-xs leading-5 font-semibold tabular-nums ${active ? 'bg-tint text-primary' : 'bg-slate-100 text-ink-muted'}`}>{item.count}</span>}
       </>;
       if (item.href) {
         return <Link key={item.id} href={item.href} scroll={false} aria-current={active ? 'page' : undefined} className={tabClass}>{content}</Link>;

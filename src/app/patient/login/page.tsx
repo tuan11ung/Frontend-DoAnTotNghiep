@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function PatientLoginPage() {
   return (
     <PublicLayout>
-      <Suspense fallback={<div className="flex flex-1 items-center justify-center py-20 text-sm text-slate-500" role="status">Đang tải trang đăng nhập…</div>}>
+      <Suspense fallback={<div className="flex flex-1 items-center justify-center py-20 text-sm font-medium text-ink-muted" role="status">Đang tải trang đăng nhập…</div>}>
         <GuestOnly>
           <LoginPage />
         </GuestOnly>

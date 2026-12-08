@@ -29,18 +29,18 @@ const emptyDraft: FamilyDraft = {
   fullName: '', relationship: '', dob: '', gender: '', nationalId: '', phone: '', bhytNumber: '', address: '', note: '',
 };
 const phonePattern = /^(?:\+84|84|0)(?:3|5|7|8|9)\d{8}$/;
-const fieldClass = 'min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 outline-none transition-colors placeholder:text-slate-500 hover:border-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 aria-invalid:border-rose-500 disabled:cursor-not-allowed disabled:bg-slate-100 sm:text-sm';
-const dismissClass = 'inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600 enabled:cursor-pointer disabled:opacity-50';
+const fieldClass = 'min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-medium text-ink outline-none transition-colors placeholder:text-ink-muted hover:border-slate-400 focus:border-primary focus:ring-2 focus:ring-tint-border aria-invalid:border-rose-500 disabled:cursor-not-allowed disabled:bg-slate-100 sm:text-sm';
+const dismissClass = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-navy bg-white px-4 text-sm font-bold text-navy hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy enabled:cursor-pointer disabled:opacity-50';
 
 function FormField({ id, label, required, error, children }: {
   id: string; label: string; required?: boolean; error?: string; children: ReactNode;
 }) {
   return <div className="min-w-0 space-y-1.5">
-    <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+    <label htmlFor={id} className="block text-sm font-semibold text-ink">
       {label}{required && <span aria-hidden="true" className="text-rose-600"> *</span>}
     </label>
     {children}
-    {error && <p id={id + '-error'} className="text-xs leading-5 text-rose-700">{error}</p>}
+    {error && <p id={id + '-error'} className="text-xs font-medium leading-5 text-rose-700">{error}</p>}
   </div>;
 }
 
@@ -143,27 +143,27 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
       aria-label={title} aria-describedby={descriptionId}
       panelClassName="max-h-[calc(100dvh-2rem)] max-w-[550px] sm:max-h-[90dvh]">
       <header className="flex shrink-0 items-start gap-3 border-b border-slate-200 px-4 py-4 sm:px-6 sm:py-5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700">
+        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-tint text-primary">
           <HeaderIcon aria-hidden="true" className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-semibold leading-snug text-slate-900 sm:text-2xl">{title}</h2>
-          <p id={descriptionId} className="mt-1 text-sm text-slate-600">{editing ? 'Cập nhật thông tin thành viên gia đình.' : 'Quản lý hồ sơ và đặt lịch khám cho người thân.'}</p>
+          <h2 className="text-xl leading-snug font-bold text-ink">{title}</h2>
+          <p id={descriptionId} className="mt-1 text-sm font-medium text-ink-muted">{editing ? 'Cập nhật thông tin thành viên gia đình.' : 'Quản lý hồ sơ và đặt lịch khám cho người thân.'}</p>
         </div>
         <button type="button" aria-label="Đóng" onClick={requestClose} disabled={busy}
-          className="grid size-9 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600 enabled:cursor-pointer disabled:opacity-50">
+          className="grid size-9 shrink-0 place-items-center rounded-lg text-ink-muted hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-primary enabled:cursor-pointer disabled:opacity-50">
           <X aria-hidden="true" className="size-5" />
         </button>
       </header>
 
       <form id={formId} noValidate aria-busy={busy} onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
-          {error && <p id={formId + '-submit-error'} role="alert" tabIndex={-1} className="mb-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p>}
+          {error && <p id={formId + '-submit-error'} role="alert" tabIndex={-1} className="mb-4 rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-800">{error}</p>}
           <fieldset disabled={busy} className="min-w-0 space-y-5">
             <section aria-labelledby={formId + '-personal'} className="space-y-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 id={formId + '-personal'} className="text-base font-semibold text-slate-900">Thông tin cá nhân</h3>
-                <span className="text-xs text-slate-600"><span className="text-rose-600">*</span> Bắt buộc</span>
+                <h3 id={formId + '-personal'} className="text-base font-semibold text-ink">Thông tin cá nhân</h3>
+                <span className="text-xs font-medium text-ink-muted"><span className="text-rose-600">*</span> Bắt buộc</span>
               </div>
               <FormField id={fieldProps('fullName').id} label="Họ và tên" required error={errors.fullName}>
                 <input {...fieldProps('fullName')} className={fieldClass} required autoComplete="off" maxLength={255}
@@ -171,7 +171,7 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
               </FormField>
               <FormField id={fieldProps('relationship').id} label="Quan hệ với chủ tài khoản" required error={errors.relationship}>
                 <select {...fieldProps('relationship')} required value={draft.relationship}
-                  className={fieldClass + (draft.relationship ? '' : ' text-slate-500')}
+                  className={fieldClass + (draft.relationship ? '' : ' text-ink-muted')}
                   onChange={event => update('relationship', event.target.value as FamilyDraft['relationship'])}>
                   <option value="" disabled>Chọn mối quan hệ</option>
                   {Object.entries(RELATIONSHIP_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -184,7 +184,7 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
                     className={fieldClass + ' pr-11'} />
                 </FormField>
                 <FormField id={fieldProps('gender').id} label="Giới tính" required error={errors.gender}>
-                  <select {...fieldProps('gender')} required value={draft.gender} className={fieldClass + (draft.gender ? '' : ' text-slate-500')}
+                  <select {...fieldProps('gender')} required value={draft.gender} className={fieldClass + (draft.gender ? '' : ' text-ink-muted')}
                     onChange={event => update('gender', event.target.value as FamilyDraft['gender'])}>
                     <option value="" disabled>Chọn giới tính</option>
                     <option value="MALE">Nam</option><option value="FEMALE">Nữ</option><option value="OTHER">Khác</option>
@@ -194,13 +194,13 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
             </section>
 
             <section aria-labelledby={formId + '-identity'} className="space-y-3 border-t border-slate-200 pt-5">
-              <h3 id={formId + '-identity'} className="text-base font-semibold text-slate-900">Thông tin định danh</h3>
+              <h3 id={formId + '-identity'} className="text-base font-semibold text-ink">Thông tin định danh</h3>
               <FormField id={fieldProps('nationalId').id} label="CCCD / Mã định danh cá nhân" required={!editing} error={errors.nationalId}>
                 <input {...fieldProps('nationalId', identityHelpId)} className={fieldClass} required={!editing} inputMode="numeric" maxLength={12}
                   placeholder={basicOnly && member?.nationalId ? member.nationalId : "Nhập 12 chữ số"} value={draft.nationalId} onChange={event => update('nationalId', event.target.value)} />
-                <p id={identityHelpId} className="text-xs leading-5 text-slate-600">{editing && basicOnly ? 'Để trống để giữ CCCD hiện tại. Nếu đổi CCCD, hồ sơ cần được xác minh lại.' : 'Trẻ em sử dụng mã định danh cá nhân trên giấy khai sinh.'}</p>
+                <p id={identityHelpId} className="text-xs font-medium leading-5 text-ink-muted">{editing && basicOnly ? 'Để trống để giữ CCCD hiện tại. Nếu đổi CCCD, hồ sơ cần được xác minh lại.' : 'Trẻ em sử dụng mã định danh cá nhân trên giấy khai sinh.'}</p>
               </FormField>
-              {!editing && <p className="flex items-start gap-2 text-xs leading-5 text-slate-600">
+              {!editing && <p className="flex items-start gap-2 text-xs font-medium leading-5 text-ink-muted">
                 <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
                 Mã định danh được dùng để đối chiếu với hồ sơ đã có trên hệ thống.
               </p>}
@@ -210,15 +210,15 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
               <h3>
                 <button type="button" aria-expanded={optionalOpen} aria-controls={optionalId}
                   onClick={() => setOptionalOpen(open => !open)}
-                  className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md py-2 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 enabled:cursor-pointer">
+                  className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md py-2 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary enabled:cursor-pointer">
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-base font-semibold text-slate-900">Thông tin bổ sung</span>
-                      <span className="text-xs font-normal text-slate-600">Không bắt buộc</span>
+                      <span className="text-base font-semibold text-ink">Thông tin bổ sung</span>
+                      <span className="text-xs font-medium text-ink-muted">Không bắt buộc</span>
                     </span>
-                    {!optionalOpen && <span className="mt-1 block text-xs font-normal leading-5 text-slate-600">Số điện thoại, mã thẻ BHYT và địa chỉ cư trú.</span>}
+                    {!optionalOpen && <span className="mt-1 block text-xs font-medium leading-5 text-ink-muted">Số điện thoại, mã thẻ BHYT và địa chỉ cư trú.</span>}
                   </span>
-                  <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-slate-600 ${optionalOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-ink-muted ${optionalOpen ? 'rotate-180' : ''}`} />
                 </button>
               </h3>
               <div id={optionalId} hidden={!optionalOpen} className="mt-3 space-y-3">
@@ -227,7 +227,7 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
                     <input {...fieldProps('phone', editing && basicOnly ? formId + '-phone-help' : undefined)} type="tel" className={fieldClass}
                       placeholder={basicOnly && member?.phone ? member.phone : 'Nhập số điện thoại'}
                       value={draft.phone} onChange={event => update('phone', event.target.value)} />
-                    {editing && basicOnly && <p id={formId + '-phone-help'} className="text-xs leading-5 text-slate-600">Để trống để giữ số điện thoại hiện tại.</p>}
+                    {editing && basicOnly && <p id={formId + '-phone-help'} className="text-xs font-medium leading-5 text-ink-muted">Để trống để giữ số điện thoại hiện tại.</p>}
                   </FormField>
                   <FormField id={fieldProps('bhytNumber').id} label="Mã thẻ BHYT">
                     <input {...fieldProps('bhytNumber')} className={fieldClass} maxLength={20} placeholder="Nhập mã thẻ BHYT"
@@ -245,7 +245,7 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
               </div>
             </section>
             {member && basicOnly && <Link href={`/patient/family/${member.id}/health`}
-              className="inline-flex min-h-11 items-center rounded-md text-sm font-medium text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600"
+              className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
               onClick={event => { if (saving.current) event.preventDefault(); }}>
               Quản lý tiền sử & dị ứng của người thân <span aria-hidden="true" className="ml-1">→</span>
             </Link>}
@@ -255,7 +255,7 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
         <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
           <button type="button" onClick={requestClose} disabled={busy} className={dismissClass}>Hủy</button>
           <button type="submit" disabled={busy}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 enabled:cursor-pointer disabled:opacity-60">
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy px-4 text-sm font-bold text-white hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary enabled:cursor-pointer disabled:opacity-60">
             {busy && <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />}
             {busy ? 'Đang lưu…' : editing ? 'Cập nhật' : 'Lưu hồ sơ'}
           </button>
@@ -266,8 +266,8 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
     {confirmDiscard && <Modal open onClose={() => setConfirmDiscard(false)} size="md"
       aria-label="Bỏ hồ sơ đang nhập?" aria-describedby={formId + '-discard-description'}>
       <div className="space-y-3 p-5">
-        <h2 className="text-lg font-semibold text-slate-900">Bỏ hồ sơ đang nhập?</h2>
-        <p id={formId + '-discard-description'} className="text-sm text-slate-600">Thông tin bạn vừa nhập sẽ không được lưu.</p>
+        <h2 className="text-xl leading-snug font-bold text-ink">Bỏ hồ sơ đang nhập?</h2>
+        <p id={formId + '-discard-description'} className="text-sm font-medium text-ink-muted">Thông tin bạn vừa nhập sẽ không được lưu.</p>
         <div className="flex flex-wrap justify-end gap-2">
           <button type="button" className={dismissClass} onClick={() => setConfirmDiscard(false)}>Tiếp tục nhập</button>
           <PrimaryActionButton onClick={onClose}>Bỏ hồ sơ</PrimaryActionButton>
