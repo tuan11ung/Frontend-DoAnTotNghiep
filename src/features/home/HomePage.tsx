@@ -35,7 +35,7 @@ function useList<T>(load:(signal:AbortSignal)=>Promise<T[]>) {
 }
 function Notice({label,list}:{label:string;list:{status:string;items:unknown[];retry:()=>void}}) {
   if(list.status==='ready' && list.items.length)return null;
-  return <p role="status" className="mx-auto max-w-7xl px-4 py-5 text-center text-sm text-slate-600">{list.status==='error'?<>Chưa tải được {label}. <button className="font-semibold text-brand-800 underline" onClick={list.retry}>Thử lại</button></>:list.status==='loading'?'Đang tải '+label+'…':'Chưa có '+label+' trong danh mục.'}</p>;
+  return <p role="status" className="mx-auto max-w-7xl px-4 py-5 text-center text-sm font-medium text-slate-600">{list.status==='error'?<>Chưa tải được {label}. <button className="font-semibold text-primary underline" onClick={list.retry}>Thử lại</button></>:list.status==='loading'?'Đang tải '+label+'…':'Chưa có '+label+' trong danh mục.'}</p>;
 }
 export function HomePage(){
   // const [tab,choose]=useState<AppointmentTabType>('hospital');

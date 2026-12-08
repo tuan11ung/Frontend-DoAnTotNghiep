@@ -7,6 +7,7 @@ import {Building2, ChevronLeft, ChevronRight, MapPin} from 'lucide-react';
 import type {PublicHospital} from '../../public-data/public-api';
 import {Reveal} from '@/src/shared/components/Reveal';
 import {useLoopCarousel, withLoopClones} from '@/src/shared/hooks/useLoopCarousel';
+import {SECTION_LEAD, SECTION_TITLE} from './home-typography';
 
 /** Số bệnh viện tối đa hiển thị trong carousel. */
 const MAX_SHOWN = 3;
@@ -87,7 +88,7 @@ function HospitalPhotoImage({photo, sizes}: { photo: HospitalPhoto; sizes: strin
     const [failed, setFailed] = useState(false);
     if (failed) {
         return (
-            <div className="grid h-full w-full place-items-center bg-brand-50 text-brand-300">
+            <div className="grid h-full w-full place-items-center bg-tint text-primary/50">
                 <Building2 className="size-10" strokeWidth={1}/>
             </div>
         );
@@ -99,16 +100,16 @@ function HospitalPhotoImage({photo, sizes}: { photo: HospitalPhoto; sizes: strin
     );
 }
 
-const SECTION_CLASS = 'scroll-mt-24 border-y border-brand-100/60 bg-slate-50 py-12 sm:py-16';
+const SECTION_CLASS = 'scroll-mt-24 bg-tint py-14 sm:py-20';
 
 function SectionHeading() {
     return (
         <>
             <h2 id="hospital-network-title"
-                className="text-2xl leading-tight font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                className={SECTION_TITLE}>
                 Khám phá bệnh viện trong hệ thống
             </h2>
-            <p className="mt-4 max-w-prose text-base leading-relaxed text-slate-600">
+            <p className={`mt-4 max-w-prose ${SECTION_LEAD}`}>
                 Xem tuyến và địa chỉ của từng bệnh viện trước khi chọn nơi khám cho bạn và gia đình.
             </p>
         </>
@@ -138,7 +139,7 @@ function LoadingSkeleton() {
 function AllHospitalsLink() {
     return (
         <Link href="/hospitals"
-              className="inline-flex items-center rounded-lg bg-brand-700 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+              className="inline-flex items-center rounded-lg border border-navy bg-white px-6 py-3 text-sm font-bold text-navy transition-colors hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
             Xem tất cả bệnh viện
         </Link>
     );
@@ -204,7 +205,7 @@ export function HospitalNetworkSection({hospitals, status}: { hospitals: PublicH
                                 {levelLabel !== null && (
                                     <p className="text-sm font-medium text-white/85">{levelLabel}</p>
                                 )}
-                                <h3 className="text-lg font-extrabold sm:text-xl">
+                                <h3 className="text-lg font-bold sm:text-xl">
                                     <Link href={`/hospitals/${hospital.id}`}
                                           className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                                         {hospital.name}
@@ -229,11 +230,11 @@ export function HospitalNetworkSection({hospitals, status}: { hospitals: PublicH
                         {canMove && (
                             <>
                                 <button type="button" onClick={() => carousel.moveBy(-1)} aria-label="Bệnh viện trước"
-                                        className="absolute top-1/2 left-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-slate-700 shadow hover:bg-white focus-visible:outline-2 focus-visible:outline-brand-700">
+                                        className="absolute top-1/2 left-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-slate-700 shadow hover:bg-white focus-visible:outline-2 focus-visible:outline-primary">
                                     <ChevronLeft className="size-5"/>
                                 </button>
                                 <button type="button" onClick={() => carousel.moveBy(1)} aria-label="Bệnh viện tiếp theo"
-                                        className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-slate-700 shadow hover:bg-white focus-visible:outline-2 focus-visible:outline-brand-700">
+                                        className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-slate-700 shadow hover:bg-white focus-visible:outline-2 focus-visible:outline-primary">
                                     <ChevronRight className="size-5"/>
                                 </button>
                             </>
@@ -254,7 +255,7 @@ export function HospitalNetworkSection({hospitals, status}: { hospitals: PublicH
                                     <Reveal key={item.id} delay={350 + i * 80} className="min-w-0">
                                     <button type="button" aria-pressed={selected}
                                             onClick={() => carousel.goTo(i)}
-                                            className="block w-full min-w-0 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+                                            className="block w-full min-w-0 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                                         <span
                                             className={`relative block aspect-[4/3] overflow-hidden rounded-lg border-2 transition ${stateClass}`}>
                                             <HospitalPhotoImage photo={photoFor(item, i)}

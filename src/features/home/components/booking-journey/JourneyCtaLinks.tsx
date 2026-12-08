@@ -5,7 +5,7 @@ export function BookNowLink({ className = '' }: { className?: string }) {
   return (
     <Link
       href="/booking"
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-800 ${FOCUS_RING} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-pressed active:bg-primary-pressed ${FOCUS_RING} ${className}`}
     >
       Đặt lịch ngay
     </Link>

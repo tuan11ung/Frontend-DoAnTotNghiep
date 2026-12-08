@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { businessNow, synchronizeBusinessTime } from '@/src/shared/lib/business-time';
+import { HeartbeatLoader } from './HeartbeatLoader';
 
 type TimeResponse = { now: string; zone: string; demoEnabled: boolean };
 const DemoClockOffset = createContext(0);
@@ -48,11 +49,15 @@ export function BusinessTimeProvider({ children }: { children: React.ReactNode }
     return () => observer.disconnect();
   }, [time?.demoEnabled]);
 
-  if (!time) return <div className="p-8 text-center" role="status">
-    {error ? <><p>Không thể đồng bộ giờ hệ thống. Kiểm tra backend rồi thử lại.</p>
-      <button className="mt-3 rounded border px-4 py-2" onClick={() => { setError(false); setAttempt(value => value + 1); }}>Thử lại</button></>
-      : 'Đang đồng bộ giờ hệ thống…'}
-  </div>;
+  if (!time) {
+    if (!error) {
+      return <HeartbeatLoader />;
+    }
+    return <div className="p-8 text-center" role="status">
+      <p>Không thể đồng bộ giờ hệ thống. Kiểm tra backend rồi thử lại.</p>
+      <button className="mt-3 rounded border px-4 py-2" onClick={() => { setError(false); setAttempt(value => value + 1); }}>Thử lại</button>
+    </div>;
+  }
 
   return <DemoClockOffset.Provider value={time.demoEnabled ? bannerHeight : 0}>
     {time.demoEnabled && <div ref={bannerRef} className="sticky top-0 z-[100] bg-amber-100 px-4 py-2 text-center text-sm font-semibold text-amber-950">

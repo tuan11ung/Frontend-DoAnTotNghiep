@@ -1,103 +1,81 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Activity, Phone, Mail, MapPin } from 'lucide-react';
-import { AppointmentTabType } from '@/src/shared/types/medical';
+import { Activity } from 'lucide-react';
 
-interface PublicFooterProps {
-  onSelectTab?: (tab: AppointmentTabType) => void;
+/** Giống một DTO trong Java: chữ hiển thị và đường dẫn. */
+interface FooterLink {
+  label: string;
+  href: string;
 }
 
-export const PublicFooter: React.FC<PublicFooterProps> = ({ onSelectTab }) => {
-  const router = useRouter();
+const ABOUT_LINKS: FooterLink[] = [
+  { label: 'Giới thiệu về chúng tôi', href: '/#gioi-thieu' },
+  { label: 'Chính sách bảo mật dữ liệu', href: '/#bao-mat' },
+  { label: 'Hệ thống bệnh viện', href: '/hospitals' },
+];
 
-  const handleServiceClick = (tab: AppointmentTabType) => {
-    if (onSelectTab) {
-      onSelectTab(tab);
-    }
-    router.push(`/search?type=${tab}`);
-  };
+const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
+
+/** Tiêu đề cột: lớn hơn (18px) so với nội dung bên trong (14px). */
+const COLUMN_TITLE = 'text-lg font-bold text-white';
+
+/** Một cột link dọc. links giống tham số List<FooterLink> trong Java. */
+function FooterLinkList({ links }: { links: FooterLink[] }) {
   return (
-    <footer className="bg-slate-900 text-slate-300 pt-16 pb-12 border-t border-slate-800" data-purpose="site-main-footer">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 border-b border-slate-800 pb-10 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3 lg:gap-12">
-          {/* Brand & Contact Col */}
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white">
-                <Activity className="w-5 h-5" />
+    <ul className="flex flex-col items-start gap-1">
+      {links.map(link => (
+        <li key={link.href}>
+          <Link href={link.href} className={`inline-block py-1 text-sm font-medium hover:text-white hover:underline ${FOCUS_RING}`}>
+            {link.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export const PublicFooter: React.FC = () => {
+  return (
+    <footer className="border-t border-slate-800 bg-slate-900 text-slate-300" data-purpose="site-main-footer">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Tầng trên: thương hiệu và mô tả bên trái, rồi hai cột "Về MedConnect" và "Liên hệ". */}
+        <div className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] lg:gap-12">
+          <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-blue-600 text-white">
+                <Activity aria-hidden="true" className="size-5" />
               </div>
               <span className="text-2xl font-extrabold text-white">
-                Med<span className="text-emerald-400">Connect</span>
+                {/* Teal sáng #4cc4ab: cùng sắc với teal #0f7a67 ở header nhưng đọc được trên nền tối (8.3:1 trên nền slate-900 của footer). */}
+                Med<span className="text-[#4cc4ab]">Connect</span>
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-6">
-              Nền tảng công nghệ y tế kết nối người bệnh với mạng lưới bác sĩ và bệnh viện uy tín hàng đầu trên toàn quốc.
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+              Đặt lịch khám bệnh viện trực tuyến: chọn chuyên khoa, chọn giờ còn trống và nhận phiếu khám trước khi đến.
             </p>
-            <div className="space-y-2.5 text-xs text-slate-300">
-              <p className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                <span>
-                  Hotline: <strong className="text-white">(028) 3822-5555</strong> (24/7)
-                </span>
-              </p>
-              <p className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                <span>
-                  Hỗ trợ: <span className="text-white">hotro@medconnect.vn</span>
-                </span>
-              </p>
-              <p className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                <span>Tòa nhà MedConnect, Quận 1, TP. Hồ Chí Minh</span>
-              </p>
+          </div>
+          <nav aria-label="Về MedConnect">
+            <h2 className={COLUMN_TITLE}>Về MedConnect</h2>
+            <div className="mt-3">
+              <FooterLinkList links={ABOUT_LINKS} />
             </div>
-          </div>
-
-          {/* Navigation */}
-          <div className="min-w-0">
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">Dịch vụ y tế</h4>
-            <ul className="space-y-2.5 text-xs text-slate-400">
-              <li>
-                <button
-                  onClick={() => handleServiceClick('hospital')}
-                  className="hover:text-white transition-colors text-left cursor-pointer"
-                  type="button"
-                >
-                  Đặt khám Bệnh viện Công &amp; Tư
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* About MedConnect */}
-          <div className="min-w-0">
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">Về MedConnect</h4>
-            <ul className="space-y-2.5 text-xs text-slate-400">
-              <li>
-                <Link className="hover:text-white transition-colors" href="/#gioi-thieu">
-                  Giới thiệu về chúng tôi
-                </Link>
-              </li>
-              <li>
-                <Link className="hover:text-white transition-colors" href="/#bao-mat">
-                  Chính sách bảo mật dữ liệu
-                </Link>
-              </li>
-              <li>
-                <Link className="hover:text-white transition-colors" href="/hospitals">
-                  Hệ thống bệnh viện
-                </Link>
-              </li>
-            </ul>
+          </nav>
+          <div>
+            <h2 className={COLUMN_TITLE}>Liên hệ</h2>
+            <address className="mt-3 flex flex-col items-start gap-1 text-sm font-medium not-italic">
+              <a href="tel:+842838225555" className={`py-1 tabular-nums hover:text-white hover:underline ${FOCUS_RING}`}>
+                (028) 3822-5555 (24/7)
+              </a>
+              <a href="mailto:hotro@medconnect.vn" className={`py-1 hover:text-white hover:underline ${FOCUS_RING}`}>
+                hotro@medconnect.vn
+              </a>
+            </address>
           </div>
         </div>
 
-        {/* Copyright Bottom Bar */}
-        <div className="flex justify-center pt-6 text-center text-xs text-slate-500">
-          <p>© 2025 MedConnect Medical Services JSC. Tất cả các quyền được bảo lưu.</p>
+        {/* Tầng dưới: sm:pr-20 chừa chỗ cho nút chat nổi ở góc phải. */}
+        <div className="flex flex-col gap-1 border-t border-slate-800 py-4 text-sm text-slate-400 sm:flex-row sm:justify-between sm:pr-20">
+          <p>© 2026 MedConnect. Bảo lưu mọi quyền.</p>
         </div>
       </div>
     </footer>

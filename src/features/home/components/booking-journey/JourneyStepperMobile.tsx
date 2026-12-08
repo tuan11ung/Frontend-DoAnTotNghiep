@@ -9,8 +9,8 @@ interface JourneyStepperMobileProps {
 }
 
 function stepClass(index: number, activeIndex: number) {
-  if (index === activeIndex) return 'bg-brand-700 text-white shadow-xs ring-4 ring-brand-100';
-  if (index < activeIndex) return 'border border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100/80';
+  if (index === activeIndex) return 'bg-primary text-white shadow-xs ring-4 ring-tint-border';
+  if (index < activeIndex) return 'border border-tint-border bg-tint text-primary hover:bg-tint-border';
   return 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50';
 }
 
@@ -26,7 +26,7 @@ export function JourneyStepperMobile({ steps, activeIndex, onSelect }: JourneySt
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-4 top-1/2 h-0.5 -translate-y-1/2 bg-slate-200 sm:inset-x-5"
       >
-        <div className="h-full bg-brand-700 transition-all duration-300" style={{ width: `${progressPercent}%` }} />
+        <div className="h-full bg-primary transition-all duration-300" style={{ width: `${progressPercent}%` }} />
       </div>
 
       <ol className="relative flex items-center justify-between" aria-label="Chọn bước quy trình khám bệnh">
@@ -41,7 +41,7 @@ export function JourneyStepperMobile({ steps, activeIndex, onSelect }: JourneySt
               aria-current={index === activeIndex ? 'step' : undefined}
               onClick={() => onSelect(index)}
               onKeyDown={event => onKeyDown(event, index)}
-              className={`relative z-10 grid size-8 min-[375px]:size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold tabular-nums transition-all sm:size-10 sm:text-sm ${FOCUS_RING} ${stepClass(index, activeIndex)}`}
+              className={`relative z-10 grid size-8 min-[375px]:size-9 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums transition-all sm:size-10 sm:text-sm ${FOCUS_RING} ${stepClass(index, activeIndex)}`}
             >
               {step.stepNumber}
             </button>

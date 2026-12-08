@@ -5,7 +5,7 @@ import { HomeWorkspaceRedirect } from '@/src/features/auth/components/HomeWorksp
 
 export default function HomePage() {
   return (
-    <HomeWorkspaceRedirect><div className="min-h-screen flex flex-col bg-white overflow-x-hidden selection:bg-blue-100 selection:text-blue-700">
+    <HomeWorkspaceRedirect><div className="min-h-screen flex flex-col bg-white overflow-x-hidden selection:bg-tint-border selection:text-primary">
       <PublicHeader />
       <main className="flex-1 flex flex-col">
         <HomeFeaturePage />

@@ -1,5 +1,5 @@
 import { resolveBackendOrigin } from '@/src/shared/lib/backend-origin';
-const endpoints = new Set(['time/current', 'hospitals/search', 'hospitals/detail', 'hospitals/specialties/search', 'articles/search', 'articles/detail', 'directory/doctors/search', 'directory/doctors/detail', 'directory/services/search', 'directory/queue/rooms', 'directory/queue/display', 'ai-chats/send']);
+const endpoints = new Set(['time/current', 'hospitals/search', 'hospitals/detail', 'hospitals/specialties/search', 'specialties/search', 'articles/search', 'articles/detail', 'directory/doctors/search', 'directory/doctors/detail', 'directory/services/search', 'directory/queue/rooms', 'directory/queue/display', 'ai-chats/send']);
 export async function POST(request: Request, { params }: { params: Promise<{ segments: string[] }> }) {
   const endpoint = (await params).segments.join('/');
   if (!endpoints.has(endpoint)) return Response.json({ success: false, message: 'API không tồn tại.' }, { status: 404 });

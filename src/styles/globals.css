@@ -34,12 +34,21 @@
   /* Token theo vai trò, trỏ về thang màu gốc. */
   --color-hero-from: #eff6ff;     /* nền hero, phía trên (blue-50) */
   --color-hero-to: #dbeafe;       /* nền hero, phía dưới (blue-100) */
-  --color-hero-deep: #0a2a63;     /* lớp phủ navy trên ảnh hero (chữ trắng ~14:1) */
   --color-surface: #eff6ff;       /* nền section xen kẽ */
   --color-accent: #2f80f5;        /* nhấn nhẹ: icon, badge */
   --color-accent-strong: #0d64e8; /* icon/chữ nhấn trên nền trắng */
-  --color-ink: #0f172a;           /* chữ chính (slate-900) */
-  --color-ink-muted: #475569;     /* chữ phụ (slate-600) */
+
+  /* Bảng màu mới. Các token cũ ở trên sẽ được xóa khi mọi trang đã chuyển xong. */
+  --color-ink: #0f1a33;             /* chữ chính */
+  --color-ink-muted: #5b6b82;       /* chữ phụ; không đặt trên nền tint-border */
+  --color-navy: #013a65;            /* overlay hero, footer, nút CTA */
+  --color-primary: #1b5a8a;         /* nút, link, band CTA, tab đang chọn */
+  --color-primary-pressed: #0f4a77; /* hover, active, tiêu đề nhấn */
+  --color-tint: #edf4f9;            /* nền section xen kẽ */
+  --color-tint-border: #d3e4f0;     /* viền card, chip, nền icon */
+  --color-danger: #d92332;          /* thông báo, lỗi */
+  --color-cta: #d92332;             /* nút đặt lịch (CTA chính) */
+  --color-cta-pressed: #b51d2a;     /* hover, active của nút đặt lịch */
 }
 
 :root {
@@ -178,5 +187,50 @@ body {
 
   .faq-details::details-content {
     transition: none;
+  }
+}
+
+/* Hero: chữ và nút hiện dần một lần khi tải trang. */
+@keyframes hero-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-fade-in {
+  animation: hero-fade-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Màn chờ hệ thống: đường nhịp tim chạy từ trái sang (path đặt pathLength="100"). */
+@keyframes heartbeat-trace {
+  0% { stroke-dashoffset: 100; }
+  60% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -100; }
+}
+
+.heartbeat-trace {
+  stroke-dasharray: 100;
+  animation: heartbeat-trace 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fade-in,
+  .heartbeat-trace {
+    animation: none;
+  }
+}
+
+/* Card mô tả chuyên khoa: chỉ mờ dần, không dịch chuyển. */
+@keyframes fade-swap-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.fade-swap-in {
+  animation: fade-swap-in 0.3s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-swap-in {
+    animation: none;
   }
 }

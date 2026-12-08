@@ -52,7 +52,7 @@ function NavLinksContent({ onSelectTab, mobile = false, onCloseMobile }: NavLink
               section.scrollIntoView({ behavior: 'smooth' });
             }
           }
-        }} className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${mobile ? 'w-full' : ''} ${active ? 'bg-blue-600 text-white shadow-sm' : href === '/booking' && !viewingResults ? 'bg-blue-50 text-blue-700 hover:bg-blue-100' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-600'}`}>
+        }} className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${mobile ? 'w-full' : ''} ${active ? 'bg-navy text-white shadow-sm' : href === '/booking' && !viewingResults ? 'bg-tint text-navy hover:bg-tint-border' : 'text-navy hover:bg-tint'}`}>
           <Icon className="size-4" aria-hidden="true" />{label}
         </Link>
       ))}
@@ -92,9 +92,10 @@ export function PublicHeader({ onSelectTab }: PublicHeaderProps) {
   return (
     <header className="sticky z-50 border-b border-slate-100 bg-white/95 shadow-sm backdrop-blur-md" style={{ top: demoClockOffset }} data-purpose="site-navigation-header">
       <div className={`${publicContentWidth} flex h-20 items-center justify-between gap-2 sm:gap-3`}>
-        <Link aria-label="MedConnect Trang chủ" className="group flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 sm:gap-2.5" href="/" onClick={() => setMobileMenuOpen(false)}>
-          <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-tr from-blue-600 to-sky-400 text-white shadow-md shadow-blue-500/20 transition-transform group-hover:scale-105 sm:size-10"><Activity className="size-5" /></span>
-          <span className="hidden flex-col min-[400px]:flex"><span className="text-lg leading-none font-extrabold tracking-tight text-blue-600 sm:text-2xl">Med<span className="text-emerald-500">Connect</span></span><span className="mt-0.5 text-[9px] font-semibold tracking-wider text-slate-400 uppercase sm:text-[10px]">Y tế &amp; Sức khỏe</span></span>
+        <Link aria-label="MedConnect Trang chủ" className="group flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:gap-2.5" href="/" onClick={() => setMobileMenuOpen(false)}>
+          {/* Chữ "Connect" dùng teal #0f7a67 (cùng giá trị với token ACCENT ở home-typography.ts); ô icon và "Med" giữ màu cũ. */}
+          <span className="grid size-9 place-items-center rounded-xl bg-primary text-white shadow-md shadow-navy/20 transition-transform group-hover:scale-105 sm:size-10"><Activity className="size-5" /></span>
+          <span className="hidden flex-col min-[400px]:flex"><span className="text-lg leading-none font-extrabold tracking-tight text-navy sm:text-2xl">Med<span className="text-[#0f7a67]">Connect</span></span><span className="mt-0.5 text-[9px] font-semibold tracking-wider text-navy/70 uppercase sm:text-[10px]">Y tế &amp; Sức khỏe</span></span>
         </Link>
 
         <Suspense fallback={<NavLinksFallback />}><NavLinksContent onSelectTab={onSelectTab} /></Suspense>
@@ -104,18 +105,18 @@ export function PublicHeader({ onSelectTab }: PublicHeaderProps) {
           {isAuthenticated && !isClinicalStaff && <PatientNotificationBell key={state} onOpen={() => setMobileMenuOpen(false)} />}
           {isClinicalStaff ? (
             <>
-              <Suspense fallback={<span aria-hidden="true" className="size-10 rounded-lg bg-blue-50" />}><ClinicalAccountMenu /></Suspense>
+              <Suspense fallback={<span aria-hidden="true" className="size-10 rounded-lg bg-tint" />}><ClinicalAccountMenu /></Suspense>
             </>
           ) : isAuthenticated ? (
-            <Suspense fallback={<span aria-hidden="true" className="size-10 rounded-lg bg-blue-50" />}>
+            <Suspense fallback={<span aria-hidden="true" className="size-10 rounded-lg bg-tint" />}>
               <PatientAccountDropdown key={state} isLoggingOut={isLoggingOut} onLogout={() => void handleLogout()} />
             </Suspense>
           ) : (
-            <Suspense fallback={<span aria-hidden="true" className="h-10 w-10 rounded-lg bg-blue-50 sm:w-32" />}>
-              <AuthContinuationLink page="login" onClick={() => { setMobileMenuOpen(false); }} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-blue-200/80 bg-blue-50/80 px-2.5 text-sm font-bold text-blue-600 transition-colors hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:px-4" aria-label="Đăng nhập"><User className="size-4" /><span className="hidden sm:inline">Đăng nhập</span></AuthContinuationLink>
+            <Suspense fallback={<span aria-hidden="true" className="h-10 w-10 rounded-lg bg-tint sm:w-32" />}>
+              <AuthContinuationLink page="login" onClick={() => { setMobileMenuOpen(false); }} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-tint-border bg-tint px-2.5 text-sm font-bold text-navy transition-colors hover:bg-tint-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-4" aria-label="Đăng nhập"><User className="size-4" /><span className="hidden sm:inline">Đăng nhập</span></AuthContinuationLink>
             </Suspense>
           )}
-          <button type="button" className="rounded-lg p-1.5 text-slate-600 transition-colors hover:bg-blue-50 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-600 sm:p-2 xl:hidden" aria-label={mobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'} aria-expanded={mobileMenuOpen} aria-controls="mobile-navigation" onClick={() => setMobileMenuOpen((value) => !value)}>{mobileMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}</button>
+          <button type="button" className="rounded-lg p-1.5 text-navy transition-colors hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary sm:p-2 xl:hidden" aria-label={mobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'} aria-expanded={mobileMenuOpen} aria-controls="mobile-navigation" onClick={() => setMobileMenuOpen((value) => !value)}>{mobileMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}</button>
         </div>
       </div>
 

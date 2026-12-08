@@ -42,7 +42,6 @@ export const BOOKING_JOURNEY_STEPS: readonly BookingJourneyStep[] = [
     ],
     icon: QrCode,
     href: '/queue',
-    action: 'Theo dõi hàng chờ',
   },
   {
     stepNumber: 3,

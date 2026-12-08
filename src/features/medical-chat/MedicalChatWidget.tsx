@@ -51,7 +51,7 @@ export function MedicalChatWidget() {
       </div>
       <button ref={launcherRef} type="button" onClick={() => open ? close() : setOpen(true)}
         aria-label={open ? 'Thu nhỏ chat y tế' : 'Mở chat y tế'} aria-expanded={open} aria-controls="medical-chat-panel"
-        className="fixed right-3 bottom-4 z-[70] flex size-14 items-center justify-center rounded-full! bg-brand-700 text-white shadow-lg transition-colors hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700 sm:right-6 sm:bottom-5">
+        className="fixed right-3 bottom-4 z-[70] flex size-14 items-center justify-center rounded-full! bg-navy text-white shadow-lg ring-2 ring-white/60 transition-colors hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:right-6 sm:bottom-5">
         <MessageCircle aria-hidden="true" className="size-7" />
       </button>
     </>

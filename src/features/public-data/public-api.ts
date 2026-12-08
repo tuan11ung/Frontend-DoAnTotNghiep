@@ -3,6 +3,7 @@ import type { PublicHospitalProfile } from '../hospital-detail/models/types/publ
 export interface PublicHospital extends Omit<PublicHospitalProfile, 'id' | 'specialties' | 'services'> { id: number }
 export interface PublicDoctor { id: number; name: string; hospitalId: number; hospitalName: string; address?: string; specialtyId?: number; specialtyName?: string; qualification?: string }
 export interface PublicArticle { id: number; title: string; summary?: string; content?: string; thumbnailUrl?: string; specialtyName?: string; publishedAt?: string; sourceUrl?: string; hospitalId?: number }
+export interface PublicSpecialty { id: number; code: string; name: string; description: string | null }
 export async function publicRequest<T>(endpoint: string, body: object, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`/api/public/${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', signal });
   const result = await response.json().catch(() => null);
@@ -10,7 +11,9 @@ export async function publicRequest<T>(endpoint: string, body: object, signal?: 
   return result.data;
 }
 export const publicApi = {
-  hospitals: (keyword: string, page: number, size = 20, signal?: AbortSignal) => publicRequest<ApiPage<PublicHospital>>('hospitals/search', { keyword, pageable: { page, size } }, signal),
+  // specialtyId bỏ trống thì không gửi lên (JSON.stringify bỏ qua giá trị undefined).
+  hospitals: (keyword: string, page: number, size = 20, signal?: AbortSignal, specialtyId?: number) => publicRequest<ApiPage<PublicHospital>>('hospitals/search', { keyword, specialtyId, pageable: { page, size } }, signal),
+  specialties: (signal?: AbortSignal) => publicRequest<ApiPage<PublicSpecialty>>('specialties/search', { pageable: { page: 0, size: 200, sortBy: 'id' } }, signal),
   doctors: (keyword: string, page: number, size = 20, signal?: AbortSignal) => publicRequest<ApiPage<PublicDoctor>>('directory/doctors/search', { keyword, page, size }, signal),
   articles: (keyword: string, page: number, size = 20, signal?: AbortSignal) => publicRequest<ApiPage<PublicArticle>>('articles/search', { keyword, pageable: { page, size } }, signal),
 };
