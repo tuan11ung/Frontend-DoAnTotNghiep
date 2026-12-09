@@ -312,7 +312,7 @@ export function BookingOnePageForm<H extends string | number, S extends string |
               const price = rankId === null ? undefined : qualification.prices.byRankId.get(rankId);
               const label = doctorQualifications[value];
               return <option key={value} value={value}>
-                {price === undefined ? label : `${label} · ${money(price)}`}
+                {price === undefined ? label : `${label} - ${money(price)}`}
               </option>;
             })}
           </FormSelect>
