@@ -6,7 +6,9 @@ import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import { useState, type FormEvent } from 'react';
 import { Check, Pencil } from 'lucide-react';
 import type { PersonalProfile, ProfileInput } from '../profile.types';
-import { DataGroup, Feedback, Field, ProfilePanelHeader, inputClass, primaryClass, secondaryClass } from './ProfileFields';
+import { DataGroup } from '@/src/shared/components/DataGroup';
+import { PanelHeader } from '@/src/shared/components/PanelHeader';
+import { Feedback, Field, inputClass, primaryClass, secondaryClass } from './ProfileFields';
 
 const genderLabels = { MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' };
 export function PersonalInfo({ profile, onSave }: { profile: PersonalProfile; onSave: (input: ProfileInput) => Promise<void> }) {
@@ -47,7 +49,7 @@ export function PersonalInfo({ profile, onSave }: { profile: PersonalProfile; on
   const birthDate = formatDisplayDate(profile.dob);
   const editButton = editing ? null : <button type="button" className={primaryClass} onClick={() => { setEditing(true); setError(''); setSuccess(''); }}><Pencil aria-hidden="true" className="size-4" />Chỉnh sửa</button>;
   return <section id="personal" aria-labelledby="personal-heading" className="scroll-mt-24">
-    <ProfilePanelHeader id="personal-heading" title="Thông tin cá nhân" description="Dùng khi đặt lịch và làm thủ tục khám." action={editButton} />
+    <PanelHeader id="personal-heading" title="Thông tin cá nhân" description="Dùng khi đặt lịch và làm thủ tục khám." action={editButton} />
     <div className="space-y-5 p-5 sm:p-6"><Feedback error={error} success={success} />
       {editing ? <form onSubmit={save} className="space-y-5" aria-label="Sửa thông tin cá nhân"><fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2">
         <Field label="Họ và tên *" id="fullName"><input id="fullName" name="fullName" autoComplete="name" autoFocus required maxLength={255} defaultValue={profile.fullName} className={inputClass} /></Field>
@@ -59,7 +61,7 @@ export function PersonalInfo({ profile, onSave }: { profile: PersonalProfile; on
         <Field label="Số thẻ BHYT" id="insuranceNo"><input id="insuranceNo" name="insuranceNo" maxLength={20} defaultValue={profile.insuranceNo ?? ''} className={inputClass} /></Field>
         <Field label="Địa chỉ liên hệ" id="address"><input id="address" name="address" autoComplete="street-address" maxLength={300} defaultValue={profile.address ?? ''} className={inputClass} /></Field>
       </fieldset><div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-5"><button type="button" disabled={busy} className={secondaryClass} onClick={() => { setEditing(false); setError(''); }}>Hủy thay đổi</button><button type="submit" disabled={busy} className={primaryClass}><Check className="size-4" />{busy ? 'Đang lưu…' : 'Lưu thay đổi'}</button></div></form>
-        : <div className="space-y-6">
+        : <div className="space-y-8">
           <DataGroup title="Định danh" items={[['Họ và tên', profile.fullName], ['Giới tính', genderLabels[profile.gender]], ['Ngày sinh', birthDate], ['CCCD / Căn cước', profile.maskedNationalId]]} />
           <DataGroup title="Liên hệ và bảo hiểm" items={[['Email', profile.email], ['Số điện thoại', profile.maskedPhone], ['Số thẻ BHYT', profile.insuranceNo], ['Địa chỉ liên hệ', profile.address]]} />
         </div>}

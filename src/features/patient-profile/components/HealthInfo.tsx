@@ -4,10 +4,11 @@ import { businessNow } from '@/src/shared/lib/business-time';
 import { Modal } from '@/src/shared/components/Modal';
 import { useRef, useState, type FormEvent } from 'react';
 import { LockKeyhole, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
-import { BODY_SMALL, BUTTON_DANGER, CAPTION, DETAIL_TITLE, ITEM_TITLE } from '@/src/shared/styles/public-typography';
+import { BODY_SMALL, BUTTON_DANGER, CAPTION, DETAIL_TITLE, GROUP_TITLE, ITEM_TITLE } from '@/src/shared/styles/public-typography';
 import { canEditHealth, type Allergy, type Condition, type ProfileData } from '../profile.types';
 import type { ProfileActions } from '../use-profile';
-import { Feedback, Field, ProfilePanelHeader, inputClass, primaryClass, secondaryClass, secondarySmallClass } from './ProfileFields';
+import { PanelHeader } from '@/src/shared/components/PanelHeader';
+import { Feedback, Field, inputClass, primaryClass, secondaryClass, secondarySmallClass } from './ProfileFields';
 
 type Editor = { kind: 'allergies'; entry?: Allergy } | { kind: 'conditions'; entry?: Condition };
 const allergyLabels = { DRUG: 'Thuốc', FOOD: 'Thực phẩm', OTHER: 'Khác' } satisfies Record<Allergy['type'], string>;
@@ -81,20 +82,20 @@ export function HealthInfo({ data, actions, embedded = false }: { data: ProfileD
     : '';
 
   return <section id="health" aria-labelledby="health-heading" className={embedded ? 'scroll-mt-24' : 'scroll-mt-24 rounded-2xl border border-slate-200 bg-white shadow-sm'}>
-    <ProfilePanelHeader id="health-heading" title="Thông tin sức khỏe" description="Tiền sử dị ứng và bệnh mạn tính, giúp bác sĩ kê đơn và điều trị an toàn." />
-    <div className="space-y-6 p-5 sm:p-6">
+    <PanelHeader id="health-heading" title="Thông tin sức khỏe" description="Tiền sử dị ứng và bệnh mạn tính, giúp bác sĩ kê đơn và điều trị an toàn." />
+    <div className="space-y-8 p-5 sm:p-6">
       <Feedback error={editor || deleting ? '' : error} success={success} />
       <div>
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h3 className={ITEM_TITLE}>Dị ứng <span className="ml-1 text-sm font-medium text-ink-muted tabular-nums">({data.allergies.length})</span></h3>
+          <h3 className={GROUP_TITLE}>Dị ứng <span className="ml-1 text-sm font-medium text-ink-muted tabular-nums">({data.allergies.length})</span></h3>
           <button type="button" disabled={busy} aria-label="Thêm dị ứng" aria-haspopup="dialog" className={secondarySmallClass} onClick={event => open({ kind: 'allergies' }, event.currentTarget)}><Plus aria-hidden="true" className="size-4" />Thêm</button>
         </div>
         {data.allergies.length ? <ul className="space-y-2">{data.allergies.map(entry => renderEntry(entry, 'allergies'))}</ul> :
           <p className={`rounded-xl border border-dashed border-slate-200 p-4 ${BODY_SMALL}`}>Chưa khai báo dị ứng.</p>}
       </div>
-      <div className="border-t border-slate-100 pt-5">
+      <div>
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h3 className={ITEM_TITLE}>Bệnh mạn tính <span className="ml-1 text-sm font-medium text-ink-muted tabular-nums">({data.conditions.length})</span></h3>
+          <h3 className={GROUP_TITLE}>Bệnh mạn tính <span className="ml-1 text-sm font-medium text-ink-muted tabular-nums">({data.conditions.length})</span></h3>
           <button type="button" disabled={busy} aria-label="Thêm bệnh mạn tính" aria-haspopup="dialog" className={secondarySmallClass} onClick={event => open({ kind: 'conditions' }, event.currentTarget)}><Plus aria-hidden="true" className="size-4" />Thêm</button>
         </div>
         {data.conditions.length ? <ul className="space-y-2">{data.conditions.map(entry => renderEntry(entry, 'conditions'))}</ul> :

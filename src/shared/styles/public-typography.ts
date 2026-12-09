@@ -23,6 +23,23 @@ export const DETAIL_TITLE = 'text-xl leading-snug font-bold text-ink';
 /** Tiêu đề nhỏ (h3) của từng mục trong danh sách. */
 export const ITEM_TITLE = 'text-base leading-snug font-semibold text-ink';
 
+/*
+ * Thang 5 cấp cho trang ứng dụng (hồ sơ, lịch hẹn, kết quả, thanh toán...), mỗi cấp khác cấp cha
+ * ít nhất về cỡ chữ, không chỉ về độ đậm:
+ *   C1 PAGE_TITLE 24/30px 700 > C2 PANEL_TITLE 20px 700 > C3 GROUP_TITLE 18px 600
+ *   > C4 DATA_LABEL 14px muted / DATA_VALUE 16px > C5 FIELD_HINT, CAPTION 12px muted.
+ * Đường kẻ chỉ dùng cho ranh giới giữa các panel; trong panel, các nhóm tách nhau bằng khoảng trống 32px (space-y-8).
+ */
+
+/** C2: tiêu đề panel/section (h2) trong trang ứng dụng, ví dụ "Thông tin cá nhân", "Mật khẩu". */
+export const PANEL_TITLE = 'text-xl leading-snug font-bold text-ink';
+
+/** Một câu mô tả ngay dưới PANEL_TITLE. */
+export const PANEL_LEAD = 'text-sm leading-relaxed font-medium text-ink-muted';
+
+/** C3: tiêu đề nhóm trường trong panel (h3), ví dụ "Định danh", "Dị ứng". Lớn hơn DATA_VALUE (16px) một bậc. */
+export const GROUP_TITLE = 'text-lg leading-snug font-semibold text-ink';
+
 /** Chữ thường cỡ lớn (mô tả trong panel, câu trả lời FAQ). */
 export const BODY_TEXT = 'text-base leading-relaxed font-medium text-ink-muted';
 

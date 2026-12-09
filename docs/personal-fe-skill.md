@@ -48,6 +48,16 @@ Cỡ chữ (dùng hằng số, không viết lại chuỗi class)
 - Tab (UnderlineTabs): 14px 600; đang chọn primary + gạch chân primary, chưa chọn ink-muted, hover ink.
 - Tiêu đề trong card/modal (tên người, "Đăng nhập", tiêu đề dialog): DETAIL_TITLE 20px 700, không đổi cỡ theo breakpoint.
 
+Phân cấp thông tin trong trang ứng dụng (trừ HomePage, nơi dùng SECTION_TITLE/SECTION_LEAD)
+- 5 cấp, mỗi cấp khác cấp cha ít nhất ở cỡ chữ (không chỉ độ đậm):
+  C1 PAGE_TITLE (h1) 24/30px 700 > C2 PANEL_TITLE (h2) 20px 700, dưới là PANEL_LEAD 14px muted
+  > C3 GROUP_TITLE (h3) 18px 600 > C4 DATA_LABEL 14px muted / DATA_VALUE 16px ink > C5 FIELD_HINT, CAPTION 12px muted.
+- Thẻ heading theo cấu trúc: một h1 mỗi trang; mỗi panel một h2 qua PanelHeader (src/shared/components/PanelHeader.tsx); nhóm trong panel là h3 qua DataGroup hoặc GROUP_TITLE.
+- Tiêu đề thẻ trong danh sách (tên người thân, tên dị ứng) giữ ITEM_TITLE 16px 600, vì đã có khung thẻ tách và chữ phụ muted bên dưới.
+- Không dùng màu primary cho tiêu đề nhóm: primary đang mang nghĩa link, nhãn, badge.
+- Đường kẻ chỉ ở ranh giới panel (divide-y, border-t giữa các panel). Trong panel, các nhóm cách nhau 32px (space-y-8), các trường trong nhóm cách 16px (gap-y-4).
+- Thẻ tóm tắt ở cột bên (tên bệnh nhân): GROUP_TITLE, không ngang hàng tiêu đề panel.
+
 Form
 - FIELD_LABEL: 14px 600 ink. FIELD_HINT: 12px 500 ink-muted.
 - FIELD_INPUT_SIZE: cỡ chữ mọi ô nhập, 16px trên mobile, 14px từ sm.

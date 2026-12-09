@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import { Users, UserPlus } from 'lucide-react';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
-import { BODY_SMALL, DETAIL_TITLE, FIELD_HINT } from '@/src/shared/styles/public-typography';
-import { ProfilePanelHeader, primaryClass, secondaryClass } from '@/src/features/patient-profile/components/ProfileFields';
+import { BODY_SMALL, FIELD_HINT, GROUP_TITLE } from '@/src/shared/styles/public-typography';
+import { PanelHeader } from '@/src/shared/components/PanelHeader';
+import { primaryClass, secondaryClass } from '@/src/features/patient-profile/components/ProfileFields';
 import { patientFamilyApi, type FamilyProfiles } from './api/patient-family-api';
 import type { FamilyMember, FamilyMemberFormData, FamilyMemberSummary } from './models/types/family.types';
 import { FamilyMemberCard } from './components/FamilyMemberCard';
@@ -74,7 +75,7 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
 
   return (
     <section aria-labelledby="family-profiles-heading" className="min-w-0">
-      <ProfilePanelHeader
+      <PanelHeader
         id="family-profiles-heading"
         title="Hồ sơ gia đình"
         description={profiles ? `${members.length} hồ sơ người thân, dùng để đặt lịch khám thay cho người nhà.` : 'Hồ sơ người thân, dùng để đặt lịch khám thay cho người nhà.'}
@@ -97,7 +98,7 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
             <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-tint text-primary">
               <Users aria-hidden="true" className="size-8" />
             </div>
-            <h3 className={DETAIL_TITLE}>Chưa có hồ sơ người thân nào</h3>
+            <h3 className={GROUP_TITLE}>Chưa có hồ sơ người thân nào</h3>
             <p className={`mx-auto mt-1 max-w-md ${BODY_SMALL}`}>
               Bạn chưa thêm người thân vào sổ sức khỏe gia đình. Hãy thêm hồ sơ để quản lý thông tin y tế thuận tiện.
             </p>

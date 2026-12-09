@@ -6,7 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
 import { getStoredAuthSession, clearStoredAuthSession } from '@/src/features/auth/auth-storage';
 import { Feedback, Field, inputClass, primaryClass, secondaryClass } from './ProfileFields';
-import { ITEM_TITLE } from '@/src/shared/styles/public-typography';
+import { PanelHeader } from '@/src/shared/components/PanelHeader';
 
 export function PasswordInfo() {
   const router = useRouter();
@@ -39,12 +39,14 @@ export function PasswordInfo() {
     finally { setBusy(false); }
   }
   function close() { setOpen(false); setError(''); setVisible({}); requestAnimationFrame(() => document.getElementById('password-open')?.focus()); }
-  return <section id="password" aria-labelledby="password-heading" className="scroll-mt-24 p-5 sm:p-6">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h3 id="password-heading" className={ITEM_TITLE}>Mật khẩu</h3>
-      {!open && <button type="button" id="password-open" className={secondaryClass} onClick={() => setOpen(true)}><LockKeyhole aria-hidden="true" className="size-4" />Đổi mật khẩu</button>}
-    </div>
-    {open && <form id="password-form" onSubmit={save} aria-label="Đổi mật khẩu" className="mt-5 space-y-5">
+  // Nút "Đổi mật khẩu" chỉ hiện khi form đang đóng.
+  let openButton = null;
+  if (!open) {
+    openButton = <button type="button" id="password-open" className={secondaryClass} onClick={() => setOpen(true)}><LockKeyhole aria-hidden="true" className="size-4" />Đổi mật khẩu</button>;
+  }
+  return <section id="password" aria-labelledby="password-heading" className="scroll-mt-24 pb-5 sm:pb-6">
+    <PanelHeader id="password-heading" title="Mật khẩu" description="Sau khi đổi mật khẩu, bạn cần đăng nhập lại." action={openButton} />
+    {open && <form id="password-form" onSubmit={save} aria-label="Đổi mật khẩu" className="mt-5 space-y-5 px-5 sm:px-6">
       <Feedback error={error} />
       <fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2">
         {[{ id: 'currentPassword', label: 'Mật khẩu hiện tại', autoComplete: 'current-password' }, { id: 'newPassword', label: 'Mật khẩu mới', autoComplete: 'new-password' }, { id: 'confirmPassword', label: 'Xác nhận mật khẩu mới', autoComplete: 'new-password' }].map(({ id, label, autoComplete }, index) => <div key={id} className={index === 0 ? 'sm:col-span-2 sm:max-w-[calc(50%-0.625rem)]' : ''}><Field id={id} label={`${label} *`} hint={id === 'newPassword' ? 'Tối thiểu 8 ký tự, bao gồm chữ và số.' : undefined}><div className="relative"><input id={id} name={id} autoComplete={autoComplete} autoFocus={index === 0} required maxLength={255} type={visible[id] ? 'text' : 'password'} className={`${inputClass} pr-12`} /><button type="button" aria-label={`${visible[id] ? 'Ẩn' : 'Hiện'} ${label.toLowerCase()}`} aria-pressed={!!visible[id]} className="absolute inset-y-0 right-0 cursor-pointer rounded-lg px-3 text-ink-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-primary" onClick={() => setVisible(v => ({ ...v, [id]: !v[id] }))}>{visible[id] ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button></div></Field></div>)}

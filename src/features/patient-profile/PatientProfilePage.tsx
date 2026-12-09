@@ -13,7 +13,7 @@ import { PersonalInfo } from './components/PersonalInfo';
 import { HealthInfo } from './components/HealthInfo';
 import { PasswordInfo } from './components/PasswordInfo';
 import { primaryClass, secondaryClass } from './components/ProfileFields';
-import { ACCENT_LABEL, BODY_SMALL, DATA_LABEL, DETAIL_TITLE, FIELD_HINT, PAGE_TITLE } from '@/src/shared/styles/public-typography';
+import { ACCENT_LABEL, BODY_SMALL, DATA_LABEL, FIELD_HINT, GROUP_TITLE, PAGE_TITLE } from '@/src/shared/styles/public-typography';
 import type { ProfileData } from './profile.types';
 
 export function PatientProfilePage() {
@@ -84,7 +84,7 @@ function PatientSummaryCard({ data }: { data: ProfileData }) {
   return <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:p-6">
     <div className="flex items-center gap-4 lg:block lg:text-center">
       <div className="flex size-14 shrink-0 items-center justify-center rounded-full border-4 border-tint bg-tint-border text-lg font-bold text-primary lg:mx-auto lg:mb-4 lg:size-20 lg:text-2xl" aria-hidden="true">{initials}</div>
-      <div className="min-w-0"><h2 className={`break-words ${DETAIL_TITLE}`}>{profile.fullName}</h2>{facts && <p className={`mt-1 ${BODY_SMALL}`}>{facts}</p>}</div>
+      <div className="min-w-0"><h2 className={`break-words ${GROUP_TITLE}`}>{profile.fullName}</h2>{facts && <p className={`mt-1 ${BODY_SMALL}`}>{facts}</p>}</div>
     </div>
     <dl className="mt-4 border-t border-slate-200 pt-4">
       <dt className={DATA_LABEL}>Số thẻ BHYT</dt>
