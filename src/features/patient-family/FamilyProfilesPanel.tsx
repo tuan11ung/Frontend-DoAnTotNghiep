@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  Users,
-  UserPlus,
-  Sparkles,
-} from 'lucide-react';
+import { Users, UserPlus } from 'lucide-react';
+import { ToastMessage } from '@/src/shared/components/ToastMessage';
+import { BODY_SMALL, DETAIL_TITLE, FIELD_HINT } from '@/src/shared/styles/public-typography';
+import { ProfilePanelHeader, primaryClass, secondaryClass } from '@/src/features/patient-profile/components/ProfileFields';
 import { patientFamilyApi, type FamilyProfiles } from './api/patient-family-api';
 import type { FamilyMember, FamilyMemberFormData, FamilyMemberSummary } from './models/types/family.types';
 import { FamilyMemberCard } from './components/FamilyMemberCard';
@@ -20,7 +19,8 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
   const [editingMember, setEditingMember] = useState<FamilyMemberSummary | null>(null);
   const [openingEdit, setOpeningEdit] = useState(false);
   const [deletingMember, setDeletingMember] = useState<FamilyMemberSummary | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; tone: 'success' | 'warning' } | null>(null);
+  const setToastMessage = (message: string, tone: 'success' | 'warning' = 'success') => setToast({ message, tone });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -31,12 +31,6 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
     });
     return () => controller.abort();
   }, [token, revision]);
-
-  useEffect(() => {
-    if (!toastMessage) return;
-    const timer = setTimeout(() => setToastMessage(null), 3500);
-    return () => clearTimeout(timer);
-  }, [toastMessage]);
 
   const members = profiles?.members ?? [];
   const loading = !profiles && !loadError;
@@ -68,7 +62,7 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
       const member = await patientFamilyApi.getMember(token, Number(id));
       if (!member) throw new Error('Không tìm thấy hồ sơ người thân.');
       setEditingMember(member);
-    } catch (error) { setToastMessage(error instanceof Error ? error.message : 'Không thể tải hồ sơ.'); }
+    } catch (error) { setToastMessage(error instanceof Error ? error.message : 'Không thể tải hồ sơ.', 'warning'); }
     finally { setOpeningEdit(false); }
   }
 
@@ -80,40 +74,31 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
 
   return (
     <section aria-labelledby="family-profiles-heading" className="min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
-          <div>
-            <h2 id="family-profiles-heading" className="font-bold text-ink">Hồ sơ gia đình</h2>
-            {profiles && <p className="mt-1 text-sm font-medium text-ink-muted">{members.length} hồ sơ người thân</p>}
-          </div>
-          <button
-            onClick={() => setIsAddOpen(true)}
-            type="button"
-            disabled={Boolean(loading || loadError)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy px-4 text-sm font-bold text-white hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>Thêm người thân</span>
-          </button>
-        </div>
+      <ProfilePanelHeader
+        id="family-profiles-heading"
+        title="Hồ sơ gia đình"
+        description={profiles ? `${members.length} hồ sơ người thân, dùng để đặt lịch khám thay cho người nhà.` : 'Hồ sơ người thân, dùng để đặt lịch khám thay cho người nhà.'}
+        action={<button onClick={() => setIsAddOpen(true)} type="button" disabled={Boolean(loading || loadError)} className={primaryClass}><UserPlus aria-hidden="true" className="size-4" />Thêm người thân</button>}
+      />
 
       <div className="p-5 sm:p-6">
         {loading ? (
-          <div role="status" className="py-20 text-center text-ink-muted text-sm font-medium">Đang tải sổ gia đình...</div>
+          <div role="status" className={`py-20 text-center ${BODY_SMALL}`}>Đang tải sổ gia đình…</div>
         ) : loadError ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
             <p role="alert" className="text-sm font-medium text-rose-700">{loadError}</p>
-            <button type="button" className="mt-4 font-bold text-primary" onClick={() => {
+            <button type="button" className={`mt-4 ${secondaryClass}`} onClick={() => {
               setLoadError('');
               setRevision(current => current + 1);
             }}>Thử lại</button>
           </div>
         ) : members.length === 0 ? (
           <div className="px-4 py-8 text-center sm:py-10">
-            <div className="w-16 h-16 rounded-full bg-tint text-primary flex items-center justify-center mx-auto mb-4">
-              <Users className="w-8 h-8" />
+            <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-tint text-primary">
+              <Users aria-hidden="true" className="size-8" />
             </div>
-            <h3 className="text-xl leading-snug font-bold text-ink">Chưa có hồ sơ người thân nào</h3>
-            <p className="mx-auto mt-1 max-w-md text-sm font-medium leading-6 text-ink-muted">
+            <h3 className={DETAIL_TITLE}>Chưa có hồ sơ người thân nào</h3>
+            <p className={`mx-auto mt-1 max-w-md ${BODY_SMALL}`}>
               Bạn chưa thêm người thân vào sổ sức khỏe gia đình. Hãy thêm hồ sơ để quản lý thông tin y tế thuận tiện.
             </p>
           </div>
@@ -132,16 +117,10 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
         )}
       </div>
 
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div role="status" className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2.5 border border-slate-700 animate-in slide-in-from-bottom duration-200">
-          <Sparkles className="w-4 h-4 text-emerald-400" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
+      <p className={`flex gap-2 border-t border-slate-200 px-5 py-4 sm:px-6 lg:hidden ${FIELD_HINT}`}>Thông tin trong tab Cá nhân và Sức khỏe dành riêng cho chủ tài khoản. Hồ sơ người thân được quản lý tại đây.</p>
+      <ToastMessage message={toast?.message} tone={toast?.tone} onDismiss={() => setToast(null)} />
       {/* Modals Workflow */}
-      {openingEdit && <p role="status" className="fixed bottom-6 left-6 rounded-lg border bg-white p-4 text-sm font-medium shadow">Đang tải hồ sơ người thân…</p>}
+      {openingEdit && <p role="status" className="fixed bottom-6 left-6 rounded-lg border border-slate-200 bg-white p-4 text-sm font-medium text-ink-muted shadow">Đang tải hồ sơ người thân…</p>}
       {isAddOpen && <AddFamilyMemberDialog
         isOpen
         showNote={!token}

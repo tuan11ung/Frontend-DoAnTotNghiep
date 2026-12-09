@@ -5,10 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
 import { getStoredAuthSession, clearStoredAuthSession } from '@/src/features/auth/auth-storage';
-import { Feedback, Field, inputClass, primaryClass } from './ProfileFields';
+import { Feedback, Field, inputClass, primaryClass, secondaryClass } from './ProfileFields';
+import { ITEM_TITLE } from '@/src/shared/styles/public-typography';
 
 export function PasswordInfo() {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -36,12 +38,17 @@ export function PasswordInfo() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Không thể xử lý mật khẩu. Vui lòng thử lại.'); }
     finally { setBusy(false); }
   }
-  return <section id="password" aria-labelledby="password-heading" className="scroll-mt-24"><div className="flex items-center gap-3 px-5 pt-5 sm:px-6 sm:pt-6"><span className="rounded-xl bg-amber-50 p-2.5 text-amber-600"><LockKeyhole className="size-5" /></span><div><h2 id="password-heading" className="font-bold text-ink">Đổi mật khẩu</h2><p className="mt-1 text-xs font-medium text-ink-muted">Bảo vệ tài khoản của bạn</p></div></div>
-    <form onSubmit={save} aria-label="Đổi mật khẩu" className="space-y-5 p-5 sm:p-6">
+  function close() { setOpen(false); setError(''); setVisible({}); requestAnimationFrame(() => document.getElementById('password-open')?.focus()); }
+  return <section id="password" aria-labelledby="password-heading" className="scroll-mt-24 p-5 sm:p-6">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h3 id="password-heading" className={ITEM_TITLE}>Mật khẩu</h3>
+      {!open && <button type="button" id="password-open" className={secondaryClass} onClick={() => setOpen(true)}><LockKeyhole aria-hidden="true" className="size-4" />Đổi mật khẩu</button>}
+    </div>
+    {open && <form id="password-form" onSubmit={save} aria-label="Đổi mật khẩu" className="mt-5 space-y-5">
       <Feedback error={error} />
       <fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2">
-        {[{ id: 'currentPassword', label: 'Mật khẩu hiện tại', autoComplete: 'current-password' }, { id: 'newPassword', label: 'Mật khẩu mới', autoComplete: 'new-password' }, { id: 'confirmPassword', label: 'Xác nhận mật khẩu mới', autoComplete: 'new-password' }].map(({ id, label, autoComplete }, index) => <div key={id} className={index === 0 ? 'sm:col-span-2 sm:max-w-[calc(50%-0.625rem)]' : ''}><Field id={id} label={`${label} *`} hint={id === 'newPassword' ? 'Tối thiểu 8 ký tự, bao gồm chữ và số.' : undefined}><div className="relative"><input id={id} name={id} autoComplete={autoComplete} required maxLength={255} type={visible[id] ? 'text' : 'password'} className={`${inputClass} pr-12`} /><button type="button" aria-label={`${visible[id] ? 'Ẩn' : 'Hiện'} ${label.toLowerCase()}`} aria-pressed={!!visible[id]} className="absolute inset-y-0 right-0 cursor-pointer rounded-lg px-3 text-ink-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-primary" onClick={() => setVisible(v => ({ ...v, [id]: !v[id] }))}>{visible[id] ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button></div></Field></div>)}
-      </fieldset><div className="flex justify-end border-t border-slate-100 pt-5"><button type="submit" disabled={busy} className={primaryClass}><LockKeyhole className="size-4" />{busy ? 'Đang cập nhật…' : 'Cập nhật mật khẩu'}</button></div>
-    </form>
+        {[{ id: 'currentPassword', label: 'Mật khẩu hiện tại', autoComplete: 'current-password' }, { id: 'newPassword', label: 'Mật khẩu mới', autoComplete: 'new-password' }, { id: 'confirmPassword', label: 'Xác nhận mật khẩu mới', autoComplete: 'new-password' }].map(({ id, label, autoComplete }, index) => <div key={id} className={index === 0 ? 'sm:col-span-2 sm:max-w-[calc(50%-0.625rem)]' : ''}><Field id={id} label={`${label} *`} hint={id === 'newPassword' ? 'Tối thiểu 8 ký tự, bao gồm chữ và số.' : undefined}><div className="relative"><input id={id} name={id} autoComplete={autoComplete} autoFocus={index === 0} required maxLength={255} type={visible[id] ? 'text' : 'password'} className={`${inputClass} pr-12`} /><button type="button" aria-label={`${visible[id] ? 'Ẩn' : 'Hiện'} ${label.toLowerCase()}`} aria-pressed={!!visible[id]} className="absolute inset-y-0 right-0 cursor-pointer rounded-lg px-3 text-ink-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-primary" onClick={() => setVisible(v => ({ ...v, [id]: !v[id] }))}>{visible[id] ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button></div></Field></div>)}
+      </fieldset><div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-5"><button type="button" disabled={busy} className={secondaryClass} onClick={close}>Hủy</button><button type="submit" disabled={busy} className={primaryClass}><LockKeyhole aria-hidden="true" className="size-4" />{busy ? 'Đang cập nhật…' : 'Cập nhật mật khẩu'}</button></div>
+    </form>}
   </section>;
 }

@@ -50,11 +50,14 @@ Cỡ chữ (dùng hằng số, không viết lại chuỗi class)
 
 Form
 - FIELD_LABEL: 14px 600 ink. FIELD_HINT: 12px 500 ink-muted.
+- FIELD_INPUT_SIZE: cỡ chữ mọi ô nhập, 16px trên mobile, 14px từ sm.
+- Dữ liệu chỉ đọc (dt/dd): DATA_LABEL 14px 500 ink-muted, DATA_VALUE 16px 500 ink. Không dùng 12px cho nhãn hay nội dung y tế.
 - Chữ trong ô nhập: 500 ink (FIELD_TEXT), placeholder và icon trong ô: ink-muted. Ô nhập trong dialog dùng 16px trên mobile (tránh iOS tự zoom), 14px từ sm.
 - Focus ô nhập: viền primary, vòng tint-border (FIELD_FOCUS). Checkbox: accent-primary.
 - Lỗi, dấu * bắt buộc, nút xóa: giữ màu rose như hiện tại. Thông báo thành công (emerald), cảnh báo (amber): giữ Tailwind.
 
 Nút
+- Nút xóa xác nhận: BUTTON_DANGER (rose-600, chữ trắng 700), chỉ đặt trong Modal xác nhận.
 - Nút đặc (Đăng nhập, Lưu thay đổi, Thêm...): nền navy, chữ trắng 700, hover/active primary-pressed, focus outline navy (BUTTON_PRIMARY).
 - Nút phụ (Hủy, Thử lại, Xem tất cả): nền trắng, viền navy, chữ navy 700, hover tint (BUTTON_OUTLINE).
 - Giữ nguyên chiều cao, padding, bo góc của nút trên từng trang.

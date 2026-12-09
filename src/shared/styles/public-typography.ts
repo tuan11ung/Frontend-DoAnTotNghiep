@@ -1,6 +1,6 @@
 /**
  * Thang chữ dùng chung cho trang công khai và phân hệ bệnh nhân (giống hằng số static final trong Java).
- * Hiện áp dụng cho trang chủ, PublicHeader và PublicFooter; các trang bệnh nhân khác chuyển dần từng trang.
+ * Đã áp dụng cho trang chủ, PublicHeader, PublicFooter, đăng nhập và hồ sơ cá nhân; các trang bệnh nhân khác chuyển dần từng trang.
  * Chỉ 4 mức đậm: 800 (tên hệ thống ở hero, logo), 700 (tiêu đề section, tiêu đề card chi tiết, nút),
  * 600 (tiêu đề nhỏ, tên thẻ, nhãn nhấn, menu, chú thích), 500 (mọi chữ thường).
  * Màu chữ trên nền sáng: ink (tiêu đề), ink-muted (chữ phụ), primary (link, nhãn nhấn).
@@ -43,6 +43,15 @@ export const FIELD_TEXT = 'text-sm font-medium text-ink placeholder:text-ink-mut
 
 /** Viền và vòng focus của ô nhập. */
 export const FIELD_FOCUS = 'focus:border-primary focus:ring-tint-border';
+
+/** Nhãn của một trường dữ liệu đang hiển thị (dt, nhãn trong thẻ thông tin). */
+export const DATA_LABEL = 'text-sm font-medium text-ink-muted';
+
+/** Giá trị của trường dữ liệu đang hiển thị (dd). */
+export const DATA_VALUE = 'text-base font-medium text-ink';
+
+/** Cỡ chữ ô nhập: 16px trên mobile để iOS không tự zoom, 14px từ sm. */
+export const FIELD_INPUT_SIZE = 'text-base sm:text-sm';
 
 /** Gợi ý ngắn dưới field. */
 export const FIELD_HINT = 'text-xs leading-relaxed font-medium text-ink-muted';
@@ -90,3 +99,7 @@ export const BUTTON_OUTLINE =
 /** Nút chính navy đặc trên nền sáng. */
 export const BUTTON_PRIMARY =
   'inline-flex items-center justify-center rounded-lg bg-navy px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-primary-pressed active:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy';
+
+/** Nút xác nhận xóa (nền rose đặc, chữ trắng 700). */
+export const BUTTON_DANGER =
+  'inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-rose-700 active:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600';

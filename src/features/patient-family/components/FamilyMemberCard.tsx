@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Edit2, Trash2 } from 'lucide-react';
+import { ChevronRight, Edit2, Trash2 } from 'lucide-react';
+import { ACCENT_LABEL, BODY_SMALL, DATA_LABEL, ITEM_TITLE } from '@/src/shared/styles/public-typography';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import { RELATIONSHIP_LABELS, type FamilyMemberSummary } from '../models/types/family.types';
 
@@ -14,13 +15,19 @@ interface FamilyMemberCardProps {
 export function FamilyMemberCard({ member, onEdit, onDelete }: FamilyMemberCardProps) {
   const relationshipText = RELATIONSHIP_LABELS[member.relationship] || 'Người thân';
   const genderText = member.gender === 'MALE' ? 'Nam' : member.gender === 'FEMALE' ? 'Nữ' : 'Khác';
+  const facts: [string, string][] = [
+    ['Giới tính', genderText],
+    ['Ngày sinh', member.dob ? formatDisplayDate(member.dob) : 'Chưa cập nhật'],
+    ['Mã BHYT', member.bhytNumber || 'Chưa cập nhật'],
+    ['Số điện thoại', member.phone || 'Chưa cập nhật'],
+  ];
 
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pt-1">
-          <h3 className="font-semibold text-ink wrap-anywhere">{member.fullName}</h3>
-          <span className="rounded-md bg-tint px-2 py-0.5 text-xs font-semibold text-primary">
+          <h3 className={`wrap-anywhere ${ITEM_TITLE}`}>{member.fullName}</h3>
+          <span className="rounded-md bg-tint px-2 py-0.5 text-xs leading-4 font-semibold text-primary">
             {relationshipText}
           </span>
         </div>
@@ -48,22 +55,19 @@ export function FamilyMemberCard({ member, onEdit, onDelete }: FamilyMemberCardP
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-ink-muted wrap-anywhere">
-        <span>Giới tính: <span className="text-ink">{genderText}</span></span>
-        {member.dob && <span>Ngày sinh: <span className="text-ink">{formatDisplayDate(member.dob)}</span></span>}
-        {member.bhytNumber && <span>Mã BHYT: <span className="text-ink">{member.bhytNumber}</span></span>}
-        {member.phone && <span>Số điện thoại: <span className="text-ink">{member.phone}</span></span>}
-      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+        {facts.map(([label, value]) => <div key={label} className="min-w-0"><dt className={DATA_LABEL}>{label}</dt><dd className="mt-0.5 wrap-anywhere text-sm font-medium text-ink">{value}</dd></div>)}
+      </dl>
       {member.note && (
-        <p className="mt-2 text-sm font-medium text-ink-muted wrap-anywhere">
-          <span className="font-medium">Tiền sử / Ghi chú: </span>{member.note}
+        <p className={`mt-3 wrap-anywhere ${BODY_SMALL}`}>
+          <span className="font-semibold text-ink">Tiền sử / Ghi chú: </span>{member.note}
         </p>
       )}
       <Link
         href={`/patient/family/${member.id}/health`}
-        className="mt-1 inline-flex min-h-10 items-center text-sm font-semibold text-primary hover:underline"
+        className={`mt-2 inline-flex min-h-10 items-center gap-1 hover:text-primary-pressed hover:underline ${ACCENT_LABEL}`}
       >
-        Tiền sử &amp; dị ứng
+        Tiền sử và dị ứng<ChevronRight aria-hidden="true" className="size-4" />
       </Link>
     </article>
   );
