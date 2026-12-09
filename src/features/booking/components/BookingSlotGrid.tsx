@@ -40,8 +40,8 @@ const tileClass: Record<SlotGridSize, string> = {
   compact: 'rounded-lg border px-2 py-1.5 text-left text-[13px] leading-5',
 };
 const headingClass: Record<SlotGridSize, string> = {
-  regular: 'mb-3 flex items-center gap-2 text-base font-bold text-slate-700',
-  compact: 'mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-600',
+  regular: 'mb-3 flex items-center gap-2 text-base font-semibold text-ink',
+  compact: 'mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink-muted',
 };
 
 function sessionLabel(session: 'MORNING' | 'AFTERNOON'): string {
@@ -75,11 +75,11 @@ function SlotTile({ slot, selected, size, capacityMode, showDetails, onSlot }: {
   showDetails: boolean;
   onSlot: (id: string) => void;
 }) {
-  let stateClass = 'border-slate-200 enabled:hover:border-blue-400';
+  let stateClass = 'border-slate-200 enabled:hover:border-primary';
   if (selected) {
-    stateClass = 'border-blue-600 bg-blue-50 text-blue-800 ring-1 ring-blue-600';
+    stateClass = 'border-primary bg-tint text-primary ring-1 ring-primary';
   }
-  let capacityClass = 'text-slate-500';
+  let capacityClass = 'text-ink-muted';
   if (isLowCapacity(slot)) {
     capacityClass = 'font-medium text-amber-700';
   }
@@ -88,12 +88,12 @@ function SlotTile({ slot, selected, size, capacityMode, showDetails, onSlot }: {
 
   return (
     <button type="button" data-booking-slot aria-pressed={selected} disabled={slot.disabled} onClick={() => onSlot(slot.id)}
-      className={tileClass[size] + ' disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ' + stateClass}>
+      className={tileClass[size] + ' disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ' + stateClass}>
       <span className="block font-bold tabular-nums">{slot.startTime.slice(0, 5)}–{slot.endTime.slice(0, 5)}</span>
       {hasCapacity && <span className={'block text-xs ' + capacityClass}>{capacityText(slot, capacityMode, size)}</span>}
-      {showDetails && slot.current && <span className="block text-xs font-semibold text-blue-700">Đang diễn ra</span>}
-      {showSuspended && <span className="block text-xs text-slate-600">Tạm ngừng tiếp nhận</span>}
-      {showDetails && slot.detail && <span className="block text-xs text-slate-600">{slot.detail}</span>}
+      {showDetails && slot.current && <span className="block text-xs font-semibold text-primary">Đang diễn ra</span>}
+      {showSuspended && <span className="block text-xs text-ink-muted">Tạm ngừng tiếp nhận</span>}
+      {showDetails && slot.detail && <span className="block text-xs text-ink-muted">{slot.detail}</span>}
     </button>
   );
 }

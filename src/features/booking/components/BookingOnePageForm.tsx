@@ -4,17 +4,28 @@ import { useId, type FormEvent, type ReactNode } from 'react';
 import { ExternalLink, MapPin } from 'lucide-react';
 import { getGoogleMapsDirectionsHref } from '@/src/shared/lib/google-maps';
 import { RequiredMark } from '@/src/shared/components/RequiredMark';
+import { RadioButtonGroup } from '@/src/shared/components/RadioButton';
 import { PatientProfileDropdown, type PatientProfileChoice } from '@/src/shared/components/PatientProfileDropdown';
 import { BUTTON_PRIMARY, FIELD_FOCUS, FIELD_LABEL, FIELD_TEXT, PAGE_TITLE } from '@/src/shared/styles/public-typography';
-import { BookingSearchSelect } from '../workflow/BookingSearchSelect';
-import { matchesBookingQuery, matchesHospital } from '../workflow/hospital-search';
+import { SearchableDropdown, type SearchableDropdownOption } from '@/src/shared/components/SearchableDropdown';
+import { FormSelect } from '@/src/shared/components/FormSelect';
 import { doctorQualifications, isDoctorQualification, type DoctorQualification } from '../models/doctor-qualification';
 import type { BookingSlotOption } from '../models/types/booking-view.types';
 import type { BookingMode } from '../types';
 import { BookingSlotGrid } from './BookingSlotGrid';
 
-const selectClass = `h-15 w-full rounded-xl border border-slate-300 bg-white px-4 outline-none focus:ring-4 disabled:cursor-not-allowed disabled:opacity-60 ${FIELD_TEXT} ${FIELD_FOCUS}`;
+const fieldTriggerClass = 'h-15 rounded-xl bg-white px-4';
+// Kiểu chữ chung cho các dropdown tìm kiếm trong form: chữ chính 600 (ink), chữ phụ 500 (ink-muted).
+const dropdownStyle = {
+  showShadow: false,
+  triggerClassName: fieldTriggerClass,
+  valueClassName: 'font-semibold text-ink',
+  placeholderClassName: 'font-medium text-ink-muted',
+  descriptionClassName: 'text-xs font-medium text-ink-muted',
+};
 const noticeClass = 'text-sm font-medium text-ink-muted';
+// Dùng chung cho khối dropdown và khối lịch/khung giờ để hai khối luôn chia cột giống hệt nhau.
+const twoColumnGridClass = 'grid gap-x-10 gap-y-5 *:min-w-0 lg:grid-cols-2';
 const modes: { value: BookingMode; label: string }[] = [
   { value: 'bhyt', label: 'Khám BHYT' },
   { value: 'demand', label: 'Khám theo yêu cầu' },
@@ -68,6 +79,10 @@ interface SlotSection {
   error?: string;
   onRetry?: () => void;
   emptyMessage?: string;
+  /** 'offline': chỉ ghi "Còn N chỗ" (lễ tân); mặc định 'online' (bệnh nhân). */
+  capacityMode?: 'online' | 'offline';
+  /** Danh sách khung giờ dài thì cuộn trong khung cao cố định thay vì kéo dài trang. */
+  scrollable?: boolean;
 }
 
 interface ReasonField {
@@ -87,9 +102,15 @@ interface SubmitSection {
 }
 
 interface BookingOnePageFormProps<H extends string | number, S extends string | number> {
-  patient: PatientField;
+  /** Tiêu đề trang; mặc định "Đặt lịch khám". */
+  title?: string;
+  /** Bệnh nhân tự chọn người khám trong danh sách hồ sơ. */
+  patient?: PatientField;
+  /** Lễ tân: người khám đã chọn từ trước, chỉ hiển thị (thay cho ô chọn người khám). */
+  fixedPatient?: ReactNode;
   mode: ModeField;
-  hospital: HospitalField<H>;
+  /** Không truyền: bỏ ô chọn cơ sở (lễ tân đặt tại cơ sở của mình). */
+  hospital?: HospitalField<H>;
   specialty: SpecialtyField<S>;
   /** Chỉ khám theo yêu cầu: chọn trình độ bác sĩ sau chuyên khoa. */
   qualification?: QualificationField;
@@ -101,12 +122,21 @@ interface BookingOnePageFormProps<H extends string | number, S extends string | 
 
 /** Đặt lịch khám trên một trang: mục phụ thuộc bị khóa cho tới khi chọn xong mục phía trước. */
 export function BookingOnePageForm<H extends string | number, S extends string | number>({
-  patient, mode, hospital, specialty, qualification, schedule, slots, reason, submit,
+  title = 'Đặt lịch khám', patient, fixedPatient, mode, hospital, specialty, qualification, schedule, slots, reason, submit,
 }: BookingOnePageFormProps<H, S>) {
   const missingHintId = useId();
   const saving = submit.saving;
 
-  const selectedHospital = hospital.options.find((item) => item.id === hospital.selectedId);
+  const hasHospitalField = hospital !== undefined;
+  let hospitalList: HospitalField<H>['options'] = [];
+  let selectedHospitalId: H | null = null;
+  if (hospital) {
+    hospitalList = hospital.options;
+    selectedHospitalId = hospital.selectedId;
+  }
+  const selectedHospital = hospitalList.find((item) => item.id === selectedHospitalId);
+  // Không có ô chọn cơ sở thì cơ sở đã cố định, chuyên khoa được mở ngay.
+  const hospitalReady = !hasHospitalField || Boolean(selectedHospital);
   let directionsHref: string | undefined;
   if (selectedHospital) {
     const href = getGoogleMapsDirectionsHref(selectedHospital.address, selectedHospital.name);
@@ -115,18 +145,52 @@ export function BookingOnePageForm<H extends string | number, S extends string |
     }
   }
 
+  // Dropdown dùng chung nhận value kiểu chuỗi, nên đổi id sang chuỗi rồi tra ngược lại khi chọn.
+  const hospitalOptions: SearchableDropdownOption[] = hospitalList.map((item) => ({
+    value: String(item.id),
+    label: item.name,
+    description: item.address,
+    searchText: [item.name, item.code, item.address].join(' '),
+  }));
+  const specialtyOptions: SearchableDropdownOption[] = specialty.options.map((item) => ({
+    value: String(item.id),
+    label: item.name,
+  }));
+  let hospitalValue = '';
+  if (selectedHospitalId !== null) {
+    hospitalValue = String(selectedHospitalId);
+  }
+  let specialtyValue = '';
+  if (specialty.selectedId !== null) {
+    specialtyValue = String(specialty.selectedId);
+  }
+
+  function handleSelectHospital(value: string) {
+    const item = hospitalList.find((option) => String(option.id) === value);
+    if (item && hospital) {
+      hospital.onSelect(item.id);
+    }
+  }
+
+  function handleSelectSpecialty(value: string) {
+    const item = specialty.options.find((option) => String(option.id) === value);
+    if (item) {
+      specialty.onSelect(item.id);
+    }
+  }
+
   // Chọn được cơ sở y tế ngay, không cần chọn hình thức khám trước
-  const hasNoHospital = hospital.options.length === 0;
+  const hasNoHospital = hasHospitalField && hospitalList.length === 0;
 
   let specialtyPlaceholder = 'Chọn chuyên khoa';
-  if (!selectedHospital) {
+  if (!hospitalReady) {
     specialtyPlaceholder = 'Chọn cơ sở y tế trước';
   } else if (specialty.loading) {
     specialtyPlaceholder = 'Đang tải chuyên khoa...';
   }
   // 'unknown' là lựa chọn "Không rõ", không tính là chuyên khoa của cơ sở.
   const hasRealSpecialty = specialty.options.some((item) => item.id !== 'unknown');
-  const specialtiesSettled = Boolean(selectedHospital) && !specialty.loading && !specialty.error;
+  const specialtiesSettled = hospitalReady && !specialty.loading && !specialty.error;
   const showNoSpecialtyNotice = specialtiesSettled && !hasRealSpecialty;
   const hasSpecialty = specialty.options.some((item) => item.id === specialty.selectedId);
 
@@ -157,6 +221,15 @@ export function BookingOnePageForm<H extends string | number, S extends string |
     emptySlotsMessage = slots.emptyMessage;
   }
 
+  let slotCapacityMode: 'online' | 'offline' = 'online';
+  if (slots.capacityMode) {
+    slotCapacityMode = slots.capacityMode;
+  }
+  let slotGridClass = 'space-y-6';
+  if (slots.scrollable) {
+    slotGridClass = 'max-h-[28rem] space-y-6 overflow-y-auto overscroll-contain px-1 py-1';
+  }
+
   const showMissingHint = !saving && submit.missingFields.length > 0;
   let submitDescribedBy: string | undefined;
   if (showMissingHint) {
@@ -172,80 +245,74 @@ export function BookingOnePageForm<H extends string | number, S extends string |
 
   return <form onSubmit={submit.onSubmit} aria-busy={saving}
     className="space-y-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 lg:p-10">
-    <h1 className={PAGE_TITLE}>Đặt lịch khám</h1>
+    <h1 className={`${PAGE_TITLE} after:mt-2 after:block after:h-1 after:w-30 after:rounded-full after:bg-danger after:content-['']`}>{title}</h1>
 
-    <div className="grid gap-x-10 gap-y-5 *:min-w-0 lg:grid-cols-2">
-      <div>
+    {fixedPatient}
+
+    <div className={twoColumnGridClass}>
+      {patient && <div>
         <span aria-hidden="true" className={`mb-2 block ${FIELD_LABEL}`}>Người khám<RequiredMark /></span>
         <PatientProfileDropdown label="Người khám" fixedHeight disabled={saving} options={patient.options}
           currentTarget={patient.current} onSelectTarget={(target) => patient.onSelect(target.id)} />
-      </div>
+      </div>}
 
-      <fieldset disabled={saving}>
-        <legend className={`mb-2 ${FIELD_LABEL}`}>Hình thức khám<RequiredMark /></legend>
-        <div className="flex min-h-15 flex-wrap items-center gap-x-8 gap-y-2">
-          {modes.map((item) => <label key={item.value} className={`inline-flex cursor-pointer items-center gap-2 ${FIELD_TEXT}`}>
-            <input type="radio" required name="booking-mode" value={item.value} checked={mode.value === item.value}
-              onChange={() => mode.onSelect(item.value)} className="size-4 accent-primary" />
-            {item.label}
-          </label>)}
-        </div>
-      </fieldset>
+      <RadioButtonGroup label="Hình thức khám" name="booking-mode" required disabled={saving}
+        options={modes} value={mode.value} onChange={mode.onSelect} />
 
-      <div className="space-y-2">
-        <BookingSearchSelect labelClassName={FIELD_LABEL} fixedHeight required
+      {hasHospitalField && <div className="space-y-2">
+        <SearchableDropdown required placement="overlay" labelClassName={FIELD_LABEL} {...dropdownStyle}
           label="Cơ sở y tế"
-          options={hospital.options}
-          selectedId={hospital.selectedId}
-          onSelect={hospital.onSelect}
+          options={hospitalOptions}
+          value={hospitalValue}
+          onChange={handleSelectHospital}
           placeholder="Chọn cơ sở y tế"
-          searchLabel="Tìm theo tên, địa chỉ hoặc mã cơ sở"
+          searchPlaceholder="Tìm theo tên, địa chỉ hoặc mã cơ sở"
           emptyMessage="Không tìm thấy cơ sở y tế phù hợp."
           disabled={saving || hasNoHospital}
-          matchesQuery={matchesHospital}
         />
+
         {selectedHospital && directionsHref && <a
-          className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-pressed hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          href={directionsHref} target="_blank" rel="noopener noreferrer"
-          aria-label={`Chỉ đường đến ${selectedHospital.name} trên Google Maps (mở trong tab mới)`}>
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-pressed hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            href={directionsHref} target="_blank" rel="noopener noreferrer"
+            aria-label={`Chỉ đường đến ${selectedHospital.name} trên Google Maps (mở trong tab mới)`}>
           <MapPin aria-hidden="true" className="size-4" />
           Chỉ đường trên Google Maps
           <ExternalLink aria-hidden="true" className="size-3.5" />
         </a>}
+
         {hasNoHospital && <p role="status" className={noticeClass}>Chưa có cơ sở y tế có thể đặt khám.</p>}
-      </div>
+      </div>}
 
       <div className="space-y-2">
-        <BookingSearchSelect key={String(hospital.selectedId)} labelClassName={FIELD_LABEL} fixedHeight required
+        <SearchableDropdown key={String(selectedHospitalId)} required placement="overlay" labelClassName={FIELD_LABEL} {...dropdownStyle}
           label="Chuyên khoa"
-          options={specialty.options}
-          selectedId={specialty.selectedId}
-          onSelect={specialty.onSelect}
+          options={specialtyOptions}
+          value={specialtyValue}
+          onChange={handleSelectSpecialty}
           placeholder={specialtyPlaceholder}
-          searchLabel="Tìm theo tên chuyên khoa"
+          searchPlaceholder="Tìm theo tên chuyên khoa"
           emptyMessage="Không tìm thấy chuyên khoa phù hợp."
-          disabled={saving || !selectedHospital || specialty.loading || specialty.options.length === 0}
-          matchesQuery={(option, query) => matchesBookingQuery(option.name, query)}
+          disabled={saving || !hospitalReady || specialty.loading || specialty.options.length === 0}
         />
         {specialty.error && <p role="alert" className="text-sm text-rose-700">{specialty.error}</p>}
         {showNoSpecialtyNotice && <p role="status" className={noticeClass}>Cơ sở chưa có chuyên khoa mở đặt khám.</p>}
       </div>
 
       {qualification && <div className="space-y-2">
-        <label className="block">
-          <span className={`mb-2 block ${FIELD_LABEL}`}>Trình độ bác sĩ<RequiredMark /></span>
-          <select required className={selectClass} value={qualificationValue} disabled={saving || !hasSpecialty}
+        <div>
+          <span aria-hidden="true" className={`mb-2 block ${FIELD_LABEL}`}>Trình độ bác sĩ<RequiredMark /></span>
+          <FormSelect label="Trình độ bác sĩ" required className={fieldTriggerClass} value={qualificationValue} disabled={saving || !hasSpecialty}
             onChange={(event) => { if (isDoctorQualification(event.target.value)) qualification.onSelect(event.target.value); }}>
             <option value="" disabled hidden>{qualificationPlaceholder}</option>
             {Object.entries(doctorQualifications).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
+          </FormSelect>
+        </div>
         {showQualificationUnavailable &&
           <p role="status" className={noticeClass}>Chuyên khoa tại cơ sở này chưa có lịch cho trình độ đã chọn.</p>}
       </div>}
     </div>
 
-    <div className="grid items-start gap-x-10 gap-y-6 lg:grid-cols-[7fr_5fr]">
+    <div className={`items-start ${twoColumnGridClass}`}>
       <div className="relative">
         <div className={calendarClass} inert={locked}>
           {schedule.calendar}
@@ -267,9 +334,9 @@ export function BookingOnePageForm<H extends string | number, S extends string |
           {slots.error}
           {slots.onRetry && <> <button type="button" className="font-bold" onClick={slots.onRetry}>Thử lại</button></>}
         </p>}
-        {showSlotGrid && <div className="space-y-6">
+        {showSlotGrid && <div className={slotGridClass}>
           <BookingSlotGrid slots={slots.options} selectedSlotId={slots.selectedId} onSlot={slots.onSelect}
-            showOpenCount={false} columns="two" />
+            capacityMode={slotCapacityMode} showOpenCount={false} columns="two" />
         </div>}
         {locked && <div aria-hidden="true" className="space-y-3">
           <div className="h-5 w-36 rounded-md bg-slate-100" />

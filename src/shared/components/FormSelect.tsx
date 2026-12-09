@@ -16,7 +16,7 @@ export function FormSelect({ label, children, value, defaultValue, disabled, cla
   const id = useId();
   const native = useRef<HTMLSelectElement>(null);
   const container = useRef<HTMLSpanElement>(null);
-  const options = Children.toArray(children).filter(isValidElement<{ value?: string | number; disabled?: boolean; children?: ReactNode }>);
+  const options = Children.toArray(children).filter(isValidElement<{ value?: string | number; disabled?: boolean; hidden?: boolean; children?: ReactNode }>);
   const initialValue = String(defaultValue ?? options[0]?.props.value ?? '');
   const [localValue, setLocalValue] = useState(initialValue);
   const [invalid, setInvalid] = useState(false);
@@ -36,8 +36,8 @@ export function FormSelect({ label, children, value, defaultValue, disabled, cla
       {children}
     </select>
     <DropdownMenu label={label} triggerId={suppliedId} describedBy={[props['aria-describedby'], invalid ? id : undefined].filter(Boolean).join(' ') || undefined} value={selected ? textContent(selected.props.children) : label} disabled={Boolean(disabled)}
-      hideTriggerLabel radioMenu showShadow={false} triggerClassName={`${className ?? ''} ${invalid ? 'border-red-500' : ''}`}>
-      {close => options.map((option, index) => {
+      hideTriggerLabel radioMenu showShadow={false} triggerClassName={`[&_[data-mc-dropdown-value]]:max-w-none ${className ?? ''} ${invalid ? 'border-red-500' : ''}`}>
+      {close => options.filter(option => !option.props.hidden).map((option, index) => {
         const optionValue = String(option.props.value ?? textContent(option.props.children));
         return <DropdownOption key={optionValue + ':' + index} label={option.props.children} disabled={option.props.disabled}
           role="menuitemradio" aria-checked={selectedValue === optionValue} aria-pressed={undefined} selected={selectedValue === optionValue}

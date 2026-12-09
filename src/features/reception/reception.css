@@ -1,14 +1,3 @@
-.reception-booking-step { --step-offset: 12px; }
-.reception-booking-step[data-back='true'] { --step-offset: -12px; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .reception-booking-step { animation: reception-booking-page 160ms ease-out; }
-  @keyframes reception-booking-page {
-    from { opacity: 0; transform: translateX(var(--step-offset)); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-}
-
 @media print {
   body:has(.reception-receipt) * { visibility: hidden; }
   body:has(.reception-receipt) .reception-receipt, body:has(.reception-receipt) .reception-receipt * { visibility: visible; }

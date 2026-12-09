@@ -8,7 +8,7 @@ import { controlFocus, controlHover } from '@/src/shared/components/control-stat
 
 export function DropdownMenu({ label, value, icon, disabled, openAbove = false, centered = false, showShadow = true, radioMenu = false, hideTriggerLabel = false, triggerClassName, resultsClassName, triggerId: suppliedTriggerId, describedBy, floatingResults = false, children }: {
   label: string;
-  value: string;
+  value: ReactNode;
   icon?: ReactNode;
   disabled: boolean;
   openAbove?: boolean;

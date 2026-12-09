@@ -1,6 +1,8 @@
 'use client';
 
 import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { RequiredMark } from './RequiredMark';
+import { FIELD_LABEL, FIELD_TEXT } from '../styles/public-typography';
 
 export interface RadioButtonProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'children'> {
   label: ReactNode;
@@ -27,29 +29,32 @@ export interface RadioButtonOption<T extends string> {
 interface RadioButtonGroupProps<T extends string> {
   label: string;
   options: readonly RadioButtonOption<T>[];
-  value: T;
+  /** null: chưa chọn mục nào. */
+  value: T | null;
   onChange: (value: T) => void;
   name?: string;
   disabled?: boolean;
+  required?: boolean;
   className?: string;
 }
 
-export function RadioButtonGroup<T extends string>({ label, options, value, onChange, name, disabled, className = '' }: RadioButtonGroupProps<T>) {
-  const id = useId();
+/** Nhóm radio dạng nút tròn kèm chữ, có nhãn nhóm hiển thị phía trên. */
+export function RadioButtonGroup<T extends string>({ label, options, value, onChange, name, disabled, required, className = '' }: RadioButtonGroupProps<T>) {
+  const generatedName = useId();
+  let groupName = generatedName;
+  if (name) {
+    groupName = name;
+  }
   return (
     <fieldset className={`min-w-0 ${className}`} disabled={disabled}>
-      <legend className="sr-only">{label}</legend>
-      <div className="flex flex-wrap gap-3">
+      <legend className={`mb-2 ${FIELD_LABEL}`}>{label}{required === true && <RequiredMark />}</legend>
+      <div className="flex min-h-15 flex-wrap items-center gap-x-8 gap-y-2">
         {options.map((option) => (
-          <RadioButton
-            key={option.value}
-            checked={option.value === value}
-            disabled={disabled || option.disabled}
-            label={option.label}
-            name={name ?? id}
-            onChange={() => onChange(option.value)}
-            value={option.value}
-          />
+          <label key={option.value} className={`inline-flex cursor-pointer items-center gap-2 ${FIELD_TEXT}`}>
+            <input type="radio" name={groupName} value={option.value} required={required} disabled={option.disabled}
+              checked={option.value === value} onChange={() => onChange(option.value)} className="size-4 accent-primary" />
+            {option.label}
+          </label>
         ))}
       </div>
     </fieldset>
