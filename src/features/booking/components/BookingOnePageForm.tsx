@@ -198,11 +198,9 @@ export function BookingOnePageForm<H extends string | number, S extends string |
   const hasSpecialty = specialty.options.some((item) => item.id === specialty.selectedId);
 
   let qualificationValue = '';
-  let qualificationPlaceholder = 'Chọn chuyên khoa trước';
+  // Trình độ bác sĩ chọn được ngay, không cần chọn chuyên khoa trước
+  const qualificationPlaceholder = 'Chọn trình độ bác sĩ';
   let showQualificationUnavailable = false;
-  if (hasSpecialty) {
-    qualificationPlaceholder = 'Chọn trình độ bác sĩ';
-  }
   if (qualification && qualification.value) {
     qualificationValue = qualification.value;
     showQualificationUnavailable = hasSpecialty && !qualification.available;
@@ -304,7 +302,7 @@ export function BookingOnePageForm<H extends string | number, S extends string |
       {qualification && <div className="space-y-2">
         <div>
           <span aria-hidden="true" className={`mb-2 block ${FIELD_LABEL}`}>Trình độ bác sĩ<RequiredMark /></span>
-          <FormSelect label="Trình độ bác sĩ" required className={fieldTriggerClass} value={qualificationValue} disabled={saving || !hasSpecialty}
+          <FormSelect label="Trình độ bác sĩ" required className={fieldTriggerClass} value={qualificationValue} disabled={saving}
             onChange={(event) => { if (isDoctorQualification(event.target.value)) qualification.onSelect(event.target.value); }}>
             <option value="" disabled hidden>{qualificationPlaceholder}</option>
             {Object.keys(doctorQualifications).filter(isDoctorQualification).map((value) => {
