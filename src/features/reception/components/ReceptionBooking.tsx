@@ -71,6 +71,7 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
     qualification = {
       value: booking.qualification,
       available: booking.qualificationAvailable,
+      prices: { ranks: booking.ranks, byRankId: booking.rankPrices },
       onSelect: booking.selectQualification,
     };
   }

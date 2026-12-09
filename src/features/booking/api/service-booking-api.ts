@@ -4,6 +4,7 @@ import type { BookingWindow, BookingSlot, BookedAppointment } from '../models/ty
 
 export interface ServiceSpecialty { specialtyId: number; name: string }
 export interface ServiceRank { id: number; code: string; name: string; rankOrder: number }
+export interface BookingRankPrice { rankId: number; price: number }
 
 export interface ServiceWindowFilters {
   hospitalId: number;
@@ -32,6 +33,8 @@ export const serviceBookingApi = {
     loadSearchPages(page => bookingRequest<SearchPage<ServiceRank>>('ranks/search', {
       keyword: null, pageable: { page, size: 100 },
     }, signal), signal),
+  rankPrices: (hospitalId: number, signal?: AbortSignal) =>
+    bookingRequest<BookingRankPrice[]>('ranks/prices/search', { hospitalId }, signal),
   /** Khung giờ còn chỗ (kèm giá theo trình độ). Không có bác sĩ hay phòng. */
   windows: (filters: ServiceWindowFilters, signal?: AbortSignal) =>
     loadSearchPages(page => bookingRequest<SearchPage<BookingSlot>>('appointments/available-windows/search', {

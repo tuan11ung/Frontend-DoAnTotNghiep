@@ -242,7 +242,7 @@ export function useBookingOptions() {
   return {
     bootstrap, mode, insurance, patient, hospital, hospitalId, specialtyId, specialtyList, specialtyName,
     specialtyError, specialtiesLoading, pendingSpecialty, selectedSpecialty,
-    needsQualification, qualification, qualificationAvailable, rankId,
+    needsQualification, qualification, qualificationAvailable, rankId, ranks: ranks?.items ?? [],
     hasMode, hasHospital, hasSpecialty, hasQualification, scheduleReady,
     selectPatient, selectMode, selectHospital, selectSpecialty, selectQualification, retryBootstrap,
   };
