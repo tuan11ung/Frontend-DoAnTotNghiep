@@ -1,2 +1,0 @@
-// Queries for booking
-export {};
