@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Users, UserPlus } from 'lucide-react';
+import { Users, Plus } from 'lucide-react';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
-import { BODY_SMALL, FIELD_HINT, GROUP_TITLE } from '@/src/shared/styles/public-typography';
+import { BODY_SMALL, GROUP_TITLE } from '@/src/shared/styles/public-typography';
 import { PanelHeader } from '@/src/shared/components/PanelHeader';
-import { primaryClass, secondaryClass } from '@/src/features/patient-profile/components/ProfileFields';
+import { addTextButtonClass, secondaryClass } from '@/src/features/patient-profile/components/ProfileFields';
 import { patientFamilyApi, type FamilyProfiles } from './api/patient-family-api';
 import type { FamilyMember, FamilyMemberFormData, FamilyMemberSummary } from './models/types/family.types';
 import { FamilyMemberCard } from './components/FamilyMemberCard';
@@ -74,19 +74,20 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
   }
 
   return (
-    <section aria-labelledby="family-profiles-heading" className="min-w-0">
-      <PanelHeader
+    <section id="family" aria-labelledby="family-profiles-heading" className="min-w-0 scroll-mt-24 rounded-lg border border-slate-300 bg-white shadow-card">
+      <div className="border-b border-slate-200 pb-5"><PanelHeader
         id="family-profiles-heading"
-        title="Hồ sơ gia đình"
-        description={profiles ? `${members.length} hồ sơ người thân, dùng để đặt lịch khám thay cho người nhà.` : 'Hồ sơ người thân, dùng để đặt lịch khám thay cho người nhà.'}
-        action={<button onClick={() => setIsAddOpen(true)} type="button" disabled={Boolean(loading || loadError)} className={primaryClass}><UserPlus aria-hidden="true" className="size-4" />Thêm người thân</button>}
-      />
+        icon={<Users className="size-5 text-primary" />}
+        bareIcon
+        title="Quản lý gia đình"
+        action={<button onClick={() => setIsAddOpen(true)} type="button" disabled={Boolean(loading || loadError)} className={addTextButtonClass}><Plus aria-hidden="true" className="size-4" />Thêm người thân</button>}
+      /></div>
 
-      <div className="p-5 sm:p-6">
+      <div className="px-5 pb-2 sm:px-6">
         {loading ? (
           <div role="status" className={`py-20 text-center ${BODY_SMALL}`}>Đang tải sổ gia đình…</div>
         ) : loadError ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
+          <div className="rounded-lg border border-slate-300 bg-white p-8 text-center">
             <p role="alert" className="text-sm font-medium text-rose-700">{loadError}</p>
             <button type="button" className={`mt-4 ${secondaryClass}`} onClick={() => {
               setLoadError('');
@@ -104,13 +105,13 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
             </p>
           </div>
         ) : (
-          <ul className="space-y-2.5">
+          <ul className="divide-y divide-slate-200 px-1">
             {members.map((member) => (
               <li key={member.id}>
                 <FamilyMemberCard
                   member={member}
                   onEdit={() => void handleEditMember(member.id)}
-                  onDelete={() => setDeletingMember(member)}
+                  onRemove={() => setDeletingMember(member)}
                 />
               </li>
             ))}
@@ -118,7 +119,6 @@ export function FamilyProfilesPanel({ token }: { token: string }) {
         )}
       </div>
 
-      <p className={`flex gap-2 border-t border-slate-200 px-5 py-4 sm:px-6 lg:hidden ${FIELD_HINT}`}>Thông tin trong tab Cá nhân và Sức khỏe dành riêng cho chủ tài khoản. Hồ sơ người thân được quản lý tại đây.</p>
       <ToastMessage message={toast?.message} tone={toast?.tone} onDismiss={() => setToast(null)} />
       {/* Modals Workflow */}
       {openingEdit && <p role="status" className="fixed bottom-6 left-6 rounded-lg border border-slate-200 bg-white p-4 text-sm font-medium text-ink-muted shadow">Đang tải hồ sơ người thân…</p>}

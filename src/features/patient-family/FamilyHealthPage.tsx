@@ -2,7 +2,9 @@
 
 import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import Link from 'next/link';
-import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
+import { PageHeader } from '@/src/shared/components/layout/PageHeader';
+import { BODY_SMALL } from '@/src/shared/styles/public-typography';
+import { secondaryClass } from '@/src/features/patient-profile/components/ProfileFields';
 import { useParams } from 'next/navigation';
 import { usePatientNavigation } from '@/src/features/auth/hooks/use-patient-navigation';
 import { getStoredPatientToken } from '@/src/features/auth/utils/auth-storage';
@@ -23,12 +25,19 @@ export function FamilyHealthPage() {
 
 function FamilyHealthContent({ token, patientId }: { token: string | null; patientId: number }) {
   const actions = useProfile(token, patientId);
+  const { data, error, retry } = actions;
+
+  let patientName: string | undefined;
+  let content = <p role="status" className={BODY_SMALL}>Đang tải thông tin sức khỏe…</p>;
+  if (error) {
+    content = <div className="space-y-3"><p role="alert" className="text-base font-medium text-rose-700">{error}</p><button type="button" className={secondaryClass} onClick={retry}>Thử lại</button></div>;
+  } else if (data) {
+    patientName = data.profile.fullName;
+    content = <><HealthInfo key={patientId} data={data} actions={actions} /><MedicalHistoryAccess patientId={patientId} /></>;
+  }
+
   return <>
-    <PatientBreadcrumb current="Tiền sử & dị ứng" parent={{ label: 'Hồ sơ gia đình', href: '/patient/profile?tab=family' }} />
-    <section className={`${publicContentWidth} space-y-5 py-8`}>
-    <h1 className="text-2xl font-bold">Tiền sử & dị ứng{actions.data ? ` · ${actions.data.profile.fullName}` : ''}</h1>
-    {actions.error ? <div role="alert"><p>{actions.error}</p><button type="button" onClick={actions.retry}>Thử lại</button></div>
-      : actions.data ? <><HealthInfo key={patientId} data={actions.data} actions={actions} /><MedicalHistoryAccess patientId={patientId} /></> : <p role="status">Đang tải thông tin sức khỏe…</p>}
-    </section>
+    <PageHeader title="Tiền sử & dị ứng" description={patientName} back={{ label: 'Hồ sơ gia đình', href: '/patient/profile#family' }} />
+    <section className={`${publicContentWidth} space-y-5 py-6 sm:py-8`}>{content}</section>
   </>;
 }
