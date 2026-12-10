@@ -1,11 +1,13 @@
 'use client';
 
 import { AccountName } from '@/src/shared/components/layout/AccountName';
+import { AccountMenuTrigger } from '@/src/shared/components/layout/AccountMenuTrigger';
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarDays, ChevronDown, CircleUserRound, ClipboardList, LoaderCircle, LogOut, ShieldCheck, Wallet } from 'lucide-react';
+import { CalendarDays, CircleUserRound, ClipboardList, LoaderCircle, LogOut, ShieldCheck, Wallet } from 'lucide-react';
+import { useAccountIdentity } from '@/src/features/auth/hooks/use-account-identity';
 
 const accountLinks = [
   { href: '/patient/profile', label: 'Hồ sơ cá nhân', Icon: CircleUserRound },
@@ -20,6 +22,7 @@ export function PatientAccountDropdown({ isLoggingOut, onLogout }: {
   onLogout: () => void;
 }) {
   const pathname = usePathname();
+  const { fullName } = useAccountIdentity();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -47,9 +50,7 @@ export function PatientAccountDropdown({ isLoggingOut, onLogout }: {
     <div ref={rootRef} className="relative" onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
-      <button ref={triggerRef} type="button" aria-label="Tài khoản bệnh nhân" aria-expanded={open} aria-controls="patient-account-links" onClick={() => setOpen((value) => !value)} className={`inline-flex h-11 items-center rounded-lg border px-1.5 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:gap-2 sm:px-3 ${open ? 'border-tint-border bg-tint text-navy' : 'border-transparent text-navy hover:bg-tint hover:text-navy'}`}>
-        <CircleUserRound aria-hidden="true" className="size-5 text-navy" /><AccountName className="hidden max-w-52 truncate sm:inline" /><ChevronDown aria-hidden="true" className={`hidden size-4 transition-transform sm:block ${open ? 'rotate-180' : ''}`} />
-      </button>
+      <AccountMenuTrigger buttonRef={triggerRef} name={fullName || 'Người dùng'} ariaLabel="Tài khoản bệnh nhân" open={open} controlsId="patient-account-links" onClick={() => setOpen((value) => !value)} />
       {open && <nav id="patient-account-links" aria-label="Menu tài khoản" className="absolute top-full right-0 z-[70] mt-2 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10">
         <div className="mb-1 border-b border-slate-100 px-3 py-2.5"><p className="text-base font-bold text-navy"><AccountName /></p><p className="mt-0.5 text-sm font-medium text-ink-muted">Bệnh nhân</p></div>
         {accountLinks.map(({ href, label, Icon }) => {

@@ -3,8 +3,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Building2, CalendarDays, ChevronDown, CircleUserRound, ListOrdered, Microscope, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
+import { Building2, CalendarDays, ListOrdered, Microscope, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
 import { ClinicLogoutButton } from '@/src/features/auth/components/ClinicLogoutButton';
+import { AccountMenuTrigger } from './AccountMenuTrigger';
 import { useAccountIdentity } from '@/src/features/auth/hooks/use-account-identity';
 import { getAccountNavigationLinks, isClinicalNavigationActive, type ClinicalNavigationIcon } from '@/src/features/auth/utils/clinical-navigation';
 
@@ -64,9 +65,7 @@ function AccountMenu({ name, label, links, showLogout = false }: {
   return <div ref={rootRef} className="relative shrink-0" onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
   }}>
-    <button ref={triggerRef} type="button" aria-label={name ? `Mở menu của ${name}` : label} title={name || undefined} aria-expanded={open} aria-controls={open ? menuId : undefined} onClick={() => setOpen(value => !value)} className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-3 ${open ? 'border-tint-border bg-tint text-navy' : 'border-transparent text-navy hover:bg-tint hover:text-navy'}`}>
-      <CircleUserRound aria-hidden="true" className="size-6 text-navy" /><span data-account-name className="hidden max-w-44 truncate sm:inline">{name || label}</span><ChevronDown aria-hidden="true" className={`size-3 transition-transform ${open ? 'rotate-180' : ''}`} />
-    </button>
+    <AccountMenuTrigger buttonRef={triggerRef} name={name || label} ariaLabel={name ? `Mở menu của ${name}` : label} title={name || undefined} open={open} controlsId={open ? menuId : undefined} onClick={() => setOpen(value => !value)} />
     {open && <nav data-mc-account-menu id={menuId} aria-label={label} className="absolute top-full right-0 z-[70] mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10">
       <div className="mb-1 border-b border-slate-100 px-3 py-3"><p data-mc-account-title data-account-name className="break-words text-xs font-bold text-navy">{name || 'Người dùng'}</p><p data-mc-account-role className="mt-1 text-[10px] text-navy/70">{label}</p></div>
       {links.map(({ href, label: linkLabel, Icon, active }) => {
