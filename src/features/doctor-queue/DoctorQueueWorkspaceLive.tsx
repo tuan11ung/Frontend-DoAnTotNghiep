@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { AlertCircle, Info, Monitor, RefreshCw, Users } from 'lucide-react';
+import { AlertCircle, Info, RefreshCw, Users } from 'lucide-react';
 import { AdminListPanel } from '@/src/shared/components/admin-table/AdminListPanel';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { CallingPatientModal } from '@/src/features/clinical-queue/components/CallingPatientModal';
@@ -12,6 +12,7 @@ import { QueueToolbar } from '@/src/features/clinical-queue/components/QueueTool
 import type { QueueFilterStatus, QueueWorkspaceCopy } from '@/src/features/clinical-queue/types';
 import { getShiftWindow, useDoctorQueueApi } from './use-doctor-queue-api';
 import { SessionIntake } from './SessionIntake';
+import { setCallBoardTarget } from './call-board-target';
 
 const COPY: QueueWorkspaceCopy = {
   emptyAssignment: 'Hôm nay bạn chưa được phân công phòng khám.',
@@ -81,6 +82,17 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
     document.querySelector<HTMLButtonElement>('#ca-truc [aria-pressed="true"]')?.focus();
   }, [shift?.id]);
 
+  // Bảng gọi số mở từ menu tài khoản ở header, nên trang này chỉ công bố phòng và ca đang xem.
+  const scheduleId = shift ? shift.id : undefined;
+  useEffect(() => {
+    if (hospitalId && scheduleId) {
+      setCallBoardTarget({ hospitalId, scheduleId });
+    } else {
+      setCallBoardTarget(null);
+    }
+    return () => setCallBoardTarget(null);
+  }, [hospitalId, scheduleId]);
+
   function restoreFocus() {
     window.requestAnimationFrame(() => {
       queueSectionRef.current?.focus();
@@ -111,20 +123,13 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
       ? 'Hãy xử lý lượt gọi hiện tại trước khi mở lượt tiếp theo.'
       : undefined;
 
-  const publicBoard = hospitalId ? (
-    <Link href={{ pathname: '/queue', query: { facility: hospitalId, schedule: shift.id } }} target="_blank" rel="noopener noreferrer" className={secondary}>
-      <Monitor aria-hidden="true" className="size-4 text-blue-700" />
-      Mở bảng gọi số<span className="sr-only"> (mở tab mới)</span>
-    </Link>
-  ) : undefined;
-
   return (
     <>
       <SessionIntake
         key={shift.id}
         scheduleId={Number(shift.id)}
         renderRoom={intake => (
-          <QueueShiftSummary action={publicBoard} busy={Boolean(currentPatient)}
+          <QueueShiftSummary busy={Boolean(currentPatient)}
             statusUnknown={!state.queueReady}
             roomPaused={state.selectedRoom?.status !== 'ACTIVE'}
             selectionLocked={Boolean(currentPatient || callingPatient || state.calling || state.continuing)}
@@ -165,9 +170,9 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
         headerDivider={false}
         className="flex-none overflow-visible focus-visible:outline-2 focus-visible:outline-blue-700"
       >
-        <QueueToolbar counts={state.queueReady ? state.counts : undefined} filters={COPY.filters} onQuery={state.setQuery}
+        <QueueToolbar variant="underline" counts={state.queueReady ? state.counts : undefined} filters={COPY.filters} onQuery={state.setQuery}
           searchInput={state.searchInput} onSearchInput={state.setSearchInput} onStatus={state.setStatusFilter}
-          onTag={state.setTagFilter} query={state.query} resultCount={state.queueReady ? state.visiblePatients.length : undefined}
+          onTag={state.setTagFilter} query={state.query}
           status={state.statusFilter} statusLabels={COPY.statusLabels} tag={state.tagFilter} tagKeys={['waiting', 'return']} />
         {state.error && <p role="alert" className="mx-5 mt-3 flex gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800 sm:mx-6">
           <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> {state.error}

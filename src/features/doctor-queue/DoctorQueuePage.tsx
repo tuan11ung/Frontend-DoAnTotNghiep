@@ -12,7 +12,7 @@ export function DoctorQueuePage() {
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10">
           <div className="mx-auto max-w-[1500px] space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">Hàng chờ phòng khám</h1>
+              <h1 className="text-2xl leading-tight font-bold text-ink after:mt-2 after:block after:h-1 after:w-28 after:rounded-full after:bg-danger md:text-3xl">Hàng chờ phòng khám</h1>
             </div>
             <DoctorQueueWorkspaceLive hospitalId={access.isDoctor ? access.session?.hospitalId : undefined} />
           </div>

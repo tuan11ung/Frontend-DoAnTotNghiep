@@ -1,4 +1,4 @@
-import { CalendarDays, Check, DoorOpen } from 'lucide-react';
+import { CalendarClock, CalendarDays, Check, DoorOpen } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import type { QueueShift, QueueWorkspaceCopy } from '../types';
@@ -19,6 +19,41 @@ interface QueueShiftSummaryProps {
 }
 
 export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy, onChange, action, intake, selectionLocked = busy, statusUnknown = false, roomPaused = false }: QueueShiftSummaryProps) {
+  if (intake) {
+    let showChip = false;
+    if (roomPaused || statusUnknown || busy) {
+      showChip = true;
+    }
+    let chipTone: 'neutral' | 'activeCare' = 'neutral';
+    let chipText = 'Phòng tạm ngưng';
+    if (!roomPaused && !statusUnknown && busy) {
+      chipTone = 'activeCare';
+      chipText = copy.busyStatus;
+    } else if (!roomPaused && statusUnknown) {
+      chipText = 'Chưa có dữ liệu phòng';
+    }
+    return (
+      <section aria-label={copy.assignmentAriaLabel} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" id="ca-truc">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center lg:gap-6">
+          <div className="flex min-w-0 items-center gap-4">
+            <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-tint-border bg-tint text-primary"><DoorOpen className="size-5" /></span>
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="text-lg leading-snug font-bold text-ink wrap-anywhere">{shift.room}</h2>
+                {showChip && <StatusBadge tone={chipTone}><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />{chipText}</StatusBadge>}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-sm font-medium text-ink-muted">
+                <span className="inline-flex items-center gap-1.5 tabular-nums"><CalendarClock aria-hidden="true" className="size-4 shrink-0 text-primary" />{shift.session} · {shift.hours}</span>
+                {shift.location && <span className="[overflow-wrap:anywhere]">{shift.location}</span>}
+              </div>
+            </div>
+          </div>
+          <div className="min-w-0 shrink-0">{intake}</div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section aria-label={copy.assignmentAriaLabel} className={intake ? 'min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm' : 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm'} id="ca-truc">
       <div className={`flex flex-wrap items-center justify-between ${intake ? 'gap-x-4 gap-y-2 px-5 py-3.5 sm:px-6' : 'gap-5 p-5 sm:px-6'}`}>

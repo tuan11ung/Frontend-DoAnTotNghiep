@@ -13,7 +13,9 @@ export const clinicalNavigationIcons = {
   queue: ListOrdered, schedule: CalendarDays, technician: Microscope, system: ShieldCheck, facility: Building2, reception: Users,
 } satisfies Record<ClinicalNavigationIcon, typeof ListOrdered>;
 
-type AccountLink = { href: string; label: string; Icon: LucideIcon; active?: boolean };
+/** external: mở trong tab mới (ví dụ bảng gọi số công khai). */
+type AccountLink = { href: string; label: string; Icon: LucideIcon; active?: boolean; external?: boolean };
+export type ClinicalAccountLink = AccountLink;
 
 export function ClinicalAccountMenu({ previewName, additionalLinks = [] }: {
   previewName?: string;
@@ -68,8 +70,8 @@ function AccountMenu({ name, label, links, showLogout = false }: {
     <AccountMenuTrigger buttonRef={triggerRef} name={name || label} ariaLabel={name ? `Mở menu của ${name}` : label} title={name || undefined} open={open} controlsId={open ? menuId : undefined} onClick={() => setOpen(value => !value)} />
     {open && <nav data-mc-account-menu id={menuId} aria-label={label} className="absolute top-full right-0 z-[70] mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10">
       <div className="mb-1 border-b border-slate-100 px-3 py-3"><p data-mc-account-title data-account-name className="break-words text-xs font-bold text-navy">{name || 'Người dùng'}</p><p data-mc-account-role className="mt-1 text-[10px] text-navy/70">{label}</p></div>
-      {links.map(({ href, label: linkLabel, Icon, active }) => {
-        return <Link key={href} href={href} aria-current={active ? 'page' : undefined} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary ${active ? 'bg-tint text-navy' : 'text-navy hover:bg-slate-50 hover:text-navy'}`}><Icon aria-hidden="true" className="size-4 shrink-0 text-navy" />{linkLabel}</Link>;
+      {links.map(({ href, label: linkLabel, Icon, active, external }) => {
+        return <Link key={href} href={href} aria-current={active ? 'page' : undefined} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary ${active ? 'bg-tint text-navy' : 'text-navy hover:bg-slate-50 hover:text-navy'}`}><Icon aria-hidden="true" className="size-4 shrink-0 text-navy" />{linkLabel}{external && <span className="sr-only"> (mở tab mới)</span>}</Link>;
       })}
       {showLogout && <div className="mt-1 border-t border-slate-100 p-1"><ClinicLogoutButton compact={false} /></div>}
     </nav>}

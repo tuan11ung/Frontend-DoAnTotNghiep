@@ -2,6 +2,7 @@ import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { DropdownMenu } from '@/src/shared/components/DropdownMenu';
 import { DropdownOption } from '@/src/shared/components/DropdownOptions';
+import { UnderlineTabs } from '@/src/shared/components/UnderlineTabs';
 import { PATIENT_TAG_KEYS, PATIENT_TAGS } from '../queue-options';
 import type { PatientTag, QueueStatus } from '../types';
 
@@ -17,6 +18,8 @@ interface QueueToolbarProps<Status extends string> {
   onSearchInput?: (value: string) => void;
   tagKeys?: readonly PatientTag[];
   showPatientFilters?: boolean;
+  /** 'underline': tab gạch chân dùng chung và ô tìm kiếm full-width, theo thiết kế Hàng chờ phòng khám. */
+  variant?: 'default' | 'underline';
   searchLabel?: string;
   searchPlaceholder?: string;
   searchMaxLength?: number;
@@ -27,11 +30,20 @@ interface QueueToolbarProps<Status extends string> {
 
 const controlClass = 'h-10 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
 
-export function QueueToolbar<Status extends string>({ counts, filters, statusLabels, status, query, tag, resultCount, searchInput, onSearchInput, tagKeys = PATIENT_TAG_KEYS, showPatientFilters = true, searchLabel = 'Tìm bệnh nhân theo tên hoặc số thứ tự', searchPlaceholder = 'Tìm tên bệnh nhân, số thứ tự…', searchMaxLength, onStatus, onQuery, onTag }: QueueToolbarProps<Status>) {
+export function QueueToolbar<Status extends string>({ counts, filters, statusLabels, status, query, tag, resultCount, searchInput, onSearchInput, tagKeys = PATIENT_TAG_KEYS, showPatientFilters = true, variant = 'default', searchLabel = 'Tìm bệnh nhân theo tên hoặc số thứ tự', searchPlaceholder = 'Tìm tên bệnh nhân, số thứ tự…', searchMaxLength, onStatus, onQuery, onTag }: QueueToolbarProps<Status>) {
   const autoSearch = searchInput !== undefined && onSearchInput !== undefined;
+  const underline = variant === 'underline' && autoSearch;
+  const underlineItems = filters.map(item => ({ id: item, label: statusLabels[item], count: counts ? counts[item] : undefined }));
+  let searchWidthClass = 'sm:max-w-sm';
+  if (underline) {
+    searchWidthClass = '';
+  }
   return (
     <>
-      <div aria-label="Lọc theo trạng thái" className={`flex overflow-x-auto border-b border-slate-200 ${autoSearch ? 'gap-2 px-5 sm:px-6' : 'gap-5 px-4 sm:gap-6 sm:px-6'}`}>
+      {underline && <div className="border-b border-slate-200 px-5 sm:px-6">
+        <UnderlineTabs compact ariaLabel="Lọc theo trạng thái" items={underlineItems} current={status} onSelect={onStatus} />
+      </div>}
+      {!underline && <div aria-label="Lọc theo trạng thái" className={`flex overflow-x-auto border-b border-slate-200 ${autoSearch ? 'gap-2 px-5 sm:px-6' : 'gap-5 px-4 sm:gap-6 sm:px-6'}`}>
         {filters.map((item) => (
           <button
             aria-pressed={status === item}
@@ -47,10 +59,10 @@ export function QueueToolbar<Status extends string>({ counts, filters, statusLab
             {counts && <span className={`min-w-5 py-0.5 text-center tabular-nums ${autoSearch ? 'rounded-full px-2 text-xs font-bold' : 'rounded px-1.5 text-[10px]'} ${status === item ? (autoSearch ? 'bg-blue-100 text-blue-800' : 'bg-blue-50 text-blue-700') : 'bg-slate-100 text-slate-600'}`}>{counts[item]}</span>}
           </button>
         ))}
-      </div>
+      </div>}
       {showPatientFilters && <div className={`flex flex-col gap-3 sm:flex-row sm:items-center ${autoSearch ? 'px-5 py-3.5 sm:px-6' : 'px-4 py-4 sm:px-6'}`}>
         {autoSearch ? (
-          <AutoSearchBar aria-label={searchLabel} className="min-w-0 flex-1 sm:max-w-sm" id="patient-search" name="patient-search" autoComplete="off"
+          <AutoSearchBar aria-label={searchLabel} className={`min-w-0 flex-1 ${searchWidthClass}`} id="patient-search" name="patient-search" autoComplete="off"
             placeholder={searchPlaceholder} maxLength={searchMaxLength} value={searchInput} appliedValue={query} onValueChange={onSearchInput} onSearch={onQuery} />
         ) : <div className="relative flex-1 sm:max-w-sm">
           <label className="sr-only" htmlFor="patient-search">{searchLabel}</label>

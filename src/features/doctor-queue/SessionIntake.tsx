@@ -59,25 +59,42 @@ export function SessionIntake({ scheduleId, renderRoom }: {
     ? data.sessionEnded ? 'Hết giờ tiếp nhận' : data.acceptingNewPatients ? 'Đang nhận lượt mới' : 'Đã tạm ngưng nhận lượt mới'
     : error ? 'Chưa xác định trạng thái tiếp nhận' : 'Đang tải trạng thái tiếp nhận…';
 
+  let intakeControl = <p className="text-sm font-semibold text-slate-700">{admissionLabel}</p>;
+  if (data && !data.sessionEnded) {
+    const receiving = data.acceptingNewPatients;
+    let switchLabel = 'Tiếp tục nhận lượt';
+    if (busy) {
+      switchLabel = 'Đang cập nhật…';
+    } else if (receiving) {
+      switchLabel = 'Nhận lượt mới';
+    }
+    let trackClass = 'bg-slate-300';
+    let thumbClass = 'translate-x-0.5';
+    if (receiving) {
+      trackClass = 'bg-emerald-700';
+      thumbClass = 'translate-x-4';
+    }
+    intakeControl = (
+      <button type="button" role="switch" aria-checked={receiving} disabled={busy} aria-busy={busy}
+        className="inline-flex min-h-10 items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-ink transition-colors enabled:hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-55"
+        onClick={() => receiving ? setConfirmPause(true) : void toggle()}>
+        <span aria-hidden="true" className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${trackClass}`}>
+          <span className={`inline-block size-4 rounded-full bg-white shadow-sm transition-transform ${thumbClass}`} />
+        </span>
+        {switchLabel}
+      </button>
+    );
+  }
+
   const intake = (
-    <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <div className="min-w-0">
-        <p className="text-xs text-slate-600">Tiếp nhận bệnh nhân</p>
-        <p className={`text-sm font-semibold ${data && (!data.acceptingNewPatients || data.sessionEnded) ? 'text-amber-900' : data?.acceptingNewPatients ? 'text-emerald-800' : 'text-slate-700'}`}>{admissionLabel}</p>
-      </div>
-      {data && !data.sessionEnded && (
-        <button type="button" disabled={busy} aria-busy={busy} aria-haspopup={data.acceptingNewPatients ? 'dialog' : undefined}
-          className="min-h-10 rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-semibold text-slate-800 transition-colors enabled:hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700 disabled:opacity-55"
-          onClick={() => data.acceptingNewPatients ? setConfirmPause(true) : void toggle()}>
-          {busy ? 'Đang cập nhật…' : data.acceptingNewPatients ? 'Tạm ngưng nhận lượt mới' : 'Tiếp tục nhận lượt mới'}
-        </button>
-      )}
-      {error && <div className="basis-full text-xs text-amber-900">
+    <div className="flex min-w-0 flex-col items-start gap-1.5 lg:items-end">
+      {intakeControl}
+      {error && <div className="text-xs text-amber-900 lg:text-right">
         <p role="status">{data ? 'Có thể dữ liệu tiếp nhận đã cũ. ' : ''}{error}</p>
-        <button type="button" disabled={busy} className="mt-1 font-semibold text-blue-700 underline"
+        <button type="button" disabled={busy} className="mt-1 font-semibold text-primary underline"
           onClick={() => { setError(''); setRevision(value => value + 1); }}>Tải lại trạng thái</button>
       </div>}
-      {intakeMessage && <p className={`basis-full text-sm ${intakeMessage.failed ? 'text-rose-700' : 'text-emerald-700'}`} role={intakeMessage.failed ? 'alert' : 'status'}>{intakeMessage.text}</p>}
+      {intakeMessage && <p className={`text-sm lg:text-right ${intakeMessage.failed ? 'text-rose-700' : 'text-emerald-700'}`} role={intakeMessage.failed ? 'alert' : 'status'}>{intakeMessage.text}</p>}
     </div>
   );
 

@@ -13,9 +13,9 @@ import { PatientAccountDropdown } from './PatientAccountDropdown';
 import { ClinicalAccountMenu } from './ClinicalAccountMenu';
 import { logoutAccount } from '@/src/features/auth/api/auth-api';
 import { useAccountIdentity } from '@/src/features/auth/hooks/use-account-identity';
-import { LOGO_WORDMARK } from '@/src/shared/styles/public-typography';
 import { BrandLogoMark } from '@/src/shared/components/BrandLogoMark';
 import { AppHeader } from './AppHeader';
+import { BrandWordmark } from './BrandWordmark';
 import { useDemoClockOffset } from '@/src/shared/components/BusinessTimeProvider';
 
 interface PublicHeaderProps {
@@ -94,8 +94,7 @@ export function PublicHeader({ onSelectTab }: PublicHeaderProps) {
     <AppHeader variant="public" purpose="site-navigation-header" style={{ top: demoClockOffset }}
       below={mobileMenuOpen && <div id="mobile-navigation" className="border-t border-slate-100 bg-white px-4 py-4 xl:hidden"><Suspense fallback={<NavLinksFallback mobile />}><NavLinksContent mobile onSelectTab={onSelectTab} onCloseMobile={() => setMobileMenuOpen(false)} /></Suspense></div>}>
         <Link aria-label="MedConnect Trang chủ" className="group flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:gap-2.5" href="/" onClick={() => setMobileMenuOpen(false)}>
-          {/* Chữ "Connect" dùng token danger; thang chữ lấy từ shared/styles/public-typography.ts. */}
-          <span className="hidden flex-col min-[400px]:flex"><span className={`${LOGO_WORDMARK} text-navy`}>Med<span className="text-danger">Connect</span></span><span className="mt-0.5 text-xs leading-4 font-semibold tracking-wide text-navy/70 uppercase">Y tế &amp; Sức khỏe</span></span>
+          <BrandWordmark tagline="Y tế & Sức khỏe" />
         </Link>
 
         <Suspense fallback={<NavLinksFallback />}><NavLinksContent onSelectTab={onSelectTab} /></Suspense>

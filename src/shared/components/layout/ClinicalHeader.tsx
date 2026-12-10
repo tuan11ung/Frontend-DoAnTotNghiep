@@ -2,22 +2,48 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Activity, User } from 'lucide-react';
+import { Monitor, User } from 'lucide-react';
 import { useClinicalNavigation } from '@/src/features/auth/hooks/use-clinical-navigation';
 import { clinicalWorkspaceLabel, type ClinicalWorkspace } from '@/src/features/auth/utils/clinical-navigation';
-import { ClinicalAccountMenu } from './ClinicalAccountMenu';
+import { useCallBoardTarget } from '@/src/features/doctor-queue/call-board-target';
+import { PatientNotificationBell } from '@/src/features/notifications/components/PatientNotificationBell';
+import { ClinicalAccountMenu, type ClinicalAccountLink } from './ClinicalAccountMenu';
 import { AppHeader } from './AppHeader';
+import { BrandWordmark } from './BrandWordmark';
 
 export function ClinicalHeader({ workspace }: { workspace: ClinicalWorkspace }) {
   const pathname = usePathname();
   const navigation = useClinicalNavigation();
+  const callBoard = useCallBoardTarget();
+
+  // Bảng gọi số chỉ có ý nghĩa với bác sĩ đang mở trang hàng chờ, nên nằm trong menu tài khoản.
+  const accountLinks: ClinicalAccountLink[] = [];
+  if (workspace === 'doctor' && callBoard !== null) {
+    accountLinks.push({
+      href: `/queue?facility=${callBoard.hospitalId}&schedule=${encodeURIComponent(callBoard.scheduleId)}`,
+      label: 'Mở bảng gọi số',
+      Icon: Monitor,
+      external: true,
+    });
+  }
+
+  let trailing = null;
+  if (navigation.ready) {
+    if (navigation.links.length > 0) {
+      trailing = <>
+        <PatientNotificationBell allowStaff />
+        <ClinicalAccountMenu key={pathname} additionalLinks={accountLinks} />
+      </>;
+    } else {
+      trailing = <Link href="/patient/login" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-base font-bold text-blue-600 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:px-4"><User aria-hidden="true" className="size-5" /><span className="hidden sm:inline">Đăng nhập</span><span className="sr-only sm:hidden">Đăng nhập</span></Link>;
+    }
+  }
 
   return <AppHeader variant="clinical" purpose="clinical-navigation-header">
-      <div aria-label="MedConnect" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-        <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-tr from-blue-600 to-sky-400 text-white shadow-md shadow-blue-500/20 sm:size-10"><Activity aria-hidden="true" className="size-5" /></span>
-        <span className="hidden flex-col min-[360px]:flex"><span className="text-lg leading-none font-extrabold tracking-tight text-blue-600 sm:text-2xl">Med<span className="text-emerald-500">Connect</span></span><span className="mt-0.5 text-xs leading-4 font-semibold tracking-wide text-slate-400 uppercase">{clinicalWorkspaceLabel(workspace)}</span></span>
-      </div>
-      {navigation.ready && (navigation.links.length ? <ClinicalAccountMenu key={pathname} /> : <Link href="/patient/login" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-base font-bold text-blue-600 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:px-4"><User aria-hidden="true" className="size-5" /><span className="hidden sm:inline">Đăng nhập</span><span className="sr-only sm:hidden">Đăng nhập</span></Link>)}
+    <Link aria-label="MedConnect Trang chủ" href="/" className="group flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:gap-2.5">
+      <BrandWordmark tagline={clinicalWorkspaceLabel(workspace)} />
+    </Link>
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">{trailing}</div>
   </AppHeader>;
 }
 

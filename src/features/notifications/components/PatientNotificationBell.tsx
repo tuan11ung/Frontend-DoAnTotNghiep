@@ -7,8 +7,8 @@ import { usePatientNotifications } from '../hooks/use-patient-notifications';
 import { NotificationItem } from './NotificationItem';
 import type { PatientNotification } from '../types';
 
-export function PatientNotificationBell({ onOpen }: { onOpen?: () => void }) {
-  const { isAuthenticated, items, unreadCount, loading, refreshing, error, actionError, connectionError, markingAll, feed } = usePatientNotifications();
+export function PatientNotificationBell({ onOpen, allowStaff = false }: { onOpen?: () => void; allowStaff?: boolean }) {
+  const { isAuthenticated, items, unreadCount, loading, refreshing, error, actionError, connectionError, markingAll, feed } = usePatientNotifications({ allowStaff });
   const [open, setOpen] = useState(false);
   const [unreadOnly, setUnreadOnly] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);

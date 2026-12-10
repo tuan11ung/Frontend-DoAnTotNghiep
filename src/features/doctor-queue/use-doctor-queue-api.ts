@@ -235,6 +235,15 @@ export function useDoctorQueueApi() {
     setLoading(true);
   }
 
+  // Ca khám tự chuyển theo giờ; changeShift bỏ qua khi đang gọi hoặc đang khám bệnh nhân.
+  useEffect(() => {
+    const target = defaultRoom(rooms, observedAt);
+    if (target && String(target.scheduleId) !== selectedScheduleRef.current) {
+      changeShift(String(target.scheduleId));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [observedAt, rooms]);
+
   async function callNextPatient() {
     if (!nextPatient || currentPatient || callingRecord || callingLock.current) return;
     callingLock.current = true;
