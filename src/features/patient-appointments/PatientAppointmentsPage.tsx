@@ -241,7 +241,16 @@ export function PatientAppointmentsPage() {
           </div>
 
           {(storageError || queueError) && <p role="alert" className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900"><AlertCircle className="size-4 shrink-0" />{storageError || 'Chưa tải được hàng chờ. Vui lòng thử lại.'}</p>}
-          {currentTab === 'UPCOMING' && tabCounts.ongoing > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-100 bg-emerald-50 p-4 text-xs text-emerald-900"><p><strong>{tabCounts.ongoing}</strong> lịch đã check-in đang diễn ra.</p><button type="button" onClick={() => setCurrentTab('ONGOING')} className="rounded-lg px-3 py-2 font-bold hover:bg-emerald-100">Xem số thứ tự & phòng khám →</button></div>}
+          {currentTab === 'UPCOMING' && tabCounts.ongoing > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-tint-border bg-tint px-4 py-3">
+              <p className="flex items-center gap-2.5 text-sm text-ink">
+                <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-emerald-600" />
+                <span><strong className="font-bold text-navy tabular-nums">{tabCounts.ongoing}</strong> lịch đã check-in đang diễn ra</span>
+              </p>
+              <button type="button" onClick={() => setCurrentTab('ONGOING')}
+                className="inline-flex min-h-10 items-center rounded-lg border border-primary bg-white px-3.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                Xem số thứ tự và phòng khám
+              </button>
+            </div>}
 
           {/* Danh sách lịch khám */}
           {loading ? (
