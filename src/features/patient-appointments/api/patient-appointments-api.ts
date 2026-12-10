@@ -5,11 +5,25 @@ import { normalizeAppointmentStatus, type AppointmentApiStatus, type PatientAppo
 export interface AppointmentResponse {
   appointmentId: number; appointmentCode: string; patientId: number; patientName: string;
   hospitalId: number; hospitalName: string; appointmentDate: string; startTime: string; endTime: string;
-  doctorName?: string; rankName?: string; roomName?: string | null; roomLocation?: string | null;
+  doctorName?: string; rankName?: string; roomName?: string | null; roomLocation?: string | null; specialtyId?: number | null; specialtyName?: string | null;
   patientGender?: PatientAppointment['patientGender']; patientMaskedNationalId?: string; patientMaskedPhone?: string;
   queueNumber?: number; price?: number; status: AppointmentApiStatus; appointReason: string;
   displayStatus?: AppointmentApiStatus | null;
   qrToken?: string; bookedDate?: string; cancelledDate?: string; cancelReason?: string;
+}
+
+function specialtyNameOf(item: AppointmentResponse): string {
+  if (item.specialtyName) {
+    return item.specialtyName.trim();
+  }
+  return '';
+}
+
+function specialtyIdOf(item: AppointmentResponse): string | undefined {
+  if (item.specialtyId === null || item.specialtyId === undefined) {
+    return undefined;
+  }
+  return String(item.specialtyId);
 }
 
 export function toPatientAppointment(item: AppointmentResponse, profiles: BookingPatientProfile[], hospitals: BookingHospital[]): PatientAppointment {
@@ -34,7 +48,7 @@ export function toPatientAppointment(item: AppointmentResponse, profiles: Bookin
     roomName: item.roomName?.trim() || 'Chưa phân phòng',
     roomLocation: item.roomLocation?.trim() || null,
     doctorName: item.doctorName || 'Chưa phân bác sĩ', doctorTitle: item.rankName ?? '',
-    bookingMode: 'unknown', specialtyName: '', workDate: item.appointmentDate,
+    bookingMode: 'unknown', specialtyName: specialtyNameOf(item), specialtyId: specialtyIdOf(item), workDate: item.appointmentDate,
     timeSlot: item.startTime.slice(0, 5), timeSlotEnd: item.endTime.slice(0, 5),
     session: Number(item.startTime.slice(0, 2)) < 12 ? 'morning' : 'afternoon', symptoms: item.appointReason ?? '',
     price: item.price ?? 0, priceFormatted: item.price == null ? 'Chưa xác định' : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.price),

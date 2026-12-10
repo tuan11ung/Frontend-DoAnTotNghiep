@@ -9,7 +9,6 @@ import {
   CalendarClock,
   AlertCircle,
   PlusCircle,
-  FilterX,
 } from 'lucide-react';
 import { usePatientAppointments } from './hooks/usePatientAppointments';
 import { relationshipLabels } from '@/src/features/booking/models/booking-patient';
@@ -17,6 +16,8 @@ import { AppointmentCard } from './components/AppointmentCard';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { DateInput, dateInputIso } from '@/src/shared/components/DateInput';
+import { AdminAdvancedFilters } from '@/src/shared/components/admin-table/AdminAdvancedFilters';
+import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 import { AppointmentFilterTabs } from './components/AppointmentFilterTabs';
 import { CancelAppointmentDialog } from './workflow/CancelAppointmentDialog';
 import { AppointmentQrDialog } from './workflow/AppointmentQrDialog';
@@ -24,6 +25,12 @@ import { AppointmentQueueDialog } from './workflow/AppointmentQueueDialog';
 import { findAppointmentQueue, vietnamDate } from '@/src/features/appointment-tracking/utils/appointment-tracking';
 import { PatientAppointment, AppointmentFilterTab } from './models/types/appointment.types';
 import { matchesAppointmentFilters, matchesAppointmentTab } from './utils/appointment-filter';
+
+const sessionOptions = [
+  { value: 'ALL', label: 'Cả ngày' },
+  { value: 'morning', label: 'Buổi sáng' },
+  { value: 'afternoon', label: 'Buổi chiều' },
+];
 
 const BOOK_BUTTON_CLASS = 'inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy';
 
@@ -59,6 +66,10 @@ export function PatientAppointmentsPage() {
   const [keywordInput, setKeywordInput] = useState('');
   const [keyword, setKeyword] = useState('');
   const [dateText, setDateText] = useState('');
+  const [hospitalFilter, setHospitalFilter] = useState('ALL');
+  const [doctorFilter, setDoctorFilter] = useState('ALL');
+  const [sessionFilter, setSessionFilter] = useState('ALL');
+  const [specialtyFilter, setSpecialtyFilter] = useState('ALL');
   const dateIso = dateInputIso(dateText);
   const profileChoices = [
     {id:'ALL',name:'Toàn bộ gia đình',relationship:'Tất cả hồ sơ'},
@@ -67,9 +78,18 @@ export function PatientAppointmentsPage() {
       id:String(profile.id), name:profile.fullName, relationship:relationshipLabels[profile.relationship] ?? 'Người thân',
     })),
   ];
-  const hasExtraFilter = keywordInput !== '' || dateText !== '' || selectedProfile !== 'ALL';
+  const advancedCount = Number(hospitalFilter !== 'ALL') + Number(doctorFilter !== 'ALL') + Number(sessionFilter !== 'ALL') + Number(specialtyFilter !== 'ALL');
+  const hasExtraFilter = keywordInput !== '' || dateText !== '' || selectedProfile !== 'ALL' || advancedCount > 0;
+
+  function resetAdvancedFilters() {
+    setHospitalFilter('ALL');
+    setDoctorFilter('ALL');
+    setSessionFilter('ALL');
+    setSpecialtyFilter('ALL');
+  }
 
   function clearFilters() {
+    resetAdvancedFilters();
     setKeywordInput('');
     setKeyword('');
     setDateText('');
@@ -97,11 +117,50 @@ export function PatientAppointmentsPage() {
 
   const today = vietnamDate();
 
+  // Danh sách chuyên khoa lấy từ các lịch khám đang có.
+  const specialtyOptions = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const apt of appointments) {
+      if (apt.specialtyId && apt.specialtyName) {
+        names.set(apt.specialtyId, apt.specialtyName);
+      }
+    }
+    const options = [{ value: 'ALL', label: 'Tất cả chuyên khoa' }];
+    names.forEach((label, value) => options.push({ value, label }));
+    return options;
+  }, [appointments]);
+
+  // Danh sách lựa chọn của bộ lọc nâng cao lấy từ các lịch khám đang có.
+  const hospitalOptions = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const apt of appointments) {
+      if (apt.hospitalName) {
+        names.set(apt.hospitalId, apt.hospitalName);
+      }
+    }
+    const options = [{ value: 'ALL', label: 'Tất cả bệnh viện' }];
+    names.forEach((label, value) => options.push({ value, label }));
+    return options;
+  }, [appointments]);
+
+  const doctorOptions = useMemo(() => {
+    const names = new Set<string>();
+    for (const apt of appointments) {
+      const name = apt.doctorName ? apt.doctorName.trim() : '';
+      if (name !== '' && name !== 'Chưa phân bác sĩ') {
+        names.add(name);
+      }
+    }
+    const options = [{ value: 'ALL', label: 'Tất cả bác sĩ' }];
+    names.forEach((name) => options.push({ value: name, label: name }));
+    return options;
+  }, [appointments]);
+
   // Lịch thỏa hồ sơ, từ khóa và ngày; tab chỉ chia nhỏ tiếp danh sách này.
   const filteredByControls = useMemo(() => {
-    const filters = { profileId: selectedProfile, keyword, dateIso };
+    const filters = { profileId: selectedProfile, keyword, dateIso, hospitalId: hospitalFilter, doctorName: doctorFilter, session: sessionFilter, specialtyId: specialtyFilter };
     return appointments.filter((apt) => matchesAppointmentFilters(apt, filters));
-  }, [appointments, selectedProfile, keyword, dateIso]);
+  }, [appointments, selectedProfile, keyword, dateIso, hospitalFilter, doctorFilter, sessionFilter, specialtyFilter]);
 
   const filteredAppointments = useMemo(
     () => filteredByControls.filter((apt) => matchesAppointmentTab(apt, currentTab, today)),
@@ -119,7 +178,7 @@ export function PatientAppointmentsPage() {
 
   if (auth.isReady && !auth.isAuthenticated) return <div className="mx-auto max-w-5xl p-8 text-center"><h1 className="text-xl font-bold">Lịch khám của tôi</h1><p className="my-4">Vui lòng đăng nhập để xem lịch khám.</p><Link href="/patient/login" className="font-bold text-blue-700">Đăng nhập</Link></div>;
 
-  const searching = keyword !== '' || dateIso !== '';
+  const searching = hasExtraFilter;
   const emptyState = emptyStateText(currentTab, searching);
 
   return (
@@ -169,10 +228,16 @@ export function PatientAppointmentsPage() {
               <DateInput id="appointment-date-filter" value={dateText} onChange={setDateText} required={false}
                 className="min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-3 pr-11 text-sm tabular-nums placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-primary" />
             </div>
-            {hasExtraFilter && <button type="button" onClick={clearFilters} aria-label="Xóa bộ lọc" title="Xóa bộ lọc"
-              className="grid size-11 shrink-0 cursor-pointer place-items-center self-end rounded-lg border border-slate-300 bg-white text-ink-muted transition-colors hover:bg-tint hover:text-ink focus-visible:outline-2 focus-visible:outline-primary lg:self-auto">
-              <FilterX className="size-4" aria-hidden="true" />
-            </button>}
+            <AdminAdvancedFilters activeCount={advancedCount} onReset={resetAdvancedFilters}>
+              <AdminListFilter stackedLabel floatingResults allValue="ALL" label="Bệnh viện" value={hospitalFilter}
+                options={hospitalOptions} onChange={setHospitalFilter} />
+              <AdminListFilter stackedLabel floatingResults allValue="ALL" label="Bác sĩ" value={doctorFilter}
+                options={doctorOptions} onChange={setDoctorFilter} />
+              <AdminListFilter stackedLabel floatingResults allValue="ALL" label="Buổi khám" value={sessionFilter}
+                options={sessionOptions} onChange={setSessionFilter} />
+              <AdminListFilter stackedLabel floatingResults allValue="ALL" label="Chuyên khoa" value={specialtyFilter}
+                options={specialtyOptions} onChange={setSpecialtyFilter} />
+            </AdminAdvancedFilters>
           </div>
 
           {(storageError || queueError) && <p role="alert" className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900"><AlertCircle className="size-4 shrink-0" />{storageError || 'Chưa tải được hàng chờ. Vui lòng thử lại.'}</p>}
@@ -190,6 +255,7 @@ export function PatientAppointmentsPage() {
               </div>
               <h3 className="text-lg font-bold text-ink">{emptyState.title}</h3>
               <p className="mx-auto mb-6 mt-1 max-w-md text-sm text-ink-muted">{emptyState.description}</p>
+              {searching && <button type="button" onClick={clearFilters} className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Xóa bộ lọc</button>}
               {!searching && <Link href="/booking" className={BOOK_BUTTON_CLASS}>
                 <CalendarClock className="size-4" aria-hidden="true" />
                 <span>Đăng ký đặt lịch khám ngay</span>
