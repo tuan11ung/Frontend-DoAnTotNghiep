@@ -40,7 +40,7 @@ const EMPTY_STATES: Record<QueueFilterStatus, { title: string; description: stri
   completed: { title: 'Chưa có bệnh nhân hoàn thành khám', description: 'Các lượt đã hoàn tất trong ca sẽ xuất hiện tại đây.' },
 };
 
-const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-55';
+const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed disabled:cursor-not-allowed disabled:opacity-55';
 const secondary = `${button} border border-slate-200 bg-white text-slate-700 enabled:hover:bg-slate-50`;
 
 function callDisabledReason(state: ReturnType<typeof useDoctorQueueApi>) {
@@ -140,18 +140,18 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
       />
 
       {state.currentEncounters.length > 0 && (
-        <section aria-label={COPY.currentAriaLabel} className="space-y-2.5 rounded-2xl border border-blue-200 bg-blue-50/80 px-5 py-4 shadow-sm">
-          <h2 className="text-sm font-bold text-blue-900">Bệnh nhân đang khám</h2>
+        <section aria-label={COPY.currentAriaLabel} className="space-y-2.5 rounded-2xl border border-tint-border bg-tint/80 px-5 py-4 shadow-sm">
+          <h2 className="text-sm font-bold text-navy">Bệnh nhân đang khám</h2>
           {state.currentEncounters.map(({ patient, href }) => (
             <div key={patient.id} className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid min-h-10 min-w-10 shrink-0 place-items-center rounded-lg border border-blue-200/80 bg-white px-2 text-base font-extrabold text-blue-800 tabular-nums">{String(patient.number).padStart(3, '0')}</span>
+                <span className="grid min-h-10 min-w-10 shrink-0 place-items-center rounded-lg border border-tint-border/80 bg-white px-2 text-base font-extrabold text-primary-pressed tabular-nums">{String(patient.number).padStart(3, '0')}</span>
                 <div className="min-w-0 [overflow-wrap:anywhere]">
                   <p className="text-sm font-bold text-slate-900">{patient.name}</p>
                   <p className="text-sm text-slate-600">{patient.birthYear ?? 'Chưa cập nhật năm sinh'} · {patient.detail}</p>
                 </div>
               </div>
-              {href && <Link href={href} aria-label={`Mở hồ sơ khám bệnh của ${patient.name}`} className={`${secondary} border-blue-200 text-blue-700 enabled:hover:bg-blue-50`}>Mở hồ sơ khám bệnh</Link>}
+              {href && <Link href={href} aria-label={`Mở hồ sơ khám bệnh của ${patient.name}`} className={`${secondary} border-tint-border text-primary enabled:hover:bg-tint`}>Mở hồ sơ khám bệnh</Link>}
             </div>
           ))}
         </section>
@@ -168,7 +168,7 @@ export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }
         icon={<Users className="size-5" />}
         compactHeaderBottom
         headerDivider={false}
-        className="flex-none overflow-visible focus-visible:outline-2 focus-visible:outline-blue-700"
+        className="flex-none overflow-visible focus-visible:outline-2 focus-visible:outline-primary-pressed"
       >
         <QueueToolbar variant="underline" counts={state.queueReady ? state.counts : undefined} filters={COPY.filters} onQuery={state.setQuery}
           searchInput={state.searchInput} onSearchInput={state.setSearchInput} onStatus={state.setStatusFilter}

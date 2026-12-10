@@ -37,8 +37,8 @@ const SECTION_TITLES: Record<EditableSection, { create: string; edit: string }> 
   articles: { create: 'Viết bài sức khỏe', edit: 'Biên tập bài viết' },
 };
 
-const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 mc-control-text hover:enabled:border-slate-400 text-slate-900 outline-none placeholder:text-slate-500 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100 disabled:text-slate-600';
-const textareaClass = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 mc-control-text text-slate-900 outline-none placeholder:text-slate-500 focus:border-blue-500 focus:ring-4 focus:ring-blue-100';
+const inputClass = 'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 mc-control-text hover:enabled:border-slate-400 text-slate-900 outline-none placeholder:text-slate-500 focus:border-primary-pressed focus:ring-4 focus:ring-tint-border disabled:bg-slate-100 disabled:text-slate-600';
+const textareaClass = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 mc-control-text text-slate-900 outline-none placeholder:text-slate-500 focus:border-primary-pressed focus:ring-4 focus:ring-tint-border';
 
 function Field({ children, label, required = false, wide = false }: { children: ReactNode; label: string; required?: boolean; wide?: boolean }) {
   return <label className={wide ? 'sm:col-span-2' : ''}><span className="mb-1.5 block mc-form-label font-bold text-slate-700">{label}{required && <span className="text-rose-600"> *</span>}</span>{children}</label>;
@@ -166,7 +166,7 @@ export function SystemEditorModal({ section, item, ingredients, serviceCategorie
         <form className="min-h-0 flex-1 overflow-y-auto" onSubmit={submit}>
           <div className="grid gap-4 px-5 py-5 sm:grid-cols-2 sm:px-6"><SectionFields ingredients={ingredients} item={item} section={section} serviceCategories={serviceCategories} specialties={specialties} /></div>
           {error && <p className="mx-5 mb-3 rounded-lg bg-rose-50 px-4 py-3 mc-body font-semibold text-rose-700 sm:mx-6" role="alert">{error}</p>}
-          <div className="flex justify-end gap-3 border-t border-slate-100 bg-slate-50 px-5 py-4 sm:px-6"><button className="h-10 rounded-lg border border-slate-200 bg-white px-4 mc-button-text font-bold text-slate-600 hover:bg-slate-50" disabled={saving} onClick={onClose} type="button">Hủy</button><button className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-4 mc-button-text font-bold text-white hover:bg-blue-800 disabled:opacity-60" disabled={saving} type="submit">{saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{saving ? 'Đang lưu...' : 'Lưu thay đổi'}</button></div>
+          <div className="flex justify-end gap-3 border-t border-slate-100 bg-slate-50 px-5 py-4 sm:px-6"><button className="h-10 rounded-lg border border-slate-200 bg-white px-4 mc-button-text font-bold text-slate-600 hover:bg-slate-50" disabled={saving} onClick={onClose} type="button">Hủy</button><button className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 mc-button-text font-bold text-white hover:bg-primary-pressed disabled:opacity-60" disabled={saving} type="submit">{saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{saving ? 'Đang lưu...' : 'Lưu thay đổi'}</button></div>
         </form>
       </div>
     </div>

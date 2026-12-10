@@ -18,7 +18,7 @@ export function PublicLayout({ children, background = 'white' }: PublicLayoutPro
   }
 
   return (
-    <div className={`min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-700 ${background === 'muted' ? 'bg-slate-50' : 'overflow-x-hidden bg-white'}`}>
+    <div className={`min-h-screen flex flex-col selection:bg-tint-border selection:text-primary ${background === 'muted' ? 'bg-slate-50' : 'overflow-x-hidden bg-white'}`}>
       <PublicHeader />
       <main className={`flex-1 flex flex-col ${mainHeight}`}>{children}</main>
       <PublicFooter />

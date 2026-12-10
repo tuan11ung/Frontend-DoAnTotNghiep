@@ -85,7 +85,7 @@ export function ReceptionInvoiceDetails({ detail, demo, paymentContent }: {
               <dd className="shrink-0 font-medium tabular-nums">{index > 0 ? '−' : ''}{formatAmount(value, '-')}</dd>
             </div>)}
             <div className="flex justify-between gap-3 font-semibold">
-              <dt>Bệnh nhân chi trả</dt><dd className="shrink-0 record-amount font-bold text-blue-800 tabular-nums">{formatAmount(invoice.totalAmount, '-')}</dd>
+              <dt>Bệnh nhân chi trả</dt><dd className="shrink-0 record-amount font-bold text-primary-pressed tabular-nums">{formatAmount(invoice.totalAmount, '-')}</dd>
             </div>
           </dl>
         </section>

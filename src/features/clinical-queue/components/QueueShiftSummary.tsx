@@ -58,14 +58,14 @@ export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy,
     <section aria-label={copy.assignmentAriaLabel} className={intake ? 'min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm' : 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm'} id="ca-truc">
       <div className={`flex flex-wrap items-center justify-between ${intake ? 'gap-x-4 gap-y-2 px-5 py-3.5 sm:px-6' : 'gap-5 p-5 sm:px-6'}`}>
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-          <span className={`flex shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ${intake ? 'size-10' : 'h-12 w-12 ring-1 ring-blue-100'}`}><DoorOpen aria-hidden="true" className="h-6 w-6" /></span>
+          <span className={`flex shrink-0 items-center justify-center rounded-xl bg-tint text-primary ${intake ? 'size-10' : 'h-12 w-12 ring-1 ring-tint-border'}`}><DoorOpen aria-hidden="true" className="h-6 w-6" /></span>
           <div className="min-w-0">
             {intake ? <>
               <p className="text-xs font-bold text-slate-600">{copy.assignmentLabel}</p>
               <p className="text-xl leading-tight font-bold text-slate-900 wrap-anywhere">{shift.room}</p>
             </> : <>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400" htmlFor="assigned-room">{copy.assignmentLabel}</label>
-              <select className="-ml-1 mt-1 w-full max-w-full cursor-pointer truncate rounded-lg bg-transparent py-1 pr-5 text-sm font-extrabold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed sm:w-auto sm:text-base"
+              <select className="-ml-1 mt-1 w-full max-w-full cursor-pointer truncate rounded-lg bg-transparent py-1 pr-5 text-sm font-extrabold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary-pressed disabled:cursor-not-allowed sm:w-auto sm:text-base"
                 disabled={selectionLocked} id="assigned-room" name="assigned-room" onChange={(event) => onChange(event.target.value)} value={shift.id}>
                 {shifts.map(item => <option key={item.id} value={item.id}>{item.room} · {item.session}</option>)}
               </select>
@@ -95,7 +95,7 @@ export function QueueShiftSummary({ shift, shifts, completed, total, busy, copy,
                   const selected = item.id === shift.id;
                   return <button key={item.id} type="button" aria-pressed={selected} disabled={selectionLocked && !selected}
                     onClick={() => { if (!selected) onChange(item.id); }}
-                    className={`inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-55 ${selected ? 'border-blue-300 bg-blue-50 text-blue-800' : 'cursor-pointer border-slate-200 bg-white text-slate-700 enabled:hover:border-blue-300 enabled:hover:bg-blue-50/60'}`}>
+                    className={`inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed disabled:cursor-not-allowed disabled:opacity-55 ${selected ? 'border-tint-border bg-tint text-primary-pressed' : 'cursor-pointer border-slate-200 bg-white text-slate-700 enabled:hover:border-tint-border enabled:hover:bg-tint/60'}`}>
                     <span className="min-w-0">
                       <span className="block font-semibold">{item.session} · {item.room}</span>
                       <span className="block text-xs tabular-nums">{item.hours}</span>

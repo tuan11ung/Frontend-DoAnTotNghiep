@@ -133,11 +133,11 @@ export function RegisterFormStep({
   return (
     <div className="w-full max-w-xl bg-white rounded-2xl shadow-xl border border-slate-200/80 p-6 md:p-8 relative overflow-hidden transition-all">
       {/* Top accent line */}
-      <div className="absolute top-0 left-0 right-0 h-1.5 bg-blue-600" />
+      <div className="absolute top-0 left-0 right-0 h-1.5 bg-primary" />
 
       {/* Header Badge */}
       <div className="flex flex-col items-center text-center pb-6 border-b border-slate-100">
-        <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shadow-sm mb-3 ring-1 ring-blue-100">
+        <div className="w-12 h-12 rounded-xl bg-tint flex items-center justify-center text-primary shadow-sm mb-3 ring-1 ring-tint-border">
           <UserPlus className="w-6 h-6" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
@@ -169,7 +169,7 @@ export function RegisterFormStep({
               className={`w-full h-11 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm text-slate-900 font-medium outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
                 errors.fullName
                   ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                  : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100'
+                  : 'border-slate-200 focus:border-primary-pressed focus:ring-tint-border'
               }`}
               maxLength={100}
               placeholder="VD: Nguyễn Văn An"
@@ -201,7 +201,7 @@ export function RegisterFormStep({
                 className={`w-full h-11 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm font-mono text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
                   errors.dob
                     ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                    : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100'
+                    : 'border-slate-200 focus:border-primary-pressed focus:ring-tint-border'
                 }`}
                 max={new Date().toISOString().slice(0, 10)}
                 required
@@ -227,7 +227,7 @@ export function RegisterFormStep({
                   value="MALE"
                   checked={values.gender === 'MALE'}
                   onChange={() => handleChange('gender', 'MALE')}
-                  className="w-4 h-4 accent-blue-600 cursor-pointer"
+                  className="w-4 h-4 accent-primary cursor-pointer"
                 />
                 <span>Nam</span>
               </label>
@@ -238,7 +238,7 @@ export function RegisterFormStep({
                   value="FEMALE"
                   checked={values.gender === 'FEMALE'}
                   onChange={() => handleChange('gender', 'FEMALE')}
-                  className="w-4 h-4 accent-blue-600 cursor-pointer"
+                  className="w-4 h-4 accent-primary cursor-pointer"
                 />
                 <span>Nữ</span>
               </label>
@@ -260,7 +260,7 @@ export function RegisterFormStep({
               className={`w-full h-11 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm font-mono text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
                 errors.nationalId
                   ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                  : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100'
+                  : 'border-slate-200 focus:border-primary-pressed focus:ring-tint-border'
               }`}
               placeholder="Nhập 12 chữ số CCCD gắn chip"
               required
@@ -289,7 +289,7 @@ export function RegisterFormStep({
               className={`w-full h-11 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
                 errors.phone
                   ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                  : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100'
+                  : 'border-slate-200 focus:border-primary-pressed focus:ring-tint-border'
               }`}
               placeholder="VD: 0912 345 678"
               type="tel"
@@ -315,7 +315,7 @@ export function RegisterFormStep({
               className={`w-full h-11 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
                 errors.email
                   ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                  : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100'
+                  : 'border-slate-200 focus:border-primary-pressed focus:ring-tint-border'
               }`}
               placeholder="VD: patient@gmail.com"
               type="email"
@@ -340,7 +340,7 @@ export function RegisterFormStep({
               className={`w-full min-h-20 resize-y py-3 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
                 errors.address
                   ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                  : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100'
+                  : 'border-slate-200 focus:border-primary-pressed focus:ring-tint-border'
               }`}
               maxLength={300}
               placeholder="VD: Quận 1, TP. Hồ Chí Minh"
@@ -364,7 +364,7 @@ export function RegisterFormStep({
               className={`w-full h-11 pl-11 pr-3 rounded-lg bg-slate-50 border text-sm text-slate-900 uppercase outline-none transition placeholder:normal-case placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
                 errors.insuranceNo
                   ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                  : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100'
+                  : 'border-slate-200 focus:border-primary-pressed focus:ring-tint-border'
               }`}
               maxLength={20}
               placeholder="VD: DN4010123456789"
@@ -395,7 +395,7 @@ export function RegisterFormStep({
                 className={`w-full h-11 pl-11 pr-11 rounded-lg bg-slate-50 border text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
                   errors.password
                     ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                    : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100'
+                    : 'border-slate-200 focus:border-primary-pressed focus:ring-tint-border'
                 }`}
                 placeholder="Tối thiểu 8 ký tự"
                 required
@@ -430,7 +430,7 @@ export function RegisterFormStep({
                 className={`w-full h-11 pl-11 pr-11 rounded-lg bg-slate-50 border text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 ${
                   errors.confirmPassword
                     ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100'
-                    : 'border-slate-200 focus:border-blue-500 focus:ring-blue-100'
+                    : 'border-slate-200 focus:border-primary-pressed focus:ring-tint-border'
                 }`}
                 placeholder="Nhập lại mật khẩu"
                 required
@@ -458,7 +458,7 @@ export function RegisterFormStep({
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full h-11 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold rounded-lg shadow-sm hover:shadow transition-all flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full h-11 bg-primary hover:bg-primary-pressed active:bg-primary-pressed text-white font-semibold rounded-lg shadow-sm hover:shadow transition-all flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-4 focus:ring-tint-border disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isLoading ? (
               <>
@@ -476,7 +476,7 @@ export function RegisterFormStep({
           <span className="text-slate-500">Đã có tài khoản?</span>
           <Link
             href="/patient/login"
-            className="text-blue-600 font-bold hover:text-blue-700 hover:underline inline-flex items-center gap-1"
+            className="text-primary font-bold hover:text-primary-pressed hover:underline inline-flex items-center gap-1"
           >
             <span>Đăng nhập ngay</span>
             <ArrowRight className="w-4 h-4" />

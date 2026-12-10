@@ -125,9 +125,9 @@ export function ReceptionRegistration({ lookupOnly, createOnly = false, onFormVi
       </>}
     </ReceptionDialog>
     <div hidden={bookingVisible} className={bookingVisible ? "hidden" : creating ? "space-y-4" : "flex min-h-0 min-w-0 flex-1 flex-col gap-4"}>
-      {patient && !creating && !lookupOnly && <aside className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3">
+      {patient && !creating && !lookupOnly && <aside className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-tint-border bg-tint px-4 py-3">
         <div className="min-w-0"><p className="text-sm font-semibold text-slate-600">Đăng ký đang mở tại quầy</p><strong className="break-words text-slate-900">{patient.fullName}</strong><p className="mt-1 break-words text-sm text-slate-600">{patient.patientCode} · Ngày sinh: {formatDisplayDate(patient.dob)}</p></div>
-        <button type="button" className="min-h-11 rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-blue-600" onClick={() => setChoosingPatient(false)}>Tiếp tục phiên đăng ký</button>
+        <button type="button" className="min-h-11 rounded-lg border border-tint-border bg-white px-3 py-2 text-sm font-semibold text-primary hover:bg-tint-border focus-visible:outline-2 focus-visible:outline-primary-pressed" onClick={() => setChoosingPatient(false)}>Tiếp tục phiên đăng ký</button>
       </aside>}
     {!creating && <div id="patient-search-panel" role="region" aria-label="Tra cứu bệnh nhân" className="flex min-h-0 min-w-0 flex-1 flex-col">
     {error && <div role="alert" className="text-sm text-rose-700"><p id="reception-search-error">{error}</p><button type="button" className="py-2 font-semibold underline" disabled={busy} onClick={() => void searchPage(failedPage.current)}>Thử lại</button></div>}
@@ -147,7 +147,7 @@ export function ReceptionRegistration({ lookupOnly, createOnly = false, onFormVi
       </AdminDetailRow>)}</tbody></table></AdminTable>
     </div>
     {resultPage && <DataTablePagination className="mt-4 rounded-none border-t-0 px-0! py-0!" ariaLabel="Phân trang hồ sơ bệnh nhân" recordLabel="hồ sơ" pageIndex={resultPage.page} pageSize={pageSize} totalRecords={resultPage.totalElements} disabled={busy} onPageChange={page => void searchPage(page)} onPageSizeChange={size => { setPageSize(size); void searchPage(0, appliedKeyword, size); }} />}
-    {results?.length === 0 && <button type="button" className="text-sm font-bold text-blue-700" onClick={() => router.push(href('create-patient'))}>Tạo hồ sơ bệnh nhân</button>}
+    {results?.length === 0 && <button type="button" className="text-sm font-bold text-primary" onClick={() => router.push(href('create-patient'))}>Tạo hồ sơ bệnh nhân</button>}
   </div>}
     {creating && <section id="patient-create-panel" aria-label="Tạo hồ sơ bệnh nhân" className="w-full space-y-4">
 
@@ -236,7 +236,7 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
   }
   const inputBaseClass = (name: string) =>
     `h-11 w-full rounded-lg border bg-white px-3.5 mc-control-text text-slate-900 placeholder:text-slate-400 transition-colors hover:enabled:border-slate-400 focus-visible:outline-2 disabled:bg-slate-100 ${
-      invalidField?.name === name ? 'border-rose-500 focus-visible:outline-rose-600' : 'border-slate-300 focus-visible:outline-blue-600'
+      invalidField?.name === name ? 'border-rose-500 focus-visible:outline-rose-600' : 'border-slate-300 focus-visible:outline-primary-pressed'
     }`;
   const fieldClass = (name: string) => `mt-1.5 ${inputBaseClass(name)}`;
   return <form noValidate onSubmit={submit} onChange={() => setInvalidField(null)} className="space-y-5">
@@ -339,7 +339,7 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
           <Info aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
           <span>Đối chiếu giấy tờ bệnh nhân trước khi lưu hồ sơ.</span>
         </p>
-        <button type="submit" className={`${receptionButton} inline-flex min-h-11 w-full items-center justify-center gap-2 mc-button-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:w-auto`}>
+        <button type="submit" className={`${receptionButton} inline-flex min-h-11 w-full items-center justify-center gap-2 mc-button-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed sm:w-auto`}>
           <UserRoundPlus aria-hidden="true" className="size-4 shrink-0" />
           <span>{busy ? 'Đang tạo…' : 'Tạo hồ sơ và tài khoản'}</span>
         </button>

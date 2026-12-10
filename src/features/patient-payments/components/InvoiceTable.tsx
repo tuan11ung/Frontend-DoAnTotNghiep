@@ -61,7 +61,7 @@ export function InvoiceTable({invoices, profileId, encounterId, appointmentId, p
             </thead>
             <tbody>{invoices.slice(page.pageIndex * pageSize, page.to).map(invoice => <tr key={invoice.id}
                                                                                        data-invoice-id={invoice.id}
-                                                                                       className="border-b border-slate-100 align-top transition-colors last:border-b-0 hover:bg-blue-100">
+                                                                                       className="border-b border-slate-100 align-top transition-colors last:border-b-0 hover:bg-tint-border">
                 <td className="px-4 py-3.5"><p className="wrap-anywhere text-sm font-medium text-slate-900">{invoice.facility}</p>
                     {invoice.encounterCode && <p className="text-xs text-slate-500">{invoice.encounterCode}</p>}</td>
                 <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">{formatDisplayDate(invoice.issuedAt)}</td>

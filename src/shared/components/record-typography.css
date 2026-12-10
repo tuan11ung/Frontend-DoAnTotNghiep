@@ -243,8 +243,8 @@
     background: white;
     color: var(--record-foreground);
   }
-  .record-ui :is(button, a)[class*="bg-blue-700"] { background: var(--record-primary); color: white; }
-  .record-ui :is(button, a)[class*="bg-blue-700"]:enabled:hover { background: var(--record-primary-hover); }
+  .record-ui :is(button, a)[class*="bg-primary"] { background: var(--record-primary); color: white; }
+  .record-ui :is(button, a)[class*="bg-primary"]:enabled:hover { background: var(--record-primary-hover); }
   .record-ui :is(button, a)[class*="border-slate-200"] { border-color: var(--color-slate-300); }
   .record-ui button:not(:disabled) { cursor: pointer; }
   .record-ui button:disabled { cursor: not-allowed; }

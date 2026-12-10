@@ -32,12 +32,12 @@ export function AdminTableAction({ label, tooltip, icon, tone = 'default', size 
     const rect = anchor.current?.getBoundingClientRect();
     if (rect) setPosition({ top: rect.top >= 80 ? rect.top - 8 : rect.bottom + 8, above: rect.top >= 80, left: Math.max(136, Math.min(window.innerWidth - 136, rect.left + rect.width / 2)) });
   }
-  return <span ref={anchor} data-row-action className="relative inline-flex rounded-lg align-middle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+  return <span ref={anchor} data-row-action className="relative inline-flex rounded-lg align-middle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed"
     tabIndex={disabled ? 0 : undefined} aria-label={disabled ? label : undefined} aria-describedby={disabled && position ? id : undefined}
     onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={() => setPosition(null)}
     onKeyDown={event => { if (event.key === 'Escape' && position) { event.stopPropagation(); setPosition(null); } }}>
     <button data-record-icon-action {...props} type={props.type ?? 'button'} disabled={disabled} aria-label={label} aria-describedby={position ? id : undefined}
-      className={`inline-flex ${size === 'toolbar' ? 'size-11 min-h-10! border border-slate-300 bg-white' : 'size-9'} shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 [&_svg]:size-5 ${tone === 'primary' ? 'bg-blue-700 text-white hover:enabled:bg-blue-800' : tone === 'danger' ? 'text-rose-700 hover:enabled:bg-rose-50' : 'text-slate-600 hover:enabled:bg-slate-100 hover:enabled:text-blue-700'}`}>
+      className={`inline-flex ${size === 'toolbar' ? 'size-11 min-h-10! border border-slate-300 bg-white' : 'size-9'} shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 [&_svg]:size-5 ${tone === 'primary' ? 'bg-primary text-white hover:enabled:bg-primary-pressed' : tone === 'danger' ? 'text-rose-700 hover:enabled:bg-rose-50' : 'text-slate-600 hover:enabled:bg-slate-100 hover:enabled:text-primary-pressed'}`}>
       <span aria-hidden="true">{icon}</span>
     </button>
     {position && createPortal(<span id={id} role="tooltip" onMouseEnter={cancelHide} onMouseLeave={hide} onClick={event => event.stopPropagation()}

@@ -35,7 +35,7 @@ export const NewsSubNav: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-6 py-2.5 text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap overflow-x-auto scrollbar-none">
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="text-blue-600 hover:text-blue-700 flex items-center gap-1.5 py-1 transition cursor-pointer"
+          className="text-primary hover:text-primary-pressed flex items-center gap-1.5 py-1 transition cursor-pointer"
           type="button"
           title="Về đầu trang"
         >
@@ -47,7 +47,7 @@ export const NewsSubNav: React.FC = () => {
           <button
             key={item.id}
             onClick={() => scrollTo(item.targetId)}
-            className="hover:text-blue-600 hover:underline transition py-1 cursor-pointer font-medium"
+            className="hover:text-primary-pressed hover:underline transition py-1 cursor-pointer font-medium"
             type="button"
           >
             {item.label}

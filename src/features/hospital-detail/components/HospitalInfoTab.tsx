@@ -27,21 +27,21 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
         <article className="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-100">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2.5">
-              <span className="w-2.5 h-6 rounded-full bg-blue-600 inline-block" />
+              <span className="w-2.5 h-6 rounded-full bg-primary inline-block" />
               <span>Giới thiệu</span>
             </h2>
 
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm">
-              <CreditCard className="w-4 h-4 text-blue-600 flex-shrink-0" />
+              <CreditCard className="w-4 h-4 text-primary flex-shrink-0" />
               <div className="flex items-center gap-1.5 font-medium">
                 <span className="text-slate-500">Phí khám tham khảo:</span>
-                <span className="font-mono font-bold text-blue-600">{hospital.feeRange}</span>
+                <span className="font-mono font-bold text-primary">{hospital.feeRange}</span>
               </div>
               <span className="text-slate-300">•</span>
               <button
                 type="button"
                 onClick={onOpenPricingModal}
-                className="text-blue-600 hover:text-blue-700 hover:underline font-bold cursor-pointer"
+                className="text-primary hover:text-primary-pressed hover:underline font-bold cursor-pointer"
               >
                 Xem chi tiết
               </button>
@@ -70,7 +70,7 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
             <button
               type="button"
               onClick={() => setIsIntroExpanded(!isIntroExpanded)}
-              className="text-blue-600 hover:text-blue-700 font-bold text-sm pt-1 inline-flex items-center gap-1 transition-colors cursor-pointer"
+              className="text-primary hover:text-primary-pressed font-bold text-sm pt-1 inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
               <span>{isIntroExpanded ? 'Thu gọn' : '...Xem thêm'}</span>
               {isIntroExpanded ? (
@@ -106,14 +106,14 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
           {/* Chuyên khám nổi bật */}
           <div className="pt-2 border-t border-slate-100">
             <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-3.5 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-600" />
+              <span className="w-2 h-2 rounded-full bg-primary" />
               <span>Chuyên khám nổi bật</span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {hospital.featuredServices.map((feat) => (
                 <div
                   key={feat}
-                  className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/60 text-slate-800 text-sm font-medium hover:bg-blue-50/50 hover:border-blue-200 transition-colors"
+                  className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/60 text-slate-800 text-sm font-medium hover:bg-tint/50 hover:border-tint-border transition-colors"
                 >
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>{feat}</span>
@@ -130,7 +130,7 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
         >
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-blue-600" />
+              <MapPin className="w-5 h-5 text-primary" />
               <span>Vị trí & Bản đồ chỉ đường</span>
             </h3>
             <span className="font-mono text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-md">
@@ -168,7 +168,7 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
         <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-100">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-blue-600" />
+              <Clock className="w-5 h-5 text-primary" />
               <span>Giờ làm việc</span>
             </h2>
             <StatusBadge tone="success">
@@ -203,8 +203,8 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
                 >
                   <div className="flex items-center gap-2.5">
                     {wh.iconType === 'sun' && <Sun className="w-4 h-4 text-amber-500" />}
-                    {wh.iconType === 'twilight' && <Sunset className="w-4 h-4 text-indigo-500" />}
-                    {wh.iconType === 'weekend' && <CalendarDays className="w-4 h-4 text-blue-500" />}
+                    {wh.iconType === 'twilight' && <Sunset className="w-4 h-4 text-primary" />}
+                    {wh.iconType === 'weekend' && <CalendarDays className="w-4 h-4 text-primary" />}
                     <div>
                       <span className="text-slate-800 font-semibold block">{wh.dayLabel}</span>
                       {wh.subNote && (
@@ -212,7 +212,7 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
                       )}
                     </div>
                   </div>
-                  <span className="font-mono text-xs font-bold text-blue-600 px-2.5 py-1 rounded-lg bg-white shadow-xs border border-slate-200">
+                  <span className="font-mono text-xs font-bold text-primary px-2.5 py-1 rounded-lg bg-white shadow-xs border border-slate-200">
                     {wh.timeRange}
                   </span>
                 </div>
@@ -221,7 +221,7 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
           </div>
 
           <p className="mt-4 text-xs text-slate-500 flex items-start gap-1.5 leading-relaxed">
-            <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
             <span>{hospital.bookingNotice}</span>
           </p>
 
@@ -238,7 +238,7 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
         {/* 2. Support Hotline Card */}
         <div className="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-100">
           <h2 className="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
-            <Headphones className="w-5 h-5 text-blue-600" />
+            <Headphones className="w-5 h-5 text-primary" />
             <span>Tổng đài hỗ trợ</span>
           </h2>
           <p className="text-xs text-slate-500 mb-5 leading-relaxed">
@@ -256,11 +256,11 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
                 <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
                   <CalendarCheck2 className="w-4 h-4" />
                 </div>
-                <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-blue-600 transition-colors">
+                <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-primary-pressed transition-colors">
                   Tra cứu lịch khám theo chuyên gia
                 </span>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 group-hover:text-blue-600 transition-all" />
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 group-hover:text-primary-pressed transition-all" />
             </button>
 
             {/* Hospital Hotline */}
@@ -273,7 +273,7 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
                   <span className="text-xs text-slate-500 block">Tổng đài Bệnh viện</span>
                   <a
                     href={`tel:${hospital.hospitalHotline.replace(/\s+/g, '')}`}
-                    className="font-bold text-sm sm:text-base text-slate-900 hover:text-blue-600 transition-colors font-mono"
+                    className="font-bold text-sm sm:text-base text-slate-900 hover:text-primary-pressed transition-colors font-mono"
                   >
                     {hospital.hospitalHotline}
                   </a>
@@ -281,7 +281,7 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
               </div>
               <a
                 href={`tel:${hospital.hospitalHotline.replace(/\s+/g, '')}`}
-                className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-blue-600 text-xs font-bold shadow-xs hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all cursor-pointer flex items-center gap-1"
+                className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-primary text-xs font-bold shadow-xs hover:bg-primary-pressed hover:text-white hover:border-primary-pressed transition-all cursor-pointer flex items-center gap-1"
               >
                 <PhoneCall className="w-3.5 h-3.5" />
                 <span>Gọi ngay</span>
@@ -291,14 +291,14 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
             {/* MedConnect Hotline */}
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-tint text-primary flex items-center justify-center">
                   <Headphones className="w-4 h-4" />
                 </div>
                 <div>
                   <span className="text-xs text-slate-500 block">Tổng đài hỗ trợ đặt khám MedConnect</span>
                   <a
                     href={`tel:${hospital.medconnectHotline.replace(/\s+/g, '')}`}
-                    className="font-bold text-sm sm:text-base text-slate-900 hover:text-blue-600 transition-colors font-mono"
+                    className="font-bold text-sm sm:text-base text-slate-900 hover:text-primary-pressed transition-colors font-mono"
                   >
                     {hospital.medconnectHotline}
                   </a>
@@ -306,7 +306,7 @@ export const HospitalInfoTab: React.FC<HospitalInfoTabProps> = ({
               </div>
               <a
                 href={`tel:${hospital.medconnectHotline.replace(/\s+/g, '')}`}
-                className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-blue-600 text-xs font-bold shadow-xs hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all cursor-pointer flex items-center gap-1"
+                className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-primary text-xs font-bold shadow-xs hover:bg-primary-pressed hover:text-white hover:border-primary-pressed transition-all cursor-pointer flex items-center gap-1"
               >
                 <PhoneCall className="w-3.5 h-3.5" />
                 <span>Gọi ngay</span>

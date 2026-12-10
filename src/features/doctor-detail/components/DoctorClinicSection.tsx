@@ -22,14 +22,14 @@ export const DoctorClinicSection: React.FC<DoctorClinicSectionProps> = ({
     <section className="p-6 sm:p-8" data-purpose="clinic-info">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
         {/* Clinic Location Card with Map Accent */}
-        <div className="rounded-2xl p-5 bg-gradient-to-br from-blue-600 via-blue-500 to-sky-500 text-white flex flex-col justify-between shadow-md relative overflow-hidden min-h-[170px]">
+        <div className="rounded-2xl p-5 bg-gradient-to-br from-primary via-primary to-primary text-white flex flex-col justify-between shadow-md relative overflow-hidden min-h-[170px]">
           {/* Background graphic abstraction */}
           <div className="absolute -right-8 -bottom-8 w-44 h-44 opacity-10 pointer-events-none text-white">
             <Map className="w-full h-full stroke-[1]" />
           </div>
 
           <div className="relative z-10">
-            <div className="flex items-center gap-1.5 text-blue-100 text-xs font-bold uppercase tracking-wider mb-1">
+            <div className="flex items-center gap-1.5 text-tint-border text-xs font-bold uppercase tracking-wider mb-1">
               <MapPin className="w-3.5 h-3.5" />
               <span>Địa chỉ phòng khám</span>
             </div>
@@ -40,7 +40,7 @@ export const DoctorClinicSection: React.FC<DoctorClinicSectionProps> = ({
 
           <div className="relative z-10 mt-4">
             <a
-              className="inline-flex items-center gap-2 bg-white text-blue-600 hover:bg-blue-50 font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow-sm transition-all hover:shadow cursor-pointer"
+              className="inline-flex items-center gap-2 bg-white text-primary hover:bg-tint font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow-sm transition-all hover:shadow cursor-pointer"
               href={`https://maps.google.com/?q=${encodeURIComponent(clinicMapQuery || clinicAddress)}`}
               rel="noopener noreferrer"
               target="_blank"

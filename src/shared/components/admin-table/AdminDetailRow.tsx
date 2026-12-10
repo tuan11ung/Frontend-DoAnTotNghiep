@@ -78,7 +78,7 @@ export function AdminDetailRow({
     return <>
         <tr {...props} ref={trigger} tabIndex={disabled ? undefined : 0} aria-label={title} aria-haspopup={props['aria-haspopup'] ?? 'dialog'}
             aria-disabled={disabled || undefined}
-            className={`${className} ${disabled ? '' : `cursor-pointer ${hoverHighlight ? 'hover:bg-blue-100' : ''} focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600`}`}
+            className={`${className} ${disabled ? '' : `cursor-pointer ${hoverHighlight ? 'hover:bg-tint-border' : ''} focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-pressed`}`}
             onClick={event => {
                 if ((event.target as Element).closest('button, a, input, select, textarea, label, summary, [role="button"], [role="switch"], [role="checkbox"], [contenteditable="true"], [data-row-action]')) return;
                 if (window.getSelection()?.toString()) return;
@@ -93,7 +93,7 @@ export function AdminDetailRow({
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
                 <h2 className="mc-dialog-title font-bold text-slate-900">{title}</h2>
                 <button type="button" onClick={() => setOpen(false)}
-                        className="min-h-10 shrink-0 rounded-lg px-3 mc-button-text font-semibold text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600">Đóng
+                        className="min-h-10 shrink-0 rounded-lg px-3 mc-button-text font-semibold text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-primary-pressed">Đóng
                 </button>
             </div>
             {details}

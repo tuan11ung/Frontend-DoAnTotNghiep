@@ -59,7 +59,7 @@ export const DoctorQuickBooking: React.FC<DoctorQuickBookingProps> = ({
           <div className="relative flex items-center">
             <button
               type="button"
-              className="hidden sm:flex absolute -left-3 z-10 w-8 h-8 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-500 hover:text-blue-600 transition-colors cursor-pointer"
+              className="hidden sm:flex absolute -left-3 z-10 w-8 h-8 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-500 hover:text-primary-pressed transition-colors cursor-pointer"
               onClick={() => scrollDates(-150)}
               aria-label="Cuộn sang trái"
             >
@@ -79,7 +79,7 @@ export const DoctorQuickBooking: React.FC<DoctorQuickBookingProps> = ({
                     onClick={() => onSelectDate(schedule.id)}
                     className={`shrink-0 text-center px-4 py-2.5 rounded-xl transition-all cursor-pointer relative ${
                       isActive
-                        ? 'border-b-2 border-b-blue-600 bg-blue-50/70 shadow-2xs font-bold text-blue-600'
+                        ? 'border-b-2 border-b-blue-600 bg-tint/70 shadow-2xs font-bold text-primary'
                         : 'border border-transparent hover:border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold'
                     }`}
                   >
@@ -88,13 +88,13 @@ export const DoctorQuickBooking: React.FC<DoctorQuickBookingProps> = ({
                     </div>
                     <div
                       className={`text-[11px] mt-0.5 ${
-                        isActive ? 'text-blue-600 font-bold' : 'text-emerald-600 font-medium'
+                        isActive ? 'text-primary font-bold' : 'text-emerald-600 font-medium'
                       }`}
                     >
                       {schedule.slotCountText}
                     </div>
                     {isActive && (
-                      <div className="absolute -bottom-0.5 left-0 right-0 h-0.5 bg-blue-600 rounded-full" />
+                      <div className="absolute -bottom-0.5 left-0 right-0 h-0.5 bg-primary rounded-full" />
                     )}
                   </button>
                 );
@@ -103,7 +103,7 @@ export const DoctorQuickBooking: React.FC<DoctorQuickBookingProps> = ({
 
             <button
               type="button"
-              className="hidden sm:flex absolute -right-3 z-10 w-8 h-8 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-500 hover:text-blue-600 transition-colors cursor-pointer"
+              className="hidden sm:flex absolute -right-3 z-10 w-8 h-8 rounded-full bg-white shadow-md border border-slate-200 items-center justify-center text-slate-500 hover:text-primary-pressed transition-colors cursor-pointer"
               onClick={() => scrollDates(150)}
               aria-label="Cuộn sang phải"
             >
@@ -113,7 +113,7 @@ export const DoctorQuickBooking: React.FC<DoctorQuickBookingProps> = ({
 
           {/* Morning Slots */}
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-blue-600 mb-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-primary mb-3">
               <Sun className="w-4 h-4 text-amber-500" />
               <span>Buổi sáng</span>
             </div>
@@ -127,8 +127,8 @@ export const DoctorQuickBooking: React.FC<DoctorQuickBookingProps> = ({
                     onClick={() => onSelectSlot(isSelected ? '' : slot)}
                     className={`px-2 py-2 text-xs font-medium rounded-xl border transition-all text-center cursor-pointer ${
                       isSelected
-                        ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-xs'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-blue-600 hover:text-blue-600'
+                        ? 'bg-primary text-white border-primary font-bold shadow-xs'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-primary-pressed hover:text-primary-pressed'
                     }`}
                   >
                     {slot}
@@ -140,7 +140,7 @@ export const DoctorQuickBooking: React.FC<DoctorQuickBookingProps> = ({
 
           {/* Afternoon Slots */}
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-blue-600 mb-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-primary mb-3">
               <Sun className="w-4 h-4 text-amber-500" />
               <span>Buổi chiều</span>
             </div>
@@ -154,8 +154,8 @@ export const DoctorQuickBooking: React.FC<DoctorQuickBookingProps> = ({
                     onClick={() => onSelectSlot(isSelected ? '' : slot)}
                     className={`px-2 py-2 text-xs font-medium rounded-xl border transition-all text-center cursor-pointer ${
                       isSelected
-                        ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-xs'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-blue-600 hover:text-blue-600'
+                        ? 'bg-primary text-white border-primary font-bold shadow-xs'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-primary-pressed hover:text-primary-pressed'
                     }`}
                   >
                     {slot}

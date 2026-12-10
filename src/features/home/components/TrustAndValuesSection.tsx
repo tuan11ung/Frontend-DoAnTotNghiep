@@ -114,7 +114,7 @@ export const TrustAndValuesSection: React.FC<TrustAndValuesSectionProps> = ({ on
 
             {/* Feature 2: Active / Highlighted Fast Booking Guarantee */}
             <div className="p-6 rounded-2xl bg-brand-50/50 border-l-4 border-brand-700 border-y border-r border-slate-100 shadow-sm transition-all">
-              <h3 className="text-lg sm:text-xl font-bold text-blue-900 mb-2 flex items-center gap-2">
+              <h3 className="text-lg sm:text-xl font-bold text-navy mb-2 flex items-center gap-2">
                 <Zap className="w-5 h-5 text-brand-700" />
                 <span>Đặt khám dễ dàng, nhanh chóng, chủ động</span>
               </h3>

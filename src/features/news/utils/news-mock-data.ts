@@ -13,7 +13,7 @@ export const MOCK_FEATURED_HIGHLIGHTS: FeaturedHighlightItem[] = [
   {
     id: 'highlight-1',
     badge: 'Chấn thương & Phù nề',
-    badgeBgClass: 'bg-white/80 text-blue-700 backdrop-blur font-bold',
+    badgeBgClass: 'bg-white/80 text-primary backdrop-blur font-bold',
     titlePrefix: '',
     titleHighlight: '5 LỚP',
     titleRest: 'BẢO VỆ',
@@ -22,7 +22,7 @@ export const MOCK_FEATURED_HIGHLIGHTS: FeaturedHighlightItem[] = [
     image:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuB3tOSRnts6dV_Kjqt9doXCA_BgoI6ic2ZxDMEhonrrWLE1rXLoErgsDmmo1SHly35f4dXVG5E28zpdIULTCSP5nRCHhmHYl_lnhZLeUIzz4rF-Js9TZGxXHRhLyHB4BWvmtZz9WzxgOAYBteUFO8KcG7IsVBGME9nz5lkFGNckAowV5A-CuHhyUJlV3lL_s_iOXYW85mA71_BRep16EjIxMvM5NyLols_wrIDMskcI2uEbvBQ75spk',
     tags: ['Bong gân', 'Chấn thương mô mềm'],
-    gradientClass: 'bg-gradient-to-b from-sky-400 via-sky-100 to-white',
+    gradientClass: 'bg-gradient-to-b from-primary via-tint-border to-white',
   },
   {
     id: 'highlight-2',
@@ -56,7 +56,7 @@ export const MOCK_FEATURED_HIGHLIGHTS: FeaturedHighlightItem[] = [
   {
     id: 'highlight-4',
     badge: 'Ung Bướu',
-    badgeBgClass: 'bg-white text-blue-700 font-bold',
+    badgeBgClass: 'bg-white text-primary font-bold',
     titlePrefix: '',
     titleHighlight: 'UNG THƯ PHỔI',
     titleRest: '',
@@ -65,7 +65,7 @@ export const MOCK_FEATURED_HIGHLIGHTS: FeaturedHighlightItem[] = [
     image:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuAfNt68w0gVmbeftzxo2AtxY2EybPzPKNlloKe2bsVSrF7vug1QYuQfWF-W4EIDZC2EMsZN1qNfia8HqeQbFgBcWqE3KaYHP4RsQPEMuZz8x-evSnU9uB95st9uhOiRXDQUDWp95z93f4IjRhJdF8M4ox0fe1aXLTRYsAbnw-49Ku3Kl_7Veh0Zf0GPcpLYws-ZLnGSSqJOXDj5qeSleOnPFNTE8iJNQuWGIASGE6YoS1E_2_6hrx-q',
     tags: ['CT xoắn ốc liều thấp', 'Phòng chống thuốc lá'],
-    gradientClass: 'bg-gradient-to-b from-sky-500 via-sky-200 to-blue-50',
+    gradientClass: 'bg-gradient-to-b from-primary via-tint-border to-tint',
   },
 ];
 
@@ -186,7 +186,7 @@ export const MOCK_FEATURED_VIDEOS: { mainVideo: VideoItem; sideVideos: VideoItem
     id: 'vid-main',
     title: 'Lễ Ký Kết Hợp Tác "Viết Vì Người Bệnh" giữa MedConnect & ĐH Y Dược',
     category: 'Hợp tác chiến lược',
-    categoryColorClass: 'bg-blue-600 text-white',
+    categoryColorClass: 'bg-primary text-white',
     publisher: 'Ban Truyền Thông MedConnect & Đại học Y Dược TP.HCM',
     duration: '08:45',
     thumbnail:
@@ -199,7 +199,7 @@ export const MOCK_FEATURED_VIDEOS: { mainVideo: VideoItem; sideVideos: VideoItem
       id: 'vid-side-1',
       title: 'Lễ ký kết hợp tác cùng Đại học Y Dược TP.HCM chung tay "Viết vì...',
       category: 'Tin sự kiện',
-      categoryColorClass: 'text-blue-600',
+      categoryColorClass: 'text-primary',
       publisher: 'MedConnect Media',
       duration: '03:20',
       thumbnail:
@@ -342,7 +342,7 @@ export const MOCK_ARTICLE_SECTIONS: NewsSectionData[] = [
       excerpt:
         'Trải qua hơn 60 năm hình thành và phát triển, Bệnh viện A Thái Nguyên không chỉ là một cơ sở khám chữa bệnh quen thuộc của người dân địa phương mà còn là địa chỉ khám chữa bệnh uy tín của khu vực trung du miền núi.',
       category: 'Bệnh viện',
-      categoryColorClass: 'bg-blue-50 text-blue-600',
+      categoryColorClass: 'bg-tint text-primary',
       publishDate: '10 Th9, 2026',
       author: 'MedConnect',
       image:
@@ -354,7 +354,7 @@ export const MOCK_ARTICLE_SECTIONS: NewsSectionData[] = [
         title: 'Những điều cần lưu ý khi đi khám, chữa bệnh tại Bệnh viện Mắt Cao Thắng',
         excerpt: 'Kinh nghiệm đặt lịch, quy trình khám khúc xạ và phẫu thuật đục thủy tinh thể.',
         category: 'Bệnh viện',
-        categoryColorClass: 'bg-blue-50 text-blue-600',
+        categoryColorClass: 'bg-tint text-primary',
         publishDate: '22 Th4, 2020',
         author: 'MedConnect',
         image:
@@ -365,7 +365,7 @@ export const MOCK_ARTICLE_SECTIONS: NewsSectionData[] = [
         title: 'Bệnh viện Răng Hàm Mặt TP HCM có tốt không? Quy trình và bảng giá',
         excerpt: 'Đánh giá chuyên sâu về cơ sở vật chất, đội ngũ bác sĩ và bảng giá dịch vụ mới nhất.',
         category: 'Bệnh viện',
-        categoryColorClass: 'bg-blue-50 text-blue-600',
+        categoryColorClass: 'bg-tint text-primary',
         publishDate: '23 Th4, 2021',
         author: 'MedConnect',
         image:
@@ -384,7 +384,7 @@ export const MOCK_ARTICLE_SECTIONS: NewsSectionData[] = [
       excerpt:
         'Ngày nay, việc xây dựng thương hiệu cá nhân cho Bác sĩ ngày càng trở nên quan trọng. Đây không chỉ là hành trình khẳng định chuyên môn, mà còn là cầu nối vững chắc nâng cao uy tín và lòng tin với bệnh nhân.',
       category: 'Sức khỏe số',
-      categoryColorClass: 'bg-blue-50 text-blue-600',
+      categoryColorClass: 'bg-tint text-primary',
       publishDate: '09 Th10, 2025',
       author: 'MedConnect',
       image:
@@ -397,7 +397,7 @@ export const MOCK_ARTICLE_SECTIONS: NewsSectionData[] = [
         title: 'Viêm khớp ngón tay: Nguyên nhân, triệu chứng và các phương pháp phục hồi',
         excerpt: 'Cảnh báo sớm thoái hóa khớp bàn tay, ngón tay và bài tập phục hồi chức năng.',
         category: 'Cơ Xương Khớp',
-        categoryColorClass: 'bg-indigo-50 text-indigo-600',
+        categoryColorClass: 'bg-tint text-primary',
         publishDate: '02 Th11, 2020',
         author: 'ThS.BS Vũ Thành Đô',
         image:

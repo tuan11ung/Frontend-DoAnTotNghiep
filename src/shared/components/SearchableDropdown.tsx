@@ -189,7 +189,7 @@ export function SearchableDropdown({
                 <li key={option.value}>
                   <button
                     aria-pressed={option.value === value}
-                    className="w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 aria-pressed:bg-blue-50 aria-pressed:text-blue-700"
+                    className="w-full rounded-md px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 aria-pressed:bg-tint aria-pressed:text-primary"
                     onClick={() => {
                       trigger.current?.focus();
                       close();

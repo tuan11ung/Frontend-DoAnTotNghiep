@@ -24,10 +24,10 @@ export function PaymentRefunds({ refunds, onRefund }: { refunds: PaymentRefund[]
       <p className="text-xs text-slate-600">{refund.reason}</p>
       {refund.status === 'PROCESSING' && <p className="text-xs text-slate-600">Đang chờ xác nhận từ cổng thanh toán/ngân hàng. Không gửi thêm yêu cầu hoàn cho khoản này.</p>}
       {onRefund && refund.status === 'PENDING' && ['CASH', 'VNPAY'].includes(refund.method) && <>
-        <button type="button" disabled={busy} className="font-semibold text-blue-700 underline" onClick={() => { setSelected(refund.id); setConfirmed(false); setError(''); }}>{refund.method === 'CASH' ? 'Ghi nhận trả lại tiền mặt' : 'Yêu cầu hoàn qua VNPAY'}</button>
+        <button type="button" disabled={busy} className="font-semibold text-primary underline" onClick={() => { setSelected(refund.id); setConfirmed(false); setError(''); }}>{refund.method === 'CASH' ? 'Ghi nhận trả lại tiền mặt' : 'Yêu cầu hoàn qua VNPAY'}</button>
         {selected === refund.id && <div className="space-y-3 rounded border border-amber-300 bg-white p-3">
           <label className="flex gap-2"><input type="checkbox" disabled={busy} checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />{refund.method === 'CASH' ? `Đã đối chiếu đúng người nhận và trả lại ${money(refund.amount)} tiền mặt.` : `Đã đối chiếu đúng giao dịch và xác nhận hoàn ${money(refund.amount)} qua VNPAY.`}</label>
-          <button type="button" disabled={busy || !confirmed} onClick={() => void submit(refund)} className="rounded bg-blue-600 px-3 py-2 text-white disabled:opacity-50">{busy ? 'Đang xử lý…' : 'Xác nhận hoàn tiền'}</button>
+          <button type="button" disabled={busy || !confirmed} onClick={() => void submit(refund)} className="rounded bg-primary px-3 py-2 text-white disabled:opacity-50">{busy ? 'Đang xử lý…' : 'Xác nhận hoàn tiền'}</button>
         </div>}
       </>}
     </li>)}</ul>

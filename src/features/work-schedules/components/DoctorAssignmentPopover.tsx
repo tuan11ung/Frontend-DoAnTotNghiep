@@ -90,7 +90,7 @@ export function DoctorAssignmentPopover({ trigger, roomName, dateAndShift, docto
           {(status || doctorName) && <p className="mt-1 mc-caption text-slate-600 [overflow-wrap:anywhere]">{[doctorName, status].filter(Boolean).join(' · ')}</p>}
           {published && <p className="mt-1 mc-caption font-medium text-amber-800">Đổi bác sĩ hoặc bỏ phân công sẽ áp dụng ngay sau khi xác nhận.</p>}
         </div>
-        <button aria-label="Đóng danh sách bác sĩ" className="shrink-0 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" onClick={onClose} type="button"><X aria-hidden="true" className="size-5" /></button>
+        <button aria-label="Đóng danh sách bác sĩ" className="shrink-0 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed" onClick={onClose} type="button"><X aria-hidden="true" className="size-5" /></button>
       </div>
       <DropdownResults className="min-h-0 rounded-none border-0 p-2 shadow-none" maxHeight="none">
         {loading && <p className="px-3 py-4 text-sm text-slate-500" role="status">Đang tải danh sách bác sĩ…</p>}
@@ -98,7 +98,7 @@ export function DoctorAssignmentPopover({ trigger, roomName, dateAndShift, docto
         {!loading && !error && !options.length && <p className="px-3 py-4 text-sm text-slate-500">Chưa có bác sĩ phù hợp trong chuyên khoa.</p>}
         {!loading && !error && orderedOptions.map((doctor) => (
           <DropdownOption key={doctor.id} className="min-h-11 px-2.5 py-2" data-doctor-option disabled={doctor.disabled}
-            label={<span className="flex items-center gap-2"><Stethoscope aria-hidden="true" className="size-4 shrink-0 text-medblue-600" />{doctor.name}</span>}
+            label={<span className="flex items-center gap-2"><Stethoscope aria-hidden="true" className="size-4 shrink-0 text-primary" />{doctor.name}</span>}
             description={doctor.assignedRoom ? `Đã phân công tại ${roomsByCode.get(doctor.assignedRoom) ?? doctor.assignedRoom}` : doctor.disabled ? 'Không khả dụng' : undefined}
             trailing={doctor.assignedRoom ? <LockKeyhole aria-hidden="true" className="size-4 shrink-0 text-slate-500" /> : undefined}
             selected={doctor.id === selectedDoctorId} onClick={() => onSelect(doctor.id)} />

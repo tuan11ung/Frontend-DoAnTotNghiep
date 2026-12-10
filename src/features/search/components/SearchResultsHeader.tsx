@@ -25,12 +25,12 @@ export const SearchResultsHeader: React.FC<SearchResultsHeaderProps> = ({
           <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></div>
           <p className="text-sm sm:text-base text-slate-800 font-bold">
             Tìm thấy{' '}
-            <span className="text-blue-600 font-extrabold text-base sm:text-lg">
+            <span className="text-primary font-extrabold text-base sm:text-lg">
               {totalCount}
             </span>{' '}
             cơ sở y tế phù hợp {keyword ? (
               <>
-                với từ khóa <span className="text-blue-600 font-bold">&quot;{keyword}&quot;</span>
+                với từ khóa <span className="text-primary font-bold">&quot;{keyword}&quot;</span>
               </>
             ) : null}
           </p>
@@ -44,7 +44,7 @@ export const SearchResultsHeader: React.FC<SearchResultsHeaderProps> = ({
           <div className="relative inline-block">
             <select
               aria-label="Sắp xếp kết quả tìm kiếm"
-              className="appearance-none bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold pl-3 pr-8 py-2 rounded-xl border border-slate-200 outline-none cursor-pointer transition-all focus:ring-2 focus:ring-blue-500"
+              className="appearance-none bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold pl-3 pr-8 py-2 rounded-xl border border-slate-200 outline-none cursor-pointer transition-all focus:ring-2 focus:ring-primary-pressed"
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value as SortOption)}
             >

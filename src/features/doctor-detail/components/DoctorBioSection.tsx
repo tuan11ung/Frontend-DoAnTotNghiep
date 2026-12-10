@@ -27,7 +27,7 @@ export const DoctorBioSection: React.FC<DoctorBioSectionProps> = ({
             <button
               type="button"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-semibold text-primary hover:text-primary-pressed hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <span>{isExpanded ? 'Thu gọn' : '...Xem thêm'}</span>
               {isExpanded ? (

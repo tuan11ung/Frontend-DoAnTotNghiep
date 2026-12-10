@@ -17,7 +17,7 @@ import { CarePaymentBadge } from '@/src/shared/components/CarePaymentBadge';
 import { PaymentRefunds } from '@/src/features/patient-payments/components/PaymentRefunds';
 import { receptionButton, receptionError } from './reception-ui';
 
-const secondaryButton = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600';
+const secondaryButton = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary-pressed';
 
 function paidGuidance({ invoice, consultationPayment }: ReceptionInvoiceDetail) {
   if (invoice.kind === 'PARACLINICAL') return 'Hướng dẫn bệnh nhân đến phòng thực hiện theo danh sách chỉ định.';
@@ -169,15 +169,15 @@ export function ReceptionBilling({ embeddedInvoiceId, onReturn, onPaid, onBusyCh
             <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
               Phí khám hiện tại: <CarePaymentBadge soft status={detail.consultationPayment.status} />
               {currentConsultationId && currentConsultationId !== detail.invoice.id && (
-                <button type="button" disabled={busy} className="ml-3 font-semibold text-blue-700 underline" onClick={() => void open(currentConsultationId)}>
+                <button type="button" disabled={busy} className="ml-3 font-semibold text-primary underline" onClick={() => void open(currentConsultationId)}>
                   Mở hóa đơn phí khám hiện tại
                 </button>
               )}
             </div>
           )}
-          {detail.invoice.status === 'UNPAID' && pendingPayment && <p role="status" className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+          {detail.invoice.status === 'UNPAID' && pendingPayment && <p role="status" className="rounded-lg border border-tint-border bg-tint p-4 text-sm text-navy">
             Có giao dịch trực tuyến đang chờ xác nhận. Đối chiếu trước khi thu tiền mặt.
-            <button type="button" disabled={busy} onClick={() => void refresh()} className="mt-2 flex min-h-10 items-center gap-2 rounded px-2 font-semibold underline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60">
+            <button type="button" disabled={busy} onClick={() => void refresh()} className="mt-2 flex min-h-10 items-center gap-2 rounded px-2 font-semibold underline focus-visible:outline-2 focus-visible:outline-primary-pressed disabled:opacity-60">
               <RefreshCw aria-hidden="true" className={`size-4 ${refreshing ? 'animate-spin' : ''}`} />
               {refreshing ? 'Đang đối chiếu…' : 'Đối chiếu giao dịch'}
             </button>
@@ -192,7 +192,7 @@ export function ReceptionBilling({ embeddedInvoiceId, onReturn, onPaid, onBusyCh
             Hóa đơn này đã hủy và không thể thu tiền.
           </p>}
           {guidance && <p className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
-            <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-blue-700" />
+            <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
             {guidance}
           </p>}
           <PaymentRefunds key={detail.invoice.id} refunds={detail.refunds ?? []} onRefund={demo ? undefined : async refund => {

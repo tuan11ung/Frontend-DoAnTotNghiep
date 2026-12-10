@@ -34,7 +34,7 @@ const WEEKDAYS = [
   { id: 7, short: 'CN', full: 'Chủ nhật' },
 ];
 
-const inputClass = 'h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 mc-control-text text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100';
+const inputClass = 'h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 mc-control-text text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-primary-pressed focus:bg-white focus:ring-4 focus:ring-tint-border';
 const labelClass = 'mb-1.5 block mc-form-label font-semibold text-slate-700';
 
 const facilityLevelLabels: Record<FacilityInfo['level'], string> = {
@@ -207,7 +207,7 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
 
       <section className="border-b border-slate-100">
         <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-          <Building2 className="h-5 w-5 text-blue-700" />
+          <Building2 className="h-5 w-5 text-primary" />
           <div>
             <h2 className="mc-section-heading font-bold text-slate-900">Thông tin nhận diện</h2>
             <p className="mt-0.5 mc-body text-slate-600">Tên, tuyến và thông tin liên hệ chính thức.</p>
@@ -217,11 +217,11 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
           <div className="flex flex-col items-center text-center">
             <div
               aria-label={draft.logoUrl ? `Logo ${draft.name}` : undefined}
-              className="flex aspect-square w-32 items-center justify-center overflow-hidden rounded-2xl bg-cover bg-center text-3xl font-extrabold text-white shadow-lg shadow-blue-100"
+              className="flex aspect-square w-32 items-center justify-center overflow-hidden rounded-2xl bg-cover bg-center text-3xl font-extrabold text-white shadow-lg shadow-tint-border"
               role={draft.logoUrl ? 'img' : undefined}
               style={draft.logoUrl ? { backgroundImage: `url(${JSON.stringify(draft.logoUrl)})` } : undefined}
             >
-              {!draft.logoUrl && <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-700 to-emerald-500">{draft.name.split(' ').slice(-2).map((word) => word[0]).join('').toUpperCase()}</span>}
+              {!draft.logoUrl && <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary to-emerald-500">{draft.name.split(' ').slice(-2).map((word) => word[0]).join('').toUpperCase()}</span>}
             </div>
             <label className="mt-3 inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-700 hover:bg-slate-50">
               <ImagePlus className="h-4 w-4" /> {uploadingLogo ? 'Đang tải...' : 'Thay logo'}
@@ -254,7 +254,7 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
               </div>
               {mapHref && (
                 <a href={mapHref} target="_blank" rel="noopener noreferrer"
-                  className="mt-2 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                  className="mt-2 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed">
                   Xem trên Google Maps <ExternalLink aria-hidden="true" className="size-3.5" />
                   <span className="sr-only"> (mở tab mới)</span>
                 </a>
@@ -270,7 +270,7 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
             </label>
             <label className="sm:col-span-2">
               <span className={labelClass}>Giới thiệu cơ sở</span>
-              <textarea className="min-h-28 w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm leading-6 text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100" maxLength={1000} onChange={(event) => update('introduction', event.target.value)} value={draft.introduction} />
+              <textarea className="min-h-28 w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm leading-6 text-slate-900 outline-none focus:border-primary-pressed focus:bg-white focus:ring-4 focus:ring-tint-border" maxLength={1000} onChange={(event) => update('introduction', event.target.value)} value={draft.introduction} />
               <span className="mt-1 block text-right mc-caption text-slate-600">{draft.introduction.length}/1000</span>
             </label>
           </div>
@@ -279,7 +279,7 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
 
       <section className="border-b border-slate-100">
         <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-          <Clock3 className="h-5 w-5 text-blue-700" />
+          <Clock3 className="h-5 w-5 text-primary" />
           <div>
             <h2 className="mc-section-heading font-bold text-slate-900">Giờ làm việc và lịch khám</h2>
             <p className="mt-0.5 mc-body text-slate-600">Giờ mặc định khi tạo ca và quy tắc đặt khám của cơ sở.</p>
@@ -295,7 +295,7 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
                   {WEEKDAYS.map((day) => {
                     const selected = draft.workingDays.includes(day.id);
                     return (
-                      <button aria-label={day.full} aria-pressed={selected} className={`flex h-10 min-w-11 items-center justify-center rounded-lg border px-3 text-sm font-bold transition ${selected ? 'border-blue-700 bg-blue-700 text-white' : 'border-slate-200 bg-white text-slate-500 hover:border-blue-300'}`} key={day.id} onClick={() => toggleWorkingDay(day.id)} type="button">
+                      <button aria-label={day.full} aria-pressed={selected} className={`flex h-10 min-w-11 items-center justify-center rounded-lg border px-3 text-sm font-bold transition ${selected ? 'border-primary bg-primary text-white' : 'border-slate-200 bg-white text-slate-500 hover:border-tint-border'}`} key={day.id} onClick={() => toggleWorkingDay(day.id)} type="button">
                         {day.short}
                       </button>
                     );
@@ -347,11 +347,11 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
                   {onlineSlots !== null ? (
                     <>
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm text-slate-700">
-                        <p>Đặt online <strong className="text-base font-bold tabular-nums text-blue-800">{onlineSlots} chỗ</strong></p>
+                        <p>Đặt online <strong className="text-base font-bold tabular-nums text-primary-pressed">{onlineSlots} chỗ</strong></p>
                         <p>Số chỗ còn lại <strong className="text-base font-bold tabular-nums text-slate-900">{slotCapacity - onlineSlots} chỗ</strong></p>
                       </div>
                       <div aria-hidden="true" className="h-2 rounded-full bg-slate-300">
-                        <div className="h-full rounded-full bg-blue-700" style={{ width: `${(onlineSlots / slotCapacity) * 100}%` }} />
+                        <div className="h-full rounded-full bg-primary" style={{ width: `${(onlineSlots / slotCapacity) * 100}%` }} />
                       </div>
                     </>
                   ) : <p className="text-sm text-slate-600">Nhập sức chứa và tỷ lệ online hợp lệ để xem phân bổ.</p>}
@@ -375,7 +375,7 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
 
       <section className="border-b border-slate-100">
         <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-          <ShieldCheck className="h-5 w-5 text-blue-700" />
+          <ShieldCheck className="h-5 w-5 text-primary" />
           <div>
             <h2 className="mc-section-heading font-bold text-slate-900">Chính sách đặt và hủy lịch</h2>
             <p className="mt-0.5 mc-body text-slate-600">Nội dung được hiển thị trước khi bệnh nhân xác nhận đặt khám.</p>
@@ -384,7 +384,7 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
         <div className="grid gap-4 p-5 sm:p-6 lg:grid-cols-[220px_220px_1fr]">
           <label><span className={labelClass}>Được hủy trước tối thiểu</span><div className="relative"><input className={`${inputClass} pr-12`} min={0} onChange={(event) => update('cancelBeforeHours', Number(event.target.value))} type="number" value={draft.cancelBeforeHours} /><span className="absolute right-3 top-1/2 -translate-y-1/2 mc-caption text-slate-600">giờ</span></div></label>
           <label><span className={labelClass}>Tỷ lệ hoàn phí</span><div className="relative"><input className={`${inputClass} pr-9`} max={100} min={0} onChange={(event) => update('refundPercent', Number(event.target.value))} type="number" value={draft.refundPercent} /><span className="absolute right-3 top-1/2 -translate-y-1/2 mc-caption text-slate-600">%</span></div></label>
-          <label><span className={labelClass}>Nội dung chính sách</span><textarea className="min-h-28 w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 mc-body-large text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100" onChange={(event) => update('policyText', event.target.value)} value={draft.policyText} /></label>
+          <label><span className={labelClass}>Nội dung chính sách</span><textarea className="min-h-28 w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 mc-body-large text-slate-900 outline-none focus:border-primary-pressed focus:bg-white focus:ring-4 focus:ring-tint-border" onChange={(event) => update('policyText', event.target.value)} value={draft.policyText} /></label>
         </div>
       </section>
 
@@ -393,7 +393,7 @@ export function FacilityInfoView({ loading = false, facility, onSave, onSaveFail
         <button className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 mc-button-text font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50" disabled={!dirty || saving} onClick={() => { setDraft(facility); setSettingsErrors({}); }} type="button">
           <RotateCcw className="h-4 w-4" /> Hủy
         </button>
-        <button className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-700 px-5 mc-button-text font-bold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={saving || !dirty} type="submit">
+        <button className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 mc-button-text font-bold text-white hover:bg-primary-pressed disabled:cursor-not-allowed disabled:opacity-60" disabled={saving || !dirty} type="submit">
           <Save className="h-4 w-4" /> {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
         </button>
       </div>

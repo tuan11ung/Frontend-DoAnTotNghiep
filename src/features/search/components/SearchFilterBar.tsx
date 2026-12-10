@@ -90,14 +90,14 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
         {/* Breadcrumbs */}
         <div className="flex items-center gap-1.5 text-slate-500 text-xs sm:text-sm font-medium">
           <Link
-            className="hover:text-blue-600 transition-colors flex items-center gap-1"
+            className="hover:text-primary-pressed transition-colors flex items-center gap-1"
             href="/"
           >
             <Home className="w-4 h-4" />
             <span>Trang chủ</span>
           </Link>
           <span className="text-slate-400">/</span>
-          <Link className="hover:text-blue-600 transition-colors" href="/search">
+          <Link className="hover:text-primary-pressed transition-colors" href="/search">
             Đặt khám cơ sở y tế
           </Link>
           <span className="text-slate-400">/</span>
@@ -108,7 +108,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
         <div className="w-full bg-white p-1.5 sm:p-2 rounded-2xl shadow-md border border-slate-200/70 flex flex-col md:flex-row items-center gap-2">
           {/* Input text field */}
           <div className="flex-1 flex items-center gap-2.5 w-full px-3 py-1">
-            <Search className="w-5 h-5 text-blue-600 flex-shrink-0" />
+            <Search className="w-5 h-5 text-primary flex-shrink-0" />
             <input
               className="w-full bg-transparent border-0 outline-none text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:ring-0"
               placeholder="Tìm theo triệu chứng, bác sĩ, bệnh viện, chuyên khoa..."
@@ -157,19 +157,19 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                   type="button"
                   className={`flex items-center justify-between p-2 rounded-xl text-sm font-semibold transition-colors ${
                     filters.city === 'Tất cả khu vực'
-                      ? 'bg-blue-50 text-blue-600'
+                      ? 'bg-tint text-primary'
                       : 'hover:bg-slate-50 text-slate-800'
                   }`}
                   onClick={() => handleCitySelect('Tất cả khu vực')}
                 >
                   <span>Tất cả khu vực</span>
-                  {filters.city === 'Tất cả khu vực' && <Check className="w-4 h-4 text-blue-600" />}
+                  {filters.city === 'Tất cả khu vực' && <Check className="w-4 h-4 text-primary" />}
                 </button>
                 <button
                   type="button"
                   className={`flex items-center justify-between p-2 rounded-xl text-sm font-semibold transition-colors ${
                     filters.city === 'Hà Nội'
-                      ? 'bg-blue-50 text-blue-600'
+                      ? 'bg-tint text-primary'
                       : 'hover:bg-slate-50 text-slate-800'
                   }`}
                   onClick={() => handleCitySelect('Hà Nội')}
@@ -181,7 +181,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                   type="button"
                   className={`flex items-center justify-between p-2 rounded-xl text-sm font-semibold transition-colors ${
                     filters.city === 'TP. Hồ Chí Minh'
-                      ? 'bg-blue-50 text-blue-600'
+                      ? 'bg-tint text-primary'
                       : 'hover:bg-slate-50 text-slate-800'
                   }`}
                   onClick={() => handleCitySelect('TP. Hồ Chí Minh')}
@@ -196,7 +196,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
           {/* Search Button */}
           <button
             type="button"
-            className="w-full md:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer flex-shrink-0"
+            className="w-full md:w-auto px-6 py-2.5 bg-primary hover:bg-primary-pressed text-white font-bold text-sm sm:text-base rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer flex-shrink-0"
             onClick={onSearchSubmit}
           >
             <Search className="w-4 h-4" />
@@ -212,14 +212,14 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
               type="button"
               className={`px-3 py-1.5 rounded-full font-semibold shadow-xs flex items-center gap-1.5 border transition-all cursor-pointer ${
                 filters.facilityType !== 'all'
-                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                  ? 'bg-tint text-primary border-tint-border'
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
               onClick={() => togglePopover('facility')}
             >
-              <Building2 className="w-4 h-4 text-blue-600" />
+              <Building2 className="w-4 h-4 text-primary" />
               <span>
-                Nơi khám: <strong className="text-blue-600 font-bold">{getFacilityLabel()}</strong>
+                Nơi khám: <strong className="text-primary font-bold">{getFacilityLabel()}</strong>
               </span>
               <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
             </button>
@@ -232,7 +232,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                 <label className="flex items-center gap-2 p-2 rounded-xl hover:bg-slate-50 cursor-pointer text-slate-800 text-sm">
                   <input
                     checked={filters.facilityType === 'all'}
-                    className="accent-blue-600 w-4 h-4"
+                    className="accent-primary w-4 h-4"
                     name="facility-type"
                     type="radio"
                     onChange={() => handleFacilitySelect('all')}
@@ -242,7 +242,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                 <label className="flex items-center gap-2 p-2 rounded-xl hover:bg-slate-50 cursor-pointer text-slate-800 text-sm">
                   <input
                     checked={filters.facilityType === 'hospital'}
-                    className="accent-blue-600 w-4 h-4"
+                    className="accent-primary w-4 h-4"
                     name="facility-type"
                     type="radio"
                     onChange={() => handleFacilitySelect('hospital')}
@@ -252,7 +252,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                 <label className="flex items-center gap-2 p-2 rounded-xl hover:bg-slate-50 cursor-pointer text-slate-800 text-sm">
                   <input
                     checked={filters.facilityType === 'doctor'}
-                    className="accent-blue-600 w-4 h-4"
+                    className="accent-primary w-4 h-4"
                     name="facility-type"
                     type="radio"
                     onChange={() => handleFacilitySelect('doctor')}
@@ -269,12 +269,12 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
               type="button"
               className={`px-3 py-1.5 rounded-full font-semibold shadow-xs flex items-center gap-1.5 border transition-all cursor-pointer ${
                 filters.specialty
-                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                  ? 'bg-tint text-primary border-tint-border'
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
               onClick={() => togglePopover('specialty')}
             >
-              <Stethoscope className="w-4 h-4 text-blue-600" />
+              <Stethoscope className="w-4 h-4 text-primary" />
               <span>{filters.specialty ? `Khoa: ${filters.specialty}` : 'Chọn chuyên khoa'}</span>
               <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
             </button>
@@ -298,8 +298,8 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
                       type="button"
                       className={`text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         filters.specialty === spec
-                          ? 'bg-blue-600 text-white shadow-xs'
-                          : 'bg-slate-50 text-slate-700 hover:bg-blue-50 hover:text-blue-600'
+                          ? 'bg-primary text-white shadow-xs'
+                          : 'bg-slate-50 text-slate-700 hover:bg-tint hover:text-primary-pressed'
                       }`}
                       onClick={() => handleSpecialtySelect(spec)}
                     >
@@ -337,7 +337,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
             type="button"
             className={`px-3 py-1.5 rounded-full font-semibold shadow-xs flex items-center gap-1.5 border transition-all cursor-pointer ${
               filters.nearMe
-                ? 'bg-blue-600 text-white border-blue-600'
+                ? 'bg-primary text-white border-primary'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
             onClick={() => onFilterChange({ nearMe: !filters.nearMe })}
@@ -365,12 +365,12 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
             type="button"
             className={`px-3 py-1.5 rounded-full font-semibold shadow-xs flex items-center gap-1.5 border transition-all cursor-pointer ${
               filters.hasInsurance
-                ? 'bg-blue-600 text-white border-blue-600'
+                ? 'bg-primary text-white border-primary'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
             }`}
             onClick={() => onFilterChange({ hasInsurance: !filters.hasInsurance })}
           >
-            <ShieldCheck className={`w-4 h-4 ${filters.hasInsurance ? 'text-white' : 'text-blue-600'}`} />
+            <ShieldCheck className={`w-4 h-4 ${filters.hasInsurance ? 'text-white' : 'text-primary'}`} />
             <span>Áp dụng BHYT</span>
           </button>
 

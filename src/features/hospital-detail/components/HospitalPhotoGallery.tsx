@@ -36,7 +36,7 @@ export const HospitalPhotoGallery: React.FC<HospitalPhotoGalleryProps> = ({
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none" />
             <div className="absolute bottom-4 left-4 right-4 text-white">
-              <span className="inline-block bg-blue-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full mb-1.5 shadow-xs">
+              <span className="inline-block bg-primary text-white text-xs font-bold px-2.5 py-0.5 rounded-full mb-1.5 shadow-xs">
                 Khu vực chính
               </span>
               <h3 className="text-base sm:text-lg font-bold text-white drop-shadow-sm">

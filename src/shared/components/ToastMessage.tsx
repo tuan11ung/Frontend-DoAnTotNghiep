@@ -43,9 +43,9 @@ function Toast({message,onDismiss,tone,durationMs}:{durationMs:number;message:st
         6%, 90% { opacity: 1; transform: translateY(0); }
         100% { opacity: 0; transform: translateY(-.25rem); }
       }`}</style>
-      <div role="status" style={{animationDuration: `${durationMs}ms`}} data-record-toast className={(recordStyle ? 'record-ui ' : '')+'pointer-events-auto flex shrink-0 animate-[toast-message-feedback_4s_ease_both] items-start gap-3 rounded-xl border bg-white p-4 text-sm shadow-xl motion-reduce:animate-none '+(tone==='success'?'border-emerald-200 text-emerald-900':tone==='warning'?'border-amber-200 text-amber-900':'border-blue-200 text-blue-900')}>
+      <div role="status" style={{animationDuration: `${durationMs}ms`}} data-record-toast className={(recordStyle ? 'record-ui ' : '')+'pointer-events-auto flex shrink-0 animate-[toast-message-feedback_4s_ease_both] items-start gap-3 rounded-xl border bg-white p-4 text-sm shadow-xl motion-reduce:animate-none '+(tone==='success'?'border-emerald-200 text-emerald-900':tone==='warning'?'border-amber-200 text-amber-900':'border-tint-border text-navy')}>
         <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0"/><p className="min-w-0 flex-1 whitespace-pre-line break-words leading-6">{message}</p>
-        <button type="button" aria-label="Đóng thông báo" className="shrink-0 rounded-lg p-1 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600" onClick={()=>{setDismissed(true);onDismiss?.();}}><X aria-hidden="true" className="size-4"/></button>
+        <button type="button" aria-label="Đóng thông báo" className="shrink-0 rounded-lg p-1 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-primary-pressed" onClick={()=>{setDismissed(true);onDismiss?.();}}><X aria-hidden="true" className="size-4"/></button>
       </div>
     </>,target)}</>;
 }

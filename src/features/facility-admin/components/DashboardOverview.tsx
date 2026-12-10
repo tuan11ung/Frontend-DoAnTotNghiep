@@ -88,7 +88,7 @@ export function DashboardOverview({ onNavigate, enabled = true }: Props & { enab
           <div className="space-y-2">
             <label htmlFor="facility-overview-date" className="block mc-form-label font-bold">Ngày xem</label>
             <DateInput id="facility-overview-date" value={dateText} onChange={changeDate} required={false}
-              className="h-10 w-40 rounded-lg border border-slate-300 bg-white py-2 pr-10 pl-3 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-blue-600" />
+              className="h-10 w-40 rounded-lg border border-slate-300 bg-white py-2 pr-10 pl-3 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-primary-pressed" />
           </div>
         </div>
       </div>
@@ -98,8 +98,8 @@ export function DashboardOverview({ onNavigate, enabled = true }: Props & { enab
           {cards.map(([key, label, target]) => (
             <article key={key} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <h3 className="mc-form-label text-slate-600">{label}</h3>
-              <p className="mc-kpi-value font-extrabold text-blue-800">{data ? data.counts[key] : '—'}</p>
-              {target && <button type="button" className="mc-caption font-bold text-blue-700" onClick={() => onNavigate(target)}>Quản lý →</button>}
+              <p className="mc-kpi-value font-extrabold text-primary-pressed">{data ? data.counts[key] : '—'}</p>
+              {target && <button type="button" className="mc-caption font-bold text-primary" onClick={() => onNavigate(target)}>Quản lý →</button>}
             </article>
           ))}
         </div>

@@ -100,7 +100,7 @@ export function ReceptionAppointmentList() {
     return <>
         <AdminListPanel title="Tra cứu lịch hẹn" headingLevel="h1" aria-label="Tra cứu lịch hẹn" appointmentListLayout
                         icon={<CalendarDays className="size-5"/>}
-                        actions={<button type="button" className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white" onClick={event => { returnFocus.current = event.currentTarget; setLookupOpen(true); }}>Check-in bằng mã QR</button>}
+                        actions={<button type="button" className="rounded-lg bg-primary px-4 py-2 font-semibold text-white" onClick={event => { returnFocus.current = event.currentTarget; setLookupOpen(true); }}>Check-in bằng mã QR</button>}
                         headerContent={<AdminListToolbar disabled={busy} compact className="min-w-0 basis-full border-0 bg-transparent p-0 sm:px-0">
                 <AutoSearchBar aria-label="Tìm kiếm lịch hẹn" placeholder="Tìm theo tên bệnh nhân"
                                className="min-w-0 flex-1"
@@ -112,7 +112,7 @@ export function ReceptionAppointmentList() {
                         setDateText(v);
                         setPage(0);
                     }}
-                               className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-11 text-sm font-medium text-slate-800 hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600"
+                               className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-11 text-sm font-medium text-slate-800 hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-primary-pressed"
                                invalid={!date} describedBy={!date ? 'appointment-list-date-error' : undefined}/>
                 </div>
                 <AdminAdvancedFilters disabled={busy} activeCount={Number(Boolean(status)) + Number(Boolean(session)) + Number(Boolean(serviceType))}

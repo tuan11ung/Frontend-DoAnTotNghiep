@@ -42,14 +42,14 @@ export function DropdownOption({
     aria-pressed={role === 'option' ? undefined : selected}
     {...props}
     className={twMerge(
-      'flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 aria-selected:bg-blue-50 aria-pressed:bg-blue-50 aria-checked:bg-blue-50 disabled:cursor-default disabled:opacity-60',
-      active && 'ring-2 ring-inset ring-blue-400', className,
+      'flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-pressed aria-selected:bg-tint aria-pressed:bg-tint aria-checked:bg-tint disabled:cursor-default disabled:opacity-60',
+      active && 'ring-2 ring-inset ring-primary', className,
     )}>
     <span className="block min-w-0 space-y-1 [overflow-wrap:anywhere]">
-      <span data-mc-dropdown-option-label className={twMerge('block text-sm font-semibold text-slate-900', emphasis === 'accent' && 'text-blue-700')}>{label}</span>
+      <span data-mc-dropdown-option-label className={twMerge('block text-sm font-semibold text-slate-900', emphasis === 'accent' && 'text-primary')}>{label}</span>
       {description != null && <span className="block text-sm font-normal text-slate-900">{description}</span>}
-      {status != null && <span className="block text-xs text-blue-700">{status}</span>}
+      {status != null && <span className="block text-xs text-primary">{status}</span>}
     </span>
-    {trailing ?? (selected ? <Check aria-hidden="true" className="size-4 shrink-0 text-blue-600" /> : null)}
+    {trailing ?? (selected ? <Check aria-hidden="true" className="size-4 shrink-0 text-primary" /> : null)}
   </button>;
 }

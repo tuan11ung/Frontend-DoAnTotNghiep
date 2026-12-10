@@ -10,14 +10,14 @@ function ArticleCard({ article, large = false }: {
   article: PublicArticle; large?: boolean;
 }) {
   return <article className={`group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow hover:shadow-md ${large ? 'lg:col-span-2' : ''}`}>
-    <Link href={`/news/${article.id}`} aria-label={`Đọc bài viết: ${article.title}`} className="block w-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600">
+    <Link href={`/news/${article.id}`} aria-label={`Đọc bài viết: ${article.title}`} className="block w-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-pressed">
       <ArticleImage src={article.thumbnailUrl} title={article.title} priority={large} />
     </Link>
     <div className="flex flex-1 flex-col items-start gap-3 p-5">
-      <p className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-slate-500"><span className="font-semibold text-blue-700">{article.specialtyName || 'Sức khỏe tổng quát'}</span>{article.publishedAt && <time dateTime={article.publishedAt}>· {formatDisplayDate(article.publishedAt)}</time>}</p>
-      <h3 className={`font-bold leading-snug text-slate-900 ${large ? 'text-xl sm:text-2xl' : 'text-lg'}`}><Link href={`/news/${article.id}`} className="text-left hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600">{article.title}</Link></h3>
+      <p className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-slate-500"><span className="font-semibold text-primary">{article.specialtyName || 'Sức khỏe tổng quát'}</span>{article.publishedAt && <time dateTime={article.publishedAt}>· {formatDisplayDate(article.publishedAt)}</time>}</p>
+      <h3 className={`font-bold leading-snug text-slate-900 ${large ? 'text-xl sm:text-2xl' : 'text-lg'}`}><Link href={`/news/${article.id}`} className="text-left hover:text-primary-pressed focus-visible:outline-2 focus-visible:outline-primary-pressed">{article.title}</Link></h3>
       {article.summary && <p className="line-clamp-3 text-sm leading-6 text-slate-600">{article.summary}</p>}
-      <Link href={`/news/${article.id}`} className="mt-auto inline-flex items-center gap-2 pt-2 text-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600">Đọc tiếp <ArrowRight aria-hidden="true" className="size-4" /></Link>
+      <Link href={`/news/${article.id}`} className="mt-auto inline-flex items-center gap-2 pt-2 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary-pressed">Đọc tiếp <ArrowRight aria-hidden="true" className="size-4" /></Link>
     </div>
   </article>;
 }

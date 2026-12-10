@@ -72,7 +72,7 @@ const HospitalBookingForm: React.FC<HospitalBookingModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="p-5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
+        <div className="p-5 bg-gradient-to-r from-primary to-primary text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white backdrop-blur-xs">
               <Hospital className="w-5 h-5" />
@@ -81,7 +81,7 @@ const HospitalBookingForm: React.FC<HospitalBookingModalProps> = ({
               <h3 className="text-base sm:text-lg font-bold text-white leading-tight">
                 Đặt khám - {hospital.name}
               </h3>
-              <p className="text-xs text-blue-100 mt-0.5">
+              <p className="text-xs text-tint-border mt-0.5">
                 Chọn ngày khám & thông tin bệnh nhi
               </p>
             </div>
@@ -124,7 +124,7 @@ const HospitalBookingForm: React.FC<HospitalBookingModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-all shadow-sm cursor-pointer"
+                className="w-full py-2.5 px-4 bg-primary hover:bg-primary-pressed text-white font-bold rounded-xl text-sm transition-all shadow-sm cursor-pointer"
               >
                 Đã hiểu & Đóng
               </button>
@@ -155,7 +155,7 @@ const HospitalBookingForm: React.FC<HospitalBookingModalProps> = ({
                   placeholder="Ví dụ: Nguyễn Văn An"
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
-                  className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-pressed"
                 />
               </div>
             </div>
@@ -174,7 +174,7 @@ const HospitalBookingForm: React.FC<HospitalBookingModalProps> = ({
                   required
                   value={dob}
                   onChange={(e) => setDob(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-pressed"
                 />
               </div>
 
@@ -191,7 +191,7 @@ const HospitalBookingForm: React.FC<HospitalBookingModalProps> = ({
                   required
                   value={bookingDate}
                   onChange={(e) => setBookingDate(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-pressed"
                 />
               </div>
             </div>
@@ -207,7 +207,7 @@ const HospitalBookingForm: React.FC<HospitalBookingModalProps> = ({
                 id="service-select"
                 value={selectedService}
                 onChange={(e) => setSelectedService(e.target.value)}
-                className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-pressed"
               >
                 {hospital.servicesList.map((srv) => (
                   <option key={srv.id} value={srv.title}>
@@ -233,7 +233,7 @@ const HospitalBookingForm: React.FC<HospitalBookingModalProps> = ({
                   placeholder="09xx xxx xxx"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-pressed"
                 />
               </div>
             </div>
@@ -248,7 +248,7 @@ const HospitalBookingForm: React.FC<HospitalBookingModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-pressed text-white font-bold text-sm shadow-sm transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
               >
                 <Calendar className="w-4 h-4" />
                 <span>Xác nhận đặt khám</span>

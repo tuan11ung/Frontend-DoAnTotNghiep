@@ -36,7 +36,7 @@ export const HospitalDetailHeader: React.FC<HospitalDetailHeaderProps> = ({
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-slate-500">
           <Link
             href="/"
-            className="hover:text-blue-600 transition-colors flex items-center gap-1 font-medium"
+            className="hover:text-primary-pressed transition-colors flex items-center gap-1 font-medium"
           >
             <Home className="w-3.5 h-3.5" />
             <span>Trang chủ</span>
@@ -44,7 +44,7 @@ export const HospitalDetailHeader: React.FC<HospitalDetailHeaderProps> = ({
           <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
           <Link
             href="/search?type=hospital"
-            className="hover:text-blue-600 transition-colors font-medium"
+            className="hover:text-primary-pressed transition-colors font-medium"
           >
             Bệnh viện
           </Link>
@@ -62,7 +62,7 @@ export const HospitalDetailHeader: React.FC<HospitalDetailHeaderProps> = ({
             {/* Left: Logo & Identity */}
             <div className="flex items-start sm:items-center gap-4 sm:gap-6">
               {/* Hospital Emblem SVG Badge */}
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-emerald-50 via-teal-50 to-blue-50 flex items-center justify-center p-1.5 shadow-sm border border-emerald-100 flex-shrink-0">
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-emerald-50 via-teal-50 to-tint flex items-center justify-center p-1.5 shadow-sm border border-emerald-100 flex-shrink-0">
                 <svg className="w-full h-full" fill="none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="50" cy="50" fill="#f0fdf4" r="46" stroke="#059669" strokeWidth="4"></circle>
                   <circle cx="50" cy="50" fill="#ffffff" r="38"></circle>
@@ -118,7 +118,7 @@ export const HospitalDetailHeader: React.FC<HospitalDetailHeaderProps> = ({
               <button
                 type="button"
                 onClick={onOpenBooking}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary hover:bg-primary-pressed text-white font-bold text-sm shadow-md shadow-primary/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
               >
                 <Calendar className="w-4 h-4" />
                 <span>Đặt khám ngay</span>
@@ -129,7 +129,7 @@ export const HospitalDetailHeader: React.FC<HospitalDetailHeaderProps> = ({
                 onClick={onScrollToMap}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-all duration-150 cursor-pointer"
               >
-                <MapPin className="w-4 h-4 text-blue-600" />
+                <MapPin className="w-4 h-4 text-primary" />
                 <span>Địa chỉ</span>
               </button>
             </div>
@@ -142,7 +142,7 @@ export const HospitalDetailHeader: React.FC<HospitalDetailHeaderProps> = ({
               onClick={() => onTabChange('info')}
               className={`pb-3 px-1 text-sm sm:text-base font-bold relative flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'info'
-                  ? 'text-blue-600 after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-blue-600'
+                  ? 'text-primary after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary'
                   : 'text-slate-500 hover:text-slate-900 after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-transparent'
               }`}
             >
@@ -155,7 +155,7 @@ export const HospitalDetailHeader: React.FC<HospitalDetailHeaderProps> = ({
               onClick={() => onTabChange('services')}
               className={`pb-3 px-1 text-sm sm:text-base font-bold relative flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'services'
-                  ? 'text-blue-600 after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-blue-600'
+                  ? 'text-primary after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary'
                   : 'text-slate-500 hover:text-slate-900 after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-transparent'
               }`}
             >

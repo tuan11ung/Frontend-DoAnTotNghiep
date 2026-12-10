@@ -46,11 +46,11 @@ export function VnpayReturnPage() {
   }
   return <section className="mx-auto my-12 max-w-xl space-y-5 rounded-xl border border-slate-200 bg-white p-6">
     <h1 className="text-xl font-bold">Kết quả thanh toán VNPAY</h1>
-    {!auth.isReady ? <p role="status">Đang tải phiên đăng nhập…</p> : !auth.isAuthenticated ? <p>Vui lòng <Link className="font-semibold text-blue-700 underline" href={getPatientAuthHref('login', `/patient/payments/vnpay/return?${query}`)}>đăng nhập</Link> để xem kết quả. Bạn sẽ được đưa trở lại trang này sau khi đăng nhập.</p> : <>
+    {!auth.isReady ? <p role="status">Đang tải phiên đăng nhập…</p> : !auth.isAuthenticated ? <p>Vui lòng <Link className="font-semibold text-primary underline" href={getPatientAuthHref('login', `/patient/payments/vnpay/return?${query}`)}>đăng nhập</Link> để xem kết quả. Bạn sẽ được đưa trở lại trang này sau khi đăng nhập.</p> : <>
       {error && <p role="alert" className="text-rose-700">{error}</p>}
       {result?.transactionStatus === 'FAILED' ? <p role="status">Giao dịch không thành công. Bạn có thể xem hóa đơn và thử lại.</p> : !error && <p role="status">{waiting ? 'Đang chờ hệ thống xác nhận giao dịch…' : 'Chưa nhận được xác nhận cuối cùng. Vui lòng kiểm tra lại sau hoặc liên hệ lễ tân.'}</p>}
-      {result && <Link className="inline-block rounded bg-blue-600 px-4 py-2 text-white" href={paymentsHref(String(result.patientId), { invoice: String(result.invoiceId) })}>Xem hóa đơn và khoản hoàn</Link>}
-      <button type="button" className="ml-3 text-sm font-semibold text-blue-700" onClick={() => { setWaiting(true); setRevision(v => v + 1); }}>Kiểm tra lại</button>
+      {result && <Link className="inline-block rounded bg-primary px-4 py-2 text-white" href={paymentsHref(String(result.patientId), { invoice: String(result.invoiceId) })}>Xem hóa đơn và khoản hoàn</Link>}
+      <button type="button" className="ml-3 text-sm font-semibold text-primary" onClick={() => { setWaiting(true); setRevision(v => v + 1); }}>Kiểm tra lại</button>
     </>}
   </section>;
 }

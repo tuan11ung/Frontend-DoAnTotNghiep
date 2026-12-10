@@ -29,7 +29,7 @@ export const HospitalServicesTab: React.FC<HospitalServicesTabProps> = ({
     switch (iconType) {
       case 'child':
         return (
-          <span className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <span className="w-10 h-10 rounded-xl bg-tint text-primary flex items-center justify-center">
             <Baby className="w-5 h-5" />
           </span>
         );
@@ -65,7 +65,7 @@ export const HospitalServicesTab: React.FC<HospitalServicesTabProps> = ({
         );
       default:
         return (
-          <span className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <span className="w-10 h-10 rounded-xl bg-tint text-primary flex items-center justify-center">
             <Stethoscope className="w-5 h-5" />
           </span>
         );
@@ -87,7 +87,7 @@ export const HospitalServicesTab: React.FC<HospitalServicesTabProps> = ({
           <button
             type="button"
             onClick={onBackToInfo}
-            className="text-blue-600 hover:text-blue-700 hover:underline text-xs sm:text-sm font-bold flex items-center gap-1.5 self-start sm:self-center cursor-pointer"
+            className="text-primary hover:text-primary-pressed hover:underline text-xs sm:text-sm font-bold flex items-center gap-1.5 self-start sm:self-center cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Quay lại thông tin chung</span>
@@ -99,7 +99,7 @@ export const HospitalServicesTab: React.FC<HospitalServicesTabProps> = ({
           {hospital.servicesList.map((service) => (
             <div
               key={service.id}
-              className="p-5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/70 hover:border-blue-200 hover:shadow-lg transition-all duration-200 flex flex-col justify-between group"
+              className="p-5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200/70 hover:border-tint-border hover:shadow-lg transition-all duration-200 flex flex-col justify-between group"
             >
               <div>
                 <div className="flex items-center justify-between mb-3.5">
@@ -109,7 +109,7 @@ export const HospitalServicesTab: React.FC<HospitalServicesTabProps> = ({
                   </span>
                 </div>
 
-                <h3 className="text-base font-bold text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">
+                <h3 className="text-base font-bold text-slate-900 mb-2 group-hover:text-primary-pressed transition-colors">
                   {service.title}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-500 mb-4 line-clamp-3 leading-relaxed">
@@ -120,14 +120,14 @@ export const HospitalServicesTab: React.FC<HospitalServicesTabProps> = ({
               <div className="pt-3.5 border-t border-slate-200/60 flex items-center justify-between">
                 <div>
                   <span className="text-[10px] text-slate-400 block font-medium">Chi phí dự kiến</span>
-                  <span className="font-mono text-sm font-bold text-blue-600">
+                  <span className="font-mono text-sm font-bold text-primary">
                     {service.price}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => onBookService(service)}
-                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-pressed text-white font-bold text-xs sm:text-sm shadow-xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
                 >
                   <Calendar className="w-3.5 h-3.5" />
                   <span>Đặt lịch</span>

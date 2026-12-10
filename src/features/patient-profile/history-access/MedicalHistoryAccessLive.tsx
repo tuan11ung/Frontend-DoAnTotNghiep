@@ -76,7 +76,7 @@ export function MedicalHistoryAccessLive({ patientId }: { patientId: number }) {
   }
 
   return <div className="space-y-5 p-5 text-sm sm:p-6">
-    <p className="flex gap-2 text-sm leading-6 text-slate-600"><Info aria-hidden="true" className="mt-1 size-4 shrink-0 text-blue-600" />
+    <p className="flex gap-2 text-sm leading-6 text-slate-600"><Info aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
       Bác sĩ đang điều trị cho bạn được xem các ca khám cũ. Bạn có thể thu hồi quyền này bất cứ lúc nào trong lúc khám; thông tin của ca hiện tại vẫn được dùng để khám. Quyền tự kết thúc khi ca khám đóng.</p>
     {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700">{error}</p>}
     <ToastMessage message={notice} onDismiss={() => setNotice('')} />
@@ -116,9 +116,9 @@ export function MedicalHistoryAccessLive({ patientId }: { patientId: number }) {
         </p>
         <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
           <button type="button" disabled={busy} onClick={() => setSelected(null)}
-            className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50">Hủy</button>
+            className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary-pressed disabled:opacity-50">Hủy</button>
           <button type="button" disabled={busy} onClick={() => void change()}
-            className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${selected.revoked ? 'bg-blue-600 hover:bg-blue-700 focus-visible:outline-blue-600' : 'bg-rose-600 hover:bg-rose-700 focus-visible:outline-rose-600'}`}>
+            className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${selected.revoked ? 'bg-primary hover:bg-primary-pressed focus-visible:outline-primary-pressed' : 'bg-rose-600 hover:bg-rose-700 focus-visible:outline-rose-600'}`}>
             {selected.revoked ? <ShieldCheck aria-hidden="true" className="size-4" /> : <ShieldOff aria-hidden="true" className="size-4" />}
             {busy ? 'Đang lưu…' : selected.revoked ? 'Mở lại quyền' : 'Thu hồi quyền'}
           </button>
@@ -134,7 +134,7 @@ function GrantRow({ grant, busy, onToggle }: { grant: Grant; busy: boolean; onTo
   let action = null;
   if (canChange && grant.revoked) {
     action = <button type="button" disabled={busy} onClick={onToggle}
-      className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-blue-200 bg-white px-3.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50">
+      className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-tint-border bg-white px-3.5 text-sm font-semibold text-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed disabled:opacity-50">
       <ShieldCheck aria-hidden="true" className="size-4" />Mở lại quyền</button>;
   } else if (canChange) {
     action = <button type="button" disabled={busy} onClick={onToggle}

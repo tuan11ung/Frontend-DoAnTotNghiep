@@ -176,7 +176,7 @@ export function PatientAppointmentsPage() {
     cancelled: filteredByControls.filter((a) => matchesAppointmentTab(a, 'CANCELLED', today)).length,
   }), [filteredByControls, today]);
 
-  if (auth.isReady && !auth.isAuthenticated) return <div className="mx-auto max-w-5xl p-8 text-center"><h1 className="text-xl font-bold">Lịch khám của tôi</h1><p className="my-4">Vui lòng đăng nhập để xem lịch khám.</p><Link href="/patient/login" className="font-bold text-blue-700">Đăng nhập</Link></div>;
+  if (auth.isReady && !auth.isAuthenticated) return <div className="mx-auto max-w-5xl p-8 text-center"><h1 className="text-xl font-bold">Lịch khám của tôi</h1><p className="my-4">Vui lòng đăng nhập để xem lịch khám.</p><Link href="/patient/login" className="font-bold text-primary">Đăng nhập</Link></div>;
 
   const searching = hasExtraFilter;
   const emptyState = emptyStateText(currentTab, searching);

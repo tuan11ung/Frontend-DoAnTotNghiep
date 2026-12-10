@@ -34,16 +34,16 @@ const scheduleTokens = {
 } as CSSProperties;
 const roomDividerClass = "after:pointer-events-none after:absolute after:inset-y-0 after:-right-2 after:w-2 after:bg-[linear-gradient(to_right,var(--sched-room-divider),transparent)] after:content-['']";
 // Anchor the surface to the table cell so every shift stretches to the room row's height.
-const cellContentClass = 'flex h-20 w-full min-w-0 items-center justify-center px-1.5 text-center text-slate-900 before:absolute before:inset-1 before:rounded-lg before:content-[\'\'] focus-visible:outline-none focus-visible:before:ring-2 focus-visible:before:ring-inset focus-visible:before:ring-blue-600';
+const cellContentClass = 'flex h-20 w-full min-w-0 items-center justify-center px-1.5 text-center text-slate-900 before:absolute before:inset-1 before:rounded-lg before:content-[\'\'] focus-visible:outline-none focus-visible:before:ring-2 focus-visible:before:ring-inset focus-visible:before:ring-primary-pressed';
 // Locked cells are hatched: a pattern reads as "unavailable" without competing with status colours.
 const lockedSurface = 'before:bg-[repeating-linear-gradient(135deg,var(--sched-lock-stripe-a)_0_4px,var(--sched-lock-stripe-b)_4px_10px)] before:border before:border-[color:var(--sched-lock-border)]';
 // Editable empty cells are white with a dashed outline and an explicit "Phân công" action.
-const editableEmptySurface = 'before:bg-white before:border before:border-dashed before:border-slate-400 enabled:hover:before:border-blue-500 enabled:hover:before:bg-blue-50/60';
+const editableEmptySurface = 'before:bg-white before:border before:border-dashed before:border-slate-400 enabled:hover:before:border-primary-pressed enabled:hover:before:bg-tint/60';
 // Today's column is outlined on both sides; the header carries the strong accent.
-const todayColumnClass = 'bg-blue-100';
+const todayColumnClass = 'bg-tint-border';
 // Cell faces in today's column move into the blue family so the band stays continuous.
 const lockedTodaySurface = lockedSurface;
-const editableTodaySurface = 'before:bg-blue-50 before:border before:border-dashed before:border-blue-500 enabled:hover:before:border-blue-700 enabled:hover:before:bg-blue-100/70';
+const editableTodaySurface = 'before:bg-tint before:border before:border-dashed before:border-primary enabled:hover:before:border-primary-pressed enabled:hover:before:bg-tint-border/70';
 
 export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSelectCell, getScrollLeft, onScrollLeftChange }: ScheduleGridProps) {
   const rooms = week.rooms;
@@ -100,7 +100,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
     <div className="flex h-full min-h-0 flex-col [--schedule-room-width:9rem] sm:[--schedule-room-width:12rem]">
       <style>{`@keyframes today-badge-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }`}</style>
       <ScrollableTable ref={viewport} onScroll={syncFromView} onWheel={scrollSideways} data-schedule-grid data-row-hover="none" label="Bảng phân công lịch làm việc, cuộn để xem đầy đủ" maxHeight="none"
-        stickyHeader={false} className="relative isolate h-full scroll-pt-24 scroll-pl-36 sm:scroll-pl-48 [&_thead_th[data-today]]:bg-[var(--sched-today)]! [&_thead_[data-mc-status-badge]]:text-blue-700!" style={{ ...scheduleTokens, overflowX: 'hidden' }}>
+        stickyHeader={false} className="relative isolate h-full scroll-pt-24 scroll-pl-36 sm:scroll-pl-48 [&_thead_th[data-today]]:bg-[var(--sched-today)]! [&_thead_[data-mc-status-badge]]:text-primary!" style={{ ...scheduleTokens, overflowX: 'hidden' }}>
         <table data-mc-specialized className="w-full table-fixed border-separate border-spacing-0 text-left [--schedule-room-width:9rem] sm:[--schedule-room-width:12rem]"
           style={{ minWidth: `calc(var(--schedule-room-width) + ${week.days.length * sessions.length * shiftColumnWidth}px)` }}>
           <caption className="sr-only">Phân công theo phòng và ngày, gồm ca sáng và ca chiều.</caption>
@@ -124,7 +124,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                 const reason = day.date < today ? 'Ngày đã qua không thể chỉnh sửa.'
                   : scheduleLockLabel(day.lockReason) || 'Ngày này không thể chỉnh sửa.';
                 return (
-                  <th data-today={isToday || undefined} aria-current={isToday ? 'date' : undefined} className={`relative border-r border-slate-200 border-b-slate-100 px-2 py-2.5 text-center last:border-r-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 ${isToday ? 'bg-[var(--sched-today)]' : 'bg-slate-50'}`}
+                  <th data-today={isToday || undefined} aria-current={isToday ? 'date' : undefined} className={`relative border-r border-slate-200 border-b-slate-100 px-2 py-2.5 text-center last:border-r-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-pressed ${isToday ? 'bg-[var(--sched-today)]' : 'bg-slate-50'}`}
                     colSpan={sessions.length} id={`schedule-day-${day.date}`} key={day.date} scope="colgroup"
                     tabIndex={locked ? 0 : undefined} {...(locked ? tooltip.bindings([dateLabel, reason]) : {})}>
                     <div className={`mc-table-header font-bold uppercase tracking-wider ${isToday ? 'text-white' : 'text-slate-600'}`}>{weekday}</div>
@@ -156,7 +156,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
               <th className={`sticky left-0 z-10 h-20 border-b border-r border-slate-200 bg-white px-3 py-0 ${roomDividerClass}`} id={`schedule-room-${room.roomId}`} scope="row">
                 <div className="flex h-full flex-col justify-center gap-0 overflow-hidden py-2">
                   <span className="block text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">{room.name}</span>
-                  {room.roomType === 'EXAM' && <span className={`mt-1 inline-flex self-start rounded-md px-1.5 py-0.5 text-[11px] font-medium ${room.serviceType === 'BHYT' ? 'bg-emerald-50 text-emerald-700' : room.serviceType === 'SERVICE' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>
+                  {room.roomType === 'EXAM' && <span className={`mt-1 inline-flex self-start rounded-md px-1.5 py-0.5 text-[11px] font-medium ${room.serviceType === 'BHYT' ? 'bg-emerald-50 text-emerald-700' : room.serviceType === 'SERVICE' ? 'bg-tint text-primary' : 'bg-slate-100 text-slate-600'}`}>
                     {room.serviceType === 'BHYT' ? 'BHYT' : room.serviceType === 'SERVICE' ? 'Dịch vụ' : 'Chưa có loại khám'}
                   </span>}
                   {showRoomTypes && <span className="mt-1 block text-xs font-medium text-slate-600">{room.roomType === 'EXAM' ? 'Lâm sàng' : 'Cận lâm sàng'}</span>}
@@ -185,7 +185,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                   {doctorName ? (
                     <span aria-hidden="true" className="relative line-clamp-2 w-full min-w-0 text-[13px] leading-4 font-semibold [overflow-wrap:anywhere]">{doctorName}</span>
                   ) : locked ? null : (
-                    <Plus aria-hidden="true" className="relative size-5 shrink-0 text-blue-800" />
+                    <Plus aria-hidden="true" className="relative size-5 shrink-0 text-primary-pressed" />
                   )}
                 </>;
                 return (
@@ -198,7 +198,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                     ) : (
                       <button aria-controls={selected ? 'doctor-assignment-popover' : undefined} aria-expanded={selected} aria-haspopup="dialog"
                         aria-label={accessibleLabel}
-                        className={`${cellContentClass} ${lifecycle ? 'pt-4' : ''} before:transition-colors enabled:cursor-pointer disabled:cursor-not-allowed ${lifecycle?.surface ?? (day.date === today ? editableTodaySurface : editableEmptySurface)} ${lifecycle?.edge ?? ''} ${selected ? 'before:ring-2 before:ring-inset before:ring-blue-500' : ''}`}
+                        className={`${cellContentClass} ${lifecycle ? 'pt-4' : ''} before:transition-colors enabled:cursor-pointer disabled:cursor-not-allowed ${lifecycle?.surface ?? (day.date === today ? editableTodaySurface : editableEmptySurface)} ${lifecycle?.edge ?? ''} ${selected ? 'before:ring-2 before:ring-inset before:ring-primary' : ''}`}
                         disabled={disabled} onClick={event => onSelectCell({ roomId: room.roomId, date: day.date, session, trigger: event.currentTarget })}
                         type="button">{content}</button>
                     )}

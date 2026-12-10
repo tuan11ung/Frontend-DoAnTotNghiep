@@ -15,10 +15,10 @@ export const NewsCommitmentTrust: React.FC<NewsCommitmentTrustProps> = ({
   return (
     <section className="space-y-6" data-purpose="commitments-and-trust" id="commitments-and-trust">
       {/* Blue Commitment Banner */}
-      <div className="rounded-3xl bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 text-white p-6 sm:p-10 shadow-lg">
+      <div className="rounded-3xl bg-gradient-to-br from-primary via-primary to-primary text-white p-6 sm:p-10 shadow-lg">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-5 space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-blue-100 text-xs font-semibold backdrop-blur-xs border border-white/20">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-tint-border text-xs font-semibold backdrop-blur-xs border border-white/20">
               <ShieldCheck className="w-4 h-4" />
               <span>Tiêu chuẩn y khoa độc lập</span>
             </div>
@@ -43,7 +43,7 @@ export const NewsCommitmentTrust: React.FC<NewsCommitmentTrustProps> = ({
                 className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-xs border border-white/10 transition-colors"
               >
                 {pillar.icon === 'HON' ? (
-                  <div className="w-12 h-12 rounded-xl bg-white text-blue-700 font-black flex items-center justify-center text-sm mb-2.5 shadow-sm">
+                  <div className="w-12 h-12 rounded-xl bg-white text-primary font-black flex items-center justify-center text-sm mb-2.5 shadow-sm">
                     HON
                   </div>
                 ) : (
@@ -66,7 +66,7 @@ export const NewsCommitmentTrust: React.FC<NewsCommitmentTrustProps> = ({
           {mediaPartners.map((partner) => (
             <div
               key={partner.id}
-              className="text-center p-4 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-slate-50/70 transition-all flex flex-col items-center justify-between"
+              className="text-center p-4 rounded-xl border border-slate-100 hover:border-tint-border hover:bg-slate-50/70 transition-all flex flex-col items-center justify-between"
             >
               <div className="h-12 flex items-center justify-center mb-3">
                 {partner.logoUrl ? (

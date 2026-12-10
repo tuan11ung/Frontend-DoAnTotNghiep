@@ -39,7 +39,7 @@ export function AppointmentQrCode({ appointment, canPresent }: { appointment: Pa
               <p role="alert">Chưa tạo được QR. Vui lòng đóng và mở lại chi tiết lịch hẹn.</p>
             ) : (
               <div role="status" className="flex flex-col items-center gap-2">
-                <LoaderCircle className="size-5 animate-spin text-blue-600 motion-reduce:animate-none" aria-hidden="true" />
+                <LoaderCircle className="size-5 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
                 Đang tạo mã QR…
               </div>
             )}
@@ -47,7 +47,7 @@ export function AppointmentQrCode({ appointment, canPresent }: { appointment: Pa
         )}
       </div>
       {canPresent && <p className="text-slate-700">Xuất trình mã QR và giấy tờ tại quầy tiếp nhận.</p>}
-      <button type="button" onClick={download} disabled={!ready} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white enabled:hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-50">
+      <button type="button" onClick={download} disabled={!ready} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 font-semibold text-white enabled:hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed disabled:opacity-50">
         <Download className="size-4" aria-hidden="true" /> Lưu mã QR
       </button>
       <p className="text-xs leading-relaxed text-slate-600">

@@ -100,10 +100,10 @@ export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, 
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      <header className="flex shrink-0 items-center justify-between gap-2 bg-blue-600 px-4 py-3 text-white">
+      <header className="flex shrink-0 items-center justify-between gap-2 bg-primary px-4 py-3 text-white">
         <div>
           <h2 className="text-base font-bold">Trợ lý y tế</h2>
-          <p className="mt-0.5 text-xs text-blue-100">
+          <p className="mt-0.5 text-xs text-tint-border">
             Hỗ trợ chọn chuyên khoa
           </p>
         </div>
@@ -111,21 +111,21 @@ export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, 
           <button type="button" aria-label="Xóa hội thoại" title="Xóa hội thoại trên trình duyệt"
             disabled={!exchanges.length || pending !== null}
             onClick={() => { setStorageError(!clearChatHistory()); setError(''); inputRef.current?.focus(); }}
-            className="rounded-lg p-2 hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40">
+            className="rounded-lg p-2 hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40">
             <Trash2 aria-hidden="true" className="size-4" />
           </button>
           <button type="button" onClick={onToggleExpanded} aria-pressed={expanded}
             aria-label={expanded ? 'Thu hẹp khung chat' : 'Mở rộng khung chat'} title={expanded ? 'Thu hẹp' : 'Mở rộng'}
-            className="hidden rounded-lg p-2 hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-white sm:block">
+            className="hidden rounded-lg p-2 hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-white sm:block">
             {expanded ? <Minimize2 aria-hidden="true" className="size-4" /> : <Maximize2 aria-hidden="true" className="size-4" />}
           </button>
           <button type="button" aria-label="Thu nhỏ khung chat" onClick={onClose}
-            className="rounded-lg p-2 hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-white">
+            className="rounded-lg p-2 hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-white">
             <Minus aria-hidden="true" className="size-5" />
           </button>
         </div>
       </header>
-      <p className="shrink-0 border-b border-slate-100 bg-blue-50 px-4 py-2 text-xs leading-5 text-slate-600">
+      <p className="shrink-0 border-b border-slate-100 bg-tint px-4 py-2 text-xs leading-5 text-slate-600">
         Câu trả lời của chatbot chỉ nhằm mục đích tư vấn và cung cấp thông tin. Để được chẩn đoán y tế chính xác, vui lòng hỏi ý kiến của bác sĩ.
       </p>
       <div ref={scrollRef} role="log" aria-label="Hội thoại tra cứu y tế" aria-live="polite" aria-relevant="additions"
@@ -136,7 +136,7 @@ export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, 
         </div>}
         {exchanges.map(({ id, question, response }) => (
           <article key={id} className="space-y-2">
-            <div className="ml-auto w-fit max-w-[90%] rounded-xl bg-blue-600 px-3 py-2 text-sm text-white">
+            <div className="ml-auto w-fit max-w-[90%] rounded-xl bg-primary px-3 py-2 text-sm text-white">
               <p className="whitespace-pre-wrap wrap-anywhere">{question}</p>
             </div>
             <div className="rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-800">
@@ -145,7 +145,7 @@ export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, 
           </article>
         ))}
         {pending && <div className="space-y-2">
-          <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-xl bg-blue-600 px-3 py-2 text-sm wrap-anywhere text-white">{pending}</p>
+          <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-xl bg-primary px-3 py-2 text-sm wrap-anywhere text-white">{pending}</p>
           <p role="status" className="flex items-center gap-2 text-xs text-slate-500"><LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Đang tra cứu và trả lời…</p>
         </div>}
       </div>
@@ -153,7 +153,7 @@ export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, 
         {!exchanges.length && !pending && <div className="mb-2 flex flex-wrap gap-1.5" aria-label="Câu hỏi mẫu">
           {['Xin chào.', 'Tôi muốn đặt khám bệnh viện sớm nhất có thể'].map(example => (
             <button key={example} type="button" onClick={() => { setDraft(example); setError(''); inputRef.current?.focus(); }}
-              className="rounded-lg border border-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600">{example}</button>
+              className="rounded-lg border border-tint-border px-2 py-1 text-xs text-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed">{example}</button>
           ))}
         </div>}
         <label htmlFor="medical-chat-question" className="sr-only">Câu hỏi của bạn</label>
@@ -162,9 +162,9 @@ export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, 
             readOnly={pending !== null} onChange={event => setDraft(event.target.value)} onKeyDown={handleInputKeyDown}
             aria-describedby={'medical-chat-hint' + (error ? ' medical-chat-error' : '')}
             placeholder="Nhập câu hỏi của bạn…"
-            className="block min-w-0 flex-1 resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-2 focus:outline-blue-100 read-only:bg-slate-50" />
+            className="block min-w-0 flex-1 resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-pressed focus:outline-2 focus:outline-tint-border read-only:bg-slate-50" />
           <button type="submit" disabled={!draft.trim() || pending !== null} aria-label={error ? 'Gửi lại câu hỏi' : 'Gửi câu hỏi'}
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40">
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-white hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed disabled:cursor-not-allowed disabled:opacity-40">
             {pending ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <Send aria-hidden="true" className="size-4" />}
           </button>
         </div>

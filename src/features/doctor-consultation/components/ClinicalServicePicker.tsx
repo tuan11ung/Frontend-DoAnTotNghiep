@@ -62,7 +62,7 @@ export function ClinicalServicePicker({ categoryId, selectedIds, disabled, onSel
         onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
         onChange={event => { setKeyword(event.target.value); setOpen(true); }}
         onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault(); }}
-        className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-11 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100 [&::-webkit-search-cancel-button]:appearance-none" />
+        className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-11 text-sm outline-none focus:border-primary-pressed focus:ring-2 focus:ring-tint-border disabled:bg-slate-100 [&::-webkit-search-cancel-button]:appearance-none" />
       {keyword && <button type="button" disabled={disabled} aria-label="Xóa từ khóa tìm dịch vụ"
         className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-500 hover:bg-slate-100"
         onClick={() => { setKeyword(''); setQuery(''); input.current?.focus({ preventScroll: true }); setOpen(true); }}>
@@ -139,11 +139,11 @@ function ClinicalServiceResults({ query, categoryId, selectedIds, rootRef, ancho
     })}</ul>
     {!loading && !error && !catalogue?.content.length && <p role="status" className="p-4 text-sm text-slate-500">Không có dịch vụ phù hợp. Hãy đổi nhóm hoặc từ khóa.</p>}
     {error && <div className="space-y-2 p-4 text-sm"><p role="alert" className="text-rose-700">{error}</p>
-      <button type="button" onClick={() => setRetry(value => value + 1)} className="font-semibold text-blue-700">Thử lại</button>
+      <button type="button" onClick={() => setRetry(value => value + 1)} className="font-semibold text-primary">Thử lại</button>
     </div>}
     <div ref={sentinel} className="p-3 text-center text-xs text-slate-500">
       {loading ? <p role="status">{catalogue?.content.length ? 'Đang tải thêm dịch vụ…' : 'Đang tìm dịch vụ…'}</p>
-        : catalogue?.hasMore && !error ? <button type="button" className="font-semibold text-blue-700" onClick={loadMore}>Tải thêm dịch vụ</button>
+        : catalogue?.hasMore && !error ? <button type="button" className="font-semibold text-primary" onClick={loadMore}>Tải thêm dịch vụ</button>
           : !!catalogue?.content.length && !error && `Đã hiển thị ${catalogue.content.length} dịch vụ`}
     </div>
   </ClinicalServicePopover>;

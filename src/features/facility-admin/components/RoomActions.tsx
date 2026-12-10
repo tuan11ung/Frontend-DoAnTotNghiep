@@ -14,7 +14,7 @@ export function RoomActions({ name, active, onEdit, onToggle }: {
   return (
     <>
       <button type="button" popoverTarget={id} aria-label={`Thao tác phòng ${name}`}
-        className="grid size-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600"
+        className="grid size-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-primary-pressed"
         onClick={event => {
           const popup = panel.current;
           if (!popup) return;

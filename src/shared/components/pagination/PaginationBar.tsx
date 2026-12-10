@@ -12,7 +12,7 @@ export interface PaginationBarProps {
   onNext: () => void;
 }
 
-const control = 'inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:text-slate-300';
+const control = 'inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-600 hover:bg-tint hover:text-primary-pressed focus-visible:outline-2 focus-visible:outline-primary-pressed disabled:cursor-not-allowed disabled:text-slate-300';
 
 /** One-based display, adapted from the portal PaginationBar. */
 export function PaginationBar({ currentPage, totalPages, disabled = false, className = '', ariaLabel = 'Phân trang', onPrevious, onNext }: PaginationBarProps) {

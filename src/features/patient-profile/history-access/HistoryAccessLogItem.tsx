@@ -5,11 +5,11 @@ import type { View } from './load-history-access';
 export function HistoryAccessLogItem({ log }: { log: View }) {
   // Preserve the existing event labels and fallback for unrecognized events.
   const event = log.resource === 'HISTORY_VIEW'
-    ? { label: 'Xem bệnh sử', color: 'bg-blue-50 text-blue-700' }
+    ? { label: 'Xem bệnh sử', color: 'bg-tint text-primary' }
     : log.eventType === 'CLS_RESULT_VIEWED'
     ? { label: 'Xem kết quả CLS', color: 'bg-violet-50 text-violet-700' }
     : log.eventType === 'ENCOUNTER_VIEWED'
-      ? { label: 'Xem bệnh án', color: 'bg-blue-50 text-blue-700' }
+      ? { label: 'Xem bệnh án', color: 'bg-tint text-primary' }
       : { label: 'Đọc hồ sơ', color: 'bg-teal-50 text-teal-700' };
   const timestamp = formatDisplayDateTime(log.viewedAt, true);
   const [date, time] = timestamp.split(' ');

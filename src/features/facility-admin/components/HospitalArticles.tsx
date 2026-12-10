@@ -26,7 +26,7 @@ interface Article {
 type ArticleDraft = Omit<Article, 'id'> & { id?: number };
 
 const field = 'mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm';
-const button = 'rounded-lg bg-blue-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50';
+const button = 'rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50';
 const message = (error: unknown) => error instanceof Error ? error.message : 'Không thể xử lý bài viết.';
 
 export function HospitalArticles({ specialties, enabled = true }: { specialties: Specialty[]; enabled?: boolean }) {
@@ -83,7 +83,7 @@ export function HospitalArticles({ specialties, enabled = true }: { specialties:
         <h2 className="font-bold">Tạo bài viết</h2>
         <div className="flex flex-wrap gap-3">
           <button type="button" className={button} disabled={busy} onClick={() => { setError(''); setNotice(''); setEditor({ title: '', summary: '', content: '', published: false }); }}>Viết bài thủ công</button>
-          <button type="button" className="rounded-lg border border-blue-200 px-4 py-2 text-sm font-bold text-blue-700 disabled:opacity-50" disabled={busy} onClick={() => { setError(''); setNotice(''); setImportOpen(true); }}>Lấy từ URL</button>
+          <button type="button" className="rounded-lg border border-tint-border px-4 py-2 text-sm font-bold text-primary disabled:opacity-50" disabled={busy} onClick={() => { setError(''); setNotice(''); setImportOpen(true); }}>Lấy từ URL</button>
         </div>
       </div>
     </section>
@@ -105,7 +105,7 @@ export function HospitalArticles({ specialties, enabled = true }: { specialties:
         <form key={`${editor.id ?? 'new'}:${editor.content}`} onSubmit={saveArticle} className="min-h-0 space-y-4 overflow-y-auto p-5">
           {error && <p role="alert" className="mc-body text-rose-700">{error}</p>}
           {notice && <p role="status" className="mc-body text-emerald-800">{notice}</p>}
-          {editor.sourceUrl && <a className="block break-all mc-body text-blue-700 underline" href={editor.sourceUrl} target="_blank" rel="noreferrer">Nguồn: {editor.sourceUrl}</a>}
+          {editor.sourceUrl && <a className="block break-all mc-body text-primary underline" href={editor.sourceUrl} target="_blank" rel="noreferrer">Nguồn: {editor.sourceUrl}</a>}
           <p className="mc-body text-slate-600">Lưu nội dung trước, sau đó chọn Duyệt đăng trong danh sách để công khai bài viết.</p>
           <fieldset disabled={busy} className="space-y-4">
             <label className="block mc-form-label font-bold">Tiêu đề<input name="title" required maxLength={255} className={field} defaultValue={editor.title} /></label>
@@ -132,7 +132,7 @@ export function HospitalArticles({ specialties, enabled = true }: { specialties:
         <table className="w-full text-left text-sm" style={{ minWidth: 852 }}><AdminTableColumns fixedLastColumn widths={[540,160,152]} />
           <thead className="bg-slate-50"><tr><th scope="col" className="p-3">Bài viết</th><th scope="col" className="p-3">Trạng thái</th><th scope="col" className="p-3">Thao tác</th></tr></thead>
           <tbody className="divide-y">{data?.content.map(article => <AdminDetailRow key={article.id} title={`Chi tiết bài viết ${article.title}`} disabled={busy} loadFields={async () => { const item = await adminRequest<Article>("articles/detail", { articleId: article.id }); return [["Tiêu đề", item.title], ["Tóm tắt", item.summary], ["Nội dung", item.content], ["Chuyên khoa", specialties.find(s => s.specialtyId === item.specialtyId)?.name], ["Trạng thái", item.published ? "Đã đăng" : "Bản nháp"], ["Nguồn", item.sourceUrl]]; }}>
-            <td className="max-w-xl p-3"><strong><AdminTableText plain text={article.title} /></strong><p className="mt-1 text-sm text-slate-600"><AdminTableText plain text={article.summary} /></p>{article.sourceUrl && <a className="break-all text-xs text-blue-700 underline" href={article.sourceUrl} target="_blank" rel="noreferrer">Xem nguồn</a>}</td>
+            <td className="max-w-xl p-3"><strong><AdminTableText plain text={article.title} /></strong><p className="mt-1 text-sm text-slate-600"><AdminTableText plain text={article.summary} /></p>{article.sourceUrl && <a className="break-all text-xs text-primary underline" href={article.sourceUrl} target="_blank" rel="noreferrer">Xem nguồn</a>}</td>
             <td className="whitespace-nowrap p-3">{article.published ? 'Đã đăng' : 'Bản nháp'}</td>
             <td className="p-3">        <div className="flex flex-nowrap items-center gap-4 whitespace-nowrap text-sm font-bold">
           <AdminTableAction icon={<Pencil />} label="Chỉnh sửa" disabled={busy} onClick={() => void run(async () => { setEditor(await adminRequest<Article>('articles/detail', { articleId: article.id })); })} />

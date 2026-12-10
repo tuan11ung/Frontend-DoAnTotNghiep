@@ -8,7 +8,7 @@ export function ArticleImage({ src, title, priority = false }: { src?: string; t
   const url = src?.trim();
   const valid = url && ((url.startsWith('/') && !url.startsWith('//')) || /^https?:\/\//i.test(url));
   const fallback = !valid || failed === url;
-  return <div className="relative aspect-[16/10] w-full overflow-hidden bg-blue-50">
+  return <div className="relative aspect-[16/10] w-full overflow-hidden bg-tint">
     <Image key={fallback ? 'fallback' : url} src={fallback ? '/images/home/active-living.svg' : url}
       alt={fallback ? 'Minh họa kiến thức sức khỏe MedConnect' : title} fill unoptimized
       loading={priority ? 'eager' : 'lazy'} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

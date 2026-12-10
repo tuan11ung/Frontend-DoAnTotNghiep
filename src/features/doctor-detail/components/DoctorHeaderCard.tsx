@@ -15,7 +15,7 @@ export const DoctorHeaderCard: React.FC<DoctorHeaderCardProps> = ({ doctor }) =>
       <div className="flex flex-col sm:flex-row items-start gap-6">
         {/* Avatar */}
         <div className="relative shrink-0 mx-auto sm:mx-0">
-          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 border-blue-50 shadow-inner bg-slate-100 flex items-center justify-center">
+          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 border-tint shadow-inner bg-slate-100 flex items-center justify-center">
             <Image
               alt={doctor.name}
               src={doctor.avatarUrl}
@@ -35,7 +35,7 @@ export const DoctorHeaderCard: React.FC<DoctorHeaderCardProps> = ({ doctor }) =>
           </h1>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-600 border border-blue-100">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-tint text-primary border border-tint-border">
               <Check className="w-3 h-3 stroke-[3]" />
               <span>{doctor.titleBadge}</span>
             </span>
@@ -47,7 +47,7 @@ export const DoctorHeaderCard: React.FC<DoctorHeaderCardProps> = ({ doctor }) =>
           <div className="mt-4 pt-4 border-t border-slate-100 text-sm space-y-2 text-left">
             <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr] gap-1 sm:gap-2">
               <span className="text-slate-400 font-normal">Chuyên khoa</span>
-              <span className="font-medium text-blue-600 hover:underline cursor-pointer">
+              <span className="font-medium text-primary hover:underline cursor-pointer">
                 {doctor.specialty}
               </span>
             </div>
@@ -65,7 +65,7 @@ export const DoctorHeaderCard: React.FC<DoctorHeaderCardProps> = ({ doctor }) =>
             <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr] gap-1 sm:gap-2 items-center pt-1">
               <span className="text-slate-400 font-normal">Phí khám</span>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-blue-600 text-base">{doctor.fee}</span>
+                <span className="font-bold text-primary text-base">{doctor.fee}</span>
                 {doctor.feeNote && (
                   <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
                     {doctor.feeNote}

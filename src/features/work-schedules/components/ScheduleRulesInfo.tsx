@@ -33,7 +33,7 @@ export function ScheduleRulesInfo() {
     <div ref={container} className="relative">
       <button type="button" aria-expanded={open} aria-controls="schedule-rules" aria-label="Quy tắc đặt lịch" title="Quy tắc đặt lịch"
         onClick={() => setOpen((value) => !value)}
-        className="-my-1 grid size-8 place-items-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-blue-600">
+        className="-my-1 grid size-8 place-items-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-primary-pressed">
         <Info aria-hidden="true" className="size-4" />
       </button>
       {open && (
@@ -42,7 +42,7 @@ export function ScheduleRulesInfo() {
           <div className="flex items-center justify-between gap-3">
             <p id="schedule-rules-title" className="mc-card-heading font-bold text-slate-900">Quy tắc đặt lịch</p>
             <button type="button" aria-label="Đóng quy tắc đặt lịch" onClick={() => setOpen(false)}
-              className="grid size-7 shrink-0 place-items-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+              className="grid size-7 shrink-0 place-items-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed">
               <X aria-hidden="true" className="size-4" />
             </button>
           </div>

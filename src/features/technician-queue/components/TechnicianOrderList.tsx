@@ -23,10 +23,10 @@ export function TechnicianOrderList({ groups, filtered, pending, nextIds, onRetu
     return <div className="flex flex-col items-center gap-2 px-4 py-6 text-center">
       <span className="grid size-11 place-items-center rounded-xl bg-slate-100 text-slate-600"><Icon aria-hidden="true" className="size-6" /></span>
       <h3 className="text-[15px] font-semibold text-slate-800">{filtered ? 'Không tìm thấy bệnh nhân phù hợp' : 'Chưa có bệnh nhân trong danh sách này'}</h3>
-      {filtered && <button type="button" onClick={onReset} className="min-h-10 rounded-lg px-3 text-sm font-bold text-blue-700 hover:bg-blue-50">Xóa bộ lọc</button>}
+      {filtered && <button type="button" onClick={onReset} className="min-h-10 rounded-lg px-3 text-sm font-bold text-primary hover:bg-tint">Xóa bộ lọc</button>}
     </div>;
   }
-  const actionClass = 'min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-blue-700 enabled:hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50';
+  const actionClass = 'min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-primary enabled:hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed disabled:opacity-50';
   return <ScrollableTable label="Danh sách bệnh nhân tại phòng CLS" maxHeight="48rem">
     <table className="w-full table-fixed text-left text-sm">
       <thead className="bg-slate-50 text-slate-600"><tr>
@@ -38,10 +38,10 @@ export function TechnicianOrderList({ groups, filtered, pending, nextIds, onRetu
         const key = `${group.encounterId}:${group.roomId}`;
         const next = group.queueStatus === 'WAITING' && nextIds.includes(key);
         const openLabel = group.queueStatus === 'CALLED' ? 'Mở lượt đang gọi' : group.queueStatus === 'IN_PROGRESS' ? 'Tiếp tục thực hiện' : 'Xem kết quả';
-        return <tr className={`transition-colors hover:bg-slate-50 ${next ? 'bg-blue-50/60' : ''}`} key={key}>
+        return <tr className={`transition-colors hover:bg-slate-50 ${next ? 'bg-tint/60' : ''}`} key={key}>
           <td className="px-4 py-3 wrap-anywhere"><p className="font-bold text-slate-900">{group.patientFullName}</p><p className="text-xs text-slate-500">{group.patientCode}</p></td>
           <td className="px-3 py-3"><span className="text-xs font-semibold text-slate-700">{TECHNICIAN_QUEUE_LABELS[group.queueStatus]}</span>
-            {next && <span className="block text-xs font-semibold text-blue-700">Tiếp theo</span>}
+            {next && <span className="block text-xs font-semibold text-primary">Tiếp theo</span>}
           </td>
           <td className="px-3 py-3 text-right">
             {group.queueStatus === 'ABSENT' && <button type="button" disabled={pending} className={actionClass} aria-label={`Xác nhận ${group.patientFullName} quay lại`} onClick={() => onReturn(group)}>Xác nhận quay lại</button>}

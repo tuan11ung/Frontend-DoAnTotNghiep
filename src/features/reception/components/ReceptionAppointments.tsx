@@ -452,7 +452,7 @@ export function ReceptionAppointments({
                      className={`rounded-lg p-3 text-sm ${lookupFailure.notFound ? 'bg-slate-50 text-slate-700' : 'bg-rose-50 text-rose-700'}`}>
                     {lookupFailure.notFound && <p className="mb-1 font-semibold">Không tìm thấy lịch hẹn</p>}
                     <p>{lookupFailure.message}</p>
-                    {lookupFailure.notFound ? <Link className="mt-2 inline-block font-semibold text-blue-700 underline"
+                    {lookupFailure.notFound ? <Link className="mt-2 inline-block font-semibold text-primary underline"
                                                     href={href('registration')}>Tạo lần khám</Link> :
                         <button type="button" className="mt-2 font-semibold underline"
                                 onClick={() => void lookupCheckIn(reference.trim(), true)}>Thử lại</button>}
@@ -463,7 +463,7 @@ export function ReceptionAppointments({
             {!onLookupResult && <p className="text-sm text-slate-600">Hoặc sử dụng mã QR</p>}
             <div className="grid items-start gap-3 sm:grid-cols-2">
                 <button ref={cameraButton} type="button" aria-haspopup="dialog"
-                        className={`${receptionQrButton} border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100`}
+                        className={`${receptionQrButton} border-tint-border bg-tint text-primary-pressed hover:bg-tint-border`}
                         disabled={busy} onClick={() => {
                     cancelImageRead();
                     resetCheckInLookup('');
@@ -623,9 +623,9 @@ export function ReceptionAppointments({
                     <section aria-label="Thông tin lịch khám"
                              className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.5rem] content-start items-start gap-x-4 gap-y-3 md:border-l md:border-slate-200 md:pl-6">
                         <h3 className="mc-card-heading font-semibold text-slate-900">Thông tin lịch khám</h3>
-                        <div aria-label="Số thứ tự khám" className="col-start-2 row-start-1 row-span-2 rounded-xl border border-blue-100 bg-blue-50 px-2 py-3 text-center">
-                            <p className="mc-caption font-semibold text-blue-800">Số thứ tự</p>
-                            <p className="mt-2 text-4xl font-extrabold leading-none tabular-nums text-blue-700">{formatQueueNumber(appointment.queueNumber, '—')}</p>
+                        <div aria-label="Số thứ tự khám" className="col-start-2 row-start-1 row-span-2 rounded-xl border border-tint-border bg-tint px-2 py-3 text-center">
+                            <p className="mc-caption font-semibold text-primary-pressed">Số thứ tự</p>
+                            <p className="mt-2 text-4xl font-extrabold leading-none tabular-nums text-primary">{formatQueueNumber(appointment.queueNumber, '—')}</p>
                         </div>
                         <dl className="col-start-1 row-start-2 space-y-3 text-sm leading-5">{[
                             ['Ngày khám', formatDisplayDate(appointment.appointmentDate)],
@@ -675,7 +675,7 @@ export function ReceptionAppointments({
                                 {demo && appointment.status === 'BOOKED' && (
                                     <button
                                         type="button"
-                                        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 mc-button-text font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                                        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 mc-button-text font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed"
                                         onClick={() => setEdit(appointment.appointReason)}
                                     >
                                         Chỉnh sửa thông tin
@@ -685,7 +685,7 @@ export function ReceptionAppointments({
                                     <button
                                         type="button"
                                         disabled={busy}
-                                        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 mc-button-text font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
+                                        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 mc-button-text font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed disabled:opacity-50"
                                         onClick={() => setChangingSpecialty(true)}
                                     >
                                         Đổi chuyên khoa
@@ -693,7 +693,7 @@ export function ReceptionAppointments({
                                 )}
                                 {['BOOKED', 'ABSENT'].includes(appointment.status) && (
                                     <button
-                                        className={`${receptionButton} inline-flex min-h-11 items-center justify-center mc-button-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600`}
+                                        className={`${receptionButton} inline-flex min-h-11 items-center justify-center mc-button-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed`}
                                         type="submit"
                                         disabled={busy || appointment.appointmentDate !== bookingToday()}
                                     >
@@ -705,10 +705,10 @@ export function ReceptionAppointments({
                     </form>
                 )}
                 {!detailOnly && !pending && allowCheckIn && demo && appointment.status === 'BOOKED' &&
-                    <button type="button" className="font-semibold text-blue-700"
+                    <button type="button" className="font-semibold text-primary"
                             onClick={() => setEdit(appointment.appointReason)}>Chỉnh sửa thông tin</button>}
                 {!detailOnly && !pending && allowCheckIn && appointment.canChangeSpecialty && appointment.status === 'BOOKED' && <button type="button" disabled={busy}
-                                                                                       className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 mc-button-text font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
+                                                                                       className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 mc-button-text font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed disabled:opacity-50"
                                                                                        onClick={() => setChangingSpecialty(true)}>
                     Đổi chuyên khoa</button>}
                 {(!detailOnly || pending) && <form onSubmit={act} className="space-y-4">{pending && appointment.status === 'PENDING_SPECIALTY' && <>

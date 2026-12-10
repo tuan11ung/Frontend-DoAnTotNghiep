@@ -81,7 +81,7 @@ export function DateInput({ id, name, value, onChange, max, className, invalid, 
               />
               <button
                 type="button"
-                className="absolute right-1 grid size-9 cursor-pointer place-items-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-blue-500"
+                className="absolute right-1 grid size-9 cursor-pointer place-items-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-primary-pressed"
                 aria-label={`${showDateInput ? 'Ẩn' : 'Mở'} lịch chọn ${field}`}
                 onClick={openDatePicker}
               >

@@ -62,7 +62,7 @@ export function DashboardAssignmentsPreview({ date, schedules, pageIndex, pageSi
           <time dateTime={date} className="mt-1 block mc-body text-slate-600">{scheduleDateLabel(date, true)}</time>
         </div>
         <button type="button" aria-label="Xem tất cả lịch phân công" onClick={onViewAll}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 mc-button-text font-semibold text-blue-700 hover:text-blue-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-1 mc-button-text font-semibold text-primary hover:text-primary-pressed hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed">
           Xem tất cả <ArrowRight className="size-4" aria-hidden="true" />
         </button>
       </div>

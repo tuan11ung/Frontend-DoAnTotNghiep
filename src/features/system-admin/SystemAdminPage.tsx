@@ -149,7 +149,7 @@ function HospitalAdminPreview() {
       section={SECTION_TITLES.hospitals}
       sidebar={<SystemAdminSidebar activeSection="hospitals" mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} onLogout={unavailable} onOpenMobile={() => setMobileOpen(true)} onSelect={unavailable} />}
     >
-      <p className="mb-5 shrink-0 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 mc-body text-blue-800">Dữ liệu mẫu. Chọn “Cấp tài khoản quản trị” tại bệnh viện đang hoạt động để xem form và thử thao tác.</p>
+      <p className="mb-5 shrink-0 rounded-xl border border-tint-border bg-tint px-4 py-3 mc-body text-primary-pressed">Dữ liệu mẫu. Chọn “Cấp tài khoản quản trị” tại bệnh viện đang hoạt động để xem form và thử thao tác.</p>
       <SystemResourceView section="hospitals" items={PREVIEW_HOSPITALS} loading={false} page={0} size={20} totalElements={PREVIEW_HOSPITALS.length} totalPages={1}
         onCreateHospitalAdmin={(item) => { if (item.status === 'ACTIVE') { setNotice(''); setHospital(item); } }}
         onAdd={unavailable} onEdit={unavailable} onToggle={unavailable}

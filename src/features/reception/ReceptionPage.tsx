@@ -10,7 +10,7 @@ export function ReceptionPage({ section }: { section?: ReceptionSection }) {
   if (auth.loading) return <ReceptionDataProvider><ReceptionWorkspace section={section} loading /></ReceptionDataProvider>;
   if (!auth.session?.roles.includes('RECEPTIONIST')) return <main className="space-y-4 p-10 text-center">
     <h1 className="text-xl font-bold">Không gian lễ tân</h1>
-    <p>Vui lòng đăng nhập bằng tài khoản lễ tân.</p><Link href="/patient/login" className="block font-bold text-blue-700">Đăng nhập</Link>
+    <p>Vui lòng đăng nhập bằng tài khoản lễ tân.</p><Link href="/patient/login" className="block font-bold text-primary">Đăng nhập</Link>
   </main>;
   return <ReceptionDataProvider key={auth.owner}><ReceptionWorkspace section={section} /></ReceptionDataProvider>;
 }

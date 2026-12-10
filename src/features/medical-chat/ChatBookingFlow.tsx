@@ -48,10 +48,10 @@ const MAX_REASON_LENGTH = 500;
 const INITIAL_WEEKS = 2;
 const WEEKDAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
-const choiceClass = 'w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-left text-sm hover:border-blue-400 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600';
-const primaryClass = 'rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50';
-const dayTileClass = 'rounded-lg border border-blue-200 bg-white px-1.5 py-1 text-center text-xs text-blue-900 hover:border-blue-400 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600';
-const linkButtonClass = 'text-xs font-semibold text-blue-700 underline';
+const choiceClass = 'w-full rounded-lg border border-tint-border bg-white px-3 py-2 text-left text-sm hover:border-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed';
+const primaryClass = 'rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary-pressed disabled:opacity-50';
+const dayTileClass = 'rounded-lg border border-tint-border bg-white px-1.5 py-1 text-center text-xs text-navy hover:border-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed';
+const linkButtonClass = 'text-xs font-semibold text-primary underline';
 
 // "2026-12-08" → "T3, 08/12"
 function formatDateLabel(isoDate: string): string {
@@ -220,7 +220,7 @@ export function ChatBookingFlow({ specialty, reasonSuggestion, bookingPageHref, 
   if (!auth.isAuthenticated) {
     // Sau khi đăng nhập, bệnh nhân được đưa tới trang đặt khám đã chọn sẵn chuyên khoa.
     return (
-      <div className="space-y-2 rounded-lg border border-blue-100 bg-white p-3">
+      <div className="space-y-2 rounded-lg border border-tint-border bg-white p-3">
         <BotLine>Bạn cần đăng nhập tài khoản bệnh nhân để đặt lịch khám.</BotLine>
         <Link className={primaryClass + ' inline-block'} href={getPatientAuthHref('login', bookingPageHref)} onClick={onClose}>
           Đăng nhập để đặt lịch
@@ -399,7 +399,7 @@ function BookingConversation({ specialty, reasonSuggestion, bookingPageHref, onC
   }
 
   return (
-    <div className="space-y-3 rounded-lg border border-blue-100 bg-white p-3">
+    <div className="space-y-3 rounded-lg border border-tint-border bg-white p-3">
       {renderTrail()}
       {renderStep()}
       {error !== '' && step !== 'failed' && <p role="alert" className="text-xs text-red-700">{error}</p>}

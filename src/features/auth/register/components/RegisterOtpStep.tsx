@@ -127,7 +127,7 @@ export function RegisterOtpStep({
   return (
     <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200/80 p-6 md:p-8 relative overflow-hidden transition-all">
       {/* Top accent line */}
-      <div className="absolute top-0 left-0 right-0 h-1.5 bg-blue-600" />
+      <div className="absolute top-0 left-0 right-0 h-1.5 bg-primary" />
 
       {/* Header and Status */}
       <div className="flex flex-col items-center text-center">
@@ -146,7 +146,7 @@ export function RegisterOtpStep({
         <p className="text-sm text-slate-600 mt-1.5 max-w-sm">
           Mã xác thực 6 chữ số đã được gửi tới:
           <br />
-          <span className="font-semibold text-blue-700">
+          <span className="font-semibold text-primary">
             {verificationDestination || 'email hoặc số điện thoại của bạn'}
           </span>
           <br />
@@ -179,7 +179,7 @@ export function RegisterOtpStep({
                 inputRefs.current[idx] = el;
               }}
               aria-label={`Chữ số OTP thứ ${idx + 1}`}
-              className="w-11 h-14 sm:w-12 sm:h-14 text-center font-mono text-2xl font-bold text-blue-600 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-blue-600 focus:bg-white focus:outline-none transition shadow-sm"
+              className="w-11 h-14 sm:w-12 sm:h-14 text-center font-mono text-2xl font-bold text-primary rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-primary-pressed focus:bg-white focus:outline-none transition shadow-sm"
               inputMode="numeric"
               maxLength={1}
               pattern="[0-9]*"
@@ -197,14 +197,14 @@ export function RegisterOtpStep({
           {!canResend ? (
             <p>
               Gửi lại mã sau{' '}
-              <span className="font-mono font-bold text-blue-600">{timer}s</span>
+              <span className="font-mono font-bold text-primary">{timer}s</span>
             </p>
           ) : (
             <button
               type="button"
               disabled={isLoading}
               onClick={handleResend}
-              className="inline-flex items-center gap-1.5 font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 font-bold text-primary hover:text-primary-pressed hover:underline cursor-pointer focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Gửi lại mã OTP</span>
@@ -218,7 +218,7 @@ export function RegisterOtpStep({
             type="button"
             disabled={isLoading}
             onClick={handleVerifyClick}
-            className="w-full h-11 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full h-11 bg-primary hover:bg-primary-pressed active:bg-primary-pressed text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer focus:outline-none focus:ring-4 focus:ring-tint-border disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isLoading ? (
               <>

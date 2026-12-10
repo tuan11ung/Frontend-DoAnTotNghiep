@@ -61,7 +61,7 @@ const DoctorBookingForm: React.FC<DoctorBookingModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
+        <div className="p-5 bg-gradient-to-r from-primary to-primary text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white backdrop-blur-xs">
               <Stethoscope className="w-5 h-5" />
@@ -70,7 +70,7 @@ const DoctorBookingForm: React.FC<DoctorBookingModalProps> = ({
               <h3 className="text-base sm:text-lg font-bold text-white leading-tight">
                 Đặt lịch khám bác sĩ
               </h3>
-              <p className="text-xs text-blue-100 mt-0.5">{doctor.name}</p>
+              <p className="text-xs text-tint-border mt-0.5">{doctor.name}</p>
             </div>
           </div>
           <button
@@ -114,7 +114,7 @@ const DoctorBookingForm: React.FC<DoctorBookingModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-all shadow-sm cursor-pointer"
+                className="w-full py-2.5 px-4 bg-primary hover:bg-primary-pressed text-white font-bold rounded-xl text-sm transition-all shadow-sm cursor-pointer"
               >
                 Đã hiểu & Đóng
               </button>
@@ -130,12 +130,12 @@ const DoctorBookingForm: React.FC<DoctorBookingModalProps> = ({
             )}
 
             {/* Selected appointment preview pill */}
-            <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-900 flex items-center justify-between">
+            <div className="p-3 rounded-xl bg-tint/70 border border-tint-border text-xs text-navy flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-blue-600" />
+                <Calendar className="w-4 h-4 text-primary" />
                 <span className="font-semibold">{selectedDateText}</span>
               </div>
-              <div className="flex items-center gap-1.5 font-bold font-mono text-blue-700 bg-white px-2 py-0.5 rounded-md border border-blue-200">
+              <div className="flex items-center gap-1.5 font-bold font-mono text-primary bg-white px-2 py-0.5 rounded-md border border-tint-border">
                 <Clock className="w-3.5 h-3.5" />
                 <span>{slot}</span>
               </div>
@@ -157,7 +157,7 @@ const DoctorBookingForm: React.FC<DoctorBookingModalProps> = ({
                   placeholder="Ví dụ: Nguyễn Văn A"
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
-                  className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-pressed"
                 />
               </div>
             </div>
@@ -178,7 +178,7 @@ const DoctorBookingForm: React.FC<DoctorBookingModalProps> = ({
                   placeholder="09xx xxx xxx"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm font-mono focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-pressed"
                 />
               </div>
             </div>
@@ -196,7 +196,7 @@ const DoctorBookingForm: React.FC<DoctorBookingModalProps> = ({
                 placeholder="Mô tả triệu chứng hoặc nhu cầu khám..."
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-pressed resize-none"
               />
             </div>
 
@@ -210,7 +210,7 @@ const DoctorBookingForm: React.FC<DoctorBookingModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-pressed text-white font-bold text-sm shadow-sm transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
               >
                 <Calendar className="w-4 h-4" />
                 <span>Xác nhận đặt khám</span>

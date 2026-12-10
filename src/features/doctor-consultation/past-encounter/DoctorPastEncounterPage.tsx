@@ -23,7 +23,7 @@ export function DoctorPastEncounterPage() {
   const auth = useDoctorAccess(); const params = useParams<{ encounterId: string; historyId: string }>(); const query = useSearchParams();
   if (query.get('demo') === '1') return <DoctorPastEncounterDemo />;
   if (auth.loading) return <p role="status" className="p-8">Đang kiểm tra quyền truy cập…</p>;
-  if (!auth.isDoctor) return <main className="p-8"><h1 className="text-xl font-bold">Không có quyền xem bệnh án</h1><Link href="/patient/login" className="mt-4 inline-block font-bold text-blue-700">Đăng nhập bác sĩ</Link></main>;
+  if (!auth.isDoctor) return <main className="p-8"><h1 className="text-xl font-bold">Không có quyền xem bệnh án</h1><Link href="/patient/login" className="mt-4 inline-block font-bold text-primary">Đăng nhập bác sĩ</Link></main>;
   return <DoctorPastEncounterLive key={`${auth.owner}:${params.encounterId}:${params.historyId}`} currentId={Number(params.encounterId)} historyId={Number(params.historyId)} requestedPatientId={Number(query.get('patientId'))} />;
 }
 
@@ -44,7 +44,7 @@ function PastEncounterContent({ assignmentId, patientId, historyId, grantId, ope
   const backHref = inProgress ? consultationHistoryHref(scope, filters) : '/doctor/queue';
   const href = (options?: ResultDetailOptions) => pastEncounterHref(scope, historyId, filters, options);
   if (detail.loading) return <p role="status" className="grid min-h-svh place-items-center bg-slate-50 text-sm text-slate-400">Đang mở phiên khám cũ và ghi nhận lượt xem…</p>;
-  if (detail.error || !detail.data) return <main className="mx-auto max-w-3xl p-5 sm:py-12"><section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-lg font-bold">Chưa thể mở phiên khám cũ</h1><p role="alert" className="mt-3 text-sm leading-7 text-rose-600">{detail.error || 'Không có dữ liệu phiên khám.'}</p><div className="mt-5 flex flex-wrap gap-2"><button type="button" onClick={detail.retry} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">Tải lại phiên cũ</button><Link href={backHref} className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Quay lại</Link></div></section></main>;
+  if (detail.error || !detail.data) return <main className="mx-auto max-w-3xl p-5 sm:py-12"><section className="rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-lg font-bold">Chưa thể mở phiên khám cũ</h1><p role="alert" className="mt-3 text-sm leading-7 text-rose-600">{detail.error || 'Không có dữ liệu phiên khám.'}</p><div className="mt-5 flex flex-wrap gap-2"><button type="button" onClick={detail.retry} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">Tải lại phiên cũ</button><Link href={backHref} className="rounded-lg bg-tint px-3 py-2 text-xs font-semibold text-primary">Quay lại</Link></div></section></main>;
   const { encounter, patient, currentProfile } = detail.data;
   const serviceId = query.get('service');
   const allergy = <AllergyAlert profile={currentProfile} loading={false} error="" onRetry={detail.retry} />;
@@ -58,6 +58,6 @@ function PastReport({ scope, historyId, serviceId, detail, backHref, allergy }: 
   const report = useAuditedMockView(`${historyId}:${serviceId}:past-report`, load);
   const loadImage = useCallback((imageId: string, viewId: string, signal: AbortSignal) => loadMockPastImage(scope, historyId, serviceId, imageId, viewId, signal), [scope, historyId, serviceId]);
   if (report.loading) return <section className="rounded-xl bg-white p-8"><h1 className="text-lg font-bold text-slate-800">Phiếu kết quả phiên khám cũ</h1><p role="status" className="mt-3 text-sm text-slate-400">Đang mở phiếu kết quả phiên cũ…</p></section>;
-  if (report.error || !report.data) return <section className="rounded-xl bg-white p-6"><h1 className="mb-3 text-lg font-bold text-slate-800">Không thể mở phiếu phiên cũ</h1><p role="alert" className="text-sm leading-7 text-rose-600">{report.error || 'Chưa có phiếu kết quả.'}</p><div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={report.retry} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">Tải lại phiếu cũ</button><Link href={backHref} className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Về dịch vụ phiên cũ</Link></div></section>;
+  if (report.error || !report.data) return <section className="rounded-xl bg-white p-6"><h1 className="mb-3 text-lg font-bold text-slate-800">Không thể mở phiếu phiên cũ</h1><p role="alert" className="text-sm leading-7 text-rose-600">{report.error || 'Chưa có phiếu kết quả.'}</p><div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={report.retry} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">Tải lại phiếu cũ</button><Link href={backHref} className="rounded-lg bg-tint px-3 py-2 text-xs font-semibold text-primary">Về dịch vụ phiên cũ</Link></div></section>;
   return <ServiceResultViewer service={report.data} encounter={detail.encounter} patient={detail.patient} backHref={backHref} mode="doctor" loadImage={loadImage} imageHeader={allergy} />;
 }

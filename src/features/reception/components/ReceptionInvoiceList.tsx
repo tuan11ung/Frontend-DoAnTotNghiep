@@ -259,7 +259,7 @@ export function ReceptionInvoiceList({
                                         onOpen={() => onSelect(invoice.id)}
                                         className={
                                             selectedId === invoice.id
-                                                ? 'bg-blue-50'
+                                                ? 'bg-tint'
                                                 : 'hover:bg-slate-50'
                                         }
                                     >

@@ -24,8 +24,8 @@ export const FEATURED_DOCTORS: DoctorProps[] = [
     name: 'PGS. TS. BS Lâm Việt Trung',
     specialty: 'Tiêu hoá • Ngoại tiết niệu',
     imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC8cr2uZIOPxmTN2VViUBhBbAp5mrbtGCXzMqd_HgbnQUHM0iRtl2po8d07RTks7xqGLOP-7MZtQccWnPuHwgeUDqk1HaFKjyWcKzQyApYqVTiAyoyn8cVuJhq4TQm4V_QNG44vgRhzTEJneKOpZ0fRM6APYoMIDeR0F8e0WGfJhTNpYfzl4FHwmAnndP1ZEYIPPpmGuA1nDaLfOgq96P8lBALxCyV7M3yskT2H4q-X05Ickul56B_9',
-    bgColorClass: 'bg-sky-50',
-    ringColorClass: 'ring-sky-50',
+    bgColorClass: 'bg-tint',
+    ringColorClass: 'ring-tint',
     bookingUrl: '#dat-lich',
   },
   {
@@ -98,9 +98,9 @@ export const HOSPITALS_LIST: HospitalProps[] = [
     name: 'Bệnh viện Đa Khoa Nguyễn Thị Thập',
     hasInsurance: false,
     address: '101 Nguyễn Thị Thập, Phường Tân Mỹ, TP. Hồ Chí Minh',
-    iconBgClass: 'bg-indigo-50',
-    iconBorderClass: 'border-indigo-600',
-    iconTextClass: 'text-indigo-600',
+    iconBgClass: 'bg-tint',
+    iconBorderClass: 'border-primary',
+    iconTextClass: 'text-primary',
     iconName: 'hospital',
   },
   {
@@ -221,8 +221,8 @@ export const SPECIALTIES_LIST: SpecialtyProps[] = [
   {
     id: 'spec-1',
     name: 'Nhi khoa',
-    iconBgClass: 'bg-sky-50',
-    iconColorClass: 'text-sky-500',
+    iconBgClass: 'bg-tint',
+    iconColorClass: 'text-primary',
     iconName: 'baby',
   },
   {
@@ -277,8 +277,8 @@ export const SPECIALTIES_LIST: SpecialtyProps[] = [
   {
     id: 'spec-9',
     name: 'Ung bướu',
-    iconBgClass: 'bg-indigo-50',
-    iconColorClass: 'text-indigo-500',
+    iconBgClass: 'bg-tint',
+    iconColorClass: 'text-primary',
     iconName: 'ribbon',
   },
   {
@@ -319,8 +319,8 @@ export const SPECIALTIES_LIST: SpecialtyProps[] = [
   {
     id: 'spec-15',
     name: 'Răng - Hàm - Mặt',
-    iconBgClass: 'bg-sky-50',
-    iconColorClass: 'text-sky-600',
+    iconBgClass: 'bg-tint',
+    iconColorClass: 'text-primary',
     iconName: 'smile',
   },
   {

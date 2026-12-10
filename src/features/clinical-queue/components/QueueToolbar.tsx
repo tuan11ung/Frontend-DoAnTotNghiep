@@ -28,7 +28,7 @@ interface QueueToolbarProps<Status extends string> {
   onTag?: (tag: PatientTag | '') => void;
 }
 
-const controlClass = 'h-10 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
+const controlClass = 'h-10 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none transition focus:border-primary-pressed focus:ring-2 focus:ring-tint-border';
 
 export function QueueToolbar<Status extends string>({ counts, filters, statusLabels, status, query, tag, resultCount, searchInput, onSearchInput, tagKeys = PATIENT_TAG_KEYS, showPatientFilters = true, variant = 'default', searchLabel = 'Tìm bệnh nhân theo tên hoặc số thứ tự', searchPlaceholder = 'Tìm tên bệnh nhân, số thứ tự…', searchMaxLength, onStatus, onQuery, onTag }: QueueToolbarProps<Status>) {
   const autoSearch = searchInput !== undefined && onSearchInput !== undefined;
@@ -47,16 +47,16 @@ export function QueueToolbar<Status extends string>({ counts, filters, statusLab
         {filters.map((item) => (
           <button
             aria-pressed={status === item}
-            className={`relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-blue-600 ${autoSearch
-              ? `min-h-11 px-4 py-3 text-sm after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 ${status === item ? 'font-extrabold text-blue-700 after:bg-blue-600' : 'font-bold text-slate-500 hover:text-slate-800 hover:after:bg-slate-300'}`
-              : `rounded-lg border-b-2 py-3.5 text-xs font-bold ${status === item ? 'border-blue-700 text-blue-700' : 'border-transparent text-slate-600 hover:text-slate-800'}`
+            className={`relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary-pressed ${autoSearch
+              ? `min-h-11 px-4 py-3 text-sm after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 ${status === item ? 'font-extrabold text-primary after:bg-primary' : 'font-bold text-slate-500 hover:text-slate-800 hover:after:bg-slate-300'}`
+              : `rounded-lg border-b-2 py-3.5 text-xs font-bold ${status === item ? 'border-primary text-primary' : 'border-transparent text-slate-600 hover:text-slate-800'}`
             }`}
             key={item}
             onClick={() => onStatus(item)}
             type="button"
           >
             {statusLabels[item]}
-            {counts && <span className={`min-w-5 py-0.5 text-center tabular-nums ${autoSearch ? 'rounded-full px-2 text-xs font-bold' : 'rounded px-1.5 text-[10px]'} ${status === item ? (autoSearch ? 'bg-blue-100 text-blue-800' : 'bg-blue-50 text-blue-700') : 'bg-slate-100 text-slate-600'}`}>{counts[item]}</span>}
+            {counts && <span className={`min-w-5 py-0.5 text-center tabular-nums ${autoSearch ? 'rounded-full px-2 text-xs font-bold' : 'rounded px-1.5 text-[10px]'} ${status === item ? (autoSearch ? 'bg-tint-border text-primary-pressed' : 'bg-tint text-primary') : 'bg-slate-100 text-slate-600'}`}>{counts[item]}</span>}
           </button>
         ))}
       </div>}
@@ -68,7 +68,7 @@ export function QueueToolbar<Status extends string>({ counts, filters, statusLab
           <label className="sr-only" htmlFor="patient-search">{searchLabel}</label>
           <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
           <input autoComplete="off" className={`${controlClass} w-full bg-slate-50/50 pl-9 pr-9 font-normal placeholder:text-slate-400`} id="patient-search" name="patient-search" onChange={(event) => onQuery(event.target.value)} placeholder={searchPlaceholder} maxLength={searchMaxLength} type="search" value={query} />
-          {query && <button aria-label="Xóa tìm kiếm" className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-600" onClick={() => onQuery('')} type="button"><X aria-hidden="true" className="h-3.5 w-3.5" /></button>}
+          {query && <button aria-label="Xóa tìm kiếm" className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-primary-pressed" onClick={() => onQuery('')} type="button"><X aria-hidden="true" className="h-3.5 w-3.5" /></button>}
         </div>}
         {onTag && (autoSearch ? (
           <div className="w-full shrink-0 sm:w-48">

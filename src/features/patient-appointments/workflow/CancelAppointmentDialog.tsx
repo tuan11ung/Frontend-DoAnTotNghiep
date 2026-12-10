@@ -62,8 +62,8 @@ export function CancelAppointmentDialog({ isOpen, appointment, onClose, onConfir
       <div className="min-h-0 space-y-5 overflow-y-auto overscroll-contain p-4 sm:px-6">
         <fieldset disabled={busy} className="min-w-0">
           <legend className="mb-2 font-bold text-slate-900">Chọn lý do hủy lịch <span className="font-normal text-slate-600">(bắt buộc)</span></legend>
-          <div className="grid gap-1.5">{reasons.map(([label, value]) => <label key={value} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 focus-within:ring-2 focus-within:ring-blue-600 ${reason === value ? 'border-blue-500 bg-blue-50 font-semibold text-blue-900' : 'border-slate-200 hover:bg-slate-50'}`}>
-            <input required type="radio" name="cancelReason" value={value} checked={reason === value} onChange={() => setReason(value)} className="size-4 shrink-0 accent-blue-700"/>{label}
+          <div className="grid gap-1.5">{reasons.map(([label, value]) => <label key={value} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 focus-within:ring-2 focus-within:ring-primary ${reason === value ? 'border-primary bg-tint font-semibold text-navy' : 'border-slate-200 hover:bg-slate-50'}`}>
+            <input required type="radio" name="cancelReason" value={value} checked={reason === value} onChange={() => setReason(value)} className="size-4 shrink-0 accent-primary"/>{label}
           </label>)}</div>
           {other && <label className="mt-3 block">Chi tiết lý do (tùy chọn)
             <textarea rows={2} value={note} maxLength={255 - notePrefix.length} onChange={event => setNote(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 p-3"/>

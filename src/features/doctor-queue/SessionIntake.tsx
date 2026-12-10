@@ -106,7 +106,7 @@ export function SessionIntake({ scheduleId, renderRoom }: {
           <h2 className="text-lg font-bold text-slate-900">Tạm ngưng nhận lượt mới?</h2>
           <p id="doctor-intake-pause-description" className="text-sm leading-6 text-slate-600">Phòng sẽ tạm ngưng nhận lượt mới trong ca này. Bệnh nhân đã có lịch và người đang chờ vẫn được khám theo quy trình hiện tại.</p>
           <div className="flex flex-wrap justify-end gap-2.5 border-t border-slate-100 pt-4">
-            <button type="button" autoFocus className="min-h-10 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-700" onClick={() => setConfirmPause(false)}>Giữ tiếp nhận</button>
+            <button type="button" autoFocus className="min-h-10 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary-pressed" onClick={() => setConfirmPause(false)}>Giữ tiếp nhận</button>
             <PrimaryActionButton disabled={!data?.acceptingNewPatients || data.sessionEnded} onClick={() => void toggle()}>Xác nhận tạm ngưng</PrimaryActionButton>
           </div>
         </div>

@@ -20,7 +20,7 @@ export function BookingAuthGate({ children }: { children: ReactNode }) {
   if (!isReady || !isAuthenticated) {
     return (
       <div className="flex min-h-80 flex-1 items-center justify-center gap-3 px-4 py-16 text-sm text-slate-600" role="status">
-        <LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin text-blue-600" />
+        <LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin text-primary" />
         {isReady ? 'Đang chuyển đến trang đăng nhập…' : 'Đang kiểm tra đăng nhập…'}
       </div>
     );

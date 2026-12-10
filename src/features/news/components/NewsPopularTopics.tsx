@@ -14,7 +14,7 @@ export const NewsPopularTopics: React.FC<NewsPopularTopicsProps> = ({
   return (
     <section data-purpose="popular-topics" id="popular-topics">
       <div className="flex items-center gap-2.5 mb-5">
-        <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+        <div className="w-8 h-8 rounded-lg bg-tint-border text-primary flex items-center justify-center">
           <Layers className="w-4 h-4" />
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
@@ -29,14 +29,14 @@ export const NewsPopularTopics: React.FC<NewsPopularTopicsProps> = ({
             key={item.id}
             type="button"
             onClick={() => onSelectTopic?.(item)}
-            className="p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-blue-400 hover:shadow-md transition-all text-center flex flex-col items-center justify-center group cursor-pointer"
+            className="p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-primary hover:shadow-md transition-all text-center flex flex-col items-center justify-center group cursor-pointer"
           >
-            <div className="w-14 h-14 rounded-full bg-slate-50 flex items-center justify-center text-2xl mb-2.5 group-hover:scale-110 group-hover:bg-blue-50 transition-all duration-200">
+            <div className="w-14 h-14 rounded-full bg-slate-50 flex items-center justify-center text-2xl mb-2.5 group-hover:scale-110 group-hover:bg-tint transition-all duration-200">
               {item.icon}
             </div>
             <span
               className={`text-xs sm:text-sm font-semibold transition-colors ${
-                item.colorClass || 'text-slate-700 group-hover:text-blue-600'
+                item.colorClass || 'text-slate-700 group-hover:text-primary-pressed'
               }`}
             >
               {item.name}

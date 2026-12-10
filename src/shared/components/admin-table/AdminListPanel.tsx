@@ -31,7 +31,7 @@ export function AdminListPanel({
   )}>
     <header data-record-panel-header className={`flex shrink-0 flex-wrap items-center justify-between px-5 sm:px-6 ${headerDivider ? 'border-b border-slate-100' : ''} ${headerContent ? (compactHeaderBottom ? 'gap-3 pt-4 pb-2' : 'gap-3 py-4') : (compactHeaderBottom ? 'gap-4 pt-4 pb-3' : 'gap-4 py-5')}`}>
       <div className="flex min-w-0 items-center gap-3">
-        {icon && <div aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
+        {icon && <div aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-tint text-primary ring-1 ring-tint-border">
           {icon}
         </div>}
         <div className="min-w-0">

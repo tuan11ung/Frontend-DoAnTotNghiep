@@ -57,7 +57,7 @@ export const SearchPagination: React.FC<SearchPaginationProps> = ({
           className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all shadow-xs border border-slate-200 ${
             currentPage === 1
               ? 'text-slate-300 bg-slate-50 cursor-not-allowed'
-              : 'text-slate-700 bg-white hover:bg-slate-50 hover:text-blue-600 cursor-pointer'
+              : 'text-slate-700 bg-white hover:bg-slate-50 hover:text-primary-pressed cursor-pointer'
           }`}
           onClick={() => onPageChange(currentPage - 1)}
           title="Trang trước"
@@ -84,7 +84,7 @@ export const SearchPagination: React.FC<SearchPaginationProps> = ({
               type="button"
               className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-blue-600 text-white shadow-md'
+                  ? 'bg-primary text-white shadow-md'
                   : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs'
               }`}
               onClick={() => onPageChange(pageNum)}
@@ -101,7 +101,7 @@ export const SearchPagination: React.FC<SearchPaginationProps> = ({
           className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all shadow-xs border border-slate-200 ${
             currentPage >= totalPages
               ? 'text-slate-300 bg-slate-50 cursor-not-allowed'
-              : 'text-slate-700 bg-white hover:bg-slate-50 hover:text-blue-600 cursor-pointer'
+              : 'text-slate-700 bg-white hover:bg-slate-50 hover:text-primary-pressed cursor-pointer'
           }`}
           onClick={() => onPageChange(currentPage + 1)}
           title="Trang tiếp"

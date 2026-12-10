@@ -12,8 +12,8 @@ export interface RadioButtonProps extends Omit<InputHTMLAttributes<HTMLInputElem
 export function RadioButton({ label, className = '', disabled, ...props }: RadioButtonProps) {
   return (
     <label className={`relative inline-flex min-w-0 ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${className}`}>
-      <input {...props} className="peer absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 accent-blue-700" disabled={disabled} type="radio" />
-      <span className="flex w-full min-w-0 items-center rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm font-semibold text-slate-700 transition-colors peer-checked:border-blue-700 peer-checked:bg-blue-50 peer-checked:text-blue-800 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600 peer-enabled:hover:border-blue-400">
+      <input {...props} className="peer absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 accent-primary" disabled={disabled} type="radio" />
+      <span className="flex w-full min-w-0 items-center rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm font-semibold text-slate-700 transition-colors peer-checked:border-primary peer-checked:bg-tint peer-checked:text-primary-pressed peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-pressed peer-enabled:hover:border-primary">
         <span className="min-w-0 break-words">{label}</span>
       </span>
     </label>

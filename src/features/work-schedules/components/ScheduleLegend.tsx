@@ -4,10 +4,10 @@ import { Lock } from 'lucide-react';
 const items = [
   { label: 'Có thể phân công', swatch: 'bg-white border border-dashed border-slate-400' },
   { label: 'Đã khóa', swatch: 'bg-[repeating-linear-gradient(135deg,#e2e8f0_0_3px,#f8fafc_3px_6px)] border border-slate-300', icon: true },
-  { label: 'Hôm nay', swatch: 'bg-blue-50 border-2 border-blue-600' },
+  { label: 'Hôm nay', swatch: 'bg-tint border-2 border-primary' },
   { label: 'Chưa lưu', swatch: 'bg-amber-50 border border-amber-300 border-l-4 border-l-amber-700' },
   { label: 'Bản nháp', swatch: 'bg-emerald-50 border border-dashed border-emerald-600' },
-  { label: 'Đã công bố', swatch: 'bg-blue-100 border border-blue-400' },
+  { label: 'Đã công bố', swatch: 'bg-tint-border border border-primary' },
 ];
 
 export function ScheduleLegend() {

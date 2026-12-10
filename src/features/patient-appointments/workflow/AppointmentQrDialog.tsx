@@ -94,17 +94,17 @@ export function AppointmentQrDialog({ isOpen, appointment, onClose, queueRoom, q
           </p>
         </div>
         <button type="button" aria-label="Đóng chi tiết lịch hẹn" onClick={onClose}
-          className="grid size-11 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700">
+          className="grid size-11 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-primary-pressed">
           <X className="size-5" aria-hidden="true" />
         </button>
       </header>
 
       <div key={appointment.id} role="region" aria-label="Nội dung phiếu hẹn" tabIndex={0}
-        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 text-sm [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700 sm:p-6">
+        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 text-sm [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-pressed sm:p-6">
         <div className={`grid items-start gap-4 ${showQr ? 'md:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] md:gap-x-6' : ''}`}>
           <div className="min-w-0 space-y-4">
             <div className="flex items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700"><User className="size-5" aria-hidden="true" /></span>
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-tint text-primary"><User className="size-5" aria-hidden="true" /></span>
               <div className="min-w-0">
                 <h3 className="text-lg leading-snug font-semibold text-slate-900 sm:text-xl">{appointment.patientName}</h3>
                 <p className="mt-1 text-slate-600">
@@ -113,12 +113,12 @@ export function AppointmentQrDialog({ isOpen, appointment, onClose, queueRoom, q
               </div>
             </div>
 
-            <section className="rounded-xl bg-blue-50 p-4">
-              <h3 className="flex items-start gap-2 font-semibold text-blue-900">
-                <CalendarDays className="mt-0.5 size-4 shrink-0 text-blue-700" aria-hidden="true" />
+            <section className="rounded-xl bg-tint p-4">
+              <h3 className="flex items-start gap-2 font-semibold text-navy">
+                <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                 {isPending ? 'Ngày và khung giờ mong muốn' : 'Thời gian dự kiến check-in'}
               </h3>
-              <p className="mt-2 text-2xl leading-tight font-bold text-blue-700 tabular-nums">
+              <p className="mt-2 text-2xl leading-tight font-bold text-primary tabular-nums">
                 {appointment.timeSlot ? appointmentTimeRange(appointment) : 'Chưa cập nhật giờ'}
               </p>
               <p className="mt-1 text-base font-medium text-slate-700">{ticketDate(appointment.workDate)}</p>
@@ -126,7 +126,7 @@ export function AppointmentQrDialog({ isOpen, appointment, onClose, queueRoom, q
 
             <section className="space-y-3 rounded-xl bg-slate-50 p-4">
               <h3 className="flex items-center gap-2 font-semibold text-slate-700">
-                <MapPin className="size-4 shrink-0 text-blue-700" aria-hidden="true" /> Địa điểm khám
+                <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" /> Địa điểm khám
               </h3>
               <div className="flex items-start gap-2.5">
                 <Building2 className="mt-1 size-4 shrink-0 text-slate-600" aria-hidden="true" />
@@ -192,7 +192,7 @@ export function AppointmentQrDialog({ isOpen, appointment, onClose, queueRoom, q
             <p className="whitespace-pre-line">{policy?.summary || 'Cơ sở chưa công bố chính sách hủy trên hệ thống. Vui lòng liên hệ trước khi thay đổi lịch hẹn.'}</p>
             <p className="whitespace-pre-line">{policy?.refundNote || 'Điều kiện hoàn phí cần được xác nhận trực tiếp với cơ sở.'}</p>
             {hotline && (
-              <a href={`tel:${hotline.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-11 items-center gap-2 rounded text-blue-700 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-blue-700">
+              <a href={`tel:${hotline.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-11 items-center gap-2 rounded text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary-pressed">
                 <Phone className="size-4 shrink-0" aria-hidden="true" /> {hotline}
               </a>
             )}

@@ -42,7 +42,7 @@ export function VnpayPayButton({ invoice }: { invoice: Invoice }) {
   else if (options && invoice.total < options.minimumAmount) hint = `VNPAY áp dụng từ ${money(options.minimumAmount)}. Vui lòng thanh toán tại quầy.`;
   else if (available) hint = 'Môi trường thử nghiệm. Dùng thẻ kiểm thử của VNPAY.';
 
-  const primary = 'inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-500';
+  const primary = 'inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-pressed disabled:cursor-not-allowed disabled:bg-slate-500';
   const secondary = 'rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50';
   function close() {
     if (lock.current) return;
@@ -77,14 +77,14 @@ export function VnpayPayButton({ invoice }: { invoice: Invoice }) {
               <thead className="bg-slate-50"><tr><th scope="col" className="p-3">Nội dung</th><th scope="col" className="p-3 text-right">SL</th><th scope="col" className="p-3 text-right">Thành tiền</th></tr></thead>
               <tbody>{invoice.lines.map(line => <tr key={line.id} className="border-t border-slate-200"><td className="break-words p-3">{line.name}</td><td className="p-3 text-right">{line.quantity}</td><td className="whitespace-nowrap p-3 text-right">{money(invoice.completeBreakdown ? (line.originalUnitPrice ?? line.unitPrice) * line.quantity : line.unitPrice * line.quantity)}</td></tr>)}</tbody>
               <tfoot>{invoice.discounts?.map(item => <tr key={item.label}><th scope="row" colSpan={2} className="px-3 py-2 text-right font-normal">{item.label}</th><td className="whitespace-nowrap px-3 text-right">−{money(item.amount)}</td></tr>)}
-                <tr className="border-t bg-blue-50 font-bold text-blue-950"><th scope="row" colSpan={2} className="p-3">Số tiền thanh toán</th><td className="whitespace-nowrap p-3 text-right">{money(invoice.total)}</td></tr>
+                <tr className="border-t bg-tint font-bold text-navy"><th scope="row" colSpan={2} className="p-3">Số tiền thanh toán</th><td className="whitespace-nowrap p-3 text-right">{money(invoice.total)}</td></tr>
               </tfoot>
             </table>
           </ScrollableTable>
           {!invoice.completeBreakdown && <p className="text-sm text-slate-600">Chi tiết khoản phí chưa đầy đủ. Số tiền thanh toán lấy theo tổng hóa đơn.</p>}
           <div className="space-y-2"><h3 className="font-bold">Hình thức thanh toán</h3><p className="text-sm font-semibold">VNPAY Sandbox</p>
             <p role="status" className="text-sm text-slate-600">{hint}</p>
-            {(optionsError || options?.vnpayAvailable === false) && <button type="button" className="text-sm font-semibold text-blue-700 underline" onClick={() => {
+            {(optionsError || options?.vnpayAvailable === false) && <button type="button" className="text-sm font-semibold text-primary underline" onClick={() => {
               setOptions(null); setOptionsError(false); setRevision(value => value + 1);
             }}>Kiểm tra lại</button>}
           </div>

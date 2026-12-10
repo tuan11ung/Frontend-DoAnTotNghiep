@@ -47,8 +47,8 @@ export const HospitalBookingModal: React.FC<HospitalBookingModalProps> = ({
       <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-200 border border-slate-100">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-slate-100 pb-4">
-          <div className="flex items-center gap-3 text-blue-600">
-            <div className="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600">
+          <div className="flex items-center gap-3 text-primary">
+            <div className="w-11 h-11 rounded-2xl bg-tint flex items-center justify-center text-primary">
               <Calendar className="w-6 h-6" />
             </div>
             <div>
@@ -85,7 +85,7 @@ export const HospitalBookingModal: React.FC<HospitalBookingModalProps> = ({
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Khung giờ:</span>
-                <span className="font-bold text-blue-600">{selectedSlot}</span>
+                <span className="font-bold text-primary">{selectedSlot}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Phí dự kiến:</span>
@@ -94,7 +94,7 @@ export const HospitalBookingModal: React.FC<HospitalBookingModalProps> = ({
             </div>
             <button
               type="button"
-              className="mt-4 w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-colors cursor-pointer"
+              className="mt-4 w-full py-2.5 bg-primary hover:bg-primary-pressed text-white font-bold rounded-xl text-sm transition-colors cursor-pointer"
               onClick={handleModalClose}
             >
               Hoàn tất
@@ -123,7 +123,7 @@ export const HospitalBookingModal: React.FC<HospitalBookingModalProps> = ({
                     onClick={() => setSelectedDate('today')}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                       selectedDate === 'today'
-                        ? 'bg-blue-600 text-white'
+                        ? 'bg-primary text-white'
                         : 'bg-white text-slate-600 border border-slate-200'
                     }`}
                   >
@@ -134,7 +134,7 @@ export const HospitalBookingModal: React.FC<HospitalBookingModalProps> = ({
                     onClick={() => setSelectedDate('tomorrow')}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                       selectedDate === 'tomorrow'
-                        ? 'bg-blue-600 text-white'
+                        ? 'bg-primary text-white'
                         : 'bg-white text-slate-600 border border-slate-200'
                     }`}
                   >
@@ -154,8 +154,8 @@ export const HospitalBookingModal: React.FC<HospitalBookingModalProps> = ({
                       type="button"
                       className={`py-2 px-1 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer ${
                         selectedSlot === slot
-                          ? 'bg-blue-600 text-white shadow-xs'
-                          : 'bg-white text-slate-700 hover:bg-blue-50 border border-slate-200'
+                          ? 'bg-primary text-white shadow-xs'
+                          : 'bg-white text-slate-700 hover:bg-tint border border-slate-200'
                       }`}
                       onClick={() => setSelectedSlot(slot)}
                     >
@@ -174,7 +174,7 @@ export const HospitalBookingModal: React.FC<HospitalBookingModalProps> = ({
                 placeholder="Họ và tên người khám *"
                 value={patientName}
                 onChange={(e) => setPatientName(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-pressed"
               />
               <input
                 type="tel"
@@ -182,7 +182,7 @@ export const HospitalBookingModal: React.FC<HospitalBookingModalProps> = ({
                 placeholder="Số điện thoại nhận tin nhắn xác nhận *"
                 value={patientPhone}
                 onChange={(e) => setPatientPhone(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-pressed"
               />
             </div>
 
@@ -197,7 +197,7 @@ export const HospitalBookingModal: React.FC<HospitalBookingModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-pressed text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all cursor-pointer"
               >
                 Xác nhận lịch hẹn
               </button>

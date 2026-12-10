@@ -36,7 +36,7 @@ export const NewsFeaturedVideo: React.FC<NewsFeaturedVideoProps> = ({
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') setPlayingVideo(mainVideo);
           }}
-          className="lg:col-span-8 bg-slate-900 rounded-2xl overflow-hidden relative shadow-md group cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="lg:col-span-8 bg-slate-900 rounded-2xl overflow-hidden relative shadow-md group cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-pressed"
         >
           <div className="relative aspect-video w-full h-full min-h-[300px] sm:min-h-[380px]">
             <Image
@@ -62,7 +62,7 @@ export const NewsFeaturedVideo: React.FC<NewsFeaturedVideoProps> = ({
             </div>
 
             <div className="absolute bottom-5 left-5 right-5 text-white">
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white mb-2 shadow-xs">
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-primary text-white mb-2 shadow-xs">
                 {mainVideo.category}
               </span>
               <h3 className="text-base sm:text-xl font-bold leading-snug drop-shadow-sm">
@@ -79,7 +79,7 @@ export const NewsFeaturedVideo: React.FC<NewsFeaturedVideoProps> = ({
             <article
               key={vid.id}
               onClick={() => setPlayingVideo(vid)}
-              className="p-3 bg-white rounded-2xl border border-slate-200 hover:shadow-md hover:border-blue-300 transition-all flex gap-3 cursor-pointer group flex-1 items-center"
+              className="p-3 bg-white rounded-2xl border border-slate-200 hover:shadow-md hover:border-tint-border transition-all flex gap-3 cursor-pointer group flex-1 items-center"
             >
               <div className="relative w-28 h-20 rounded-xl overflow-hidden shrink-0 shadow-2xs">
                 <Image
@@ -99,7 +99,7 @@ export const NewsFeaturedVideo: React.FC<NewsFeaturedVideoProps> = ({
                 <span className={`text-[11px] font-bold ${vid.categoryColorClass}`}>
                   {vid.category}
                 </span>
-                <h4 className="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 group-hover:text-blue-600 transition-colors mt-0.5 leading-snug">
+                <h4 className="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 group-hover:text-primary-pressed transition-colors mt-0.5 leading-snug">
                   {vid.title}
                 </h4>
                 <p className="text-[11px] text-slate-400 mt-1">{vid.publisher}</p>
@@ -154,7 +154,7 @@ export const NewsFeaturedVideo: React.FC<NewsFeaturedVideoProps> = ({
               <button
                 type="button"
                 onClick={() => setPlayingVideo(null)}
-                className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition cursor-pointer"
+                className="px-4 py-1.5 bg-primary hover:bg-primary-pressed text-white font-bold rounded-lg transition cursor-pointer"
               >
                 Đóng
               </button>

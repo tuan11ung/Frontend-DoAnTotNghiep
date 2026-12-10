@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 /** Presentation only: features keep ownership of status labels and their domain mappings. */
 export const statusBadgeTones = {
   success: 'bg-emerald-50 text-emerald-700',
-  info: 'bg-blue-50 text-blue-700',
+  info: 'bg-tint text-primary',
   warning: 'bg-amber-50 text-amber-800',
   danger: 'bg-red-50 text-red-800',
   neutral: 'bg-slate-100 text-slate-600',

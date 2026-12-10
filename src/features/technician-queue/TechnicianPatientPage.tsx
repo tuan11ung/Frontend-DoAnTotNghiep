@@ -47,7 +47,7 @@ function PatientWorkspace({encounterId,roomId}:{encounterId:number;roomId:number
   function select(id:number){if(id===selectedId)return;if(dirty&&!window.confirm('Kết quả chưa lưu. Bạn có muốn bỏ thay đổi để chuyển dịch vụ?'))return;setDirty(false);setSelectedId(id);}
   function back(){if(dirty&&!window.confirm('Kết quả chưa lưu. Bạn vẫn muốn về hàng chờ?'))return;router.push('/technician/queue');}
   return <main className="mx-auto max-w-[1500px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
-    <button type="button" onClick={back} className="text-sm font-semibold text-blue-700">← Hàng chờ CLS</button>
+    <button type="button" onClick={back} className="text-sm font-semibold text-primary">← Hàng chờ CLS</button>
     {error&&<p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error}<button type="button" className="ml-3 underline" onClick={()=>setRevision(value=>value+1)}>Tải lại</button></p>}
     {!group&&!error&&<p role="status">Đang tải bệnh nhân và các dịch vụ tại phòng…</p>}
     {group&&<><header><h1 className="text-2xl font-bold text-slate-900">{group.patientFullName}</h1><p className="mt-1 text-sm text-slate-500">{group.patientCode} · Lượt khám #{group.encounterId} · {group.roomName}</p></header>
@@ -56,7 +56,7 @@ function PatientWorkspace({encounterId,roomId}:{encounterId:number;roomId:number
           <h2 className="font-bold">Dịch vụ tại phòng ({group.orders.length})</h2>
           <nav aria-label="Dịch vụ của bệnh nhân" className="max-h-[65vh] space-y-2 overflow-y-auto">{group.orders.map(order=><button
             key={order.id} type="button" aria-current={selectedId===order.id?'true':undefined} onClick={()=>select(order.id)}
-            className={`w-full space-y-2 rounded-xl border p-3 text-left text-sm ${selectedId===order.id?'border-blue-400 bg-blue-50':'border-slate-200 hover:bg-slate-50'}`}>
+            className={`w-full space-y-2 rounded-xl border p-3 text-left text-sm ${selectedId===order.id?'border-primary bg-tint':'border-slate-200 hover:bg-slate-50'}`}>
             <strong className="block">{order.serviceName}</strong><TechnicianStatusBadge status={order.status} />
           </button>)}</nav>
         </aside>

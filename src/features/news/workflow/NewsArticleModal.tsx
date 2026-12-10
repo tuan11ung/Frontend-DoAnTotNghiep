@@ -53,7 +53,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ article, onC
 
           <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pb-3 border-b border-slate-100">
             <span className="flex items-center gap-1 font-medium text-slate-700">
-              <User className="w-3.5 h-3.5 text-blue-600" />
+              <User className="w-3.5 h-3.5 text-primary" />
               {article.author}
             </span>
             <span className="flex items-center gap-1">
@@ -83,8 +83,8 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ article, onC
               {article.content ||
                 'Thông tin y tế được xuất bản trên nền tảng MedConnect đều trải qua quy trình kiểm duyệt nghiêm ngặt bởi Hội đồng tham vấn chuyên môn, gồm các Bác sĩ chuyên khoa và Dược sĩ lâm sàng đầu ngành tại các bệnh viện tuyến trung ương. Bài viết nhằm mục đích cung cấp kiến thức chăm sóc sức khỏe khoa học, chính xác, không thay thế cho việc chẩn đoán hoặc điều trị y khoa trực tiếp.'}
             </p>
-            <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200/60 text-xs sm:text-sm text-blue-900 flex items-start gap-2.5">
-              <CheckCircle2 className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+            <div className="p-4 rounded-xl bg-tint/70 border border-tint-border/60 text-xs sm:text-sm text-navy flex items-start gap-2.5">
+              <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
               <div>
                 <strong className="block font-bold">Lưu ý chuyên môn:</strong>
                 Mọi biểu hiện bất thường về sức khỏe cần được thăm khám tại các cơ sở y tế có thẩm quyền hoặc liên hệ đặt lịch tư vấn cùng bác sĩ chuyên khoa trên MedConnect để có phác đồ điều trị chuẩn xác nhất.
@@ -115,7 +115,7 @@ export const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ article, onC
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-lg shadow-xs transition cursor-pointer"
+            className="px-5 py-2.5 bg-primary hover:bg-primary-pressed text-white text-xs sm:text-sm font-bold rounded-lg shadow-xs transition cursor-pointer"
           >
             Đóng
           </button>

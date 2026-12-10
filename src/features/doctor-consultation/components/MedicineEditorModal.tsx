@@ -73,14 +73,14 @@ export function MedicineEditorModal({ initial, patientName, editing, disabled, a
               {numeric ? <input id={`${id}-${key}`} name={key} autoFocus={key === 'quantity'} required
                 type="number" min={1} step={1} max={2147483647}
                 aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `${id}-${key}-error` : undefined}
-                className={`${clinicalField} focus-visible:outline-2 focus-visible:outline-blue-600`}
+                className={`${clinicalField} focus-visible:outline-2 focus-visible:outline-primary-pressed`}
                 value={fields[key]} onChange={event => {
                   setFields(current => ({ ...current, [key]: event.target.value }));
                   setErrors(current => ({ ...current, [key]: undefined }));
                 }} /> : <textarea id={`${id}-${key}`} name={key} required={key === 'dosage'} rows={2}
                   maxLength={key === 'dosage' ? 255 : 300} onKeyDown={handleClinicalTextKeyDown}
                   aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `${id}-${key}-error` : undefined}
-                  className={`${clinicalField} focus-visible:outline-2 focus-visible:outline-blue-600`}
+                  className={`${clinicalField} focus-visible:outline-2 focus-visible:outline-primary-pressed`}
                   value={fields[key]} onChange={event => {
                     setFields(current => ({ ...current, [key]: event.target.value }));
                     setErrors(current => ({ ...current, [key]: undefined }));
@@ -92,8 +92,8 @@ export function MedicineEditorModal({ initial, patientName, editing, disabled, a
         {initial.total != null && Number(fields.quantity) > initial.total && <p role="status" className="text-amber-800">Số lượng kê vượt tồn kho ({initial.total}); cần thông báo người bệnh.</p>}
         <p className="text-slate-500">Enter để lưu thuốc vào bản nháp. Alt+Enter để xuống dòng. Đơn thuốc được lưu khi hoàn tất lượt khám.</p>
         <footer className="flex justify-end gap-3 border-t border-slate-200">
-          <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg border border-slate-300 px-4 font-semibold focus-visible:outline-2 focus-visible:outline-blue-600">Hủy</button>
-          <button data-clinical-save type="submit" disabled={disabled || !open || allergyReasons.length > 0} className={`${clinicalButton} min-h-11 focus-visible:outline-2 focus-visible:outline-blue-600`}>Lưu</button>
+          <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-lg border border-slate-300 px-4 font-semibold focus-visible:outline-2 focus-visible:outline-primary-pressed">Hủy</button>
+          <button data-clinical-save type="submit" disabled={disabled || !open || allergyReasons.length > 0} className={`${clinicalButton} min-h-11 focus-visible:outline-2 focus-visible:outline-primary-pressed`}>Lưu</button>
         </footer>
       </form>
     </DetailModal>

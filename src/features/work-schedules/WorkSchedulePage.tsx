@@ -14,9 +14,9 @@ import { cellKey, displayedCell, scheduleDateLabel } from './schedule-utils';
 import { useWorkSchedule } from './hooks/use-work-schedule';
 
 const gridFrameHeight = 'h-[clamp(16rem,54dvh,38rem)]';
-const footerButtonBase = 'inline-flex h-11 items-center justify-center gap-2 px-3.5 mc-button-text disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-blue-600';
+const footerButtonBase = 'inline-flex h-11 items-center justify-center gap-2 px-3.5 mc-button-text disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary-pressed';
 const secondaryButton = `${footerButtonBase} rounded-lg border border-slate-200 font-semibold text-slate-700 hover:enabled:bg-slate-50`;
-const primaryButton = `${footerButtonBase} rounded-lg bg-medblue-600 font-bold text-white hover:enabled:bg-medblue-700 focus-visible:outline-offset-2`;
+const primaryButton = `${footerButtonBase} rounded-lg bg-primary font-bold text-white hover:enabled:bg-primary-pressed focus-visible:outline-offset-2`;
 
 export function WorkSchedulePage({ enabled = true }: { enabled?: boolean }) {
   const state = useWorkSchedule(enabled);

@@ -54,7 +54,7 @@ function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { 
   const service=record?.encounter.services.find(s=>s.id===serviceId);
   const allergy=record && <LiveAllergyAlert allergies={record.allergies}/>;
   return <main className="min-h-screen bg-slate-50 p-4 sm:p-8"><div className="mx-auto max-w-7xl space-y-5">
-    {allergy}<Link href={backHref} className="text-sm font-bold text-blue-700">← Về lượt khám đang điều trị</Link>
+    {allergy}<Link href={backHref} className="text-sm font-bold text-primary">← Về lượt khám đang điều trị</Link>
     {error ? <section role="alert" className="space-y-3 rounded-xl border border-rose-200 bg-white p-5 text-sm text-rose-700"><h1 className="font-bold">Không thể mở phiên khám cũ</h1><p>{error}</p><button type="button" className="font-bold underline" onClick={()=>retry(n=>n+1)}>Kiểm tra lại quyền truy cập</button></section> :
     !record ? <p role="status">Đang tải bệnh án theo quyền truy cập…</p> :
     serviceId ? service ? <ServiceResultViewer key={service.id} service={service} encounter={record.encounter} patient={record.patient} mode="doctor" backHref={href({tab:'services',group:query.get('group') || undefined,status:query.get('status') || undefined})} imageHeader={allergy}/> : <section role="alert" className="rounded-xl bg-white p-5"><h1>Phiếu không thuộc phiên khám này</h1><Link href={href({tab:'services'})}>Về danh sách dịch vụ</Link></section> :

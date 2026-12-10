@@ -104,7 +104,7 @@ export function ReceptionSpecialtyChange({ appointment, onClose, onChanged }: {
   function chooseDate(value: string) { if (value === date) return; setRequestedDate(value); setWindowKey(''); setError(''); }
   function reload() { setSchedule(undefined); setWindowKey(''); setError(''); setRevision(value => value + 1); }
 
-  const selectClass = 'mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 mc-control-text transition-colors hover:enabled:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:bg-slate-100';
+  const selectClass = 'mt-1.5 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 mc-control-text transition-colors hover:enabled:border-slate-400 focus-visible:outline-2 focus-visible:outline-primary-pressed disabled:bg-slate-100';
   return <ReceptionDialog wide title="Đổi chuyên khoa và lịch khám" onClose={() => { if (!busy) onClose(); }}>
     <form onSubmit={submit} className="space-y-5">
       <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3">
@@ -147,7 +147,7 @@ export function ReceptionSpecialtyChange({ appointment, onClose, onChanged }: {
             ? 'Lịch hôm nay: sau khi đổi, bệnh nhân được check-in ngay tại phòng mới theo đăng ký offline và nhận số thứ tự mới.'
             : `Lịch ngày ${formatDisplayDate(date)}: lịch vẫn là lịch online. Bệnh nhân nhận mã QR mới qua email và check-in vào ngày khám.`}
             {' '}Hình thức {serviceType === 'BHYT' ? 'khám BHYT' : 'khám dịch vụ'} được giữ nguyên.</p>
-          <div className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/40 p-4 mc-body">
+          <div className="space-y-3 rounded-xl border border-tint-border bg-tint/40 p-4 mc-body">
             <dl className="grid gap-3 sm:grid-cols-3">
               <div className="min-w-0">
                 <dt className="mc-caption text-slate-600">Bác sĩ</dt>
@@ -163,9 +163,9 @@ export function ReceptionSpecialtyChange({ appointment, onClose, onChanged }: {
               </div>
             </dl>
             <CareCostBreakdown cost={choice} estimated flat />
-            {!quote && <p role="status" className="border-t border-blue-200/80 pt-3 text-slate-600">Đang tính chênh lệch phí…</p>}
+            {!quote && <p role="status" className="border-t border-tint-border/80 pt-3 text-slate-600">Đang tính chênh lệch phí…</p>}
             {quote && (
-              <div className="space-y-1.5 border-t border-blue-200/80 pt-3">
+              <div className="space-y-1.5 border-t border-tint-border/80 pt-3">
                 <p>Đã thanh toán được bảo lưu: <strong className="tabular-nums">{money(quote.paidAmount)}</strong></p>
                 {quote.targetFee == null ? (
                   <p className="text-amber-800">Chưa xác định phí mới nên chưa thể chuyển chuyên khoa.</p>
@@ -182,17 +182,17 @@ export function ReceptionSpecialtyChange({ appointment, onClose, onChanged }: {
         </>}
         <label className="block mc-form-label font-semibold text-slate-800">
           Lý do đổi chuyên khoa <span aria-hidden="true" className="text-rose-600">*</span>
-          <textarea required maxLength={300} rows={3} className="mt-1.5 min-h-24 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 mc-control-text transition-colors hover:enabled:border-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:bg-slate-100" value={reason} onChange={event => setReason(event.target.value)} />
+          <textarea required maxLength={300} rows={3} className="mt-1.5 min-h-24 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 mc-control-text transition-colors hover:enabled:border-slate-400 focus-visible:outline-2 focus-visible:outline-primary-pressed disabled:bg-slate-100" value={reason} onChange={event => setReason(event.target.value)} />
         </label>
       </fieldset>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-        <button type="button" disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 mc-button-text font-semibold text-blue-700 transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50" onClick={reload}>
+        <button type="button" disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 mc-button-text font-semibold text-primary transition-colors hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed disabled:opacity-50" onClick={reload}>
           <RefreshCw aria-hidden="true" className="size-4 shrink-0" />
           <span>Tải lại lịch</span>
         </button>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
-          <button type="button" disabled={busy} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 mc-button-text font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50" onClick={onClose}>Hủy</button>
-          <button type="submit" disabled={busy || !choice || !quote || quote.targetFee == null || !reason.trim()} className={`${receptionButton} inline-flex min-h-11 items-center justify-center mc-button-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600`}>{busy ? 'Đang chuyển lịch…' : sameDay ? 'Xác nhận đổi và check-in' : 'Xác nhận đổi lịch'}</button>
+          <button type="button" disabled={busy} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 mc-button-text font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed disabled:opacity-50" onClick={onClose}>Hủy</button>
+          <button type="submit" disabled={busy || !choice || !quote || quote.targetFee == null || !reason.trim()} className={`${receptionButton} inline-flex min-h-11 items-center justify-center mc-button-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed`}>{busy ? 'Đang chuyển lịch…' : sameDay ? 'Xác nhận đổi và check-in' : 'Xác nhận đổi lịch'}</button>
         </div>
       </div>
     </form>

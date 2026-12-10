@@ -25,7 +25,7 @@ export const NewsSectionArticles: React.FC<NewsSectionArticlesProps> = ({
         </h2>
         <Link
           href={viewAllHref}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-primary hover:bg-primary-pressed rounded-lg transition-all shadow-xs cursor-pointer"
         >
           <span>XEM TẤT CẢ</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -36,7 +36,7 @@ export const NewsSectionArticles: React.FC<NewsSectionArticlesProps> = ({
         {/* Big article on Left (6 cols) */}
         <article
           onClick={() => onSelectArticle?.(featuredArticle)}
-          className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-md hover:border-blue-300 transition-all flex flex-col justify-between cursor-pointer group"
+          className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-md hover:border-tint-border transition-all flex flex-col justify-between cursor-pointer group"
         >
           <div>
             <div className="relative w-full h-56 sm:h-64 overflow-hidden bg-slate-100">
@@ -60,7 +60,7 @@ export const NewsSectionArticles: React.FC<NewsSectionArticlesProps> = ({
               >
                 {featuredArticle.category}
               </span>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-primary-pressed transition-colors leading-snug">
                 {featuredArticle.title}
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 mt-2 line-clamp-3 leading-relaxed">
@@ -81,7 +81,7 @@ export const NewsSectionArticles: React.FC<NewsSectionArticlesProps> = ({
             <article
               key={art.id}
               onClick={() => onSelectArticle?.(art)}
-              className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 hover:shadow-md hover:border-blue-300 transition-all flex gap-4 cursor-pointer group flex-1 items-center"
+              className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 hover:shadow-md hover:border-tint-border transition-all flex gap-4 cursor-pointer group flex-1 items-center"
             >
               <div className="flex-1">
                 <span
@@ -89,7 +89,7 @@ export const NewsSectionArticles: React.FC<NewsSectionArticlesProps> = ({
                 >
                   {art.category}
                 </span>
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug line-clamp-2">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-primary-pressed transition-colors leading-snug line-clamp-2">
                   {art.title}
                 </h3>
                 <p className="text-xs text-slate-500 mt-1 line-clamp-2 hidden sm:block">

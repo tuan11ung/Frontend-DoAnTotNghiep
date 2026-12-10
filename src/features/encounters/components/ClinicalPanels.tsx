@@ -22,9 +22,9 @@ import {
 export function OverviewPanel() {
   return (
     <details open className="group rounded-xl border border-slate-200">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 focus-visible:outline-2 focus-visible:outline-medblue-brand [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 focus-visible:outline-2 focus-visible:outline-primary-pressed [&::-webkit-details-marker]:hidden">
         <span className="text-lg font-extrabold">Khám tổng quan</span>
-        <span className="flex shrink-0 items-center gap-2 text-xs font-bold text-medblue-700">
+        <span className="flex shrink-0 items-center gap-2 text-xs font-bold text-primary">
           <span className="group-open:hidden">Mở rộng</span>
           <span className="hidden group-open:inline">Thu gọn</span>
           <ChevronDown aria-hidden="true" className="h-4 w-4 group-open:rotate-180" />
@@ -80,7 +80,7 @@ export function HistoryPanel({
               type="button"
               aria-pressed={selected === i}
               onClick={() => setSelected(i)}
-              className={`cursor-pointer rounded-lg border p-3.5 text-left focus-visible:outline-2 focus-visible:outline-medblue-brand ${selected === i ? 'border-medblue-200 bg-medblue-50' : 'border-slate-200 hover:bg-slate-50'}`}
+              className={`cursor-pointer rounded-lg border p-3.5 text-left focus-visible:outline-2 focus-visible:outline-primary-pressed ${selected === i ? 'border-tint-border bg-tint' : 'border-slate-200 hover:bg-slate-50'}`}
             >
               <strong className="block text-xs">
                 {formatDisplayDate(item.date)} · {item.specialty}
@@ -92,7 +92,7 @@ export function HistoryPanel({
           ))}
         </div>
         {visit && (
-          <div className="space-y-2 rounded-lg bg-medblue-50 p-4 text-xs leading-6">
+          <div className="space-y-2 rounded-lg bg-tint p-4 text-xs leading-6">
             <strong>
               {formatDisplayDate(visit.date)} · {visit.specialty}
             </strong>
@@ -120,7 +120,7 @@ export function HistoryPanel({
 const lookupGridClass =
   'grid min-w-0 items-start gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]';
 const lookupScrollClass =
-  'h-[300px] space-y-2 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 focus-visible:outline-2 focus-visible:outline-medblue-brand md:h-[380px]';
+  'h-[300px] space-y-2 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 focus-visible:outline-2 focus-visible:outline-primary-pressed md:h-[380px]';
 
 function SearchPlaceholder({
   hasQuery,

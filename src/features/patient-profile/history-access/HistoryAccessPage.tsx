@@ -20,7 +20,7 @@ export function HistoryAccessPage() {
   const auth = usePatientNavigation();
   const token = useSyncExternalStore(subscribeAuth, getStoredPatientToken, () => null);
   if (!auth.isReady) return <Loading />;
-  if (!auth.isAuthenticated || !token) return <div className="mx-auto max-w-xl space-y-4 px-4 py-20 text-center"><ShieldCheck className="mx-auto size-12 text-blue-600" /><h1 className="text-2xl font-bold text-slate-900">Quyền truy cập bệnh sử</h1><p className="text-sm text-slate-600">Đăng nhập để quản lý quyền xem bệnh sử và nhật ký truy cập của bạn.</p><Link href="/patient/login" className={primaryClass}>Đăng nhập</Link></div>;
+  if (!auth.isAuthenticated || !token) return <div className="mx-auto max-w-xl space-y-4 px-4 py-20 text-center"><ShieldCheck className="mx-auto size-12 text-primary" /><h1 className="text-2xl font-bold text-slate-900">Quyền truy cập bệnh sử</h1><p className="text-sm text-slate-600">Đăng nhập để quản lý quyền xem bệnh sử và nhật ký truy cập của bạn.</p><Link href="/patient/login" className={primaryClass}>Đăng nhập</Link></div>;
   return <HistoryAccessContent key={token} token={token} />;
 }
 

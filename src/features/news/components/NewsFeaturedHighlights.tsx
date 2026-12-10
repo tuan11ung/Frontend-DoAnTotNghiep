@@ -16,7 +16,7 @@ export const NewsFeaturedHighlights: React.FC<NewsFeaturedHighlightsProps> = ({
     <section data-purpose="featured-highlights" id="featured-highlights">
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-tint-border text-primary flex items-center justify-center">
             <Sparkles className="w-4 h-4" />
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
@@ -24,7 +24,7 @@ export const NewsFeaturedHighlights: React.FC<NewsFeaturedHighlightsProps> = ({
           </h2>
         </div>
         <a
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-primary hover:bg-primary-pressed rounded-lg transition shadow-sm cursor-pointer"
           href="#medical-dictionary"
         >
           <span>XEM TẤT CẢ</span>
@@ -54,7 +54,7 @@ export const NewsFeaturedHighlights: React.FC<NewsFeaturedHighlightsProps> = ({
                 )}
                 {item.titleRest}
               </h3>
-              <p className={`text-xs font-bold mt-1.5 uppercase tracking-wide ${item.textClass ? 'text-slate-200' : 'text-blue-700'}`}>
+              <p className={`text-xs font-bold mt-1.5 uppercase tracking-wide ${item.textClass ? 'text-slate-200' : 'text-primary'}`}>
                 {item.subtitle}
               </p>
               <p className={`text-xs mt-0.5 italic ${item.textClass ? 'text-slate-300' : 'text-slate-500'}`}>

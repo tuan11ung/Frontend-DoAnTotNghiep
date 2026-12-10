@@ -26,9 +26,9 @@ interface Medicine {
   version?: string | null;
 }
 
-const primary = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 mc-button-text font-bold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50';
-const secondary = 'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 mc-button-text font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50';
-const field = 'mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 mc-control-text focus-visible:outline-2 focus-visible:outline-blue-600';
+const primary = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 mc-button-text font-bold text-white hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed disabled:opacity-50';
+const secondary = 'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 mc-button-text font-semibold text-slate-700 hover:bg-tint hover:text-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed disabled:opacity-50';
+const field = 'mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 mc-control-text focus-visible:outline-2 focus-visible:outline-primary-pressed';
 
 export function FacilityMedicines({ enabled = true }: { enabled?: boolean }) {
   const [catalog, setCatalog] = useState(false);
@@ -193,7 +193,7 @@ export function FacilityMedicines({ enabled = true }: { enabled?: boolean }) {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {visible?.map(medicine => (
-              <AdminDetailRow title={`Chi tiết thuốc ${medicine.name}`} disabled={busy} fields={[["Tên thuốc", medicine.name], ["Mã thuốc", medicine.code], ["Hàm lượng", medicine.strength], ["Dạng bào chế", medicine.form], ...(!catalog ? [["Tồn kho", medicine.total] as const] : [])]} key={medicine.medicineId} className="hover:bg-blue-50/20">
+              <AdminDetailRow title={`Chi tiết thuốc ${medicine.name}`} disabled={busy} fields={[["Tên thuốc", medicine.name], ["Mã thuốc", medicine.code], ["Hàm lượng", medicine.strength], ["Dạng bào chế", medicine.form], ...(!catalog ? [["Tồn kho", medicine.total] as const] : [])]} key={medicine.medicineId} className="hover:bg-tint/20">
                 <td className="px-5 py-4">
                   <p className="font-bold text-slate-900"><AdminTableText plain text={[medicine.name, medicine.strength].filter(Boolean).join(' ')} /></p>
                   <p className="mt-1 font-mono mc-caption text-slate-600"><AdminTableText plain text={medicine.code} lines={1} /></p>

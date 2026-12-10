@@ -99,7 +99,7 @@ export function LoginForm({ onSetupChange }: { onSetupChange?: (active: boolean)
 
   return (
     <form className="space-y-5" onSubmit={handleSubmit}>
-      {setupNotice && <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm leading-6 text-slate-800">{setupNotice}</p>}
+      {setupNotice && <p role="status" className="rounded-lg bg-tint p-3 text-sm leading-6 text-slate-800">{setupNotice}</p>}
       {passwordChanged && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm leading-6 text-emerald-800">Mật khẩu đã được cập nhật. Vui lòng đăng nhập bằng mật khẩu mới.</p>}
       <div>
         <label className="mb-2 block text-sm font-semibold text-ink" htmlFor="login">

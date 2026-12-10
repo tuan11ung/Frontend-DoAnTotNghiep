@@ -231,7 +231,7 @@ function renderCells(section: ResourceSection, item: SystemResource, items: Syst
                 <p className="mt-1 font-mono mc-caption text-slate-600"><AdminTableText plain text={hospital.code}
                                                                                         lines={1}/></p></td>
             <td className="px-4 py-4"><span
-                className="block max-w-full rounded-md bg-blue-50 px-2.5 py-1 mc-status-badge font-bold text-blue-700">{LEVEL_LABELS[hospital.level]}</span>
+                className="block max-w-full rounded-md bg-tint px-2.5 py-1 mc-status-badge font-bold text-primary">{LEVEL_LABELS[hospital.level]}</span>
             </td>
             <td className="px-4 py-4 font-medium text-slate-600">{hospital.province?.trim() || '-'}</td>
             <td className="px-4 py-4"><StatusBadge active={active} inactiveLabel="Đã tạm ngừng"/></td>
@@ -452,7 +452,7 @@ export function SystemResourceView({
                         <AdminDetailRow title={`Chi tiết ${"title" in item ? item.title : item.name}`}
                                         disabled={loading} fields={systemDetailFields(item, items)}
                                         loadFields={section === "hospitals" ? async () => hospitalDetailFields(await getHospitalDetail(item.id)) : section === "articles" ? async () => systemDetailFields(await getArticleDetail(item.id), items) : undefined}
-                                        className={getActive(item) === false ? 'bg-slate-50/70' : 'hover:bg-blue-50/20'}
+                                        className={getActive(item) === false ? 'bg-slate-50/70' : 'hover:bg-tint/20'}
                                         key={item.id}>{renderCells(section, item, items, onEdit, onToggle, onCreateHospitalAdmin, onDeleteRank, onDeleteSpecialty)}</AdminDetailRow>)}</tbody>
                 </table>
                 {!loading && !failure && filteredItems.length === 0 &&

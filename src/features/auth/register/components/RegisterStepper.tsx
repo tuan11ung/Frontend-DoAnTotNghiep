@@ -34,7 +34,7 @@ export function RegisterStepper({ currentStep }: RegisterStepperProps) {
         {/* Progress Track Line */}
         <div className="absolute left-6 right-6 top-4 -translate-y-1/2 h-1 bg-slate-200 -z-0">
           <div
-            className="h-full bg-blue-600 transition-all duration-500 ease-out"
+            className="h-full bg-primary transition-all duration-500 ease-out"
             style={{
               width: currentIndex === 0 ? '0%' : currentIndex === 1 ? '50%' : '100%',
             }}
@@ -52,7 +52,7 @@ export function RegisterStepper({ currentStep }: RegisterStepperProps) {
                   isCompleted
                     ? 'bg-emerald-600 text-white shadow-sm ring-4 ring-emerald-100'
                     : isCurrent
-                    ? 'bg-blue-600 text-white shadow-md ring-4 ring-blue-100'
+                    ? 'bg-primary text-white shadow-md ring-4 ring-tint-border'
                     : 'bg-white border-2 border-slate-300 text-slate-400'
                 }`}
               >
@@ -65,7 +65,7 @@ export function RegisterStepper({ currentStep }: RegisterStepperProps) {
               <span
                 className={`mt-2 text-xs font-semibold whitespace-nowrap transition-colors ${
                   isCurrent
-                    ? 'text-blue-700 font-bold'
+                    ? 'text-primary font-bold'
                     : isCompleted
                     ? 'text-emerald-700'
                     : 'text-slate-400'

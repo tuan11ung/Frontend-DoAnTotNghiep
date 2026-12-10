@@ -51,7 +51,7 @@ export const HospitalPricingModal: React.FC<HospitalPricingModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
+        <div className="p-5 bg-gradient-to-r from-primary to-primary text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white backdrop-blur-xs">
               <CreditCard className="w-5 h-5" />
@@ -60,7 +60,7 @@ export const HospitalPricingModal: React.FC<HospitalPricingModalProps> = ({
               <h3 className="text-base sm:text-lg font-bold text-white leading-tight">
                 Bảng giá dịch vụ khám bệnh
               </h3>
-              <p className="text-xs text-blue-100 mt-0.5">
+              <p className="text-xs text-tint-border mt-0.5">
                 {hospital.name} (Công khai theo quy định)
               </p>
             </div>
@@ -86,19 +86,19 @@ export const HospitalPricingModal: React.FC<HospitalPricingModalProps> = ({
               <div
                 key={idx}
                 className={`p-3.5 flex items-start justify-between gap-3 ${
-                  item.highlight ? 'bg-blue-50/50' : 'bg-white'
+                  item.highlight ? 'bg-tint/50' : 'bg-white'
                 }`}
               >
                 <div>
                   <h4 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-blue-600" />
+                    <Check className="w-3.5 h-3.5 text-primary" />
                     <span>{item.category}</span>
                   </h4>
                   <p className="text-xs text-slate-500 mt-1 pl-5 leading-relaxed">
                     {item.note}
                   </p>
                 </div>
-                <span className="font-mono text-sm font-bold text-blue-600 whitespace-nowrap bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
+                <span className="font-mono text-sm font-bold text-primary whitespace-nowrap bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
                   {item.price}
                 </span>
               </div>
@@ -109,7 +109,7 @@ export const HospitalPricingModal: React.FC<HospitalPricingModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-xs transition-colors cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-pressed text-white font-bold text-sm shadow-xs transition-colors cursor-pointer"
             >
               Đóng bảng giá
             </button>

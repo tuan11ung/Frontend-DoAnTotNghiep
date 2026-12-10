@@ -26,7 +26,7 @@ export interface DataTablePaginationProps {
   renderPageSize?: (props: { value: number; options: readonly number[]; disabled: boolean; onChange: (size: number) => void }) => ReactNode;
 }
 
-const pageButton = 'inline-flex size-10 items-center justify-center rounded-lg border text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40';
+const pageButton = 'inline-flex size-10 items-center justify-center rounded-lg border text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-primary-pressed disabled:cursor-not-allowed disabled:opacity-40';
 
 /** Responsive table footer based on the shared CMS table pagination design. */
 export function DataTablePagination({ pageIndex, pageSize, totalRecords, onPageChange, onPageSizeChange, pageSizeOptions = [10, 20, 50], disabled = false, ariaLabel = 'Phân trang bảng dữ liệu', className = '', recordLabel = 'bản ghi', pageSizeLabel = 'Số dòng', pageSizeAriaLabel = 'Số dòng mỗi trang', hideSinglePageNavigation = false, renderPageSize }: DataTablePaginationProps) {
@@ -45,12 +45,12 @@ export function DataTablePagination({ pageIndex, pageSize, totalRecords, onPageC
       <p data-mc-pagination-meta className="text-xs text-slate-500 sm:text-sm">Hiển thị <strong className="font-semibold text-slate-800">{model.from}–{model.to}</strong> / {model.total} {recordLabel}</p>
       <div className="flex flex-wrap items-center gap-3">
         {showNavigation && <nav aria-label={ariaLabel} className="hidden items-center gap-1 md:flex">
-          <button data-mc-pagination-button type="button" aria-label="Trang trước" className={`${pageButton} border-slate-200 text-slate-600 hover:bg-blue-50`} disabled={disabled || !model.canPrevious} onClick={() => changePage(model.pageIndex - 1)}><ChevronLeft aria-hidden="true" className="size-4" /></button>
+          <button data-mc-pagination-button type="button" aria-label="Trang trước" className={`${pageButton} border-slate-200 text-slate-600 hover:bg-tint`} disabled={disabled || !model.canPrevious} onClick={() => changePage(model.pageIndex - 1)}><ChevronLeft aria-hidden="true" className="size-4" /></button>
           {model.pages.map((index, position) => <span key={index} className="inline-flex items-center gap-1">
             {position > 0 && index - model.pages[position - 1] > 1 && <span aria-hidden="true" className="px-1 text-slate-400">…</span>}
-            <button data-mc-pagination-button type="button" aria-label={`Trang ${index + 1}`} aria-current={index === model.pageIndex ? 'page' : undefined} disabled={disabled} onClick={() => changePage(index)} className={`${pageButton} ${index === model.pageIndex ? 'border-blue-700 bg-blue-700 text-white' : 'border-slate-200 text-slate-600 hover:bg-blue-50'}`}>{index + 1}</button>
+            <button data-mc-pagination-button type="button" aria-label={`Trang ${index + 1}`} aria-current={index === model.pageIndex ? 'page' : undefined} disabled={disabled} onClick={() => changePage(index)} className={`${pageButton} ${index === model.pageIndex ? 'border-primary bg-primary text-white' : 'border-slate-200 text-slate-600 hover:bg-tint'}`}>{index + 1}</button>
           </span>)}
-          <button data-mc-pagination-button type="button" aria-label="Trang sau" className={`${pageButton} border-slate-200 text-slate-600 hover:bg-blue-50`} disabled={disabled || !model.canNext} onClick={() => changePage(model.pageIndex + 1)}><ChevronRight aria-hidden="true" className="size-4" /></button>
+          <button data-mc-pagination-button type="button" aria-label="Trang sau" className={`${pageButton} border-slate-200 text-slate-600 hover:bg-tint`} disabled={disabled || !model.canNext} onClick={() => changePage(model.pageIndex + 1)}><ChevronRight aria-hidden="true" className="size-4" /></button>
         </nav>}
         {renderPageSize
           ? renderPageSize({ value: model.size, options, disabled, onChange: changePageSize })
@@ -74,7 +74,7 @@ export function DataTablePagination({ pageIndex, pageSize, totalRecords, onPageC
               <span>{pageSizeLabel}</span>
               <select aria-label={pageSizeAriaLabel} value={model.size} disabled={disabled}
                 onChange={event => changePageSize(Number(event.target.value))}
-                className="min-h-10 rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50">
+                className="min-h-10 rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700 focus-visible:outline-2 focus-visible:outline-primary-pressed disabled:opacity-50">
                 {options.map(size => <option key={size} value={size}>{size}/trang</option>)}
               </select>
             </label>

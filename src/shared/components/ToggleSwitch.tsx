@@ -12,7 +12,7 @@ export function ToggleSwitch({ label, checked, disabled = false, onChange }: Tog
     <button
       aria-checked={checked}
       aria-label={label}
-      className="relative inline-flex h-7 w-12 shrink-0 items-center align-middle outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      className="relative inline-flex h-7 w-12 shrink-0 items-center align-middle outline-none focus-visible:ring-2 focus-visible:ring-primary-pressed focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
       disabled={disabled}
       onClick={() => onChange(!checked)}
       role="switch"

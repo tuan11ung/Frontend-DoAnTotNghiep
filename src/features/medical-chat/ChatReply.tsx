@@ -41,7 +41,7 @@ function NoMatchBookingLink({ onClose }: { onClose: () => void }) {
         Nếu đặt khám dịch vụ và chưa biết chọn khoa nào, bạn có thể liên hệ bộ phận tiếp đón để được hướng dẫn.
       </p>
       <Link
-        className="inline-block rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-700"
+        className="inline-block rounded-lg bg-primary px-3 py-1.5 font-semibold text-white hover:bg-primary-pressed"
         href={bookingHref(null)}
         onClick={onClose}
       >
@@ -75,12 +75,12 @@ function SpecialtyBooking({ specialty, reasonSuggestion, onClose }: {
     <div className="flex flex-wrap items-center gap-3">
       <button
         type="button"
-        className="rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-700"
+        className="rounded-lg bg-primary px-3 py-1.5 font-semibold text-white hover:bg-primary-pressed"
         onClick={() => setStarted(true)}
       >
         Đặt lịch khám khoa {specialty.name}
       </button>
-      <Link className="text-xs font-semibold text-blue-700 underline" href={pageHref} onClick={onClose}>
+      <Link className="text-xs font-semibold text-primary underline" href={pageHref} onClick={onClose}>
         Mở trang đặt khám
       </Link>
     </div>

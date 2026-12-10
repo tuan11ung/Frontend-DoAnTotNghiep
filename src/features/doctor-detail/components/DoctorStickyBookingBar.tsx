@@ -23,7 +23,7 @@ export const DoctorStickyBookingBar: React.FC<DoctorStickyBookingBarProps> = ({
       <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
         {/* Support Hotline */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100">
+          <div className="w-10 h-10 rounded-full bg-tint text-primary flex items-center justify-center shrink-0 border border-tint-border">
             <PhoneCall className="w-5 h-5" />
           </div>
           <div>
@@ -31,7 +31,7 @@ export const DoctorStickyBookingBar: React.FC<DoctorStickyBookingBarProps> = ({
               Hỗ trợ đặt khám
             </div>
             <a
-              className="text-base sm:text-lg font-extrabold text-blue-600 hover:text-blue-700 transition-colors tracking-tight font-mono"
+              className="text-base sm:text-lg font-extrabold text-primary hover:text-primary-pressed transition-colors tracking-tight font-mono"
               href={`tel:${hotline.replace(/[^0-9]/g, '')}`}
             >
               {hotline}
@@ -53,7 +53,7 @@ export const DoctorStickyBookingBar: React.FC<DoctorStickyBookingBarProps> = ({
         <button
           type="button"
           onClick={onBook}
-          className="flex-1 sm:flex-initial sm:min-w-[260px] bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg shadow-blue-500/25 transition-all transform active:scale-95 text-center text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
+          className="flex-1 sm:flex-initial sm:min-w-[260px] bg-primary hover:bg-primary-pressed text-white font-bold py-3 px-6 rounded-lg shadow-lg shadow-primary/25 transition-all transform active:scale-95 text-center text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>ĐẶT KHÁM NGAY</span>
           <ArrowRight className="w-4 h-4" />

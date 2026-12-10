@@ -27,7 +27,7 @@ function SearchLoadingSkeleton() {
 
 export default function SearchPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white overflow-x-hidden selection:bg-blue-100 selection:text-blue-700">
+    <div className="min-h-screen flex flex-col bg-white overflow-x-hidden selection:bg-tint-border selection:text-primary">
       <PublicHeader />
       <main className="flex-1 flex flex-col">
         <Suspense fallback={<SearchLoadingSkeleton />}>

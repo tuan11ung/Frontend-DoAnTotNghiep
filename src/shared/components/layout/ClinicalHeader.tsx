@@ -35,7 +35,7 @@ export function ClinicalHeader({ workspace }: { workspace: ClinicalWorkspace }) 
         <ClinicalAccountMenu key={pathname} additionalLinks={accountLinks} />
       </>;
     } else {
-      trailing = <Link href="/patient/login" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-base font-bold text-blue-600 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:px-4"><User aria-hidden="true" className="size-5" /><span className="hidden sm:inline">Đăng nhập</span><span className="sr-only sm:hidden">Đăng nhập</span></Link>;
+      trailing = <Link href="/patient/login" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-tint-border bg-tint px-2.5 text-base font-bold text-primary hover:bg-tint-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed sm:px-4"><User aria-hidden="true" className="size-5" /><span className="hidden sm:inline">Đăng nhập</span><span className="sr-only sm:hidden">Đăng nhập</span></Link>;
     }
   }
 

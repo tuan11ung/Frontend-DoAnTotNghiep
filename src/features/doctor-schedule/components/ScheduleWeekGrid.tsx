@@ -16,7 +16,7 @@ interface ScheduleWeekGridProps {
 
 export function ScheduleWeekGrid({ days, shifts, today, selectedId, onSelect }: ScheduleWeekGridProps) {
   return (
-    <div aria-label="Lịch phân công theo ca và ngày. Có thể cuộn ngang." className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600" tabIndex={0}>
+    <div aria-label="Lịch phân công theo ca và ngày. Có thể cuộn ngang." className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-pressed" tabIndex={0}>
       <table className="w-full min-w-[820px] table-fixed border-collapse text-left">
         <caption className="sr-only">Lịch làm việc cá nhân theo tuần, gồm ca sáng và ca chiều. Chọn một ca để xem phòng và thời gian.</caption>
         <colgroup><col className="w-[82px]" />{days.map(day => <col key={day} />)}</colgroup>
@@ -36,7 +36,7 @@ export function ScheduleWeekGrid({ days, shifts, today, selectedId, onSelect }: 
           {DOCTOR_SCHEDULE_SESSIONS.map(session => (
             <tr key={session.id}>
               <th className="border-b border-r border-slate-100 bg-slate-50/70 px-3 py-5 align-top last:border-b-0" scope="row">
-                {session.id === 'MORNING' ? <Sun aria-hidden="true" className="mb-2.5 h-5 w-5 text-amber-500" /> : <Moon aria-hidden="true" className="mb-2.5 h-5 w-5 text-blue-400" />}
+                {session.id === 'MORNING' ? <Sun aria-hidden="true" className="mb-2.5 h-5 w-5 text-amber-500" /> : <Moon aria-hidden="true" className="mb-2.5 h-5 w-5 text-primary" />}
                 <span className="block text-xs font-bold text-slate-700">{session.label}</span>
                 <span className="mt-2 block text-[10px] font-medium leading-5 text-slate-400">Theo phân công</span>
               </th>

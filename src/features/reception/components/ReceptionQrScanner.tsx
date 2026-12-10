@@ -119,7 +119,7 @@ export function ReceptionQrScanner({ onScan, onClose }: { onScan: (value: string
     {hint && !error && <p role="status" className="mt-2 text-sm text-amber-800">{hint}</p>}
     {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
     <div className="mt-4 flex flex-wrap gap-3">
-      <button type="button" className="rounded-lg border px-4 py-2 text-sm font-semibold text-blue-700" onClick={() => { setError(''); setHint(''); setReady(false); setAttempt(value => value + 1); }}>Thử lại camera</button>
+      <button type="button" className="rounded-lg border px-4 py-2 text-sm font-semibold text-primary" onClick={() => { setError(''); setHint(''); setReady(false); setAttempt(value => value + 1); }}>Thử lại camera</button>
       <button type="button" className="rounded-lg border px-4 py-2 text-sm font-semibold" onClick={onClose}>Đóng và nhập mã</button>
     </div>
   </ReceptionDialog>;

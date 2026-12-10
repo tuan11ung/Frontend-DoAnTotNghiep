@@ -45,13 +45,13 @@ export function ReceptionOverview() {
     { label: 'Chờ thanh toán', value: summary.unpaid, tab: 'checkout' },
   ];
   return <div className="space-y-6">
-    <div className="flex items-center justify-between gap-3"><p className="text-sm text-slate-500">Hoạt động tiếp đón tại cơ sở</p>{error && <button type="button" onClick={() => setRevision(v => v + 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700">Thử lại</button>}</div>
+    <div className="flex items-center justify-between gap-3"><p className="text-sm text-slate-500">Hoạt động tiếp đón tại cơ sở</p>{error && <button type="button" onClick={() => setRevision(v => v + 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-primary">Thử lại</button>}</div>
     {error && <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{error}</p>}
-    <div aria-busy={loading} className="grid gap-4 sm:grid-cols-2">{stats.map(item => <Link key={item.label} href={href(item.tab)} className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-blue-600"><p className="text-sm font-medium text-slate-500">{item.label}</p><p className="mt-2 text-3xl font-bold tabular-nums text-slate-900">{item.value ?? '—'}</p>{!loading && item.value === undefined && <p className="mt-1 text-xs text-slate-400">Chưa có số liệu</p>}</Link>)}</div>
+    <div aria-busy={loading} className="grid gap-4 sm:grid-cols-2">{stats.map(item => <Link key={item.label} href={href(item.tab)} className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-tint-border hover:shadow-sm focus-visible:outline-2 focus-visible:outline-primary-pressed"><p className="text-sm font-medium text-slate-500">{item.label}</p><p className="mt-2 text-3xl font-bold tabular-nums text-slate-900">{item.value ?? '—'}</p>{!loading && item.value === undefined && <p className="mt-1 text-xs text-slate-400">Chưa có số liệu</p>}</Link>)}</div>
     <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6"><h2 className="text-base font-bold text-slate-900">Thao tác nhanh</h2><div className="mt-3 divide-y divide-slate-100">{[
       ['checkin', 'Check-in lịch hẹn', 'Tiếp nhận người bệnh đã đặt lịch trước.'],
       ['registration', 'Đăng ký khám mới', 'Đăng ký khám và cấp số thứ tự tại quầy.'],
       ['pending-specialty', 'Phân chuyên khoa', 'Chọn chuyên khoa và phòng khám cho lịch hẹn.'],
-    ].map(([tab, label, description]) => <Link key={tab} href={href(tab)} className="block rounded-lg px-2 py-4 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600"><p className="text-sm font-semibold text-blue-700">{label} →</p><p className="mt-1 text-xs text-slate-500">{description}</p></Link>)}</div></section>
+    ].map(([tab, label, description]) => <Link key={tab} href={href(tab)} className="block rounded-lg px-2 py-4 transition hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed"><p className="text-sm font-semibold text-primary">{label} →</p><p className="mt-1 text-xs text-slate-500">{description}</p></Link>)}</div></section>
   </div>;
 }

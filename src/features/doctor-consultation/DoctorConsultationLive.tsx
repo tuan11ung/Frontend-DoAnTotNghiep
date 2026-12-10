@@ -59,7 +59,7 @@ export function DoctorConsultationLive({encounterId, patientId}: { encounterId: 
     }, [encounterId, patientId, revision, completedEncounterId]);
     if (!Number.isSafeInteger(patientId) || patientId <= 0 || !Number.isSafeInteger(encounterId) || encounterId <= 0) return <section
         className="p-8"><h1 className="text-xl font-bold">Chưa xác định được lượt khám</h1><p className="my-4">Mở hồ sơ
-        từ bệnh nhân đang khám trong hàng chờ.</p><Link href="/doctor/queue" className="font-bold text-blue-700">Về hàng
+        từ bệnh nhân đang khám trong hàng chờ.</p><Link href="/doctor/queue" className="font-bold text-primary">Về hàng
         chờ</Link></section>;
     if (completedEncounterId === encounterId) return <main className="flex min-h-[70dvh] items-center justify-center bg-slate-50 px-4 py-12" aria-live="polite">
         <SuccessResult headingLevel={1} title="Hoàn tất ca khám thành công!"
@@ -73,7 +73,7 @@ export function DoctorConsultationLive({encounterId, patientId}: { encounterId: 
             setRevision(v => v + 1);
         }}>Thử lại
         </button>
-        <Link href="/doctor/queue" className="ml-4 text-blue-700">Về hàng chờ</Link></section>;
+        <Link href="/doctor/queue" className="ml-4 text-primary">Về hàng chờ</Link></section>;
     if (!data) return <p role="status" className="p-8">Đang tải bệnh án và thông tin dị ứng…</p>;
     return <ConsultationWorkspace key={data.encounter.encounterId} initial={data.encounter} patient={data.patient}
                                   allergies={data.allergies} conditions={data.conditions} onClosed={() => {
@@ -219,10 +219,10 @@ function ConsultationWorkspace({
 
     return <main className="min-h-screen bg-slate-50 px-4 py-6 sm:px-7">
         <div className="mx-auto max-w-6xl space-y-5"><Link href="/doctor/queue"
-                                                           className="text-sm font-bold text-blue-700">← Hàng chờ phòng
+                                                           className="text-sm font-bold text-primary">← Hàng chờ phòng
             khám</Link>
             <h1 className="sr-only">Khám bệnh · {patient.fullName}</h1>
-            <div className="sticky top-20 z-40 border-b border-blue-200 bg-blue-50 px-4 py-3 text-sm text-slate-800 shadow-sm">
+            <div className="sticky top-20 z-40 border-b border-tint-border bg-tint px-4 py-3 text-sm text-slate-800 shadow-sm">
                 Đang khám cho bệnh nhân <strong className="break-words font-bold">{patient.fullName}</strong>
             </div>
             <EncounterDraftNotice state={draftState} onChoice={() => setError('')}/>
@@ -306,15 +306,15 @@ function ConsultationWorkspace({
                                              stickyHeader={false}
                                              className="space-y-3 pr-2 [scrollbar-gutter:stable]">{diagnoses.map((d, index) =>
                                 <div key={index}
-                                     className={`min-h-24 space-y-2 rounded-xl border p-3 ${d.primary ? 'border-blue-400 bg-blue-50' : 'border-slate-200 bg-white'}`}>
+                                     className={`min-h-24 space-y-2 rounded-xl border p-3 ${d.primary ? 'border-primary bg-tint' : 'border-slate-200 bg-white'}`}>
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <span
-                                            className="text-sm font-bold text-blue-700">{d.icd10Code || 'Chẩn đoán bổ sung'}</span>
+                                            className="text-sm font-bold text-primary">{d.icd10Code || 'Chẩn đoán bổ sung'}</span>
                                         <div className="ml-auto flex items-center gap-3">
                                             <label
                                                 className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600">
                                                 <input name="primary" type="radio" required checked={d.primary}
-                                                       className="accent-blue-700"
+                                                       className="accent-primary"
                                                        onChange={() => setDiagnoses(items => items.map((item, i) => ({
                                                            ...item,
                                                            primary: i === index
@@ -323,7 +323,7 @@ function ConsultationWorkspace({
                                             </label>
                                             <button type="button"
                                                     aria-label={`Xóa chẩn đoán ${d.icd10Code || index + 1}`}
-                                                    className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-blue-600"
+                                                    className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-primary-pressed"
                                                     onClick={() => setDiagnoses(items => items.filter((_, i) => i !== index))}>
                                                 <X aria-hidden="true" className="size-4"/>
                                             </button>

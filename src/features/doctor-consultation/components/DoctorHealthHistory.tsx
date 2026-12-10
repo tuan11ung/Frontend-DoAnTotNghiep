@@ -54,7 +54,7 @@ function IngredientSearch({disabled, onSelect}: {
     }} maxLength={255} className={clinicalField}/></label><p className="text-xs text-slate-500">Chọn hoạt chất khi biết
         rõ để hỗ trợ đối chiếu khi kê đơn.</p>{error && <p role="status" className="text-xs">{error}</p>}
         <ul className="max-h-36 overflow-auto">{data.map(item => <li key={item.id}>
-            <button type="button" disabled={disabled} className="w-full rounded p-2 text-left text-sm hover:bg-blue-100"
+            <button type="button" disabled={disabled} className="w-full rounded p-2 text-left text-sm hover:bg-tint-border"
                     onClick={() => onSelect(item)}>{item.name}</button>
         </li>)}</ul>
     </div>;
@@ -199,7 +199,7 @@ export function DoctorHealthHistory({
                     <Icd10Dropdown selected={selection} disabled={busy || !editable}
                                    onSelect={setSelection}/>} {selection &&
                     <p className="mt-2 text-sm">Đã chọn: {selection.name}
-                        <button type="button" className="text-blue-700 underline"
+                        <button type="button" className="text-primary underline"
                                 onClick={() => setSelection(undefined)}>Bỏ chọn
                         </button>
                     </p>}</div>}
@@ -271,7 +271,7 @@ export function DoctorHealthHistory({
                     <li key={c.id} className={'flex min-h-[92px] items-start justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm ' + (c.recovered ? 'bg-slate-50 opacity-75' : 'bg-white')}>
                         <div className="min-w-0 space-y-1 break-words">
                             <p className="font-semibold">{c.name}
-                                <span className={'ml-2 rounded px-1.5 py-0.5 text-xs font-medium ' + (c.recovered ? 'bg-slate-200 text-slate-600' : 'bg-blue-50 text-blue-700')}>
+                                <span className={'ml-2 rounded px-1.5 py-0.5 text-xs font-medium ' + (c.recovered ? 'bg-slate-200 text-slate-600' : 'bg-tint text-primary')}>
                                     {c.recovered ? 'Đã khỏi' : 'Đang theo dõi'}</span>
                             </p>
                             <p className="text-slate-600">{c.diagnosedYear ? 'Phát hiện năm ' + c.diagnosedYear : 'Chưa có năm phát hiện'}</p>

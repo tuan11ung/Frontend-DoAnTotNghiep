@@ -73,7 +73,7 @@ export function TechnicianServiceSelect({ services, value, loading, onChange }: 
         <input
           aria-autocomplete="list" aria-controls={expanded ? listId : undefined} aria-expanded={expanded}
           aria-activedescendant={expanded ? `${listId}-${active}` : undefined}
-          autoComplete="off" className="h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white pr-9 pl-9 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-100 disabled:bg-slate-50"
+          autoComplete="off" className="h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white pr-9 pl-9 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus-visible:border-primary-pressed focus-visible:ring-2 focus-visible:ring-tint-border disabled:bg-slate-50"
           disabled={loading} id="technician-service" role="combobox" spellCheck={false} ref={inputRef}
           placeholder={loading ? 'Đang tải dịch vụ…' : 'Tìm mã hoặc tên dịch vụ…'}
           value={loading ? '' : expanded ? query : selected ? selectedLabel : ''}
@@ -87,7 +87,7 @@ export function TechnicianServiceSelect({ services, value, loading, onChange }: 
         <input name="serviceId" type="hidden" value={value} />
         {expanded && <div className="absolute top-full right-0 left-0 z-30 mt-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
           <div aria-label="Dịch vụ cận lâm sàng" className="max-h-[min(18rem,50dvh)] overflow-y-auto overscroll-contain p-1" id={listId} role="listbox">
-            {options.map((option, index) => <button aria-selected={value === option.value} className={`flex w-full items-start gap-2 rounded-md px-3 py-2.5 text-left text-xs leading-5 break-words ${active === index ? 'bg-blue-50 text-blue-800' : 'text-slate-700 hover:bg-slate-50'}`} id={`${listId}-${index}`} key={option.value} role="option" tabIndex={-1} type="button"
+            {options.map((option, index) => <button aria-selected={value === option.value} className={`flex w-full items-start gap-2 rounded-md px-3 py-2.5 text-left text-xs leading-5 break-words ${active === index ? 'bg-tint text-primary-pressed' : 'text-slate-700 hover:bg-slate-50'}`} id={`${listId}-${index}`} key={option.value} role="option" tabIndex={-1} type="button"
               onMouseDown={event => event.preventDefault()} onMouseEnter={() => setActiveIndex(index)} onClick={() => choose(option.value)}>
               <span className="min-w-0 flex-1">{option.label}</span>{value === option.value && <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />}
             </button>)}

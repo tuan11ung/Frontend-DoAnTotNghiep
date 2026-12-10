@@ -15,7 +15,7 @@ export function ClinicalMediaPreview({ media, zoomable = false }: { media: Clini
   return <div className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-3">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <span className="min-w-0 break-all text-sm font-semibold text-slate-800">{media.name}</span>
-      <div className="flex shrink-0 gap-3 text-xs font-bold text-blue-700">
+      <div className="flex shrink-0 gap-3 text-xs font-bold text-primary">
         <button type="button" onClick={() => setOpen(value => !value)} aria-expanded={open}>{open ? 'Ẩn tệp' : `Xem ${label}`}</button>
         {!failed && <a href={media.url} target="_blank" rel="noreferrer">Mở tab mới<span className="sr-only">: {media.name}</span></a>}
       </div>
@@ -29,7 +29,7 @@ export function ClinicalMediaPreview({ media, zoomable = false }: { media: Clini
   </div>;
 }
 
-const zoomButton = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50';
+const zoomButton = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed disabled:opacity-50';
 
 function ZoomableMedia({ media, onError }: { media: ClinicalMediaFile; onError: () => void }) {
   const [zoom, setZoom] = useState(100);
@@ -52,7 +52,7 @@ function ZoomableMedia({ media, onError }: { media: ClinicalMediaFile; onError: 
       </button>
     </div>
     <div ref={viewport} role="region" aria-label={`Bản xem trước ${media.name}`} tabIndex={0}
-      className="max-h-[65vh] overflow-auto rounded-lg border border-slate-200 bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600">
+      className="max-h-[65vh] overflow-auto rounded-lg border border-slate-200 bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary-pressed">
       <div className="relative mx-auto overflow-hidden" style={{ width: `${zoom}%`, height: `${65 * scale}vh` }}>
         {media.type === 'PDF' ? <iframe src={media.url} title={`PDF: ${media.name}`} style={previewStyle} className="absolute top-0 left-0 origin-top-left" />
           : <Image unoptimized src={media.url} alt={media.name} width={1200} height={900} onError={onError} style={previewStyle}

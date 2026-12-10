@@ -13,7 +13,7 @@ export const NewsAdvisoryBoard: React.FC<NewsAdvisoryBoardProps> = ({ experts })
     <section
       data-purpose="medical-expert-board"
       id="expert-advisory"
-      className="bg-white rounded-3xl border-2 border-blue-200 p-6 sm:p-8 md:p-10 shadow-xs"
+      className="bg-white rounded-3xl border-2 border-tint-border p-6 sm:p-8 md:p-10 shadow-xs"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Experts Avatar Grid (6 Doctors) */}
@@ -21,9 +21,9 @@ export const NewsAdvisoryBoard: React.FC<NewsAdvisoryBoardProps> = ({ experts })
           {experts.map((exp) => (
             <div
               key={exp.id}
-              className="flex items-center gap-3.5 p-3 rounded-2xl border border-slate-100 hover:border-blue-200 hover:bg-blue-50/40 transition-all duration-200 group"
+              className="flex items-center gap-3.5 p-3 rounded-2xl border border-slate-100 hover:border-tint-border hover:bg-tint/40 transition-all duration-200 group"
             >
-              <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-blue-100 shadow-2xs shrink-0 bg-slate-100">
+              <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-tint-border shadow-2xs shrink-0 bg-slate-100">
                 <Image
                   src={exp.avatar}
                   alt={exp.name}
@@ -33,12 +33,12 @@ export const NewsAdvisoryBoard: React.FC<NewsAdvisoryBoardProps> = ({ experts })
                 />
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug truncate">
+                <h4 className="text-sm font-bold text-slate-900 group-hover:text-primary-pressed transition-colors leading-snug truncate">
                   {exp.name}
                 </h4>
                 <p className="text-xs text-slate-500 truncate mt-0.5">{exp.specialty}</p>
                 {exp.workplace && (
-                  <span className="text-[11px] text-blue-600 font-medium truncate block">
+                  <span className="text-[11px] text-primary font-medium truncate block">
                     {exp.workplace}
                   </span>
                 )}
@@ -49,7 +49,7 @@ export const NewsAdvisoryBoard: React.FC<NewsAdvisoryBoardProps> = ({ experts })
 
         {/* Introduction & Action */}
         <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-200 pt-6 lg:pt-0 lg:pl-8 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tint text-primary text-xs font-bold border border-tint-border">
             <Award className="w-4 h-4" />
             <span>Hội Đồng Tham Vấn Y Khoa</span>
           </div>
@@ -61,7 +61,7 @@ export const NewsAdvisoryBoard: React.FC<NewsAdvisoryBoardProps> = ({ experts })
           <div className="pt-2">
             <Link
               href="/search?type=doctor"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary hover:bg-primary-pressed text-white font-bold text-sm shadow-md shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
             >
               <span>Đội ngũ chuyên gia</span>
               <ArrowRight className="w-4 h-4" />

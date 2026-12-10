@@ -76,7 +76,7 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
       <aside className="lg:col-span-3 space-y-4">
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
           <div className="mb-4">
-            <h3 className="text-lg font-bold text-blue-600 flex items-center gap-1.5">
+            <h3 className="text-lg font-bold text-primary flex items-center gap-1.5">
               <span>MedConnect</span>
             </h3>
             <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
@@ -88,23 +88,23 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
             {/* Service 1 */}
             <Link
               href="/search?type=doctor"
-              className="flex items-center gap-3.5 p-3 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-blue-50/50 transition-all group cursor-pointer"
+              className="flex items-center gap-3.5 p-3 rounded-xl border border-slate-100 hover:border-tint-border hover:bg-tint/50 transition-all group cursor-pointer"
             >
-              <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-tint-border text-primary flex items-center justify-center shrink-0">
                 <Stethoscope className="w-5 h-5" />
               </div>
               <div className="flex-1">
-                <span className="text-sm font-semibold text-slate-700 group-hover:text-blue-600 transition">
+                <span className="text-sm font-semibold text-slate-700 group-hover:text-primary-pressed transition">
                   Đặt khám Bác sĩ
                 </span>
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-blue-600 transition-transform group-hover:translate-x-0.5" />
+              <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-primary-pressed transition-transform group-hover:translate-x-0.5" />
             </Link>
 
             {/* Service 2 */}
             <Link
               href="/search?type=clinic"
-              className="flex items-center gap-3.5 p-3 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-blue-50/50 transition-all group cursor-pointer"
+              className="flex items-center gap-3.5 p-3 rounded-xl border border-slate-100 hover:border-tint-border hover:bg-tint/50 transition-all group cursor-pointer"
             >
               <div className="w-10 h-10 rounded-full bg-teal-100 text-teal-600 flex items-center justify-center shrink-0">
                 <Building2 className="w-5 h-5" />
@@ -120,23 +120,23 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
             {/* Service 3 */}
             <Link
               href="/search?type=hospital"
-              className="flex items-center gap-3.5 p-3 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-blue-50/50 transition-all group cursor-pointer"
+              className="flex items-center gap-3.5 p-3 rounded-xl border border-slate-100 hover:border-tint-border hover:bg-tint/50 transition-all group cursor-pointer"
             >
-              <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-tint-border text-primary flex items-center justify-center shrink-0">
                 <Building2 className="w-5 h-5" />
               </div>
               <div className="flex-1">
-                <span className="text-sm font-semibold text-slate-700 group-hover:text-indigo-600 transition">
+                <span className="text-sm font-semibold text-slate-700 group-hover:text-primary transition">
                   Đặt khám Bệnh viện
                 </span>
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-600 transition-transform group-hover:translate-x-0.5" />
+              <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
             </Link>
 
             {/* Service 4 */}
             <Link
               href="/booking?step=1"
-              className="flex items-center gap-3.5 p-3 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-blue-50/50 transition-all group cursor-pointer"
+              className="flex items-center gap-3.5 p-3 rounded-xl border border-slate-100 hover:border-tint-border hover:bg-tint/50 transition-all group cursor-pointer"
             >
               <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
                 <Video className="w-5 h-5" />
@@ -153,7 +153,7 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('thuoc')}
-              className="w-full text-left flex items-center gap-3.5 p-3 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-blue-50/50 transition-all group cursor-pointer"
+              className="w-full text-left flex items-center gap-3.5 p-3 rounded-xl border border-slate-100 hover:border-tint-border hover:bg-tint/50 transition-all group cursor-pointer"
             >
               <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                 <Pill className="w-5 h-5" />
@@ -177,7 +177,7 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
         {/* Header & Category Tabs */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-tint text-primary flex items-center justify-center">
               <BookOpen className="w-4 h-4" />
             </div>
             <h2 className="text-xl font-bold text-slate-900" id="dictionary-title">
@@ -196,7 +196,7 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
                 }}
                 className={`px-4 py-2 rounded-lg font-bold transition-all cursor-pointer ${
                   activeTab === tab.key
-                    ? 'bg-white text-blue-600 shadow-xs'
+                    ? 'bg-white text-primary shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -214,7 +214,7 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Nhập tên ${activeTab === 'thuoc' ? 'thuốc' : activeTab === 'duoc-lieu' ? 'dược liệu' : activeTab === 'benh' ? 'bệnh lý' : 'bộ phận'} cần tra cứu...`}
-              className="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all placeholder:text-slate-400"
+              className="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-primary-pressed focus:border-primary-pressed transition-all placeholder:text-slate-400"
             />
             {searchQuery ? (
               <button
@@ -248,8 +248,8 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
                   }}
                   className={`w-7 h-7 flex items-center justify-center rounded-lg transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-blue-600 text-white shadow-xs font-bold'
-                      : 'bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-600'
+                      ? 'bg-primary text-white shadow-xs font-bold'
+                      : 'bg-slate-100 text-slate-700 hover:bg-tint hover:text-primary-pressed'
                   }`}
                 >
                   {letter}
@@ -267,7 +267,7 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
                 <article
                   key={item.id}
                   onClick={() => setSelectedItem(item)}
-                  className="border border-slate-200 rounded-xl p-3.5 hover:shadow-md hover:border-blue-300 transition-all bg-slate-50/50 hover:bg-white flex flex-col justify-between cursor-pointer group"
+                  className="border border-slate-200 rounded-xl p-3.5 hover:shadow-md hover:border-tint-border transition-all bg-slate-50/50 hover:bg-white flex flex-col justify-between cursor-pointer group"
                 >
                   <div>
                     <div className="relative h-32 rounded-lg bg-white border border-slate-100 overflow-hidden flex items-center justify-center p-2 mb-3 shadow-2xs">
@@ -279,7 +279,7 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
                         className="object-contain group-hover:scale-105 transition-transform duration-200"
                       />
                     </div>
-                    <h4 className="font-bold text-slate-900 text-sm group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug">
+                    <h4 className="font-bold text-slate-900 text-sm group-hover:text-primary-pressed transition-colors line-clamp-2 leading-snug">
                       {item.name}
                     </h4>
                     <p className="text-xs text-slate-500 mt-1 line-clamp-2">
@@ -309,7 +309,7 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
                   setSearchQuery('');
                   setSelectedLetter('A');
                 }}
-                className="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="mt-4 px-4 py-2 bg-primary hover:bg-primary-pressed text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
               >
                 Đặt lại bộ lọc
               </button>
@@ -330,11 +330,11 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
               <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-bold">
+                <span className="w-8 h-8 rounded-lg bg-tint-border text-primary flex items-center justify-center font-bold">
                   {selectedItem.firstLetter}
                 </span>
                 <div>
-                  <span className="text-[11px] font-bold text-blue-600 uppercase tracking-wide">
+                  <span className="text-[11px] font-bold text-primary uppercase tracking-wide">
                     Từ điển {selectedItem.category === 'thuoc' ? 'Thuốc' : selectedItem.category}
                   </span>
                   <h3 className="text-base font-bold text-slate-900 leading-tight">
@@ -367,7 +367,7 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
                     {selectedItem.name}
                   </h4>
                   {selectedItem.activeIngredient && (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 text-blue-800 text-xs font-semibold">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-tint text-primary-pressed text-xs font-semibold">
                       <span>Hoạt chất:</span>
                       <strong>{selectedItem.activeIngredient}</strong>
                     </div>
@@ -380,7 +380,7 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 text-sm text-slate-700 leading-relaxed space-y-2">
                 <h5 className="font-bold text-slate-900 flex items-center gap-1.5 text-xs uppercase tracking-wide">
-                  <FileText className="w-4 h-4 text-blue-600" />
+                  <FileText className="w-4 h-4 text-primary" />
                   Mô tả và cơ chế
                 </h5>
                 <p className="text-xs sm:text-sm text-slate-600">
@@ -410,7 +410,7 @@ export const NewsDictionarySection: React.FC<NewsDictionarySectionProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedItem(null)}
-                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-lg shadow-xs transition cursor-pointer"
+                className="px-5 py-2.5 bg-primary hover:bg-primary-pressed text-white text-xs sm:text-sm font-bold rounded-lg shadow-xs transition cursor-pointer"
               >
                 Đóng
               </button>

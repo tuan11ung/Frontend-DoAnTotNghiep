@@ -39,7 +39,7 @@ export function AppointmentTicketNumber({ appointment, room, queueError = false,
   if (variant === 'ticket') return (
     <div data-appointment-ticket={appointment.id}>
       <p className="font-semibold text-slate-700">Số thứ tự của bạn</p>
-      <p aria-live="polite" aria-atomic="true" className={`mt-1 font-bold ${number != null && !queueError ? 'text-4xl leading-none text-blue-700 tabular-nums' : 'text-sm text-slate-600'}`}>
+      <p aria-live="polite" aria-atomic="true" className={`mt-1 font-bold ${number != null && !queueError ? 'text-4xl leading-none text-primary tabular-nums' : 'text-sm text-slate-600'}`}>
         {label}
       </p>
     </div>
@@ -47,19 +47,19 @@ export function AppointmentTicketNumber({ appointment, room, queueError = false,
 
   if (variant === 'card') return <div data-appointment-ticket={appointment.id} aria-label="Số thứ tự của bạn" className="min-w-0">
     <p className="text-sm text-slate-600">Số thứ tự</p>
-    <p aria-live="polite" aria-atomic="true" className={`mt-1 font-bold text-blue-700 ${number != null && !queueError ? 'whitespace-nowrap text-3xl leading-9 tracking-tight tabular-nums' : 'text-base leading-6 [overflow-wrap:anywhere]'}`}>
+    <p aria-live="polite" aria-atomic="true" className={`mt-1 font-bold text-primary ${number != null && !queueError ? 'whitespace-nowrap text-3xl leading-9 tracking-tight tabular-nums' : 'text-base leading-6 [overflow-wrap:anywhere]'}`}>
       {queueError ? 'Chưa tải được' : number != null ? label : ['BOOKED', 'PENDING_SPECIALTY', 'CANCELLED'].includes(appointment.status) ? 'Chưa cấp' : 'Chưa có dữ liệu'}
     </p>
   </div>;
 
   if (variant === 'prominent') return <div data-appointment-ticket={appointment.id} aria-label="Số thứ tự của bạn" className="flex min-w-0 flex-col justify-center border-r border-slate-200/70 pr-3 text-center sm:pr-4">
-    <p className="text-[10px] font-bold leading-5 text-blue-700">Số thứ tự</p>
-    <p aria-live="polite" aria-atomic="true" className={`mt-2 font-extrabold text-blue-700 ${number != null ? 'whitespace-nowrap text-4xl leading-none tracking-tight tabular-nums sm:text-5xl' : 'break-words text-sm leading-6'}`}>
+    <p className="text-[10px] font-bold leading-5 text-primary">Số thứ tự</p>
+    <p aria-live="polite" aria-atomic="true" className={`mt-2 font-extrabold text-primary ${number != null ? 'whitespace-nowrap text-4xl leading-none tracking-tight tabular-nums sm:text-5xl' : 'break-words text-sm leading-6'}`}>
       {number != null ? label : queueError ? 'Chưa tải được' : ['BOOKED', 'PENDING_SPECIALTY', 'CANCELLED'].includes(appointment.status) ? 'Chưa cấp' : 'Chưa có dữ liệu'}
     </p>
   </div>;
 
-  return <div data-appointment-ticket={appointment.id} aria-label="Số thứ tự của bạn" className="inline-flex w-fit items-center gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-800">
+  return <div data-appointment-ticket={appointment.id} aria-label="Số thứ tự của bạn" className="inline-flex w-fit items-center gap-2 rounded-lg border border-tint-border bg-tint px-3 py-2 text-xs text-primary-pressed">
     <Ticket aria-hidden="true" className="size-4 shrink-0" />
     <span aria-live="polite" aria-atomic="true">{number != null && !queueError ? <>Số thứ tự của bạn: <strong className="font-extrabold tabular-nums">{label}</strong></> : label}</span>
   </div>;

@@ -170,7 +170,7 @@ export function DoctorPrescriptionLive({ encounterId, patientName, editable, dis
           <label className="min-w-0 flex-1 text-sm font-bold text-slate-700">Tìm thuốc trong cơ sở
             <span className="relative mt-2 block">
               <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-              <input ref={searchInput} className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+              <input ref={searchInput} className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm font-normal outline-none focus:border-primary-pressed focus:ring-2 focus:ring-tint-border disabled:bg-slate-100"
                 maxLength={255} value={keyword} disabled={blocked} placeholder="Tìm theo tên thuốc hoặc hoạt chất"
                 onChange={e => { setKeyword(e.target.value); if (!e.target.value.trim()) resetSearch(); }} />
             </span>
@@ -189,7 +189,7 @@ export function DoctorPrescriptionLive({ encounterId, patientName, editable, dis
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h3 className="min-w-0 break-words font-bold">{item.medicineName}</h3>
             <div className="flex shrink-0 gap-3">
-              <button type="button" aria-label={`Sửa thuốc ${item.medicineName}`} className="min-h-11 px-2 text-sm font-semibold text-blue-700"
+              <button type="button" aria-label={`Sửa thuốc ${item.medicineName}`} className="min-h-11 px-2 text-sm font-semibold text-primary"
                 onClick={() => { editorOpener.current = document.activeElement as HTMLElement; setEditor({ item: { ...item }, editing: true }); }}>Sửa</button>
               <button type="button" aria-label={`Bỏ thuốc ${item.medicineName}`} className="min-h-11 px-2 text-sm font-semibold text-rose-700"
                 onClick={() => setItems(current => current.filter(row => row.hospitalMedicineId !== item.hospitalMedicineId))}>Bỏ thuốc</button>
