@@ -1,70 +1,95 @@
 'use client';
 
+import { useState } from 'react';
+import { LockKeyhole, Pencil } from 'lucide-react';
 import { businessNow } from '@/src/shared/lib/business-time';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
-
-import { useState, type FormEvent } from 'react';
-import { Check, Pencil } from 'lucide-react';
+import { DATA_LABEL, DATA_VALUE, PANEL_TITLE } from '@/src/shared/styles/public-typography';
 import type { PersonalProfile, ProfileInput } from '../profile.types';
-import { DataGroup } from '@/src/shared/components/DataGroup';
-import { PanelHeader } from '@/src/shared/components/PanelHeader';
-import { Feedback, Field, inputClass, primaryClass, secondaryClass } from './ProfileFields';
+import { ChangePasswordDialog } from './ChangePasswordDialog';
+import { EditPersonalDialog } from './EditPersonalDialog';
+import { Feedback, primaryClass, secondaryClass } from './ProfileFields';
 
 const genderLabels = { MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' };
-export function PersonalInfo({ profile, onSave }: { profile: PersonalProfile; onSave: (input: ProfileInput) => Promise<void> }) {
-  const [editing, setEditing] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-  const [latestBirthDate] = useState(() => { const day = businessNow(); day.setDate(day.getDate() - 1); return day.toLocaleDateString('en-CA'); });
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    const form = new FormData(event.currentTarget);
-    const nationalId = String(form.get('nationalId') ?? '').trim();
-    const phone = String(form.get('phone') ?? '').replace(/[\s.-]/g, '');
-    const input: ProfileInput = {
-      fullName: String(form.get('fullName') ?? '').trim(), dob: String(form.get('dob') ?? ''),
-      gender: String(form.get('gender')) as ProfileInput['gender'],
-      address: String(form.get('address') ?? '').trim() || null,
-      insuranceNo: String(form.get('insuranceNo') ?? '').trim() || null,
-      nationalId: nationalId || undefined,
-      phone: phone || undefined,
-    };
-    const today = businessNow().toLocaleDateString('en-CA');
-    if (!input.fullName || input.fullName.length > 255 || !/^\d{4}-\d{2}-\d{2}$/.test(input.dob) || input.dob >= today) {
-      setError('Vui lòng nhập họ tên hợp lệ và ngày sinh trước hôm nay.'); return;
-    }
-    if (nationalId && !/^\d{12}$/.test(nationalId)) {
-      setError('CCCD phải gồm đúng 12 chữ số.'); return;
-    }
-    if (phone && !/^(?:\+84|84|0)[35789]\d{8}$/.test(phone)) {
-      setError('Số điện thoại không đúng định dạng.'); return;
-    }
-    setBusy(true); setError(''); setSuccess('');
-    try { await onSave(input); setEditing(false); setSuccess('Đã cập nhật thông tin cá nhân.'); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Không thể lưu thông tin. Vui lòng thử lại.'); }
-    finally { setBusy(false); }
+const EMPTY_VALUE_TEXT = 'Chưa cập nhật';
+
+/** Modal đang mở (giống một enum trong Java), null = không mở modal nào. */
+type OpenDialog = 'edit' | 'password' | null;
+
+/** Tính tuổi từ ngày sinh dạng yyyy-MM-dd; trả về null nếu ngày sinh không hợp lệ. */
+function ageFromDob(dob: string): number | null {
+  const [year, month, day] = dob.split('-').map(Number);
+  if (!year || !month || !day) {
+    return null;
   }
-  const birthDate = formatDisplayDate(profile.dob);
-  const editButton = editing ? null : <button type="button" className={primaryClass} onClick={() => { setEditing(true); setError(''); setSuccess(''); }}><Pencil aria-hidden="true" className="size-4" />Chỉnh sửa</button>;
-  return <section id="personal" aria-labelledby="personal-heading" className="scroll-mt-24">
-    <PanelHeader id="personal-heading" title="Thông tin cá nhân" description="Dùng khi đặt lịch và làm thủ tục khám." action={editButton} />
-    <div className="space-y-5 p-5 sm:p-6"><Feedback error={error} success={success} />
-      {editing ? <form onSubmit={save} className="space-y-5" aria-label="Sửa thông tin cá nhân"><fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2">
-        <Field label="Họ và tên *" id="fullName"><input id="fullName" name="fullName" autoComplete="name" autoFocus required maxLength={255} defaultValue={profile.fullName} className={inputClass} /></Field>
-        <Field label="Giới tính *" id="gender"><select id="gender" name="gender" autoComplete="sex" defaultValue={profile.gender} className={inputClass}>{Object.entries(genderLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
-        <Field label="Ngày sinh *" id="dob"><input id="dob" name="dob" type="date" autoComplete="bday" required max={latestBirthDate} defaultValue={profile.dob} className={inputClass} /></Field>
-        <Field label="CCCD / Căn cước" id="nationalId"><input id="nationalId" name="nationalId" inputMode="numeric" maxLength={12} placeholder={profile.maskedNationalId ?? 'Nhập số CCCD'} className={inputClass} /></Field>
-        <Field label="Email" id="email"><input id="email" type="email" autoComplete="email" readOnly value={profile.email ?? ''} placeholder="Chưa cập nhật" className={`${inputClass} bg-slate-50 text-ink-muted`} /></Field>
-        <Field label="Số điện thoại" id="phone"><input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={20} placeholder={profile.maskedPhone ?? 'Nhập số điện thoại'} className={inputClass} /></Field>
-        <Field label="Số thẻ BHYT" id="insuranceNo"><input id="insuranceNo" name="insuranceNo" maxLength={20} defaultValue={profile.insuranceNo ?? ''} className={inputClass} /></Field>
-        <Field label="Địa chỉ liên hệ" id="address"><input id="address" name="address" autoComplete="street-address" maxLength={300} defaultValue={profile.address ?? ''} className={inputClass} /></Field>
-      </fieldset><div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-5"><button type="button" disabled={busy} className={secondaryClass} onClick={() => { setEditing(false); setError(''); }}>Hủy thay đổi</button><button type="submit" disabled={busy} className={primaryClass}><Check className="size-4" />{busy ? 'Đang lưu…' : 'Lưu thay đổi'}</button></div></form>
-        : <div className="space-y-8">
-          <DataGroup title="Định danh" items={[['Họ và tên', profile.fullName], ['Giới tính', genderLabels[profile.gender]], ['Ngày sinh', birthDate], ['CCCD / Căn cước', profile.maskedNationalId]]} />
-          <DataGroup title="Liên hệ và bảo hiểm" items={[['Email', profile.email], ['Số điện thoại', profile.maskedPhone], ['Số thẻ BHYT', profile.insuranceNo], ['Địa chỉ liên hệ', profile.address]]} />
-        </div>}
+  const today = businessNow();
+  let age = today.getFullYear() - year;
+  const monthNow = today.getMonth() + 1;
+  const birthdayNotYetThisYear = monthNow < month || (monthNow === month && today.getDate() < day);
+  if (birthdayNotYetThisYear) {
+    age -= 1;
+  }
+  return age >= 0 ? age : null;
+}
+
+/** Lấy tối đa hai chữ cái đầu của hai từ cuối trong họ tên để làm ảnh đại diện. */
+function initialsOf(fullName: string): string {
+  const words = fullName.trim().split(/\s+/);
+  const lastTwoWords = words.slice(-2);
+  return lastTwoWords.map(word => word[0]).join('');
+}
+
+/** Một cặp nhãn - giá trị trong thẻ thông tin cá nhân. */
+function InfoRow({ label, value }: { label: string; value: string | null | undefined }) {
+  const hasValue = Boolean(value);
+  return <div className="min-w-0">
+    <dt className={DATA_LABEL}>{label}</dt>
+    <dd className={`mt-0.5 wrap-anywhere ${hasValue ? DATA_VALUE : DATA_LABEL}`}>{hasValue ? value : EMPTY_VALUE_TEXT}</dd>
+  </div>;
+}
+
+/** Thẻ cột trái: ảnh đại diện + thông tin cá nhân, nút Chỉnh sửa / Đổi mật khẩu ở chân thẻ. */
+export function PersonalInfo({ profile, onSave }: { profile: PersonalProfile; onSave: (input: ProfileInput) => Promise<void> }) {
+  const [dialog, setDialog] = useState<OpenDialog>(null);
+  const [success, setSuccess] = useState('');
+
+  function openDialog(next: OpenDialog) {
+    setSuccess('');
+    setDialog(next);
+  }
+
+  async function save(input: ProfileInput) {
+    await onSave(input);
+    setSuccess('Đã cập nhật thông tin cá nhân.');
+  }
+
+  const age = ageFromDob(profile.dob);
+  const genderText = genderLabels[profile.gender];
+  const identityFacts = age !== null ? `${genderText}, ${age} tuổi` : genderText;
+
+  return <section id="personal" aria-labelledby="personal-heading" className="scroll-mt-24 overflow-hidden rounded-lg border border-slate-300 bg-white shadow-card">
+    <div className="border-b border-slate-200 p-5 text-center sm:p-6">
+      <div className="mx-auto flex size-24 items-center justify-center rounded-full bg-primary text-3xl font-bold text-white" aria-hidden="true">{initialsOf(profile.fullName)}</div>
+      <h2 id="personal-heading" className={`mt-4 break-words ${PANEL_TITLE}`}>{profile.fullName}</h2>
+      <p className={`mt-1 ${DATA_LABEL}`}>{identityFacts}</p>
     </div>
+    <Feedback success={success} />
+    <dl className="space-y-4 p-5 sm:p-6">
+      <InfoRow label="Số điện thoại" value={profile.maskedPhone} />
+      <InfoRow label="Email" value={profile.email} />
+      <div className="grid grid-cols-2 gap-4">
+        <InfoRow label="Ngày sinh" value={formatDisplayDate(profile.dob)} />
+        <InfoRow label="Giới tính" value={genderText} />
+      </div>
+      <InfoRow label="Số CCCD" value={profile.maskedNationalId} />
+      <InfoRow label="Mã thẻ BHYT" value={profile.insuranceNo} />
+      <InfoRow label="Địa chỉ" value={profile.address} />
+    </dl>
+    <footer className="flex flex-col gap-3 border-t border-slate-200 p-5 sm:p-6">
+      <button type="button" aria-haspopup="dialog" className={`w-full ${primaryClass}`} onClick={() => openDialog('edit')}><Pencil aria-hidden="true" className="size-4" />Chỉnh sửa thông tin</button>
+      <button type="button" aria-haspopup="dialog" className={`w-full ${secondaryClass}`} onClick={() => openDialog('password')}><LockKeyhole aria-hidden="true" className="size-4" />Đổi mật khẩu</button>
+    </footer>
+    {dialog === 'edit' && <EditPersonalDialog profile={profile} onClose={() => setDialog(null)} onSave={save} />}
+    {dialog === 'password' && <ChangePasswordDialog onClose={() => setDialog(null)} />}
   </section>;
 }
