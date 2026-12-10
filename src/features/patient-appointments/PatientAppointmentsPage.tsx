@@ -9,17 +9,43 @@ import {
   CalendarClock,
   AlertCircle,
   PlusCircle,
+  FilterX,
 } from 'lucide-react';
 import { usePatientAppointments } from './hooks/usePatientAppointments';
 import { relationshipLabels } from '@/src/features/booking/models/booking-patient';
 import { AppointmentCard } from './components/AppointmentCard';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
+import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
+import { DateInput, dateInputIso } from '@/src/shared/components/DateInput';
 import { AppointmentFilterTabs } from './components/AppointmentFilterTabs';
 import { CancelAppointmentDialog } from './workflow/CancelAppointmentDialog';
 import { AppointmentQrDialog } from './workflow/AppointmentQrDialog';
 import { AppointmentQueueDialog } from './workflow/AppointmentQueueDialog';
-import { findAppointmentQueue, isAppointmentExpired, vietnamDate } from '@/src/features/appointment-tracking/utils/appointment-tracking';
+import { findAppointmentQueue, vietnamDate } from '@/src/features/appointment-tracking/utils/appointment-tracking';
 import { PatientAppointment, AppointmentFilterTab } from './models/types/appointment.types';
+import { matchesAppointmentFilters, matchesAppointmentTab } from './utils/appointment-filter';
+
+const BOOK_BUTTON_CLASS = 'inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy';
+
+/** Tiêu đề và mô tả khi tab không có lịch khám nào. */
+function emptyStateText(tab: AppointmentFilterTab, searching: boolean): { title: string; description: string } {
+  if (searching) {
+    return { title: 'Không tìm thấy lịch khám phù hợp', description: 'Thử thay đổi từ khóa, ngày khám hoặc hồ sơ đang chọn.' };
+  }
+  if (tab === 'UPCOMING') {
+    return { title: 'Không có lịch khám sắp tới nào', description: 'Bạn hiện chưa có cuộc hẹn khám bệnh nào sắp diễn ra cho hồ sơ đang chọn.' };
+  }
+  if (tab === 'ONGOING') {
+    return { title: 'Chưa có lịch khám đang diễn ra', description: 'Sau khi lễ tân check-in, lịch hẹn sẽ xuất hiện tại đây để theo dõi phòng và số thứ tự.' };
+  }
+  if (tab === 'ABSENT') {
+    return { title: 'Không có lịch khám vắng mặt', description: 'Lịch hẹn bạn không đến khám sẽ được lưu tại đây.' };
+  }
+  if (tab === 'CANCELLED') {
+    return { title: 'Không có lịch khám đã hủy', description: 'Các thông tin lịch hẹn đã qua hoặc hủy sẽ được lưu giữ tại đây.' };
+  }
+  return { title: 'Chưa có lịch sử khám bệnh', description: 'Các thông tin lịch hẹn đã qua hoặc hủy sẽ được lưu giữ tại đây.' };
+}
 
 export function PatientAppointmentsPage() {
   const searchParams = useSearchParams();
@@ -30,6 +56,10 @@ export function PatientAppointmentsPage() {
   // Filters state
   const [currentTab, setCurrentTab] = useState<AppointmentFilterTab>(searchParams.get('tab') === 'ongoing' ? 'ONGOING' : 'UPCOMING');
   const [selectedProfile, setSelectedProfile] = useState<string>(initialTarget);
+  const [keywordInput, setKeywordInput] = useState('');
+  const [keyword, setKeyword] = useState('');
+  const [dateText, setDateText] = useState('');
+  const dateIso = dateInputIso(dateText);
   const profileChoices = [
     {id:'ALL',name:'Toàn bộ gia đình',relationship:'Tất cả hồ sơ'},
     {id:'SELF',name:profiles.find(profile=>profile.relationship==='SELF')?.fullName || 'Bản thân',relationship:'Bản thân'},
@@ -37,6 +67,14 @@ export function PatientAppointmentsPage() {
       id:String(profile.id), name:profile.fullName, relationship:relationshipLabels[profile.relationship] ?? 'Người thân',
     })),
   ];
+  const hasExtraFilter = keywordInput !== '' || dateText !== '' || selectedProfile !== 'ALL';
+
+  function clearFilters() {
+    setKeywordInput('');
+    setKeyword('');
+    setDateText('');
+    setSelectedProfile('ALL');
+  }
 
   // Workflow Dialogs
   const [qrAppointmentId, setQrAppointmentId] = useState<string | null>(null);
@@ -58,139 +96,120 @@ export function PatientAppointmentsPage() {
   };
 
   const today = vietnamDate();
-  // Lọc danh sách lịch hẹn
-  const filteredAppointments = useMemo(() => {
-    return appointments.filter((apt) => {
-      // 1. Tab filter
-      if (currentTab === 'UPCOMING') {
-        if (!['BOOKED', 'PENDING_SPECIALTY'].includes(apt.status) || isAppointmentExpired(apt, today)) return false;
-      } else if (currentTab === 'ONGOING') {
-        if (!['CHECKED_IN', 'IN_PROGRESS'].includes(apt.status)) return false;
-      } else if (currentTab === 'HISTORY') {
-        if (!['COMPLETED', 'NO_SHOW'].includes(apt.status) && !isAppointmentExpired(apt, today)) return false;
-      } else if (currentTab === 'CANCELLED') {
-        if (apt.status !== 'CANCELLED') return false;
-      }
 
-      // 2. Profile filter
-      if (selectedProfile !== 'ALL') {
-        if (selectedProfile === 'SELF') {
-          if (apt.targetType !== 'SELF') return false;
-        } else {
-          if (apt.patientId !== selectedProfile) return false;
-        }
-      }
+  // Lịch thỏa hồ sơ, từ khóa và ngày; tab chỉ chia nhỏ tiếp danh sách này.
+  const filteredByControls = useMemo(() => {
+    const filters = { profileId: selectedProfile, keyword, dateIso };
+    return appointments.filter((apt) => matchesAppointmentFilters(apt, filters));
+  }, [appointments, selectedProfile, keyword, dateIso]);
 
-      return true;
-    });
-  }, [appointments, currentTab, selectedProfile, today]);
+  const filteredAppointments = useMemo(
+    () => filteredByControls.filter((apt) => matchesAppointmentTab(apt, currentTab, today)),
+    [filteredByControls, currentTab, today],
+  );
 
-  // Counts use the same status rules as the filtered lists.
-  const tabCounts = useMemo(() => {
-    const baseList = selectedProfile === 'ALL'
-      ? appointments
-      : selectedProfile === 'SELF'
-      ? appointments.filter((a) => a.targetType === 'SELF')
-      : appointments.filter((a) => a.patientId === selectedProfile);
-
-    return {
-      upcoming: baseList.filter((a) => ['BOOKED', 'PENDING_SPECIALTY'].includes(a.status) && !isAppointmentExpired(a, today)).length,
-      ongoing: baseList.filter((a) => ['CHECKED_IN', 'IN_PROGRESS'].includes(a.status)).length,
-      history: baseList.filter((a) => ['COMPLETED', 'NO_SHOW'].includes(a.status) || isAppointmentExpired(a, today)).length,
-      cancelled: baseList.filter((a) => a.status === 'CANCELLED').length,
-    };
-  }, [appointments, selectedProfile, today]);
+  // Số đếm từng tab dùng cùng quy tắc với danh sách đang hiển thị.
+  const tabCounts = useMemo(() => ({
+    upcoming: filteredByControls.filter((a) => matchesAppointmentTab(a, 'UPCOMING', today)).length,
+    ongoing: filteredByControls.filter((a) => matchesAppointmentTab(a, 'ONGOING', today)).length,
+    history: filteredByControls.filter((a) => matchesAppointmentTab(a, 'HISTORY', today)).length,
+    absent: filteredByControls.filter((a) => matchesAppointmentTab(a, 'ABSENT', today)).length,
+    cancelled: filteredByControls.filter((a) => matchesAppointmentTab(a, 'CANCELLED', today)).length,
+  }), [filteredByControls, today]);
 
   if (auth.isReady && !auth.isAuthenticated) return <div className="mx-auto max-w-5xl p-8 text-center"><h1 className="text-xl font-bold">Lịch khám của tôi</h1><p className="my-4">Vui lòng đăng nhập để xem lịch khám.</p><Link href="/patient/login" className="font-bold text-blue-700">Đăng nhập</Link></div>;
 
+  const searching = keyword !== '' || dateIso !== '';
+  const emptyState = emptyStateText(currentTab, searching);
+
   return (
-    <div className="min-h-screen bg-slate-50/60 pb-16">
+    <div className="min-h-screen bg-slate-50 pb-16">
 
       <div className={`${publicContentWidth} pt-6 sm:pt-8`}>
         {/* Banner Top */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               Lịch khám của tôi
             </h1>
+            <div aria-hidden="true" className="mt-2 h-1 w-28 rounded-full bg-danger" />
           </div>
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/booking"
-              className="inline-flex items-center gap-2 px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-md text-xs sm:text-sm transition-all cursor-pointer transform hover:-translate-y-0.5"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>Đặt lịch khám mới</span>
-            </Link>
-          </div>
+          <Link href="/booking" className={BOOK_BUTTON_CLASS}>
+            <PlusCircle className="size-4" aria-hidden="true" />
+            <span>Đặt lịch khám mới</span>
+          </Link>
         </div>
 
-        <section aria-label="Quản lý lịch khám" className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col-reverse gap-3 border-b border-slate-200 px-4 pt-3 sm:px-5 lg:flex-row lg:items-end lg:justify-between">
+        <section aria-label="Quản lý lịch khám" className="space-y-4 rounded-lg border border-slate-300 bg-white p-4 shadow-sm sm:p-6">
+          <div className="border-b border-slate-200">
             <AppointmentFilterTabs
               currentTab={currentTab}
               onTabChange={setCurrentTab}
               counts={tabCounts}
             />
-            <div className="w-full min-w-0 lg:mb-2.5 lg:max-w-sm">
+          </div>
+
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+            <AutoSearchBar
+              className="min-w-0 flex-1"
+              aria-label="Tìm lịch khám"
+              placeholder="Tìm theo tên bệnh viện, bác sĩ hoặc người khám..."
+              value={keywordInput}
+              appliedValue={keyword}
+              onValueChange={setKeywordInput}
+              onSearch={setKeyword}
+            />
+            <div className="w-full lg:w-72">
               <PatientProfileDropdown label="Hồ sơ khám"
                 options={profileChoices} currentTarget={profileChoices.find(profile=>profile.id===selectedProfile)}
                 onSelectTarget={profile => setSelectedProfile(profile.id)} />
             </div>
+            <div className="w-full lg:w-44">
+              <DateInput id="appointment-date-filter" value={dateText} onChange={setDateText} required={false}
+                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-3 pr-11 text-sm tabular-nums placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-primary" />
+            </div>
+            {hasExtraFilter && <button type="button" onClick={clearFilters} aria-label="Xóa bộ lọc" title="Xóa bộ lọc"
+              className="grid size-11 shrink-0 cursor-pointer place-items-center self-end rounded-lg border border-slate-300 bg-white text-ink-muted transition-colors hover:bg-tint hover:text-ink focus-visible:outline-2 focus-visible:outline-primary lg:self-auto">
+              <FilterX className="size-4" aria-hidden="true" />
+            </button>}
           </div>
 
-        {(storageError || queueError) && <p role="alert" className="mx-4 mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900"><AlertCircle className="size-4 shrink-0" />{storageError || 'Chưa tải được hàng chờ. Vui lòng thử lại.'}</p>}
-        {currentTab === 'UPCOMING' && tabCounts.ongoing > 0 && <div className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50 p-4 text-xs text-emerald-900"><p><strong>{tabCounts.ongoing}</strong> lịch đã check-in đang diễn ra.</p><button type="button" onClick={() => setCurrentTab('ONGOING')} className="rounded-lg px-3 py-2 font-bold hover:bg-emerald-100">Xem số thứ tự & phòng khám →</button></div>}
-        <div className="bg-slate-50/50 p-4 sm:p-5">
-        {/* Danh sách thẻ lịch khám */}
-        {loading ? (
-          <div className="py-24 text-center text-slate-400 text-sm">Đang tải danh sách lịch khám...</div>
-        ) : storageError && appointments.length === 0 ? (
-          <section className="rounded-2xl border border-rose-200 bg-white p-8 text-center"><h2 className="text-lg font-bold">Chưa tải được lịch khám</h2><p className="my-3 text-sm text-slate-600">Vui lòng thử lại để kiểm tra các lịch đã đặt.</p><button className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-bold text-white" type="button" onClick={refresh}>Thử lại</button></section>
-        ) : filteredAppointments.length === 0 ? (
-          <div className="p-6 text-center sm:p-12">
-            <div className="w-16 h-16 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4">
-              <CalendarClock className="w-8 h-8" />
+          {(storageError || queueError) && <p role="alert" className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900"><AlertCircle className="size-4 shrink-0" />{storageError || 'Chưa tải được hàng chờ. Vui lòng thử lại.'}</p>}
+          {currentTab === 'UPCOMING' && tabCounts.ongoing > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-100 bg-emerald-50 p-4 text-xs text-emerald-900"><p><strong>{tabCounts.ongoing}</strong> lịch đã check-in đang diễn ra.</p><button type="button" onClick={() => setCurrentTab('ONGOING')} className="rounded-lg px-3 py-2 font-bold hover:bg-emerald-100">Xem số thứ tự & phòng khám →</button></div>}
+
+          {/* Danh sách lịch khám */}
+          {loading ? (
+            <div className="py-24 text-center text-slate-400 text-sm">Đang tải danh sách lịch khám...</div>
+          ) : storageError && appointments.length === 0 ? (
+            <section className="rounded-lg border border-rose-200 bg-white p-8 text-center"><h2 className="text-lg font-bold">Chưa tải được lịch khám</h2><p className="my-3 text-sm text-slate-600">Vui lòng thử lại để kiểm tra các lịch đã đặt.</p><button className="rounded-lg bg-navy px-4 py-2.5 text-sm font-bold text-white" type="button" onClick={refresh}>Thử lại</button></section>
+          ) : filteredAppointments.length === 0 ? (
+            <div className="p-6 text-center sm:p-12">
+              <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-tint text-primary">
+                <CalendarClock className="size-8" aria-hidden="true" />
+              </div>
+              <h3 className="text-lg font-bold text-ink">{emptyState.title}</h3>
+              <p className="mx-auto mb-6 mt-1 max-w-md text-sm text-ink-muted">{emptyState.description}</p>
+              {!searching && <Link href="/booking" className={BOOK_BUTTON_CLASS}>
+                <CalendarClock className="size-4" aria-hidden="true" />
+                <span>Đăng ký đặt lịch khám ngay</span>
+              </Link>}
             </div>
-            <h3 className="text-lg font-bold text-slate-800">
-              {currentTab === 'UPCOMING'
-                ? 'Không có lịch khám sắp tới nào'
-                : currentTab === 'ONGOING'
-                ? 'Chưa có lịch khám đang diễn ra'
-                : currentTab === 'CANCELLED'
-                ? 'Không có lịch khám đã hủy'
-                : 'Chưa có lịch sử khám bệnh'}
-            </h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 mb-6">
-              {currentTab === 'UPCOMING'
-                ? 'Bạn hiện chưa có cuộc hẹn khám bệnh nào sắp diễn ra cho hồ sơ đang chọn.'
-                : currentTab === 'ONGOING' ? 'Sau khi lễ tân check-in, lịch hẹn sẽ xuất hiện tại đây để theo dõi phòng và số thứ tự.' : 'Các thông tin lịch hẹn đã qua hoặc hủy sẽ được lưu giữ tại đây.'}
-            </p>
-            <Link
-              href="/booking"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-bold rounded-xl text-xs shadow-md hover:bg-blue-700 transition-all cursor-pointer"
-            >
-              <CalendarClock className="w-4 h-4" />
-              <span>Đăng ký đặt lịch khám ngay</span>
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-5">
-            {filteredAppointments.map((apt) => (
-              <AppointmentCard
-                key={apt.id}
-                appointment={apt}
-                onOpenQr={(a) => setQrAppointmentId(a.id)}
-                onOpenCancel={(a) => setCancelTarget(a)}
-                onOpenQueue={(a) => setQueueAppointmentId(a.id)}
-                queueError={queueError}
-                queueRoom={rooms.find(room => room.key === JSON.stringify([apt.hospitalId, apt.departmentName, apt.roomName, apt.workDate]))}
-              />
-            ))}
-          </div>
-        )}
-        </div>
+          ) : (
+            <div className="divide-y divide-slate-200">
+              {filteredAppointments.map((apt) => (
+                <AppointmentCard
+                  key={apt.id}
+                  appointment={apt}
+                  onOpenQr={(a) => setQrAppointmentId(a.id)}
+                  onOpenCancel={(a) => setCancelTarget(a)}
+                  onOpenQueue={(a) => setQueueAppointmentId(a.id)}
+                  queueError={queueError}
+                  queueRoom={rooms.find(room => room.key === JSON.stringify([apt.hospitalId, apt.departmentName, apt.roomName, apt.workDate]))}
+                />
+              ))}
+            </div>
+          )}
         </section>
       </div>
 

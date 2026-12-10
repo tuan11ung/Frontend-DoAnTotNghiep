@@ -34,26 +34,38 @@ const toneStyles = {
 // rounded-none!: globals.css bo góc mọi <button>, làm vạch chân bị cong hai đầu nếu không ghi đè.
 const tabBase = 'inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-none! border-b-4 pt-1 pb-3 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2';
 
+const tabBaseCompact = 'inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-none! border-b-2 pt-1 pb-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2';
+
 /** Tab gạch chân dùng chung cho các màn bệnh nhân. */
-export function UnderlineTabs<T extends string>({ items, current, onSelect, ariaLabel, tone = 'light', className = '' }: {
+export function UnderlineTabs<T extends string>({ items, current, onSelect, ariaLabel, tone = 'light', compact = false, className = '' }: {
   items: UnderlineTabItem<T>[];
   current: T;
   onSelect?: (id: T) => void;
   ariaLabel: string;
   tone?: UnderlineTabTone;
+  /** true: tab nhỏ (14px, gạch chân 2px), số đếm nền tint, theo thiết kế Lịch khám của tôi. */
+  compact?: boolean;
   className?: string;
 }) {
   const styles = toneStyles[tone];
+  let baseClass = tabBase;
+  let activeCountClass: string = styles.activeCount;
+  let idleCountClass: string = styles.idleCount;
+  if (compact) {
+    baseClass = tabBaseCompact;
+    activeCountClass = 'bg-tint text-primary';
+    idleCountClass = 'bg-slate-50 text-ink-muted';
+  }
 
   return <nav aria-label={ariaLabel} className={`flex min-w-0 gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden overflow-y-hidden sm:gap-9 ${className}`}>
     {items.map(item => {
       const active = item.id === current;
       const Icon = item.icon;
-      let tabClass = `${tabBase} ${styles.idle}`;
-      let countClass: string = styles.idleCount;
+      let tabClass = `${baseClass} ${styles.idle}`;
+      let countClass: string = idleCountClass;
       if (active) {
-        tabClass = `${tabBase} ${styles.active}`;
-        countClass = styles.activeCount;
+        tabClass = `${baseClass} ${styles.active}`;
+        countClass = activeCountClass;
       }
 
       // `Icon && <...>`: chỉ vẽ icon khi tab có icon.
