@@ -21,10 +21,10 @@ export function QueueClock({ className }: { className?: string }) {
 
   return (
     <div className={className ?? 'text-right'} aria-label="Giờ Việt Nam">
-      <time className="block text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-3xl" dateTime={now?.toISOString()}>
+      <time className="block text-2xl font-extrabold tracking-tight text-ink tabular-nums sm:text-3xl" dateTime={now?.toISOString()}>
         {now ? clockFormat.format(now) : '--:--:--'}
       </time>
-      <p className="mt-0.5 text-xs font-medium capitalize text-slate-500 sm:text-sm">
+      <p className="mt-0.5 text-xs font-medium capitalize text-ink-muted sm:text-sm">
         {now ? formatDisplayDate(now) : 'Giờ Việt Nam · GMT+7'}
       </p>
     </div>

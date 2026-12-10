@@ -7,17 +7,16 @@
   flex-direction: column;
   gap: var(--queue-gap);
   padding: clamp(0.75rem, 1.75vw, 4rem);
-  background: var(--color-slate-50);
-  color: var(--color-slate-900);
+  background: var(--color-tint);
+  color: var(--color-ink);
 }
 
 .public-queue-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
-  font-size: clamp(1rem, 1.15vw, 2.75rem);
+  font-size: clamp(1.125rem, 1.5vw, 3.5rem);
   font-weight: 800;
-  color: var(--color-blue-700);
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--color-navy);
 }
 
 .public-queue[data-presentation='true'] {
@@ -47,7 +46,7 @@
 .public-queue-clock p {
   margin-top: 0.35em;
   font-size: clamp(0.9rem, 1.12vw, 2.6rem);
-  color: var(--color-slate-700);
+  color: var(--color-ink-muted);
 }
 
 .public-queue-clock {
@@ -57,6 +56,14 @@
 .public-queue-clock time {
   font-size: clamp(1.25rem, 2.4vw, 6rem);
   line-height: 1.2;
+}
+
+.public-queue[data-presentation='true'] .public-queue-clock time {
+  font-size: clamp(1.75rem, 3.6vw, 9rem);
+}
+
+.public-queue[data-presentation='true'] .public-queue-clock p {
+  font-size: clamp(1rem, 1.6vw, 3.8rem);
 }
 
 .public-queue-board {
@@ -77,12 +84,13 @@
 }
 
 .public-queue-activePanel {
-  background: var(--color-blue-800);
+  background: var(--color-navy);
   color: white;
 }
 
 .public-queue-waitingPanel {
   gap: clamp(0.75rem, 1vw, 2.5rem);
+  border: 1px solid var(--color-tint-border);
   background: white;
 }
 
@@ -126,7 +134,7 @@
 .public-queue-instruction {
   font-size: clamp(1rem, 1.5vw, 3.5rem);
   font-weight: 600;
-  color: var(--color-blue-50);
+  color: var(--color-tint-border);
 }
 
 .public-queue-panelTitle {
@@ -139,7 +147,7 @@
 .public-queue-remaining {
   font-size: clamp(1rem, 1.15vw, 2.75rem);
   font-weight: 700;
-  color: var(--color-slate-700);
+  color: var(--color-ink-muted);
 }
 
 .public-queue-waitingGrid {
@@ -158,7 +166,9 @@
   place-items: center;
   border-radius: clamp(0.5rem, 0.75vw, 1.5rem);
   padding: 0.18em;
-  background: var(--color-slate-100);
+  border: 1px solid var(--color-tint-border);
+  background: var(--color-tint);
+  color: var(--color-navy);
   font-size: clamp(1.45rem, 2.75vw, 7rem);
   font-weight: 800;
   line-height: 1.2;
@@ -200,7 +210,7 @@
 .public-queue-footer {
   justify-content: space-between;
   font-size: clamp(0.9rem, 1vw, 2.4rem);
-  color: var(--color-slate-700);
+  color: var(--color-ink-muted);
 }
 
 @media (min-width: 56rem) {

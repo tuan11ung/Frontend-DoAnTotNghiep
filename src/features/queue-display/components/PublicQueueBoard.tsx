@@ -114,10 +114,12 @@ export function PublicQueueBoard({ hospitalId, scheduleId, presenting }: {
 
       <footer className="public-queue-footer">
         <p className="font-semibold">Vui lòng theo dõi số thứ tự và hướng dẫn của nhân viên.</p>
-        <p className="tabular-nums">
-          {receivedAt && <>Cập nhật lần cuối <time dateTime={receivedAt.toISOString()}>{timeFormat.format(receivedAt)}</time> · </>}
-          {disconnected ? 'Đang kết nối lại' : snapshot ? 'Đã nhận dữ liệu' : 'Đang tải dữ liệu'}
-        </p>
+        {!presenting && (
+          <p className="tabular-nums">
+            {receivedAt && <>Cập nhật lần cuối <time dateTime={receivedAt.toISOString()}>{timeFormat.format(receivedAt)}</time> · </>}
+            {disconnected ? 'Đang kết nối lại' : snapshot ? 'Đã nhận dữ liệu' : 'Đang tải dữ liệu'}
+          </p>
+        )}
       </footer>
     </>
   );

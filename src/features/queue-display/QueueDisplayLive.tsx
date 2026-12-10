@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Activity, Maximize, Minimize } from 'lucide-react';
+import { Maximize } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { publicApi, publicRequest, type PublicHospital } from '../public-data/public-api';
 import { QueueClock } from './components/QueueClock';
@@ -20,8 +20,8 @@ interface Room {
   endTime: string;
 }
 
-const control = 'mt-1 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-60';
-const action = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700';
+const control = 'mt-1 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60';
+const action = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 function sessionLabel(session: string) {
   if (session === 'MORNING') return 'Ca sáng';
@@ -49,7 +49,6 @@ export function QueueDisplayLive() {
   const [presenting, setPresenting] = useState(false);
   const element = useRef<HTMLElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
-  const stopButton = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
 
   useEffect(() => {
@@ -81,8 +80,7 @@ export function QueueDisplayLive() {
   }, [hospitalId, revision]);
 
   useEffect(() => {
-    if (presenting) stopButton.current?.focus({ preventScroll: true });
-    else if (restoreFocus.current) {
+    if (!presenting && restoreFocus.current) {
       startButton.current?.focus({ preventScroll: true });
       restoreFocus.current = false;
     }
@@ -118,35 +116,23 @@ export function QueueDisplayLive() {
     void element.current?.requestFullscreen?.().catch(() => {});
   }
 
-  async function stopPresentation() {
-    if (document.fullscreenElement === element.current) {
-      try { await document.exitFullscreen(); } catch { return; }
-    }
-    setPresenting(false);
-  }
-
   return (
     <main ref={element} className="public-queue" data-presentation={presenting ? 'true' : undefined}>
       <header className="flex shrink-0 items-start justify-between gap-3 sm:gap-6">
         <div className="min-w-0 [overflow-wrap:anywhere]">
-          <p className="public-queue-brand"><Activity className="size-[1em] shrink-0" aria-hidden="true" /> MedConnect</p>
+          <p className="public-queue-brand">Med<span className="text-danger">Connect</span></p>
           {hospital && <p className="public-queue-hospital">{hospital.name}</p>}
           <h1 className="public-queue-room">{room?.name || 'Hàng chờ phòng khám'}</h1>
           {roomDetails.length > 0 && <p className="public-queue-metadata">{roomDetails.join(' · ')}</p>}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
           <QueueClock className="public-queue-clock" />
-          {presenting && (
-            <button ref={stopButton} type="button" onClick={() => void stopPresentation()} className={`${action} border border-slate-200 bg-white text-slate-700 hover:bg-slate-100`}>
-              <Minimize className="size-4" aria-hidden="true" /> <span>Thoát trình chiếu</span>
-            </button>
-          )}
         </div>
       </header>
 
       {!presenting && (
-        <div className="flex shrink-0 flex-wrap items-end gap-3 rounded-xl bg-white p-3 sm:gap-4 sm:px-4" aria-label="Cấu hình bảng gọi số">
-          <label className="min-w-0 flex-[1_1_14rem] text-sm font-semibold text-slate-700">
+        <div className="flex shrink-0 flex-wrap items-end gap-3 rounded-xl border border-tint-border bg-white p-3 sm:gap-4 sm:px-4" aria-label="Cấu hình bảng gọi số">
+          <label className="min-w-0 flex-[1_1_14rem] text-sm font-semibold text-ink-muted">
             Cơ sở y tế
             <select className={control} value={hospitalId} disabled={!hospitals?.length} onChange={event => {
               const id = Number(event.target.value);
@@ -160,7 +146,7 @@ export function QueueDisplayLive() {
               {hospitals?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </label>
-          <label className="min-w-0 flex-[1_1_14rem] text-sm font-semibold text-slate-700">
+          <label className="min-w-0 flex-[1_1_14rem] text-sm font-semibold text-ink-muted">
             Phòng và ca hôm nay
             <select className={control} value={scheduleId} disabled={!validRooms?.length} onChange={event => {
               const id = Number(event.target.value);
@@ -171,7 +157,7 @@ export function QueueDisplayLive() {
               {validRooms?.map(item => <option key={item.scheduleId} value={item.scheduleId}>{[item.code, item.name, sessionLabel(item.session)].filter(Boolean).join(' · ')}</option>)}
             </select>
           </label>
-          <button ref={startButton} type="button" disabled={!room} onClick={startPresentation} className={`${action} bg-blue-700 text-white enabled:hover:bg-blue-800 disabled:opacity-50`}>
+          <button ref={startButton} type="button" disabled={!room} onClick={startPresentation} className={`${action} bg-primary text-white enabled:hover:bg-primary-pressed disabled:opacity-50`}>
             <Maximize className="size-4" aria-hidden="true" /> Bật trình chiếu
           </button>
         </div>
@@ -185,7 +171,7 @@ export function QueueDisplayLive() {
       {room ? (
         <PublicQueueBoard key={`${hospitalId}:${room.scheduleId}`} hospitalId={hospitalId} scheduleId={room.scheduleId} presenting={presenting} />
       ) : (
-        <section className="grid flex-1 place-items-center rounded-2xl bg-white p-6 text-center text-xl font-semibold text-slate-700" role="status">
+        <section className="grid flex-1 place-items-center rounded-2xl border border-tint-border bg-white p-6 text-center text-xl font-semibold text-ink-muted" role="status">
           {error ? 'Chưa tải được cấu hình bảng gọi số.'
             : hospitals === null ? 'Đang tải cơ sở…'
             : hospitals.length === 0 ? 'Chưa có cơ sở đang hoạt động.'
