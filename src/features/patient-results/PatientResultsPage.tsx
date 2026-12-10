@@ -20,13 +20,13 @@ export function PatientResultsPage() {
   const token = usePatientToken();
   if (!auth.isReady) {
     return <>
-      <PageHeader title={PAGE_NAME} />
+      <PageHeader tone="plain" title={PAGE_NAME} />
       <p role="status" className={`${resultsContentWidth} py-8 ${BODY_TEXT}`}>Đang kiểm tra phiên đăng nhập…</p>
     </>;
   }
   if (!token) {
     return <>
-      <PageHeader title={PAGE_NAME} />
+      <PageHeader tone="plain" title={PAGE_NAME} />
       <section className={`${resultsContentWidth} py-12 text-center`}>
         <p className={BODY_TEXT}>Đăng nhập để xem lịch sử khám của bạn và người thân.</p>
         <Link href="/patient/login" className={`mt-4 ${BUTTON_PRIMARY}`}>Đăng nhập</Link>
@@ -91,7 +91,7 @@ function PatientResultsWorkspace() {
   }
 
   return <>
-    <PageHeader title={title} description={description} back={back} actions={profilePicker} />
+    <PageHeader tone="plain" title={title} description={description} back={back} actions={profilePicker} />
     <div className={`${resultsContentWidth} space-y-5 py-6 sm:py-8`}>
       <PatientProfileGate selection={selector}>{screen}</PatientProfileGate>
     </div>

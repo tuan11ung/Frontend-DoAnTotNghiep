@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function PatientResultsPage() {
   return (
     <PublicLayout background="muted">
-        <Suspense fallback={<PageHeader title="Lịch sử khám" />}>
+        <Suspense fallback={<PageHeader tone="plain" title="Lịch sử khám" />}>
           <ResultsContent />
         </Suspense>
       </PublicLayout>

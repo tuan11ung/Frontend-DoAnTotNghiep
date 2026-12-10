@@ -27,13 +27,13 @@ export function PatientPaymentsPage() {
   const token = usePatientToken();
   if (!auth.isReady) {
     return <>
-      <PageHeader title={PAGE_NAME} />
+      <PageHeader tone="plain" title={PAGE_NAME} />
       <div className={publicContentWidth}><Loading /></div>
     </>;
   }
   if (!token) {
     return <>
-      <PageHeader title={PAGE_NAME} />
+      <PageHeader tone="plain" title={PAGE_NAME} />
       <section className={`${publicContentWidth} py-12 text-center`}>
         <p className={BODY_TEXT}>Đăng nhập để xem hóa đơn và lịch sử thanh toán của bạn.</p>
         <Link href="/patient/login" className={`mt-4 ${BUTTON_PRIMARY}`}>Đăng nhập</Link>
@@ -60,9 +60,9 @@ function PaymentsWorkspace({ token }: { token: string }) {
     href: paymentsHref(profileId, { tab: item.id, encounter: encounterParam === null ? undefined : encounterParam, appointment: appointmentParam === null ? undefined : appointmentParam }),
   }));
   return <div data-payments-workspace>
-    <PageHeader title={PAGE_NAME}
+    <PageHeader tone="plain" title={PAGE_NAME}
       actions={<PatientProfilePicker selection={selector} onChange={id => router.push(paymentsHref(id, { tab }))} />}
-      tabs={<UnderlineTabs tone="dark" ariaLabel="Quản lý thanh toán" items={tabs} current={tab} />} />
+      tabs={<UnderlineTabs tone="light" ariaLabel="Quản lý thanh toán" items={tabs} current={tab} />} />
     <div className={`${publicContentWidth} py-6 sm:py-8`}>
       <section aria-label="Quản lý thanh toán" className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
         <PatientProfileGate selection={selector}>
