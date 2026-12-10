@@ -4,7 +4,8 @@ import { useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, LoaderCircle, LockKeyhole, UserRound } from 'lucide-react';
-import { createAuthSession, storeAuthSession } from '../utils/auth-storage';
+import { clearStoredAuthSession, createAuthSession, storeAuthSession } from '../utils/auth-storage';
+import { InitialPasswordForm } from './InitialPasswordForm';
 import { loginAccount, LoginApiError } from '../api/auth-api';
 import { useBookingReturnTo } from '../hooks/use-booking-return-to';
 import { getPatientAuthHref, getPostLoginDestination } from '../utils/booking-return';
@@ -20,6 +21,27 @@ export function LoginForm() {
   const [rememberMe, setRememberMe] = useState(true);
   const [loginError, setLoginError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitting = useRef(false);
+  const [restrictedToken, setRestrictedToken] = useState<string | null>(null);
+  const [setupNotice, setSetupNotice] = useState('');
+
+  function updateSetupStep(active: boolean) {
+    const url = new URL(window.location.href);
+    if (active) {
+      url.searchParams.delete('passwordChanged');
+      url.searchParams.set('step', 'initial-password');
+    } else {
+      url.searchParams.delete('step');
+    }
+    window.history.replaceState(null, '', url);
+  }
+
+  function finishSetup(notice = '') {
+    setRestrictedToken(null);
+    setSetupNotice(notice);
+    updateSetupStep(false);
+    window.requestAnimationFrame(() => passwordInputRef.current?.focus());
+  }
 
   const showLoginError = (message: string) => {
     setLoginError(message);
@@ -30,11 +52,24 @@ export function LoginForm() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setLoginError('');
+    setSetupNotice('');
     setIsSubmitting(true);
 
     try {
-      const { accessToken, refreshToken, fullName } = await loginAccount({ login, password });
+      const result = await loginAccount({ login, password });
+      if (result.status === 'password-change-required') {
+        clearStoredAuthSession();
+        setPassword('');
+        setPasswordVisible(false);
+        setRestrictedToken(result.restrictedToken);
+        updateSetupStep(true);
+        return;
+      }
+
+      const { accessToken, refreshToken, fullName } = result.session;
 
       const authSession = createAuthSession(accessToken, refreshToken, fullName);
       storeAuthSession(authSession, rememberMe);
@@ -46,16 +81,25 @@ export function LoginForm() {
           : 'Không thể kết nối đến máy chủ. Vui lòng thử lại.',
       );
     } finally {
+      submitting.current = false;
       setIsSubmitting(false);
     }
   };
 
+  if (restrictedToken) {
+    return <InitialPasswordForm token={restrictedToken}
+      onCancel={() => finishSetup()}
+      onExpired={() => finishSetup('Phiên đổi mật khẩu đã hết hiệu lực. Vui lòng đăng nhập lại hoặc liên hệ lễ tân nếu mật khẩu tạm đã hết hạn.')}
+      onDone={() => finishSetup('Mật khẩu đã được cập nhật. Vui lòng đăng nhập bằng mật khẩu mới.')} />;
+  }
+
   return (
     <form className="space-y-5" onSubmit={handleSubmit}>
+      {setupNotice && <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm leading-6 text-slate-800">{setupNotice}</p>}
       {passwordChanged && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm leading-6 text-emerald-800">Mật khẩu đã được cập nhật. Vui lòng đăng nhập bằng mật khẩu mới.</p>}
       <div>
         <label className="mb-2 block text-sm font-semibold text-ink" htmlFor="login">
-          Số điện thoại hoặc email <span className="text-rose-600">*</span>
+          Tên đăng nhập, số điện thoại hoặc email <span className="text-rose-600">*</span>
         </label>
         <div className="relative">
           <UserRound aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" />
@@ -64,7 +108,7 @@ export function LoginForm() {
             className="h-12 w-full rounded-lg border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm font-medium text-ink outline-none transition placeholder:text-ink-muted focus:border-primary focus:bg-white focus:ring-4 focus:ring-tint-border"
             id="login"
             onChange={(event) => setLogin(event.target.value)}
-            placeholder="Số điện thoại hoặc email"
+            placeholder="Tên đăng nhập, số điện thoại hoặc email"
             value={login}
             name="login"
             required

@@ -116,10 +116,12 @@ export function RegisterPage() {
 
       if (returnTo) {
         try {
-          const { accessToken, refreshToken, fullName } = await loginAccount({
+          const result = await loginAccount({
             login: formValues.email.trim() || formValues.phone.replace(/[\s.-]/g, ''),
             password: formValues.password,
           });
+          if (result.status !== 'authenticated') throw new Error('Cần đăng nhập lại.');
+          const { accessToken, refreshToken, fullName } = result.session;
           const session = createAuthSession(accessToken, refreshToken, fullName);
           storeAuthSession(session, false);
           setFormValues((values) => ({ ...values, password: '', confirmPassword: '' }));

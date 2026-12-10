@@ -12,9 +12,21 @@ export interface ReceptionPatient {
   id: number; patientCode: string; fullName: string; dob: string; gender: 'MALE' | 'FEMALE' | 'OTHER';
   maskedNationalId?: string; maskedPhone?: string; address?: string; insuranceNo?: string; email?: string | null;
 }
+export interface TemporaryPatientCredentials {
+  accountId: number;
+  username: string;
+  temporaryPassword: string;
+  expiresAt: string;
+}
+
 export interface ReceptionPatientCreated extends ReceptionPatient {
-  // Supplied only when the server provisions an account with the new profile.
-  createdAccount?: { username: string; initialPassword: string };
+  createdAccount?: TemporaryPatientCredentials;
+}
+
+export interface RegisterReceptionPatient {
+  patient: Record<string, unknown>;
+  email: string;
+  identityConfirmed: boolean;
 }
 export interface ReceptionSlot extends CareCost {
   timeSlotId: number; staffId: number; doctorName: string; rankName?: string; roomId: number; roomName: string;
@@ -74,7 +86,13 @@ export const receptionApi = {
   },
   patientsPage: (keyword: string, page: number, signal?: AbortSignal, size = 20) => clinicalRequest<ApiPage<ReceptionPatient>>('reception/patients/search', { keyword, pageable: { page, size } }, signal),
   patients: async (keyword: string, signal?: AbortSignal) => (await clinicalRequest<ApiPage<ReceptionPatient>>('reception/patients/search', { keyword, pageable: { page: 0, size: 20 } }, signal)).content,
-  createPatient: (input: object) => clinicalRequest<ReceptionPatientCreated>('reception/patients/create', input),
+  createPatient: async (input: RegisterReceptionPatient): Promise<ReceptionPatientCreated> => {
+    const { patient, credentials } = await clinicalRequest<{
+      patient: ReceptionPatient;
+      credentials: TemporaryPatientCredentials;
+    }>('patients/register', input);
+    return { ...patient, createdAccount: credentials };
+  },
   appointment: (reference: string, signal?: AbortSignal) => clinicalRequest<ReceptionAppointment>('reception/appointments/detail', { reference }, signal),
   /** Pass specialtyId whenever it is known: the server then loads only that specialty's rooms and doctors. */
   slots: (date: string, offline: boolean, signal?: AbortSignal, appointmentId?: number, specialtyId?: number | null) =>

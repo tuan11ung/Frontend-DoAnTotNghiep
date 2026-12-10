@@ -11,6 +11,7 @@ const ENDPOINTS: Record<string, string> = {
   'emergency/records/search': '/clinic/emergency/records/search',
   'emergency/records/detail': '/clinic/emergency/records/detail',
 
+  'patients/register': '/clinic/patients/register',
   'reception/patients/account-status': '/clinic/reception/patients/account-status',
   'reception/patients/create-account': '/clinic/reception/patients/create-account',
   'reception/appointments/overdue/search': '/clinic/reception/appointments/overdue/search',
@@ -126,7 +127,13 @@ export async function POST(
   { params }: { params: Promise<{ segments: string[] }> },
 ) {
   const { segments } = await params;
-  const endpoint = ENDPOINTS[segments.join('/')];
+  const resetTemporaryPassword = segments.length === 3
+    && segments[0] === 'accounts'
+    && /^[1-9]\d*$/.test(segments[1])
+    && segments[2] === 'reset-temporary-password';
+  const endpoint = resetTemporaryPassword
+    ? `/clinic/accounts/${segments[1]}/reset-temporary-password`
+    : ENDPOINTS[segments.join('/')];
   const authorization = request.headers.get('authorization');
   const upload = ['/clinic/ordered-services/upload-result-media','/clinic/ordered-services/replace-result-media'].includes(endpoint);
   const contentType = request.headers.get('content-type') ?? 'application/json';

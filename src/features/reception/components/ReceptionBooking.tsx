@@ -7,6 +7,7 @@ import { getMissingBookingFields } from '@/src/features/booking/models/booking-f
 import type { ReceptionPatient } from '../api/reception-api';
 import { useReceptionBookingForm } from '../hooks/useReceptionBookingForm';
 import { PatientReadonlyCard } from './PatientReadonlyCard';
+import { ResetPatientTemporaryPassword } from './ResetPatientTemporaryPassword';
 
 /** Lý do lịch còn khóa; undefined nghĩa là đã chọn đủ và lịch được mở. */
 function getScheduleLockedMessage(hasMode: boolean, hasSpecialty: boolean, hasQualification: boolean): string | undefined {
@@ -99,6 +100,7 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
   return <section hidden={!visible} ref={panelRef} tabIndex={-1} aria-label="Đăng ký khám trực tiếp" className="min-w-0 space-y-4 outline-none">
     {booking.specialtyError !== '' && <RetryAlert message={booking.specialtyError} onRetry={booking.retrySpecialties} />}
     {booking.rankError !== '' && <RetryAlert message={booking.rankError} onRetry={booking.retryRanks} />}
+    {visible && <ResetPatientTemporaryPassword key={patient.id} patient={patient} />}
     <BookingOnePageForm<number, number>
       title="Đăng ký khám trực tiếp"
       fixedPatient={<PatientReadonlyCard patient={patient} />}

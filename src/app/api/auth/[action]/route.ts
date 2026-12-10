@@ -2,6 +2,7 @@ import { resolveBackendOrigin } from '@/src/shared/lib/backend-origin';
 const ENDPOINTS = new Map([
   ['forgot-password', { path: '/api/v1/auth/forgot-password', requiresAuthentication: false }],
   ['reset-password', { path: '/api/v1/auth/reset-password', requiresAuthentication: false }],
+  ['change-initial-password', { path: '/api/v1/auth/change-initial-password', requiresAuthentication: true }],
   ['change-password', { path: '/api/v1/auth/change-password', requiresAuthentication: true }],
   ['register', { path: '/api/v1/auth/register', requiresAuthentication: false }],
   ['verify-otp', { path: '/api/v1/auth/verify-otp', requiresAuthentication: false }],

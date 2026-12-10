@@ -99,17 +99,20 @@ export const receptionPreviewApi: typeof receptionApi = {
   patients: (keyword, signal) => run(s => s.patients.filter(p => normalize([p.fullName, p.patientCode, p.nationalId, p.phone].join(' ')).includes(normalize(keyword.trim()))), false, signal),
   patientsPage: (keyword, page, signal, size = 20) => run(s => pageOf(s.patients.filter(p => normalize([p.fullName, p.patientCode, p.nationalId, p.phone].join(' ')).includes(normalize(keyword.trim()))), page, size), false, signal),
   createPatient: input => run(s => {
-    const v = input as Record<string, unknown>;
+    if (!input.identityConfirmed) throw new Error('Vui lòng xác nhận đã đối chiếu CCCD.');
+    const email = input.email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Vui lòng nhập email đăng nhập hợp lệ.');
+    if (s.patients.some(patient => patient.email?.toLowerCase() === email)) throw new Error('Email này đã được sử dụng.');
+    const v = input.patient;
     const text = (key: string) => typeof v[key] === 'string' ? (v[key] as string).trim() : '';
     const nationalId = text('nationalId'), phone = text('phone'), dob = text('dob'), fullName = text('fullName');
     if (!fullName || !/^\d{12}$/.test(nationalId) || !/^\d{4}-\d{2}-\d{2}$/.test(dob) || !Number.isFinite(Date.parse(dob)) || new Date(dob).toISOString().slice(0, 10) !== dob || dob > bookingToday()) throw new Error('Kiểm tra họ tên, ngày sinh và CCCD đủ 12 chữ số.');
     if (phone && !/^0\d{9}$/.test(phone)) throw new Error('Số điện thoại cần 10 chữ số, bắt đầu bằng 0.');
     if (s.patients.some(p => p.nationalId === nationalId || (phone && p.phone === phone))) throw new Error('CCCD hoặc số điện thoại đã có trong hồ sơ khác.');
     const p: Patient = { id: ++s.nextId, patientCode: 'BN' + s.nextId, fullName, nationalId, phone, dob,
-      email: null, gender: text('gender') === 'FEMALE' ? 'FEMALE' : text('gender') === 'MALE' ? 'MALE' : 'OTHER', address: text('address'), insuranceNo: text('insuranceNo'), maskedNationalId: maskId(nationalId), maskedPhone: maskPhone(phone) };
+      email, gender: text('gender') === 'FEMALE' ? 'FEMALE' : text('gender') === 'MALE' ? 'MALE' : 'OTHER', address: text('address'), insuranceNo: text('insuranceNo'), maskedNationalId: maskId(nationalId), maskedPhone: maskPhone(phone) };
     s.patients.push(p);
-    const [year, month, day] = dob.split('-');
-    return { ...p, createdAccount: phone ? { username: phone, initialPassword: day + month + year } : undefined };
+    return p;
   }, true),
   appointment: (reference, signal) => run(s => {
     const a = findAppointment(s, reference), encounter = s.encounters.find(e => e.appointmentId === a.appointmentId);

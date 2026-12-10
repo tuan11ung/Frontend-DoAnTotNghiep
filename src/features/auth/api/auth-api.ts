@@ -16,7 +16,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export async function loginAccount({ login, password }: LoginRequest): Promise<LoginSession> {
+type LoginResult =
+  | { status: 'authenticated'; session: LoginSession }
+  | { status: 'password-change-required'; restrictedToken: string };
+
+export async function loginAccount({ login, password }: LoginRequest): Promise<LoginResult> {
   let response: Response;
 
   try {
@@ -36,6 +40,12 @@ export async function loginAccount({ login, password }: LoginRequest): Promise<L
       ? result.message || INVALID_LOGIN_MESSAGE
       : INVALID_LOGIN_MESSAGE;
 
+  if (response.ok && isRecord(result) && result.success === true
+    && data?.code === 'PASSWORD_CHANGE_REQUIRED'
+    && typeof data.restrictedToken === 'string' && data.restrictedToken) {
+    return { status: 'password-change-required', restrictedToken: data.restrictedToken };
+  }
+
   if (
     !response.ok ||
     !isRecord(result) ||
@@ -49,7 +59,30 @@ export async function loginAccount({ login, password }: LoginRequest): Promise<L
     throw new LoginApiError(message);
   }
 
-  return { accessToken: data.accessToken, refreshToken: data.refreshToken, fullName: typeof data.fullName === 'string' ? data.fullName.trim() || undefined : undefined };
+  return {
+    status: 'authenticated',
+    session: {
+      accessToken: data.accessToken,
+      refreshToken: data.refreshToken,
+      fullName: typeof data.fullName === 'string' ? data.fullName.trim() || undefined : undefined,
+    },
+  };
+}
+
+export async function changeInitialPassword(restrictedToken: string, currentPassword: string, newPassword: string) {
+  const response = await fetch('/api/auth/change-initial-password', {
+    method: 'POST',
+    cache: 'no-store',
+    headers: { Authorization: `Bearer ${restrictedToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+  if (response.status === 401 || response.status === 403) return false;
+  const result: unknown = await response.json().catch(() => null);
+  if (!response.ok || !isRecord(result) || result.success !== true || result.data !== true) {
+    throw new LoginApiError(isRecord(result) && typeof result.message === 'string'
+      ? result.message : 'Không thể đổi mật khẩu. Vui lòng thử lại.');
+  }
+  return true;
 }
 
 export async function logoutAccount(session: AuthSession | null = getStoredAuthSession(), allSessions = false): Promise<void> {

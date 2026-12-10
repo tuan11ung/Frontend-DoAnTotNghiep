@@ -6,7 +6,7 @@ export { receptionField, receptionButton, receptionCard, receptionError } from '
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { RadioButton } from '@/src/shared/components/RadioButton';
 import { ReceptionDialog } from './ReceptionDialog';
-import { CalendarPlus, Info, Search, UserRoundPlus, UsersRound } from 'lucide-react';
+import { CalendarPlus, Search, UserRoundPlus, UsersRound } from 'lucide-react';
 import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
@@ -15,7 +15,8 @@ import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailR
 import { DataTablePagination } from '@/src/shared/components/pagination';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ReceptionBooking } from './ReceptionBooking';
-import { type ReceptionPatient, type ReceptionPatientCreated } from '../api/reception-api';
+import type { ReceptionPatient, ReceptionPatientCreated, TemporaryPatientCredentials } from '../api/reception-api';
+import { TemporaryCredentialsDialog } from './TemporaryCredentialsDialog';
 import { bookingToday } from '@/src/features/booking/utils/booking-dates';
 import { useReceptionData } from '../ReceptionDataProvider';
 import { DateInput } from '@/src/shared/components/DateInput';
@@ -27,7 +28,7 @@ import { formatDisplayDate } from '@/src/shared/utils/date-format';
 
 
 export function ReceptionRegistration({ lookupOnly, createOnly = false, onFormViewChange, onBooked }: { lookupOnly: boolean; createOnly?: boolean; onFormViewChange?: (active: boolean) => void; onBooked?: (patientName: string) => void }) {
-  const { api: receptionApi, href, demo } = useReceptionData();
+  const { api: receptionApi, href } = useReceptionData();
   const router = useRouter();
   const params = useSearchParams(); const patientCode = params.get('patientCode');
   const [keyword, setKeyword] = useState(patientCode ?? ''); const [results, setResults] = useState<ReceptionPatient[] | null>(null);
@@ -41,6 +42,10 @@ export function ReceptionRegistration({ lookupOnly, createOnly = false, onFormVi
   useEffect(() => { onFormViewChange?.(bookingVisible || creating); }, [bookingVisible, creating, onFormViewChange]);
   useEffect(() => () => onFormViewChange?.(false), [onFormViewChange]);
   const [notice, setNotice] = useState('');
+  const [issuedAccount, setIssuedAccount] = useState<{
+    patient: ReceptionPatient;
+    credentials: TemporaryPatientCredentials;
+  } | null>(null);
   const [resultPage, setResultPage] = useState<{ page: number; last: boolean; totalElements: number } | null>(null);
   const searchController = useRef<AbortController | null>(null);
   const [pageSize, setPageSize] = useState(20);
@@ -145,12 +150,27 @@ export function ReceptionRegistration({ lookupOnly, createOnly = false, onFormVi
   </div>}
     {creating && <section id="patient-create-panel" aria-label="Tạo hồ sơ bệnh nhân" className="w-full space-y-4">
 
-      <CreateReceptionPatient initialNationalId={/^\d{12}$/.test(keyword.trim()) ? keyword.trim() : ''} onCreated={({ createdAccount, ...item }) => { searchController.current?.abort(); searching.current = false; setBusy(false); setResultPage(null); setResults([item]); setKeyword(item.patientCode); setCreating(false); confirmPatient(item); setNotice(createdAccount?.username && createdAccount.initialPassword
-        ? `${demo ? 'Demo · ' : ''}Tạo hồ sơ và tài khoản bệnh nhân thành công.
-Tên đăng nhập: ${createdAccount.username}
-Mật khẩu: ${createdAccount.initialPassword}`
-        : 'Tạo hồ sơ bệnh nhân thành công.'); }} />
+      <CreateReceptionPatient initialNationalId={/^\d{12}$/.test(keyword.trim()) ? keyword.trim() : ''} onCreated={({ createdAccount, ...item }) => {
+        searchController.current?.abort();
+        searching.current = false;
+        setBusy(false);
+        setResultPage(null);
+        setResults([item]);
+        setKeyword(item.patientCode);
+        setCreating(false);
+        setNotice(createdAccount ? 'Đã tạo hồ sơ và tài khoản bệnh nhân.' : 'Đã tạo hồ sơ bệnh nhân.');
+        if (createdAccount) setIssuedAccount({ patient: item, credentials: createdAccount });
+        else confirmPatient(item);
+      }} />
     </section>}</div>
+    {issuedAccount && <TemporaryCredentialsDialog
+      patientCode={issuedAccount.patient.patientCode}
+      credentials={issuedAccount.credentials}
+      onClose={() => {
+        confirmPatient(issuedAccount.patient);
+        setIssuedAccount(null);
+      }}
+    />}
     {patient && !lookupOnly && <ReceptionBooking key={patient.id} patient={patient} visible={bookingVisible} onBusyChange={setBookingBusy} onBooked={patientName => {
       setPatient(null);
       choosePatient();
@@ -180,6 +200,8 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
     const input = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]));
     const text = (key: string) => String(input[key] ?? '');
     const phone = text('phone').replace(/[\s.-]/g, '');
+    const email = text('email');
+    const identityConfirmed = text('identityConfirmed') === 'on';
     let invalid: {name: string; message: string} | undefined;
     if (!text('fullName')) invalid = {name: 'fullName', message: 'Vui lòng nhập họ và tên.'};
     else if (text('fullName').length > 100) invalid = {name: 'fullName', message: 'Họ và tên không được vượt quá 100 ký tự.'};
@@ -190,6 +212,9 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
     else if (!['MALE', 'FEMALE', 'OTHER'].includes(text('gender'))) invalid = {name: 'gender', message: 'Vui lòng chọn giới tính.'};
     else if (text('address').length > 300) invalid = {name: 'address', message: 'Địa chỉ không được vượt quá 300 ký tự.'};
     else if (text('insuranceNo').length > 20) invalid = {name: 'insuranceNo', message: 'Số thẻ bảo hiểm không được vượt quá 20 ký tự.'};
+    else if (!email) invalid = {name: 'email', message: 'Vui lòng nhập email đăng nhập của bệnh nhân.'};
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) invalid = {name: 'email', message: 'Email không đúng định dạng.'};
+    else if (!identityConfirmed) invalid = {name: 'identityConfirmed', message: 'Vui lòng xác nhận đã đối chiếu CCCD.'};
     if (invalid) {
       setInvalidField(invalid);
       document.getElementById('reception-patient-' + invalid.name)?.focus();
@@ -198,8 +223,15 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
     setInvalidField(null);
     submitting.current = true; setBusy(true); setError('');
     try {
-      const payload = Object.fromEntries(Object.entries({ ...input, phone }).map(([key, value]) => [key, value || null]));
-      const created = await receptionApi.createPatient(payload);
+      const patient = Object.fromEntries(
+        ['fullName', 'dob', 'gender', 'nationalId', 'address', 'insuranceNo']
+          .map(key => [key, text(key) || null]),
+      );
+      const created = await receptionApi.createPatient({
+        patient: { ...patient, phone: phone || null },
+        email,
+        identityConfirmed,
+      });
       onCreated(created);
     } catch (e) { setError(receptionError(e)); }
     finally { submitting.current = false; setBusy(false); }
@@ -281,15 +313,17 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
           <h3 className="mc-card-heading font-bold text-slate-900">Thông tin liên hệ</h3>
           {([
             ['phone', 'Số điện thoại', 'tel', 255, 'Ví dụ: 0912345678'],
+            ['email', 'Email đăng nhập', 'email', 254, 'Ví dụ: benhnhan@example.com'],
             ['insuranceNo', 'Số thẻ BHYT', 'text', 20, 'Nhập mã thẻ BHYT (nếu có)'],
             ['address', 'Địa chỉ', 'text', 300, 'Số nhà, đường, phường/xã, tỉnh/thành phố'],
           ] as const).map(([name, label, type, maxLength, placeholder]) => (
             <div key={name} className="min-w-0">
-              <label htmlFor={`reception-patient-${name}`} className="block mc-form-label font-semibold text-slate-800">{label}</label>
+              <label htmlFor={`reception-patient-${name}`} className="block mc-form-label font-semibold text-slate-800">{label}{name === 'email' && <span aria-hidden="true" className="text-rose-600"> *</span>}</label>
               <input
                 id={`reception-patient-${name}`}
                 name={name}
                 type={type}
+                required={name === 'email'}
                 maxLength={maxLength}
                 placeholder={placeholder}
                 aria-invalid={invalidField?.name === name || undefined}
@@ -303,13 +337,17 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
       </div>
       {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 mc-body text-rose-700">{error}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-        <p className="inline-flex items-center gap-2 mc-body text-slate-600">
-          <Info aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
-          <span>Đối chiếu giấy tờ bệnh nhân trước khi lưu hồ sơ.</span>
-        </p>
+        <div>
+          <label className="flex items-center gap-2 mc-body text-slate-700">
+            <input id="reception-patient-identityConfirmed" name="identityConfirmed" type="checkbox" required
+              aria-describedby={invalidField?.name === 'identityConfirmed' ? 'error-identityConfirmed' : undefined} />
+            Tôi đã đối chiếu CCCD gốc của bệnh nhân.
+          </label>
+          {fieldError('identityConfirmed')}
+        </div>
         <button type="submit" className={`${receptionButton} inline-flex min-h-11 w-full items-center justify-center gap-2 mc-button-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:w-auto`}>
           <UserRoundPlus aria-hidden="true" className="size-4 shrink-0" />
-          <span>{busy ? 'Đang tạo…' : 'Tạo hồ sơ'}</span>
+          <span>{busy ? 'Đang tạo…' : 'Tạo hồ sơ và tài khoản'}</span>
         </button>
       </div>
     </fieldset>
