@@ -164,6 +164,7 @@ export const receptionPreviewApi: typeof receptionApi = {
     }
     return [...groups.values()];
   }, false, signal),
+  rankPrices: signal => run(() => [], false, signal),
   ranks: signal => run(() => [{ id: 1, code: 'BS', name: 'Bác sĩ', rankOrder: 1 }, { id: 2, code: 'CK1', name: 'Bác sĩ Chuyên khoa I', rankOrder: 2 }, { id: 3, code: 'CK2', name: 'Bác sĩ Chuyên khoa II', rankOrder: 3 }], false, signal),
   pending: (page, signal, size = 20) => run(s => pageOf(s.appointments.filter(a => a.status === 'PENDING_SPECIALTY').map(a => ({
     appointmentId: a.appointmentId, appointmentCode: a.appointmentCode, patientName: a.patientName,

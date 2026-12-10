@@ -76,6 +76,7 @@ const ENDPOINTS: Record<string, string> = {
   'reception/appointments/change-specialty': '/clinic/reception/appointments/change-specialty',
   'reception/slots/search': '/clinic/reception/slots/search',
   'reception/booking-window': '/clinic/reception/booking-window',
+  'reception/ranks/prices/search': '/clinic/reception/ranks/prices/search',
   'reception/invoices/context': '/clinic/reception/invoices/context',
   'encounters/resume-after-cls': '/clinic/encounters/resume-after-cls',
   'ordered-services/search-queue': '/clinic/ordered-services/search-queue',

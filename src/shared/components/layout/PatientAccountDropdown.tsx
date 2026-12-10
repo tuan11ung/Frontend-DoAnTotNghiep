@@ -48,7 +48,7 @@ export function PatientAccountDropdown({ isLoggingOut, onLogout }: {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <button ref={triggerRef} type="button" aria-label="Tài khoản bệnh nhân" aria-expanded={open} aria-controls="patient-account-links" onClick={() => setOpen((value) => !value)} className={`inline-flex h-10 items-center rounded-lg border px-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:gap-2 sm:px-3 ${open ? 'border-tint-border bg-tint text-navy' : 'border-transparent text-navy hover:bg-tint hover:text-navy'}`}>
-        <CircleUserRound aria-hidden="true" className="size-6 text-navy" /><AccountName className="hidden max-w-44 truncate sm:inline" /><ChevronDown aria-hidden="true" className={`hidden size-3 transition-transform sm:block ${open ? 'rotate-180' : ''}`} />
+        <CircleUserRound aria-hidden="true" className="size-5 text-navy" /><AccountName className="hidden max-w-44 truncate sm:inline" /><ChevronDown aria-hidden="true" className={`hidden size-3 transition-transform sm:block ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && <nav id="patient-account-links" aria-label="Menu tài khoản" className="absolute top-full right-0 z-[70] mt-2 w-60 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10">
         <div className="mb-1 border-b border-slate-100 px-3 py-2.5"><p className="text-xs font-bold text-navy"><AccountName /></p><p className="mt-1 text-[10px] text-navy/70">Bệnh nhân</p></div>

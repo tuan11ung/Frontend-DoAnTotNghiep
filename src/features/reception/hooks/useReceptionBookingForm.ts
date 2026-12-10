@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getStoredAuthSession } from '@/src/features/auth/auth-storage';
+import { useRankPrices } from '@/src/features/booking/hooks/useRankPrices';
 import { findRankId } from '@/src/features/booking/models/booking-rules';
 import type { DoctorQualification } from '@/src/features/booking/models/doctor-qualification';
 import type { BookingSlot, BookingWindow } from '@/src/features/booking/models/types/appointment-booking.types';
@@ -365,9 +366,12 @@ export function useReceptionBookingForm({ patient, visible, onBusyChange, onBook
     hospitalId = session.hospitalId;
   }
 
+  const loadRankPrices = useCallback((_hospitalId: number, signal: AbortSignal) => api.rankPrices(signal), [api]);
+  const rankPrices = useRankPrices(hospitalId, loadRankPrices);
+
   return {
     mode, specialtyId, specialties, specialtyError, qualification, qualificationAvailable, needsQualification,
-    rankError, hasMode, hasSpecialty, hasQualification, scheduleReady,
+    ranks: ranks ?? [], rankPrices, rankError, hasMode, hasSpecialty, hasQualification, scheduleReady,
     today, latestDate, date, hospitalId, loadDates, slotOptions, choice, slotsError, slotsLoading,
     reason, setReason, busy, error,
     selectMode, selectSpecialty, selectQualification, selectDate, selectSlot, retrySlots,

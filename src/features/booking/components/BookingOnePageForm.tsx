@@ -9,6 +9,8 @@ import { PatientProfileDropdown, type PatientProfileChoice } from '@/src/shared/
 import { BUTTON_PRIMARY, FIELD_FOCUS, FIELD_LABEL, FIELD_TEXT, PAGE_TITLE } from '@/src/shared/styles/public-typography';
 import { SearchableDropdown, type SearchableDropdownOption } from '@/src/shared/components/SearchableDropdown';
 import { FormSelect } from '@/src/shared/components/FormSelect';
+import { money } from '@/src/features/patient-payments/payment.types';
+import { findRankId, type RankLike } from '../models/booking-rules';
 import { doctorQualifications, isDoctorQualification, type DoctorQualification } from '../models/doctor-qualification';
 import type { BookingSlotOption } from '../models/types/booking-view.types';
 import type { BookingMode } from '../types';
@@ -61,6 +63,7 @@ interface SpecialtyField<S> {
 interface QualificationField {
   value: DoctorQualification | null;
   available: boolean;
+  prices: { ranks: RankLike[]; byRankId: ReadonlyMap<number, number> };
   onSelect: (value: DoctorQualification) => void;
 }
 
@@ -195,11 +198,9 @@ export function BookingOnePageForm<H extends string | number, S extends string |
   const hasSpecialty = specialty.options.some((item) => item.id === specialty.selectedId);
 
   let qualificationValue = '';
-  let qualificationPlaceholder = 'Chọn chuyên khoa trước';
+  // Trình độ bác sĩ chọn được ngay, không cần chọn chuyên khoa trước
+  const qualificationPlaceholder = 'Chọn trình độ bác sĩ';
   let showQualificationUnavailable = false;
-  if (hasSpecialty) {
-    qualificationPlaceholder = 'Chọn trình độ bác sĩ';
-  }
   if (qualification && qualification.value) {
     qualificationValue = qualification.value;
     showQualificationUnavailable = hasSpecialty && !qualification.available;
@@ -301,10 +302,17 @@ export function BookingOnePageForm<H extends string | number, S extends string |
       {qualification && <div className="space-y-2">
         <div>
           <span aria-hidden="true" className={`mb-2 block ${FIELD_LABEL}`}>Trình độ bác sĩ<RequiredMark /></span>
-          <FormSelect label="Trình độ bác sĩ" required className={fieldTriggerClass} value={qualificationValue} disabled={saving || !hasSpecialty}
+          <FormSelect label="Trình độ bác sĩ" required className={fieldTriggerClass} value={qualificationValue} disabled={saving}
             onChange={(event) => { if (isDoctorQualification(event.target.value)) qualification.onSelect(event.target.value); }}>
             <option value="" disabled hidden>{qualificationPlaceholder}</option>
-            {Object.entries(doctorQualifications).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            {Object.keys(doctorQualifications).filter(isDoctorQualification).map((value) => {
+              const rankId = findRankId(qualification.prices.ranks, value);
+              const price = rankId === null ? undefined : qualification.prices.byRankId.get(rankId);
+              const label = doctorQualifications[value];
+              return <option key={value} value={value}>
+                {price === undefined ? label : `${label} - ${money(price)}`}
+              </option>;
+            })}
           </FormSelect>
         </div>
         {showQualificationUnavailable &&

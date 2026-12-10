@@ -18,6 +18,7 @@ const ENDPOINTS: Record<string, string> = {
   'appointments/available-windows/search': '/patient/appointments/available-windows/search',
   'appointments/create': '/patient/appointments/create',
   'ranks/search': '/patient/ranks/search',
+  'ranks/prices/search': '/patient/booking/ranks/prices/search',
 };
 
 export async function POST(request: Request, { params }: { params: Promise<{ segments: string[] }> }) {

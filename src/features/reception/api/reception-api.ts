@@ -6,6 +6,7 @@ import { getStoredAuthSession } from '@/src/features/auth/auth-storage';
 import { loadSearchPages } from '@/src/shared/lib/search-pagination';
 import { publicHospitalSpecialties } from '@/src/features/public-data/public-api';
 import type { BookingWindow, BookingSlot } from '@/src/features/booking/models/types/appointment-booking.types';
+import type { BookingRankPrice } from '@/src/features/booking/api/service-booking-api';
 
 export interface ReceptionPatient {
   id: number; patientCode: string; fullName: string; dob: string; gender: 'MALE' | 'FEMALE' | 'OTHER';
@@ -83,6 +84,8 @@ export const receptionApi = {
     loadSearchPages(page => clinicalRequest<ApiPage<BookingSlot>>('appointments/available-windows/search', { ...search, pageable: { page, size: 100 } }, signal), signal),
   ranks: (signal?: AbortSignal) =>
     loadSearchPages(page => clinicalRequest<ApiPage<ReceptionRank>>('ranks/search', { keyword: null, pageable: { page, size: 100 } }, signal), signal),
+  rankPrices: (signal?: AbortSignal) =>
+    clinicalRequest<BookingRankPrice[]>('reception/ranks/prices/search', {}, signal),
   assign: (appointmentId: number, specialtyId: number) => clinicalRequest<ReceptionAppointment>('reception/appointments/assign-specialty', { appointmentId, specialtyId }),
   specialtyChangePreview: (appointmentId: number, timeSlotId: number, signal?: AbortSignal) => clinicalRequest<SpecialtyTransferQuote>('reception/appointments/change-specialty/preview', { appointmentId, timeSlotId }, signal),
   changeSpecialty: (appointmentId: number, timeSlotId: number, reason: string, expectedFee?: number, expectedPaidAmount?: number) =>

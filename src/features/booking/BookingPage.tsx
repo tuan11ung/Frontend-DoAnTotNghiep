@@ -9,6 +9,7 @@ import { BookingCalendar } from './components/BookingCalendar';
 import { BookingOnePageForm } from './components/BookingOnePageForm';
 import { BookingSuccessStep } from './components/BookingSuccessStep';
 import { useBookingForm } from './hooks/useBookingForm';
+import { useRankPrices } from './hooks/useRankPrices';
 import { getMissingBookingFields, getSlotsError } from './models/booking-form';
 import { toPatientChoice } from './models/booking-patient';
 import type { BookingSlot } from './models/types/appointment-booking.types';
@@ -38,6 +39,7 @@ function getScheduleLockedMessage(
 /** Trang đặt khám: một form cho mọi hình thức khám, chọn khám theo yêu cầu thì hiện thêm ô trình độ bác sĩ. */
 export function BookingPage() {
   const booking = useBookingForm();
+  const rankPrices = useRankPrices(booking.hospitalId);
   const { bootstrap, patient, hospital, slot, appointment, error } = booking;
 
   function toSlotOption(item: BookingSlot) {
@@ -80,6 +82,7 @@ export function BookingPage() {
       qualification = {
         value: booking.qualification,
         available: booking.qualificationAvailable,
+        prices: { ranks: booking.ranks, byRankId: rankPrices },
         onSelect: booking.selectQualification,
       };
     }
