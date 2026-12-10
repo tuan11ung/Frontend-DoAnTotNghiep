@@ -1,18 +1,15 @@
 'use client';
 
-import { formatDisplayDate } from '@/src/shared/utils/date-format';
-
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { paymentsHref } from '@/src/features/patient-payments/payment.types';
 import type { VisitQueueRoom } from '@/src/features/appointment-tracking/types';
 import { appointmentStatusDisplay, canCancelAppointment, isAppointmentExpired } from '@/src/features/appointment-tracking/utils/appointment-tracking';
 import { RowActionMenu, type RowAction } from '@/src/shared/components/RowActionMenu';
-import { AppointmentQueueSummary } from './AppointmentQueueSummary';
 import { AppointmentRoomLoad } from './AppointmentRoomLoad';
 import { AppointmentScheduleDetails } from './AppointmentScheduleDetails';
 import { AppointmentTicketNumber } from './AppointmentTicketNumber';
-import { Building2, AlertCircle } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import { PatientAppointment } from '../models/types/appointment.types';
 
 interface AppointmentCardProps {
@@ -114,26 +111,12 @@ export function AppointmentCard({
         <AppointmentScheduleDetails appointment={appointment} room={queueRoom} queueError={queueError} />
         <div className="flex shrink-0 items-center justify-between gap-6 md:justify-end">
           {showTicket && <AppointmentTicketNumber appointment={appointment} room={queueRoom} queueError={queueError} variant="tile" />}
-          {actions.length > 0 && <RowActionMenu ariaLabel={`Thao tác lịch khám của ${appointment.patientName} tại ${hospitalName}`} actions={actions} menuWidthClass="w-52" />}
+          {actions.length > 0 && <RowActionMenu ariaLabel={`Thao tác lịch khám của ${appointment.patientName} tại ${hospitalName}`} actions={actions} menuWidthClass="w-52" inset />}
         </div>
       </div>
 
       <AppointmentRoomLoad appointment={appointment} room={queueRoom} queueError={queueError} />
 
-      {isCheckedIn && <AppointmentQueueSummary appointment={appointment} room={queueRoom} />}
-
-      {isCancelled && appointment.cancelReason && (
-        <div className="space-y-1 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
-          <div className="flex items-center gap-1.5 font-bold text-rose-700">
-            <AlertCircle className="size-4" aria-hidden="true" />
-            <span>Đã hủy vào {appointment.cancelledAt ? formatDisplayDate(appointment.cancelledAt) : ''}</span>
-          </div>
-          <p className="leading-6 text-rose-700"><strong>Lý do:</strong> {appointment.cancelReason}</p>
-          {appointment.isRefunded && (
-            <p className="font-bold text-emerald-700">✓ Đã hoàn {appointment.priceFormatted} về tài khoản thanh toán.</p>
-          )}
-        </div>
-      )}
     </article>
   );
 }

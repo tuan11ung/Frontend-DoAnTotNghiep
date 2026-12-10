@@ -86,6 +86,7 @@ export interface PatientAppointment {
   source?: 'api';
   queueNumber?: number | null;
   specialtyName: string;
+  specialtyId?: string;
   workDate: string; // YYYY-MM-DD
   timeSlot: string; // HH:mm
   timeSlotEnd?: string; // HH:mm; supplied by the booked slot when available

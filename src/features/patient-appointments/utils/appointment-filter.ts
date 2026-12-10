@@ -6,6 +6,12 @@ export interface AppointmentFilters {
   profileId: string;
   keyword: string;
   dateIso: string;
+  /** Bộ lọc nâng cao; 'ALL' = bỏ qua. */
+  hospitalId: string;
+  doctorName: string;
+  session: string;
+  /** Chuyên khoa theo id; 'ALL' = bỏ qua. */
+  specialtyId: string;
 }
 
 /** Lịch vắng mặt: bỏ hẹn (NO_SHOW), hoặc đã quá ngày mà vẫn chưa check-in (thẻ hiện "Vắng mặt"). */
@@ -60,7 +66,7 @@ function matchesKeyword(appointment: PatientAppointment, keyword: string): boole
   return false;
 }
 
-/** Áp hồ sơ, từ khóa và ngày khám; tab được lọc riêng để đếm số lượng từng tab. */
+/** Áp hồ sơ, từ khóa, ngày khám và bộ lọc nâng cao (bệnh viện, bác sĩ, buổi khám); tab được lọc riêng để đếm số lượng từng tab. */
 export function matchesAppointmentFilters(appointment: PatientAppointment, filters: AppointmentFilters): boolean {
   if (!matchesProfile(appointment, filters.profileId)) {
     return false;
@@ -69,6 +75,18 @@ export function matchesAppointmentFilters(appointment: PatientAppointment, filte
     return false;
   }
   if (filters.dateIso !== '' && appointment.workDate !== filters.dateIso) {
+    return false;
+  }
+  if (filters.hospitalId !== 'ALL' && appointment.hospitalId !== filters.hospitalId) {
+    return false;
+  }
+  if (filters.doctorName !== 'ALL' && (appointment.doctorName ? appointment.doctorName.trim() : '') !== filters.doctorName) {
+    return false;
+  }
+  if (filters.session !== 'ALL' && appointment.session !== filters.session) {
+    return false;
+  }
+  if (filters.specialtyId !== 'ALL' && appointment.specialtyId !== filters.specialtyId) {
     return false;
   }
   return true;

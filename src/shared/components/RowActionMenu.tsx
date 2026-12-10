@@ -12,7 +12,7 @@ export type RowAction = {
 };
 
 /** Nút "..." ở cuối mỗi dòng; bấm vào sổ ra danh sách thao tác (Sửa, Xóa...). */
-export function RowActionMenu({ ariaLabel, actions, disabled = false, menuWidthClass = 'w-36' }: { ariaLabel: string; actions: RowAction[]; disabled?: boolean; menuWidthClass?: string }) {
+export function RowActionMenu({ ariaLabel, actions, disabled = false, menuWidthClass = 'w-36', inset = false }: { ariaLabel: string; actions: RowAction[]; disabled?: boolean; menuWidthClass?: string; /** true: cách mép menu 4px và bo góc từng dòng, để nền hover không chạm viền. */ inset?: boolean }) {
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -58,9 +58,9 @@ export function RowActionMenu({ ariaLabel, actions, disabled = false, menuWidthC
       onClick={() => setOpen(current => !current)}>
       <Ellipsis aria-hidden="true" className="size-4" />
     </button>
-    {open && <div id={menuId} role="menu" className={`absolute right-0 z-20 mt-1 ${menuWidthClass} rounded-lg border border-slate-200 bg-white py-1 shadow-md`}>
+    {open && <div id={menuId} role="menu" className={`absolute right-0 z-20 mt-1 ${menuWidthClass} rounded-lg border border-slate-200 bg-white ${inset ? 'p-1' : 'py-1'} shadow-md`}>
       {actions.map(action => <button key={action.label} type="button" role="menuitem"
-        className={`w-full cursor-pointer px-3 py-2 text-left text-sm font-semibold transition-colors hover:bg-tint focus-visible:bg-tint focus-visible:outline-none ${action.danger ? 'text-rose-700 hover:bg-rose-50 focus-visible:bg-rose-50' : 'text-ink'}`}
+        className={`w-full cursor-pointer px-3 py-2 text-left text-sm font-semibold transition-colors ${inset ? 'rounded-md ' : ''}hover:bg-tint focus-visible:bg-tint focus-visible:outline-none ${action.danger ? 'text-rose-700 hover:bg-rose-50 focus-visible:bg-rose-50' : 'text-ink'}`}
         onClick={() => choose(action)}>{action.label}</button>)}
     </div>}
   </div>;
