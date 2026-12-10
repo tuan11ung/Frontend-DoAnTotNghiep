@@ -7,8 +7,8 @@ export function HeartbeatLoader() {
       {/* Đường nhịp tim màu đỏ (danger), không có khung. */}
       <svg
         aria-hidden="true"
-        width="150"
-        height="60"
+        width="300"
+        height="120"
         viewBox="0 0 150 60"
         fill="none"
         strokeWidth="3"
