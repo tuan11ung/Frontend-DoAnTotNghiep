@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { LoginForm } from './components/LoginForm';
-import { BookingContinuationNotice } from './components/AuthContinuation';
+import { AuthContinuationLink, BookingContinuationNotice } from './components/AuthContinuation';
 import { DETAIL_TITLE } from '@/src/shared/styles/public-typography';
 
 export function LoginPage() {
@@ -23,6 +23,21 @@ export function LoginPage() {
 
             <BookingContinuationNotice />
             <LoginForm onSetupChange={setInitialPasswordActive} />
+
+            {!initialPasswordActive && <>
+              <div className="my-7 h-px bg-slate-100" />
+
+              <p className="flex flex-wrap items-center justify-center gap-1.5 text-center text-sm font-medium text-ink-muted">
+                Chưa có tài khoản?
+                <AuthContinuationLink
+                  className="inline-flex items-center gap-1 font-bold text-primary transition-colors hover:text-primary-pressed"
+                  page="register"
+                >
+                  Đăng ký ngay
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </AuthContinuationLink>
+              </p>
+            </>}
           </div>
         </div>
 
