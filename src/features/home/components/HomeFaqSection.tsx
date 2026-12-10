@@ -51,7 +51,7 @@ const FAQS: Faq[] = [
   {
     question: 'Xem kết quả và đơn thuốc ở đâu?',
     answer: [
-      'Đăng nhập và mở mục kết quả khám để xem kết quả, đơn thuốc đã được cung cấp cho từng lần khám.',
+      'Đăng nhập và mở mục Lịch sử khám để xem kết quả, đơn thuốc đã được cung cấp cho từng lần khám.',
     ],
   },
   {

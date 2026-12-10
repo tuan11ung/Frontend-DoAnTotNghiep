@@ -43,27 +43,27 @@ export function PatientResultsContent({ profile, encounterId, tracking }: {
   }
 
   if (invalidEncounter || (data && encounterId !== null && !encounter && !legacyTracking)) return <section className={`${resultPanel} p-4 sm:p-5`}>
-    <p role="status" className="text-sm text-slate-700">Không tìm thấy lần khám trong hồ sơ đang xem.</p>
+    <p role="status" className="text-sm text-ink">Không tìm thấy lần khám trong hồ sơ đang xem.</p>
     <Link href={historyHref} className={`${resultSecondary} mt-3`}>Về danh sách lần khám</Link>
   </section>;
 
   if (tracking || legacyTracking) return <>
-    {encounterId && <p className="text-sm leading-6 text-slate-600">
+    {encounterId && <p className="text-sm leading-6 text-ink-muted">
       Đang xem chỉ định của lần khám đã chọn.{' '}
-      <Link href={patientResultsHref(patient.id, undefined, { view: 'services' })} className="font-semibold text-blue-700 underline">Xem dịch vụ của tất cả lần khám</Link>
+      <Link href={patientResultsHref(patient.id, undefined, { view: 'services' })} className="font-semibold text-primary underline">Xem dịch vụ của tất cả lần khám</Link>
     </p>}
     <PatientClsOrders patientId={profile.id} encounterId={encounterId === null ? undefined : Number(encounterId)} tracking />
   </>;
 
-  // Danh sách nằm trong PatientPanel nên không cần khung riêng; trang chi tiết vẫn cần khung.
+  // Danh sách đặt thẳng trên nền trang nên không cần khung riêng; trang chi tiết vẫn cần khung.
   const stateBox = encounterId === null ? '' : `${resultPanel} p-4`;
   return <>
     {error && <div role="alert" className={`${stateBox} flex flex-wrap items-center gap-3 text-sm text-rose-800`}>
-      {error} <button type="button" className="min-h-11 font-semibold text-blue-700 underline" onClick={retry}>Thử lại</button>
+      {error} <button type="button" className="min-h-11 font-semibold text-primary underline" onClick={retry}>Thử lại</button>
     </div>}
     {data ? encounter
       ? <EncounterDetail encounter={encounter} patient={patient} />
-      : <EncounterList key={patient.id} encounters={data.encounters} patient={patient} />
-      : !error && <p role="status" className={`${stateBox} py-6 text-sm text-slate-600`}>Đang tải dữ liệu lần khám…</p>}
+      : <EncounterList key={patient.id} encounters={data.encounters} />
+      : !error && <p role="status" className={`${stateBox} py-6 text-sm text-ink-muted`}>Đang tải dữ liệu lần khám…</p>}
   </>;
 }

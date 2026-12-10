@@ -16,7 +16,7 @@ export function PatientInfoCard({ patient }: { patient: ClinicalPatient }) {
     ['Họ tên', patient.fullName],
     ['Ngày sinh', patient.dob ? `${formatDisplayDate(patient.dob)}${age != null ? ` (${age} tuổi)` : ''}` : undefined],
     ['Giới tính', gender],
-    ['CCCD / Căn cước', patient.maskedNationalId],
+    ['CCCD', patient.maskedNationalId],
     ['Số điện thoại', patient.maskedPhone],
     ['Số thẻ BHYT', patient.insuranceNo],
     ['Địa chỉ', patient.address],

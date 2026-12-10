@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { PublicHeader } from '@/src/shared/components/layout/PublicHeader';
+import { PublicHeader } from '@/shared/components/layout/PublicHeader';
 import { PublicFooter } from '@/src/shared/components/layout/PublicFooter';
 import { ArticleDetailPage } from '@/src/features/news/ArticleDetailPage';
 

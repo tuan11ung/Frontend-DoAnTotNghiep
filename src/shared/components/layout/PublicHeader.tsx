@@ -10,7 +10,6 @@ import { clearPatientSession } from '@/src/features/auth/utils/auth-storage';
 import { usePatientNavigation } from '@/src/features/auth/hooks/use-patient-navigation';
 import { AuthContinuationLink } from '@/src/features/auth/components/AuthContinuation';
 import { PatientNotificationBell } from '@/src/features/notifications/components/PatientNotificationBell';
-import { HeaderSearch } from '@/src/features/site-search/components/HeaderSearch';
 import { PatientAccountDropdown } from './PatientAccountDropdown';
 import { ClinicalAccountMenu } from './ClinicalAccountMenu';
 import { logoutAccount } from '@/src/features/auth/api/auth-api';
@@ -42,7 +41,7 @@ function NavLinksContent({ onSelectTab, mobile = false, onCloseMobile }: NavLink
   ];
 
   return (
-    <nav aria-label={mobile ? 'Điều hướng trên điện thoại' : 'Thanh điều hướng chính'} className={mobile ? 'space-y-1' : 'hidden items-center gap-2 text-sm font-semibold xl:flex [header:has([data-search-open=true])_&]:invisible'}>
+    <nav aria-label={mobile ? 'Điều hướng trên điện thoại' : 'Thanh điều hướng chính'} className={mobile ? 'space-y-1' : 'hidden items-center gap-2 text-base font-semibold xl:flex [header:has([data-search-open=true])_&]:invisible'}>
       {links.map(({ href, label, active, tab }) => (
         <Link key={href} href={href} aria-current={active ? 'page' : undefined} onClick={(event) => {
           onCloseMobile?.();
@@ -54,7 +53,7 @@ function NavLinksContent({ onSelectTab, mobile = false, onCloseMobile }: NavLink
               section.scrollIntoView({ behavior: 'smooth' });
             }
           }
-        }} className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${mobile ? 'w-full' : ''} ${active ? 'bg-primary-pressed text-white shadow-sm' : 'text-navy hover:bg-tint'}`}>
+        }} className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${mobile ? 'w-full' : ''} ${active ? 'bg-primary-pressed text-white shadow-sm' : 'text-navy hover:bg-tint'}`}>
           {label}
         </Link>
       ))}
@@ -95,7 +94,6 @@ export function PublicHeader({ onSelectTab }: PublicHeaderProps) {
     <header className="sticky z-50 border-b border-slate-100 bg-white/95 shadow-sm backdrop-blur-md" style={{ top: demoClockOffset }} data-purpose="site-navigation-header">
       <div className={`${publicContentWidth} flex h-20 items-center justify-between gap-2 sm:gap-3`}>
         <Link aria-label="MedConnect Trang chủ" className="group flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:gap-2.5" href="/" onClick={() => setMobileMenuOpen(false)}>
-          <BrandLogoMark />
           {/* Chữ "Connect" dùng token danger; thang chữ lấy từ shared/styles/public-typography.ts. */}
           <span className="hidden flex-col min-[400px]:flex"><span className={`${LOGO_WORDMARK} text-navy`}>Med<span className="text-danger">Connect</span></span><span className="mt-0.5 text-xs leading-4 font-semibold tracking-wide text-navy/70 uppercase">Y tế &amp; Sức khỏe</span></span>
         </Link>
@@ -115,7 +113,7 @@ export function PublicHeader({ onSelectTab }: PublicHeaderProps) {
             </Suspense>
           ) : (
             <Suspense fallback={<span aria-hidden="true" className="h-10 w-10 rounded-lg bg-tint sm:w-32" />}>
-              <AuthContinuationLink page="login" onClick={() => { setMobileMenuOpen(false); }} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-tint-border bg-tint px-2.5 text-sm font-bold text-navy transition-colors hover:bg-tint-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-4" aria-label="Đăng nhập"><User className="size-4" /><span className="hidden sm:inline">Đăng nhập</span></AuthContinuationLink>
+              <AuthContinuationLink page="login" onClick={() => { setMobileMenuOpen(false); }} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-tint-border bg-tint px-2.5 text-base font-bold text-navy transition-colors hover:bg-tint-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-4" aria-label="Đăng nhập"><User className="size-5" /><span className="hidden sm:inline">Đăng nhập</span></AuthContinuationLink>
             </Suspense>
           )}
           <button type="button" className="rounded-lg p-1.5 text-navy transition-colors hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary sm:p-2 xl:hidden" aria-label={mobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'} aria-expanded={mobileMenuOpen} aria-controls="mobile-navigation" onClick={() => setMobileMenuOpen((value) => !value)}>{mobileMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}</button>

@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { HOME_GUIDES } from '@/src/features/home/data/home-resources';
-import { PublicHeader } from '@/src/shared/components/layout/PublicHeader';
+import { PublicHeader } from '@/shared/components/layout/PublicHeader';
 import { PublicFooter } from '@/src/shared/components/layout/PublicFooter';
 import { HomeGuideArticle } from '@/src/features/home/components/HomeGuideArticle';
 

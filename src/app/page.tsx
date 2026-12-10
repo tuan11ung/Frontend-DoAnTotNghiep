@@ -1,4 +1,4 @@
-import { PublicHeader } from '@/src/shared/components/layout/PublicHeader';
+import { PublicHeader } from '@/shared/components/layout/PublicHeader';
 import { PublicFooter } from '@/src/shared/components/layout/PublicFooter';
 import { HomePage as HomeFeaturePage } from '@/src/features/home/HomePage';
 import { HomeWorkspaceRedirect } from '@/src/features/auth/components/HomeWorkspaceRedirect';

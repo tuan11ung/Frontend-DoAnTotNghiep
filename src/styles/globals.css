@@ -51,6 +51,9 @@
   --color-danger: #fb3e3e;          /* thông báo, lỗi */
   --color-cta: #d92332;             /* nút đặt lịch (CTA chính) */
   --color-cta-pressed: #b51d2a;     /* hover, active của nút đặt lịch */
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06); /* bóng thẻ theo Stitch */
+  --color-icon-alert: #dc2626;      /* icon trang trí cảnh báo (tiền sử dị ứng), theo Stitch */
+  --color-icon-health: #0d9488;     /* icon trang trí sức khỏe (tiền sử mãn tính), theo Stitch */
 }
 
 :root {

@@ -1,27 +1,38 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ClipboardList, FlaskConical } from 'lucide-react';
 import { usePatientNavigation, usePatientToken } from '@/src/features/auth/hooks/use-patient-navigation';
 import { usePatientPortalProfiles } from '@/src/features/patient-profile/hooks/use-patient-portal-profiles';
-import { PatientPanel } from '@/src/shared/components/PatientPanel';
-import { UnderlineTabs } from '@/src/shared/components/UnderlineTabs';
-import { PatientBreadcrumb } from '@/src/shared/components/layout/PatientBreadcrumb';
+import { PatientProfileGate, PatientProfilePicker } from '@/src/shared/components/PatientProfilePicker';
+import { PageHeader } from '@/src/shared/components/layout/PageHeader';
+import { BODY_TEXT, BUTTON_PRIMARY } from '@/src/shared/styles/public-typography';
 import { PatientResultsContent } from './PatientResultsContent';
 import { PatientPublishedResult } from './PatientPublishedResult';
-import { resultPrimary, resultSecondary, resultTitle, resultsContentWidth } from './components/patient-result-styles';
+import { resultsContentWidth } from './components/patient-result-styles';
 import { patientResultsHref } from './utils/result-format';
+
+const PAGE_NAME = 'Lịch sử khám';
 
 export function PatientResultsPage() {
   const auth = usePatientNavigation();
   const token = usePatientToken();
-  if (!auth.isReady) return <p role="status" className={`${resultsContentWidth} py-8 text-sm text-slate-600`}>Đang kiểm tra phiên đăng nhập…</p>;
-  if (!token) return <section className={`${resultsContentWidth} space-y-4 py-8`}>
-    <h1 className={resultTitle}>Kết quả khám bệnh</h1>
-    <p className="text-sm text-slate-600">Đăng nhập để xem kết quả khám của bạn và người thân.</p>
-    <Link href="/patient/login" className={resultPrimary}>Đăng nhập</Link>
-  </section>;
+  if (!auth.isReady) {
+    return <>
+      <PageHeader tone="plain" title={PAGE_NAME} />
+      <p role="status" className={`${resultsContentWidth} py-8 ${BODY_TEXT}`}>Đang kiểm tra phiên đăng nhập…</p>
+    </>;
+  }
+  if (!token) {
+    return <>
+      <PageHeader tone="plain" title={PAGE_NAME} />
+      <section className={`${resultsContentWidth} py-12 text-center`}>
+        <p className={BODY_TEXT}>Đăng nhập để xem lịch sử khám của bạn và người thân.</p>
+        <Link href="/patient/login" className={`mt-4 ${BUTTON_PRIMARY}`}>Đăng nhập</Link>
+      </section>
+    </>;
+  }
   return <PatientResultsWorkspace key={token} />;
 }
 
@@ -29,52 +40,60 @@ function PatientResultsWorkspace() {
   const params = useSearchParams();
   const router = useRouter();
   const encounterId = params.get('encounter');
+  // view=services: link cũ tới danh sách dịch vụ cận lâm sàng, không còn là tab nhưng vẫn mở được.
   const tracking = params.get('view') === 'services';
-  const switchToServices = tracking || params.get('tab') === 'services';
   const isReport = params.has('service');
   const { selected, selector } = usePatientPortalProfiles(params.get('profile'));
-  const { selectedId } = selector;
 
-  const isOverview = encounterId === null && !isReport;
-  const title = isReport ? 'Phiếu kết quả cận lâm sàng'
-    : isOverview ? 'Kết quả khám bệnh' : tracking ? 'Dịch vụ cận lâm sàng' : 'Chi tiết lần khám';
-  const profileId = selectedId ?? params.get('profile') ?? 'self';
-  const historyHref = patientResultsHref(profileId);
-  const views = [
-    { id: 'encounters', label: 'Lần khám', href: historyHref, icon: ClipboardList },
-    { id: 'services', label: 'Dịch vụ cận lâm sàng', href: patientResultsHref(profileId, undefined, { view: 'services' }), icon: FlaskConical },
-  ];
+  let profileId = params.get('profile');
+  if (selector.selectedId) profileId = selector.selectedId;
+  if (!profileId) profileId = 'self';
 
-  const screen = selected && (isReport
-    ? <PatientPublishedResult key={`${selected.id}:${params.get('service')}:${encounterId}`} profile={selected}
-        serviceId={Number(params.get('service'))} encounterId={encounterId === null ? null : Number(encounterId)}
-        tracking={tracking} profileScope={params.get('scope') === 'profile'} />
-    : <PatientResultsContent key={`${selected.id}:${encounterId}:${tracking}`} profile={selected} encounterId={encounterId} tracking={tracking} />);
+  const isList = encounterId === null && !isReport;
+  const isVisitList = isList && !tracking;
 
-  if (isOverview) return <div className="min-h-[65vh]">
+  let title = 'Chi tiết lần khám';
+  if (isReport) {
+    title = 'Phiếu kết quả cận lâm sàng';
+  } else if (tracking) {
+    title = 'Dịch vụ cận lâm sàng';
+  } else if (isVisitList) {
+    title = PAGE_NAME;
+  }
+
+  let back: { label: string; href: string } | undefined;
+  let description: string | undefined;
+  if (!isVisitList) {
+    back = { label: PAGE_NAME, href: patientResultsHref(profileId) };
+  }
+  if (!isList && selected) {
+    description = selected.fullName;
+  }
+
+  let profilePicker: ReactNode = null;
+  if (isList) {
+    let view: 'services' | undefined;
+    if (tracking) view = 'services';
+    profilePicker = <PatientProfilePicker selection={selector}
+      onChange={id => router.push(patientResultsHref(id, undefined, { view }))} />;
+  }
+
+  let encounterNumber: number | null = null;
+  if (encounterId !== null) encounterNumber = Number(encounterId);
+
+  let screen: ReactNode = null;
+  if (selected && isReport) {
+    screen = <PatientPublishedResult key={`${selected.id}:${params.get('service')}:${encounterId}`} profile={selected}
+      serviceId={Number(params.get('service'))} encounterId={encounterNumber}
+      tracking={tracking} profileScope={params.get('scope') === 'profile'} />;
+  } else if (selected) {
+    screen = <PatientResultsContent key={`${selected.id}:${encounterId}:${tracking}`} profile={selected} encounterId={encounterId} tracking={tracking} />;
+  }
+
+  return <>
+    <PageHeader tone="plain" title={title} description={description} back={back} actions={profilePicker} />
     <div className={`${resultsContentWidth} space-y-5 py-6 sm:py-8`}>
-      <h1 className={`${resultTitle} print:hidden`}>{title}</h1>
-      <PatientPanel label="Kết quả khám bệnh"
-        tabs={<UnderlineTabs ariaLabel="Khu vực kết quả khám" items={views} current={tracking ? 'services' : 'encounters'} />}
-        profiles={{ ...selector, onChange: id => router.push(patientResultsHref(id, undefined, { view: switchToServices ? 'services' : undefined })) }}>
-        {selected ? screen : <p role="status" className="py-6 text-sm text-slate-600">Chưa có hồ sơ được cấp quyền truy cập.</p>}
-      </PatientPanel>
+      <PatientProfileGate selection={selector}>{screen}</PatientProfileGate>
     </div>
-  </div>;
-
-  return <div className="min-h-[65vh]">
-    <PatientBreadcrumb contentWidth={resultsContentWidth} parent={{ label: 'Kết quả khám bệnh', href: historyHref }} />
-    <div className={`${resultsContentWidth} space-y-5 py-5 sm:py-6`}>
-      <h1 className={`${resultTitle} print:hidden`}>{title}</h1>
-      {!selected && (selector.error
-        ? <div className="flex flex-wrap items-center gap-3 text-sm text-rose-800" role="alert">
-          {selector.error}
-          {selector.onRetry && <button type="button" onClick={selector.onRetry} className={resultSecondary}>Thử lại</button>}
-        </div>
-        : <p role="status" className="text-sm text-slate-600">
-          {selector.loading ? 'Đang tải hồ sơ…' : 'Chưa có hồ sơ được cấp quyền truy cập.'}
-        </p>)}
-      {screen}
-    </div>
-  </div>;
+  </>;
 }

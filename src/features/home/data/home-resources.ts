@@ -24,11 +24,11 @@ export const HOME_GUIDES: HomeGuide[] = [
     excerpt: 'Xem từng ca khám và nhận biết dịch vụ nào đang chờ hoặc đã có kết quả.',
     image: '/images/home/patient-guide.svg',
     sections: [
-      { title: 'Mở đúng hồ sơ người bệnh', body: 'Từ menu Tài khoản, chọn Kết quả khám và kiểm tra hồ sơ đang xem. Danh sách hiển thị các ca khám thuộc hồ sơ được chọn.' },
+      { title: 'Mở đúng hồ sơ người bệnh', body: 'Từ menu Tài khoản, chọn Lịch sử khám và kiểm tra hồ sơ đang xem. Danh sách hiển thị các ca khám thuộc hồ sơ được chọn.' },
       { title: 'Xem các dịch vụ đã được chỉ định', body: 'Chọn Xem kết quả ở một ca khám để xem danh sách chỉ định cận lâm sàng. Mỗi dịch vụ có một trong ba trạng thái: Chưa khám, Đang chờ kết quả hoặc Đã có kết quả. Có thể chọn ô trạng thái để lọc nhanh danh sách.' },
       { title: 'Liên hệ cơ sở khi cần hỗ trợ', body: 'Nếu không tìm thấy ca khám, hãy kiểm tra lại hồ sơ đang chọn hoặc liên hệ quầy tiếp đón của cơ sở. Bản giao diện hiện sử dụng dữ liệu minh họa; nội dung ca khám thực tế cần được đồng bộ từ cơ sở y tế.' },
     ],
-    action: { label: 'Mở kết quả khám', href: '/patient/results' },
+    action: { label: 'Mở lịch sử khám', href: '/patient/results' },
   },
 ];
 

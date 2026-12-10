@@ -1,12 +1,13 @@
 'use client';
 
-import Link from 'next/link';
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { ChevronDown, Info, LoaderCircle, Pencil, UserRoundPlus, X } from 'lucide-react';
 import { DateInput, dateInputIso } from '@/src/shared/components/DateInput';
-import { Modal } from '@/src/shared/components/Modal';
-import { PrimaryActionButton } from '@/src/shared/components/PrimaryActionButton';
+import { FormSelect } from '@/src/shared/components/FormSelect';
+import { PATIENT_MODAL_BODY, PATIENT_MODAL_FOOTER, PATIENT_MODAL_FORM, PATIENT_MODAL_GRID, PatientModal } from '@/src/shared/components/PatientModal';
+import { RequiredMark } from '@/src/shared/components/RequiredMark';
+import { inputClass, primaryClass, secondaryClass, selectClass } from '@/src/features/patient-profile/components/ProfileFields';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
+import { FIELD_HINT, FIELD_LABEL } from '@/src/shared/styles/public-typography';
 import { RELATIONSHIP_LABELS, type FamilyMemberFormData, type FamilyMemberSummary, type FamilyRelationship } from '../models/types/family.types';
 
 interface FamilyMemberFormDialogProps {
@@ -29,26 +30,37 @@ const emptyDraft: FamilyDraft = {
   fullName: '', relationship: '', dob: '', gender: '', nationalId: '', phone: '', bhytNumber: '', address: '', note: '',
 };
 const phonePattern = /^(?:\+84|84|0)(?:3|5|7|8|9)\d{8}$/;
-const fieldClass = 'min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-medium text-ink outline-none transition-colors placeholder:text-ink-muted hover:border-slate-400 focus:border-primary focus:ring-2 focus:ring-tint-border aria-invalid:border-rose-500 disabled:cursor-not-allowed disabled:bg-slate-100 sm:text-sm';
-const dismissClass = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-navy bg-white px-4 text-sm font-bold text-navy hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy enabled:cursor-pointer disabled:opacity-50';
+const fieldClass = `${inputClass} aria-invalid:border-rose-500`;
 
-function FormField({ id, label, required, error, children }: {
-  id: string; label: string; required?: boolean; error?: string; children: ReactNode;
+function FormField({ id, label, required = false, error, hint, children }: {
+  id: string; label: string; required?: boolean; error?: string; hint?: string; children: ReactNode;
 }) {
+  // Có lỗi thì hiện lỗi thay cho gợi ý, để hai ô cùng hàng không bị lệch chiều cao quá nhiều.
+  let note: ReactNode = null;
+  if (error) {
+    note = <p id={id + '-note'} className="text-xs font-medium leading-relaxed text-rose-700">{error}</p>;
+  } else if (hint) {
+    note = <p id={id + '-note'} className={FIELD_HINT}>{hint}</p>;
+  }
   return <div className="min-w-0 space-y-1.5">
-    <label htmlFor={id} className="block text-sm font-semibold text-ink">
-      {label}{required && <span aria-hidden="true" className="text-rose-600"> *</span>}
-    </label>
+    <label htmlFor={id} className={`block ${FIELD_LABEL}`}>{label}{required && <RequiredMark />}</label>
     {children}
-    {error && <p id={id + '-error'} className="text-xs font-medium leading-5 text-rose-700">{error}</p>}
+    {note}
   </div>;
+}
+
+/** Class của ô chọn: viền đỏ khi có lỗi, chữ nhạt khi chưa chọn. */
+function selectClassFor(value: string, error: string | undefined): string {
+  let result = selectClass;
+  if (!value) result = '[&_[data-mc-dropdown-value]]:font-medium [&_[data-mc-dropdown-value]]:text-ink-muted';
+  if (error) result = `${result} border-rose-500`;
+  return result;
 }
 
 export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, basicOnly = false }: FamilyMemberFormDialogProps) {
   const formId = useId();
   const editing = Boolean(member);
-  const title = editing ? 'Sửa hồ sơ người thân' : 'Thêm hồ sơ người thân';
-  const HeaderIcon = editing ? Pencil : UserRoundPlus;
+  const title = editing ? 'Chỉnh sửa hồ sơ người thân' : 'Thêm hồ sơ người thân';
   const [initialDraft] = useState<FamilyDraft>(() => member ? {
     ...emptyDraft,
     fullName: member.fullName, relationship: member.relationship, gender: member.gender,
@@ -60,7 +72,6 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
   const [draft, setDraft] = useState(initialDraft);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [error, setError] = useState('');
-  const [optionalOpen, setOptionalOpen] = useState(() => Boolean(member?.phone || member?.bhytNumber || member?.address || (showNote && member?.note)));
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [busy, setBusy] = useState(false);
   const saving = useRef(false);
@@ -74,13 +85,13 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
     setError('');
   }
 
-  function fieldProps(field: FieldName, helperId?: string) {
-    const id = formId + '-' + field;
-    return {
-      id,
-      'aria-invalid': Boolean(errors[field]),
-      'aria-describedby': [helperId, errors[field] && id + '-error'].filter(Boolean).join(' ') || undefined,
-    };
+  function fieldId(field: FieldName): string {
+    return formId + '-' + field;
+  }
+
+  function fieldProps(field: FieldName) {
+    const id = fieldId(field);
+    return { id, 'aria-invalid': Boolean(errors[field]), 'aria-describedby': id + '-note' };
   }
 
   function requestClose() {
@@ -108,7 +119,6 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
     setErrors(issues);
     const first = Object.keys(issues)[0];
     if (first) {
-      if (issues.phone) setOptionalOpen(true);
       requestAnimationFrame(() => document.getElementById(formId + '-' + first)?.focus());
       return;
     }
@@ -134,145 +144,89 @@ export function FamilyMemberFormDialog({ onClose, onSubmit, showNote, member, ba
     }
   }
 
-  const descriptionId = formId + '-description';
-  const identityHelpId = formId + '-identity-help';
-  const optionalId = formId + '-optional';
+  // Khi sửa, máy chủ chỉ trả về số đã che nên để trống nghĩa là giữ nguyên số cũ.
+  const keepsHiddenValues = editing && basicOnly;
+  let nationalIdHint = 'Trẻ em dùng mã định danh trên giấy khai sinh.';
+  let nationalIdPlaceholder = 'Nhập 12 chữ số';
+  let phoneHint: string | undefined;
+  let phonePlaceholder = 'Nhập số điện thoại';
+  if (keepsHiddenValues) {
+    nationalIdHint = 'Để trống nếu không đổi. Đổi CCCD thì hồ sơ cần xác minh lại.';
+    phoneHint = 'Để trống nếu không đổi.';
+    if (member && member.nationalId) nationalIdPlaceholder = member.nationalId;
+    if (member && member.phone) phonePlaceholder = member.phone;
+  }
 
   return <>
-    <Modal open onClose={requestClose} dismissible={!busy && !confirmDiscard}
-      aria-label={title} aria-describedby={descriptionId}
-      panelClassName="max-h-[calc(100dvh-2rem)] max-w-[550px] sm:max-h-[90dvh]">
-      <header className="flex shrink-0 items-start gap-3 border-b border-slate-200 px-4 py-4 sm:px-6 sm:py-5">
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-tint text-primary">
-          <HeaderIcon aria-hidden="true" className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-xl leading-snug font-bold text-ink">{title}</h2>
-          <p id={descriptionId} className="mt-1 text-sm font-medium text-ink-muted">{editing ? 'Cập nhật thông tin thành viên gia đình.' : 'Quản lý hồ sơ và đặt lịch khám cho người thân.'}</p>
-        </div>
-        <button type="button" aria-label="Đóng" onClick={requestClose} disabled={busy}
-          className="grid size-9 shrink-0 place-items-center rounded-lg text-ink-muted hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-primary enabled:cursor-pointer disabled:opacity-50">
-          <X aria-hidden="true" className="size-5" />
-        </button>
-      </header>
-
-      <form id={formId} noValidate aria-busy={busy} onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
-          {error && <p id={formId + '-submit-error'} role="alert" tabIndex={-1} className="mb-4 rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-800">{error}</p>}
-          <fieldset disabled={busy} className="min-w-0 space-y-5">
-            <section aria-labelledby={formId + '-personal'} className="space-y-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 id={formId + '-personal'} className="text-base font-semibold text-ink">Thông tin cá nhân</h3>
-                <span className="text-xs font-medium text-ink-muted"><span className="text-rose-600">*</span> Bắt buộc</span>
-              </div>
-              <FormField id={fieldProps('fullName').id} label="Họ và tên" required error={errors.fullName}>
-                <input {...fieldProps('fullName')} className={fieldClass} required autoComplete="off" maxLength={255}
-                  placeholder="VD: Trần Thị Mai" value={draft.fullName} onChange={event => update('fullName', event.target.value)} />
+    <PatientModal title={title} onClose={requestClose}>
+      <form id={formId} noValidate aria-busy={busy} onSubmit={handleSubmit} className={PATIENT_MODAL_FORM}>
+        <div className={`${PATIENT_MODAL_BODY} space-y-4`}>
+          {error && <p id={formId + '-submit-error'} role="alert" tabIndex={-1} className="rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-800">{error}</p>}
+          <fieldset disabled={busy} className={PATIENT_MODAL_GRID}>
+            <FormField id={fieldId('fullName')} label="Họ và tên" required error={errors.fullName}>
+              <input {...fieldProps('fullName')} className={fieldClass} required autoComplete="off" maxLength={255}
+                placeholder="VD: Trần Thị Mai" value={draft.fullName} onChange={event => update('fullName', event.target.value)} />
+            </FormField>
+            <FormField id={fieldId('relationship')} label="Quan hệ với chủ tài khoản" required error={errors.relationship}>
+              <FormSelect id={fieldId('relationship')} label="Quan hệ với chủ tài khoản" floatingResults disabled={busy} required
+                aria-describedby={fieldId('relationship') + '-note'} className={selectClassFor(draft.relationship, errors.relationship)}
+                value={draft.relationship} onChange={event => update('relationship', event.target.value as FamilyDraft['relationship'])}>
+                <option value="" hidden>Chọn mối quan hệ</option>
+                {Object.entries(RELATIONSHIP_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </FormSelect>
+            </FormField>
+            <FormField id={fieldId('dob')} label="Ngày sinh" required error={errors.dob}>
+              <DateInput id={fieldId('dob')} purpose="birth-date" value={draft.dob} onChange={value => update('dob', value)}
+                max={latestBirthDate} invalid={Boolean(errors.dob)} describedBy={fieldId('dob') + '-note'} className={`${fieldClass} pr-11`} />
+            </FormField>
+            <FormField id={fieldId('gender')} label="Giới tính" required error={errors.gender}>
+              <FormSelect id={fieldId('gender')} label="Giới tính" floatingResults disabled={busy} required
+                aria-describedby={fieldId('gender') + '-note'} className={selectClassFor(draft.gender, errors.gender)}
+                value={draft.gender} onChange={event => update('gender', event.target.value as FamilyDraft['gender'])}>
+                <option value="" hidden>Chọn giới tính</option>
+                <option value="MALE">Nam</option>
+                <option value="FEMALE">Nữ</option>
+                <option value="OTHER">Khác</option>
+              </FormSelect>
+            </FormField>
+            <FormField id={fieldId('nationalId')} label="CCCD / Mã định danh" required={!editing} error={errors.nationalId} hint={nationalIdHint}>
+              <input {...fieldProps('nationalId')} className={fieldClass} required={!editing} inputMode="numeric" maxLength={12}
+                placeholder={nationalIdPlaceholder} value={draft.nationalId} onChange={event => update('nationalId', event.target.value)} />
+            </FormField>
+            <FormField id={fieldId('phone')} label="Số điện thoại" error={errors.phone} hint={phoneHint}>
+              <input {...fieldProps('phone')} type="tel" className={fieldClass} placeholder={phonePlaceholder}
+                value={draft.phone} onChange={event => update('phone', event.target.value)} />
+            </FormField>
+            <FormField id={fieldId('bhytNumber')} label="Mã thẻ BHYT">
+              <input {...fieldProps('bhytNumber')} className={fieldClass} maxLength={20} placeholder="Nhập mã thẻ BHYT"
+                value={draft.bhytNumber} onChange={event => update('bhytNumber', event.target.value.toUpperCase())} />
+            </FormField>
+            <FormField id={fieldId('address')} label="Địa chỉ cư trú">
+              <input {...fieldProps('address')} className={fieldClass} maxLength={300} placeholder="Nhập địa chỉ cư trú"
+                value={draft.address} onChange={event => update('address', event.target.value)} />
+            </FormField>
+            {showNote && <div className="min-[480px]:col-span-2">
+              <FormField id={fieldId('note')} label="Tiền sử bệnh lý / Dị ứng thuốc">
+                <textarea {...fieldProps('note')} rows={2} className={fieldClass} value={draft.note} onChange={event => update('note', event.target.value)} />
               </FormField>
-              <FormField id={fieldProps('relationship').id} label="Quan hệ với chủ tài khoản" required error={errors.relationship}>
-                <select {...fieldProps('relationship')} required value={draft.relationship}
-                  className={fieldClass + (draft.relationship ? '' : ' text-ink-muted')}
-                  onChange={event => update('relationship', event.target.value as FamilyDraft['relationship'])}>
-                  <option value="" disabled>Chọn mối quan hệ</option>
-                  {Object.entries(RELATIONSHIP_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
-              </FormField>
-              <div className="grid gap-3 min-[480px]:grid-cols-2">
-                <FormField id={fieldProps('dob').id} label="Ngày sinh" required error={errors.dob}>
-                  <DateInput id={fieldProps('dob').id} purpose="birth-date" value={draft.dob} onChange={value => update('dob', value)}
-                    max={latestBirthDate} invalid={Boolean(errors.dob)} describedBy={fieldProps('dob')['aria-describedby']}
-                    className={fieldClass + ' pr-11'} />
-                </FormField>
-                <FormField id={fieldProps('gender').id} label="Giới tính" required error={errors.gender}>
-                  <select {...fieldProps('gender')} required value={draft.gender} className={fieldClass + (draft.gender ? '' : ' text-ink-muted')}
-                    onChange={event => update('gender', event.target.value as FamilyDraft['gender'])}>
-                    <option value="" disabled>Chọn giới tính</option>
-                    <option value="MALE">Nam</option><option value="FEMALE">Nữ</option><option value="OTHER">Khác</option>
-                  </select>
-                </FormField>
-              </div>
-            </section>
-
-            <section aria-labelledby={formId + '-identity'} className="space-y-3 border-t border-slate-200 pt-5">
-              <h3 id={formId + '-identity'} className="text-base font-semibold text-ink">Thông tin định danh</h3>
-              <FormField id={fieldProps('nationalId').id} label="CCCD / Mã định danh cá nhân" required={!editing} error={errors.nationalId}>
-                <input {...fieldProps('nationalId', identityHelpId)} className={fieldClass} required={!editing} inputMode="numeric" maxLength={12}
-                  placeholder={basicOnly && member?.nationalId ? member.nationalId : "Nhập 12 chữ số"} value={draft.nationalId} onChange={event => update('nationalId', event.target.value)} />
-                <p id={identityHelpId} className="text-xs font-medium leading-5 text-ink-muted">{editing && basicOnly ? 'Để trống để giữ CCCD hiện tại. Nếu đổi CCCD, hồ sơ cần được xác minh lại.' : 'Trẻ em sử dụng mã định danh cá nhân trên giấy khai sinh.'}</p>
-              </FormField>
-              {!editing && <p className="flex items-start gap-2 text-xs font-medium leading-5 text-ink-muted">
-                <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                Mã định danh được dùng để đối chiếu với hồ sơ đã có trên hệ thống.
-              </p>}
-            </section>
-
-            <section className="border-t border-slate-200 pt-3">
-              <h3>
-                <button type="button" aria-expanded={optionalOpen} aria-controls={optionalId}
-                  onClick={() => setOptionalOpen(open => !open)}
-                  className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md py-2 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary enabled:cursor-pointer">
-                  <span className="min-w-0">
-                    <span className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-base font-semibold text-ink">Thông tin bổ sung</span>
-                      <span className="text-xs font-medium text-ink-muted">Không bắt buộc</span>
-                    </span>
-                    {!optionalOpen && <span className="mt-1 block text-xs font-medium leading-5 text-ink-muted">Số điện thoại, mã thẻ BHYT và địa chỉ cư trú.</span>}
-                  </span>
-                  <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-ink-muted ${optionalOpen ? 'rotate-180' : ''}`} />
-                </button>
-              </h3>
-              <div id={optionalId} hidden={!optionalOpen} className="mt-3 space-y-3">
-                <div className="grid gap-3 min-[480px]:grid-cols-2">
-                  <FormField id={fieldProps('phone').id} label="Số điện thoại" error={errors.phone}>
-                    <input {...fieldProps('phone', editing && basicOnly ? formId + '-phone-help' : undefined)} type="tel" className={fieldClass}
-                      placeholder={basicOnly && member?.phone ? member.phone : 'Nhập số điện thoại'}
-                      value={draft.phone} onChange={event => update('phone', event.target.value)} />
-                    {editing && basicOnly && <p id={formId + '-phone-help'} className="text-xs font-medium leading-5 text-ink-muted">Để trống để giữ số điện thoại hiện tại.</p>}
-                  </FormField>
-                  <FormField id={fieldProps('bhytNumber').id} label="Mã thẻ BHYT">
-                    <input {...fieldProps('bhytNumber')} className={fieldClass} maxLength={20} placeholder="Nhập mã thẻ BHYT"
-                      value={draft.bhytNumber} onChange={event => update('bhytNumber', event.target.value.toUpperCase())} />
-                  </FormField>
-                </div>
-                <FormField id={fieldProps('address').id} label="Địa chỉ cư trú">
-                  <input {...fieldProps('address')} className={fieldClass} maxLength={300} placeholder="Nhập địa chỉ cư trú"
-                    value={draft.address} onChange={event => update('address', event.target.value)} />
-                </FormField>
-                {showNote && <FormField id={fieldProps('note').id} label="Tiền sử bệnh lý / Dị ứng thuốc">
-                  <textarea {...fieldProps('note')} rows={2} className={fieldClass} value={draft.note}
-                    onChange={event => update('note', event.target.value)} />
-                </FormField>}
-              </div>
-            </section>
-            {member && basicOnly && <Link href={`/patient/family/${member.id}/health`}
-              className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
-              onClick={event => { if (saving.current) event.preventDefault(); }}>
-              Quản lý tiền sử & dị ứng của người thân <span aria-hidden="true" className="ml-1">→</span>
-            </Link>}
+            </div>}
           </fieldset>
         </div>
-
-        <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
-          <button type="button" onClick={requestClose} disabled={busy} className={dismissClass}>Hủy</button>
-          <button type="submit" disabled={busy}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy px-4 text-sm font-bold text-white hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary enabled:cursor-pointer disabled:opacity-60">
-            {busy && <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />}
-            {busy ? 'Đang lưu…' : editing ? 'Cập nhật' : 'Lưu hồ sơ'}
-          </button>
+        <footer className={PATIENT_MODAL_FOOTER}>
+          <button type="button" onClick={requestClose} disabled={busy} className={secondaryClass}>Hủy</button>
+          <button type="submit" disabled={busy} className={primaryClass}>{busy ? 'Đang lưu…' : 'Lưu hồ sơ'}</button>
         </footer>
       </form>
-    </Modal>
+    </PatientModal>
 
-    {confirmDiscard && <Modal open onClose={() => setConfirmDiscard(false)} size="md"
-      aria-label="Bỏ hồ sơ đang nhập?" aria-describedby={formId + '-discard-description'}>
-      <div className="space-y-3 p-5">
-        <h2 className="text-xl leading-snug font-bold text-ink">Bỏ hồ sơ đang nhập?</h2>
-        <p id={formId + '-discard-description'} className="text-sm font-medium text-ink-muted">Thông tin bạn vừa nhập sẽ không được lưu.</p>
-        <div className="flex flex-wrap justify-end gap-2">
-          <button type="button" className={dismissClass} onClick={() => setConfirmDiscard(false)}>Tiếp tục nhập</button>
-          <PrimaryActionButton onClick={onClose}>Bỏ hồ sơ</PrimaryActionButton>
-        </div>
+    {confirmDiscard && <PatientModal title="Bỏ thông tin đang nhập?" size="confirm" onClose={() => setConfirmDiscard(false)}>
+      <div className={PATIENT_MODAL_BODY}>
+        <p className="text-base font-medium text-ink-muted">Thông tin bạn vừa nhập sẽ không được lưu.</p>
       </div>
-    </Modal>}
+      <footer className={PATIENT_MODAL_FOOTER}>
+        <button type="button" className={secondaryClass} onClick={() => setConfirmDiscard(false)}>Tiếp tục nhập</button>
+        <button type="button" className={primaryClass} onClick={onClose}>Bỏ thay đổi</button>
+      </footer>
+    </PatientModal>}
   </>;
 }
