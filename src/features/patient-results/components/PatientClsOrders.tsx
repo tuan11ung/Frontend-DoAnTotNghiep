@@ -41,26 +41,26 @@ function ServiceRow({ order, tracking, profileScope }: { order: OrderedService; 
     : null;
   return <li className="min-w-0 px-4 py-4 sm:px-6">
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-      <h3 className="min-w-0 flex-1 basis-48 wrap-anywhere text-base font-semibold leading-6 text-slate-900">{order.serviceName}</h3>
+      <h3 className="min-w-0 flex-1 basis-48 wrap-anywhere text-base font-semibold leading-6 text-ink">{order.serviceName}</h3>
       <StatusBadge tone={state?.tone ?? 'neutral'} wrap>
         {state?.label ?? order.statusLabel}
       </StatusBadge>
     </div>
-    <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm leading-6 text-slate-600">
-      <div><dt className="inline">Ngày chỉ định </dt><dd className="inline font-medium text-slate-800"><time dateTime={order.orderedDate}>{formatResultDate(order.orderedDate)}</time></dd></div>
-      {completed && order.completedDate && <div><dt className="inline">Ngày có kết quả </dt><dd className="inline font-medium text-slate-800"><time dateTime={order.completedDate}>{formatResultDate(order.completedDate)}</time></dd></div>}
+    <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm leading-6 text-ink-muted">
+      <div><dt className="inline">Ngày chỉ định </dt><dd className="inline font-medium text-ink"><time dateTime={order.orderedDate}>{formatResultDate(order.orderedDate)}</time></dd></div>
+      {completed && order.completedDate && <div><dt className="inline">Ngày có kết quả </dt><dd className="inline font-medium text-ink"><time dateTime={order.completedDate}>{formatResultDate(order.completedDate)}</time></dd></div>}
     </dl>
-    {!cancelled && !completed && unpaid && <p className="mt-2 text-sm text-slate-600">Cần thanh toán đợt chỉ định trước khi thực hiện.</p>}
-    {location && <p className="mt-2 flex items-start gap-2 text-sm leading-6 text-slate-700">
-      <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0 text-blue-700" />
+    {!cancelled && !completed && unpaid && <p className="mt-2 text-sm text-ink-muted">Cần thanh toán đợt chỉ định trước khi thực hiện.</p>}
+    {location && <p className="mt-2 flex items-start gap-2 text-sm leading-6 text-ink">
+      <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
       <span className="wrap-anywhere">{room ? <><strong>Nơi thực hiện:</strong> {location}</> : location}</span>
     </p>}
-    {invoiceCancelled && <p className="mt-2 text-sm text-slate-600">Hóa đơn đã hủy</p>}
-    {!cancelled && !completed && order.paymentStatus === 'FEE_PENDING' && <p className="mt-2 text-sm text-slate-600">Chưa xác định phí</p>}
-    {!cancelled && !completed && order.paymentStatus === 'NOT_BILLED' && <p className="mt-2 text-sm text-slate-600">Chưa có hóa đơn</p>}
-    {cancelled && !invoiceCancelled && order.paymentStatus === 'PAID' && <p className="mt-2 text-sm text-slate-600">Đã thanh toán</p>}
-    {!cancelled && !invoiceCancelled && unpaid && order.insuranceDiscountPercent === 80 && <details className="mt-2 text-sm text-slate-600">
-      <summary className="w-fit py-1 font-semibold text-blue-700">Chi tiết chi phí dịch vụ</summary>
+    {invoiceCancelled && <p className="mt-2 text-sm text-ink-muted">Hóa đơn đã hủy</p>}
+    {!cancelled && !completed && order.paymentStatus === 'FEE_PENDING' && <p className="mt-2 text-sm text-ink-muted">Chưa xác định phí</p>}
+    {!cancelled && !completed && order.paymentStatus === 'NOT_BILLED' && <p className="mt-2 text-sm text-ink-muted">Chưa có hóa đơn</p>}
+    {cancelled && !invoiceCancelled && order.paymentStatus === 'PAID' && <p className="mt-2 text-sm text-ink-muted">Đã thanh toán</p>}
+    {!cancelled && !invoiceCancelled && unpaid && order.insuranceDiscountPercent === 80 && <details className="mt-2 text-sm text-ink-muted">
+      <summary className="w-fit py-1 font-semibold text-primary">Chi tiết chi phí dịch vụ</summary>
       <CareCostBreakdown cost={{ ...order, price: order.detailedPrice }} />
     </details>}
     {completed && <div className="mt-3 flex justify-end">
@@ -145,8 +145,8 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
     <header className={tracking ? '' : 'border-b border-slate-200 px-4 py-4 sm:px-6'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className={tracking ? 'flex flex-wrap items-baseline gap-x-2' : undefined}>
-          <h2 id="patient-orders-heading" className={tracking ? 'text-xl font-bold text-slate-900 sm:text-2xl' : resultSectionTitle}>Danh sách dịch vụ</h2>
-          {data && <p role="status" className="text-sm text-slate-600">{tracking ? `(${total})` : `${total} dịch vụ`}</p>}
+          <h2 id="patient-orders-heading" className={tracking ? 'text-xl font-bold text-ink sm:text-2xl' : resultSectionTitle}>Danh sách dịch vụ</h2>
+          {data && <p role="status" className="text-sm text-ink-muted">{tracking ? `(${total})` : `${total} dịch vụ`}</p>}
         </div>
         <button type="button" onClick={refresh} disabled={updating || (!data && !error)} className={tracking ? resultRefresh : resultSecondary}>
           <RefreshCw aria-hidden="true" className={`size-4 ${updating ? 'motion-safe:animate-spin' : ''}`} />
@@ -166,10 +166,10 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
       </div>
     </header>
     {error && <div role="alert" className="px-4 py-4 text-sm text-rose-800 sm:px-6">
-      {error} <button type="button" onClick={refresh} className="ml-2 min-h-11 font-semibold text-blue-700 underline">Thử lại</button>
+      {error} <button type="button" onClick={refresh} className="ml-2 min-h-11 font-semibold text-primary underline">Thử lại</button>
     </div>}
-    {!data && !error && <p role="status" className="px-4 py-6 text-sm text-slate-600 sm:px-6">Đang tải dịch vụ cận lâm sàng…</p>}
-    {data && total === 0 && <p role="status" className="px-4 py-4 text-sm text-slate-600 sm:px-6">{filtered
+    {!data && !error && <p role="status" className="px-4 py-6 text-sm text-ink-muted sm:px-6">Đang tải dịch vụ cận lâm sàng…</p>}
+    {data && total === 0 && <p role="status" className="px-4 py-4 text-sm text-ink-muted sm:px-6">{filtered
       ? 'Không có dịch vụ ở trạng thái đã chọn.'
       : `Chưa có chỉ định cận lâm sàng ${encounterId ? 'cho lần khám này' : 'cho hồ sơ này'}.`}</p>}
     {visibleOrders.length > 0 && <ScrollableTable ref={scrollRegion} label="Danh sách dịch vụ cận lâm sàng" stickyHeader={false}
@@ -181,7 +181,7 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
             {orders.map(order => <ServiceRow key={order.id} order={order} tracking={tracking} profileScope={tracking && encounterId === undefined} />)}
           </ul>
           {payable && <div className="px-4 pb-4 sm:px-6">
-            <Link className="inline-flex min-h-11 items-center rounded-lg bg-blue-700 px-3 text-sm font-bold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            <Link className="inline-flex min-h-11 items-center rounded-lg bg-navy px-3 text-sm font-bold text-white hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               href={paymentsHref(String(patientId), { invoice: String(payable.invoiceId) })}>
               Xem hóa đơn đợt chỉ định
             </Link>

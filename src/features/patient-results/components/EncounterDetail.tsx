@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, ClipboardList, FileClock, MapPin, ShieldCheck } from 'lucide-react';
+import { UnderlineTabs } from '@/src/shared/components/UnderlineTabs';
 import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import type { ResultEncounter, ResultPatient, ResultDetailHref } from '../models/types/patient-results.types';
 import { ClinicalServiceList } from './ClinicalServiceList';
@@ -43,7 +44,7 @@ export function EncounterDetail(props: EncounterDetailProps) {
     <div className="mb-5"><EncounterAiQuestion key={encounter.id} encounter={encounter}/></div>
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="min-w-0 space-y-5">
-        {tab.id !== 'services' && <EncounterCard encounter={encounter} patient={patient} detail readOnly={doctor} />}
+        {tab.id !== 'services' && <EncounterCard encounter={encounter} patient={patient} detail />}
         {tab.id === 'overview' && <><EncounterRecordSections encounter={encounter} /><EncounterOverview encounter={encounter} href={href} /></>}
         {tab.id === 'services' && <ClinicalServiceList key={`${encounter.id}:${group}:${status}`} encounter={encounter} initialGroup={group} initialStatus={status} href={href} />}
         {!doctor && tab.id === 'billing' && <EncounterBillingLink profileId={patient.id} encounterId={encounter.id} />}
@@ -67,25 +68,25 @@ function PatientEncounterDetail({ encounter, patient, tab, href, refreshAction }
 
   return <div data-shared-encounter-detail data-display-mode="patient">
     <header className={`${resultPanel} mb-5`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="wrap-anywhere font-bold text-slate-900">{encounter.facilityName || 'Lần khám'}</p>
+            <h2 className="wrap-anywhere text-xl leading-7 font-bold text-ink">{encounter.facilityName || 'Lần khám'}</h2>
             <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
           </div>
-          {tab !== 'overview' && <p className="mt-1 wrap-anywhere text-sm leading-6 text-slate-600">
+          {tab !== 'overview' && <p className="mt-1 wrap-anywhere text-base leading-6 font-medium text-ink-muted">
             <time dateTime={encounter.visitDate}>{formatResultDate(encounter.visitDate)}</time>
             {metadata.length > 0 && <> · {metadata.join(' · ')}</>}
           </p>}
         </div>
         {tab !== 'services' && refreshAction}
       </div>
-      <nav aria-label="Thông tin lần khám" className="grid grid-cols-2 border-t border-slate-100 px-3 min-[420px]:grid-cols-4 sm:px-6">
-        {tabs.map(item => <Link key={item.id} href={href({ tab: item.id })} scroll={false} aria-current={tab === item.id ? 'page' : undefined}
-          className={`flex min-h-11 items-center justify-center border-b-2 px-1 py-2 text-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 ${tab === item.id ? 'border-blue-600 text-blue-800' : 'border-transparent text-slate-600 hover:text-blue-800'}`}>
-          {item.id === 'services' ? 'Cận lâm sàng' : item.label}
-        </Link>)}
-      </nav>
+      <UnderlineTabs ariaLabel="Thông tin lần khám" className="border-t border-slate-200 px-4 pt-3 sm:px-6" current={tab}
+        items={tabs.map(item => {
+          let label = item.label;
+          if (item.id === 'services') label = 'Cận lâm sàng';
+          return { id: item.id, label, href: href({ tab: item.id }) };
+        })} />
     </header>
     <div className="space-y-5">
       {tab === 'overview' && <>

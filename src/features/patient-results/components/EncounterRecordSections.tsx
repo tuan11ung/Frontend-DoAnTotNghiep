@@ -6,9 +6,9 @@ import { availableEncounterText, formatResultDate, formatResultTime } from '../u
 import { loadPatientPrescription } from '../api/patient-results-api';
 
 const card = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6';
-const medicalText = 'wrap-anywhere whitespace-pre-wrap text-sm leading-6 text-slate-800';
+const medicalText = 'wrap-anywhere whitespace-pre-wrap text-base leading-6 font-medium text-ink';
 const groupClass = 'border-b border-slate-200 p-4 last:border-b-0 sm:px-6 sm:py-5';
-const fieldLabel = 'mb-1 text-sm font-semibold text-slate-600';
+const fieldLabel = 'mb-1 text-base font-medium text-ink-muted';
 const unavailable = 'Cơ sở chưa cung cấp thông tin.';
 
 export function PatientEncounterRecord({ encounter, progress }: { encounter: ResultEncounter; progress: ReactNode }) {

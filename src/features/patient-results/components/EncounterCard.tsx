@@ -1,53 +1,15 @@
 import Link from 'next/link';
-import { ArrowRight, Building2, CalendarDays, CheckCircle2, ClipboardList, Clock3, FileCheck2, Stethoscope } from 'lucide-react';
+import { ArrowRight, Building2, CheckCircle2, ClipboardList, Clock3, FileCheck2, Stethoscope } from 'lucide-react';
 import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import type { ResultEncounter, ResultPatient } from '../models/types/patient-results.types';
-import { availableEncounterText, formatResultDate, patientResultsHref } from '../utils/result-format';
-import { encounterStatuses, resultPanel, resultPrimary } from './patient-result-styles';
+import { formatResultDate, patientResultsHref } from '../utils/result-format';
 
-export function EncounterCard({ encounter, patient, detail = false, readOnly = false }: { encounter: ResultEncounter; patient: ResultPatient; detail?: boolean; readOnly?: boolean }) {
+/** Card lần khám trên màn hình bác sĩ; màn bệnh nhân dùng PatientEncounterCard. */
+export function EncounterCard({ encounter, patient, detail = false }: { encounter: ResultEncounter; patient: ResultPatient; detail?: boolean }) {
   const completed = encounter.status === 'COMPLETED';
   const readyCount = encounter.services.filter((service) => service.status === 'RESULT_READY').length;
   const formattedDate = formatResultDate(encounter.visitDate);
   const href = patientResultsHref(encounter.patientId, encounter.id);
-  const status = encounterStatuses[encounter.status];
-  const facility = availableEncounterText(encounter.facilityName);
-  const visitDetails = [availableEncounterText(encounter.specialty), availableEncounterText(encounter.doctorName)].filter(Boolean);
-
-  if (!readOnly) return <article data-encounter={encounter.id}
-    className={`${resultPanel} p-4 sm:px-5 ${!detail ? 'relative transition-colors hover:border-blue-300 hover:bg-blue-50/40 active:bg-blue-50' : ''}`}>
-    <div className="flex items-start gap-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700 sm:size-11">
-        <Building2 aria-hidden="true" className="size-5 sm:size-6" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5">
-          <h3 className="min-w-0 flex-1 basis-48 wrap-anywhere text-lg font-bold leading-snug text-slate-900 sm:text-xl">{facility || 'Lần khám'}</h3>
-          <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-        </div>
-        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-slate-600">
-          <span className="inline-flex items-center gap-1.5">
-            <CalendarDays aria-hidden="true" className="size-3.5 shrink-0" />
-            <span className="sr-only">Ngày khám </span>
-            <time dateTime={encounter.visitDate} className="tabular-nums">{formattedDate}</time>
-          </span>
-          {visitDetails.length > 0 && <span className="min-w-0 wrap-anywhere"><span aria-hidden="true" className="mr-2 text-slate-400">·</span>{visitDetails.join(' · ')}</span>}
-        </div>
-      </div>
-    </div>
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-slate-200 pt-3">
-      <p className={`inline-flex items-start gap-2 text-sm leading-6 ${readyCount > 0 ? 'text-emerald-800' : 'text-slate-600'}`}>
-        <FileCheck2 aria-hidden="true" className="mt-1 size-4 shrink-0" />
-        <span>{encounter.services.length > 0
-          ? <><strong>{readyCount}/{encounter.services.length}</strong> dịch vụ đã có kết quả</>
-          : encounter.cancelledServiceCount ? `${encounter.cancelledServiceCount} dịch vụ đã hủy` : 'Chưa có chỉ định cận lâm sàng'}</span>
-      </p>
-      {!detail && <Link href={href} aria-label={`Xem chi tiết lần khám${facility ? ` tại ${facility}` : ''} ngày ${formattedDate}`}
-        className={`${resultPrimary} ml-auto cursor-pointer after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-blue-600`}>
-        Xem chi tiết<ArrowRight aria-hidden="true" className="size-4" />
-      </Link>}
-    </div>
-  </article>;
 
   return (
     <article data-encounter={encounter.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-md sm:p-6">

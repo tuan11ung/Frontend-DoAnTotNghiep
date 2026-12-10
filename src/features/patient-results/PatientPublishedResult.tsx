@@ -41,7 +41,7 @@ export function PatientPublishedResult({ profile, serviceId, encounterId, tracki
       <button type="button" className={resultSecondary} onClick={() => { setError(''); setRevision(value => value + 1); }}>Thử lại</button>
     </div>
   </section>;
-  if (!detail) return <p role="status" className={`${resultPanel} p-4 text-sm text-slate-600`}>Đang tải phiếu kết quả…</p>;
+  if (!detail) return <p role="status" className={`${resultPanel} p-4 text-sm text-ink-muted`}>Đang tải phiếu kết quả…</p>;
 
   const service = resultService(detail.order, detail);
   const encounter: ResultEncounter = {
