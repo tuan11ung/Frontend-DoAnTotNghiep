@@ -26,7 +26,6 @@ export interface ReceptionPatientCreated extends ReceptionPatient {
 export interface RegisterReceptionPatient {
   patient: Record<string, unknown>;
   email: string;
-  identityConfirmed: boolean;
 }
 export interface ReceptionSlot extends CareCost {
   timeSlotId: number; staffId: number; doctorName: string; rankName?: string; roomId: number; roomName: string;

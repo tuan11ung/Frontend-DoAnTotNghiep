@@ -99,7 +99,6 @@ export const receptionPreviewApi: typeof receptionApi = {
   patients: (keyword, signal) => run(s => s.patients.filter(p => normalize([p.fullName, p.patientCode, p.nationalId, p.phone].join(' ')).includes(normalize(keyword.trim()))), false, signal),
   patientsPage: (keyword, page, signal, size = 20) => run(s => pageOf(s.patients.filter(p => normalize([p.fullName, p.patientCode, p.nationalId, p.phone].join(' ')).includes(normalize(keyword.trim()))), page, size), false, signal),
   createPatient: input => run(s => {
-    if (!input.identityConfirmed) throw new Error('Vui lòng xác nhận đã đối chiếu CCCD.');
     const email = input.email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Vui lòng nhập email đăng nhập hợp lệ.');
     if (s.patients.some(patient => patient.email?.toLowerCase() === email)) throw new Error('Email này đã được sử dụng.');

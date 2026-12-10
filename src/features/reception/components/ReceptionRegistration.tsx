@@ -5,8 +5,9 @@ import { receptionButton, receptionError } from './reception-ui';
 export { receptionField, receptionButton, receptionCard, receptionError } from './reception-ui';
 import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { RadioButton } from '@/src/shared/components/RadioButton';
+import { RequiredMark } from '@/src/shared/components/RequiredMark';
 import { ReceptionDialog } from './ReceptionDialog';
-import { CalendarPlus, Search, UserRoundPlus, UsersRound } from 'lucide-react';
+import { CalendarPlus, Info, Search, UserRoundPlus, UsersRound } from 'lucide-react';
 import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { AdminListPanel, AdminListToolbar } from '@/src/shared/components/admin-table/AdminListPanel';
@@ -201,7 +202,6 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
     const text = (key: string) => String(input[key] ?? '');
     const phone = text('phone').replace(/[\s.-]/g, '');
     const email = text('email');
-    const identityConfirmed = text('identityConfirmed') === 'on';
     let invalid: {name: string; message: string} | undefined;
     if (!text('fullName')) invalid = {name: 'fullName', message: 'Vui lòng nhập họ và tên.'};
     else if (text('fullName').length > 100) invalid = {name: 'fullName', message: 'Họ và tên không được vượt quá 100 ký tự.'};
@@ -214,7 +214,6 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
     else if (text('insuranceNo').length > 20) invalid = {name: 'insuranceNo', message: 'Số thẻ bảo hiểm không được vượt quá 20 ký tự.'};
     else if (!email) invalid = {name: 'email', message: 'Vui lòng nhập email đăng nhập của bệnh nhân.'};
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) invalid = {name: 'email', message: 'Email không đúng định dạng.'};
-    else if (!identityConfirmed) invalid = {name: 'identityConfirmed', message: 'Vui lòng xác nhận đã đối chiếu CCCD.'};
     if (invalid) {
       setInvalidField(invalid);
       document.getElementById('reception-patient-' + invalid.name)?.focus();
@@ -230,7 +229,6 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
       const created = await receptionApi.createPatient({
         patient: { ...patient, phone: phone || null },
         email,
-        identityConfirmed,
       });
       onCreated(created);
     } catch (e) { setError(receptionError(e)); }
@@ -248,7 +246,7 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
         <section className="grid content-start gap-4 lg:pr-8">
           <h3 className="mc-card-heading font-bold text-slate-900">Thông tin định danh</h3>
           <div className="min-w-0">
-            <label htmlFor="reception-patient-fullName" className="block mc-form-label font-semibold text-slate-800">Họ và tên <span aria-hidden="true" className="text-rose-600">*</span></label>
+            <label htmlFor="reception-patient-fullName" className="block mc-form-label font-semibold text-slate-800">Họ và tên<RequiredMark /></label>
             <input
               id="reception-patient-fullName"
               name="fullName"
@@ -264,7 +262,7 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
             <div className="min-w-0">
-              <label htmlFor="reception-patient-dob" className="block mc-form-label font-semibold text-slate-800">Ngày sinh <span aria-hidden="true" className="text-rose-600">*</span></label>
+              <label htmlFor="reception-patient-dob" className="block mc-form-label font-semibold text-slate-800">Ngày sinh<RequiredMark /></label>
               <div className="mt-1.5">
                 <DateInput
                   purpose="birth-date"
@@ -282,7 +280,7 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
               {fieldError('dob')}
             </div>
             <div role="group" aria-labelledby="reception-patient-gender-label" className="min-w-0">
-              <p id="reception-patient-gender-label" className="mc-form-label font-semibold text-slate-800">Giới tính <span aria-hidden="true" className="text-rose-600">*</span></p>
+              <p id="reception-patient-gender-label" className="mc-form-label font-semibold text-slate-800">Giới tính<RequiredMark /></p>
               <div className="mt-1.5 flex flex-wrap gap-2">
                 {([['MALE', 'Nam'], ['FEMALE', 'Nữ'], ['OTHER', 'Khác']] as const).map(([value, label]) => (
                   <RadioButton key={value} label={label} name="gender" value={value} defaultChecked={value === 'MALE'} disabled={busy} required className="min-h-11 [&>input]:opacity-0 [&>span]:min-h-11 [&>span]:px-3" />
@@ -292,7 +290,7 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
             </div>
           </div>
           <div className="min-w-0">
-            <label htmlFor="reception-patient-nationalId" className="block mc-form-label font-semibold text-slate-800">Số CCCD <span aria-hidden="true" className="text-rose-600">*</span></label>
+            <label htmlFor="reception-patient-nationalId" className="block mc-form-label font-semibold text-slate-800">Số CCCD<RequiredMark /></label>
             <input
               id="reception-patient-nationalId"
               name="nationalId"
@@ -318,7 +316,7 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
             ['address', 'Địa chỉ', 'text', 300, 'Số nhà, đường, phường/xã, tỉnh/thành phố'],
           ] as const).map(([name, label, type, maxLength, placeholder]) => (
             <div key={name} className="min-w-0">
-              <label htmlFor={`reception-patient-${name}`} className="block mc-form-label font-semibold text-slate-800">{label}{name === 'email' && <span aria-hidden="true" className="text-rose-600"> *</span>}</label>
+              <label htmlFor={`reception-patient-${name}`} className="block mc-form-label font-semibold text-slate-800">{label}{name === 'email' && <RequiredMark />}</label>
               <input
                 id={`reception-patient-${name}`}
                 name={name}
@@ -337,14 +335,10 @@ function CreateReceptionPatient({ initialNationalId, onCreated }: { initialNatio
       </div>
       {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 mc-body text-rose-700">{error}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-        <div>
-          <label className="flex items-center gap-2 mc-body text-slate-700">
-            <input id="reception-patient-identityConfirmed" name="identityConfirmed" type="checkbox" required
-              aria-describedby={invalidField?.name === 'identityConfirmed' ? 'error-identityConfirmed' : undefined} />
-            Tôi đã đối chiếu CCCD gốc của bệnh nhân.
-          </label>
-          {fieldError('identityConfirmed')}
-        </div>
+        <p className="inline-flex items-center gap-2 mc-body text-slate-600">
+          <Info aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
+          <span>Đối chiếu giấy tờ bệnh nhân trước khi lưu hồ sơ.</span>
+        </p>
         <button type="submit" className={`${receptionButton} inline-flex min-h-11 w-full items-center justify-center gap-2 mc-button-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:w-auto`}>
           <UserRoundPlus aria-hidden="true" className="size-4 shrink-0" />
           <span>{busy ? 'Đang tạo…' : 'Tạo hồ sơ và tài khoản'}</span>
