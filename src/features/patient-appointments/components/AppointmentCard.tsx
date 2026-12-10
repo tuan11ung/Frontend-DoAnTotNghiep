@@ -111,7 +111,7 @@ export function AppointmentCard({
         <AppointmentScheduleDetails appointment={appointment} room={queueRoom} queueError={queueError} />
         <div className="flex shrink-0 items-center justify-between gap-6 md:justify-end">
           {showTicket && <AppointmentTicketNumber appointment={appointment} room={queueRoom} queueError={queueError} variant="tile" />}
-          {actions.length > 0 && <RowActionMenu ariaLabel={`Thao tác lịch khám của ${appointment.patientName} tại ${hospitalName}`} actions={actions} menuWidthClass="w-52" />}
+          {actions.length > 0 && <RowActionMenu ariaLabel={`Thao tác lịch khám của ${appointment.patientName} tại ${hospitalName}`} actions={actions} menuWidthClass="w-52" inset />}
         </div>
       </div>
 
