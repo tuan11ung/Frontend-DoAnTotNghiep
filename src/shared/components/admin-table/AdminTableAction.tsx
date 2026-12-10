@@ -9,7 +9,7 @@ export function AdminTableAction({ label, tooltip, icon, tone = 'default', size 
   tooltip?: string;
   icon: ReactNode;
   tone?: 'default' | 'primary' | 'danger';
-  /** `toolbar`: cỡ 44px cùng hàng với ô tìm kiếm và nút lọc; mặc định `row` cho cột thao tác. */
+  /** `toolbar`: nút vuông cùng hàng với ô tìm kiếm và nút lọc (record-ui giữ chiều cao 40px); mặc định `row` cho cột thao tác. */
   size?: 'row' | 'toolbar';
 }) {
   const recordStyle = useRecordStyle();
@@ -37,7 +37,7 @@ export function AdminTableAction({ label, tooltip, icon, tone = 'default', size 
     onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={() => setPosition(null)}
     onKeyDown={event => { if (event.key === 'Escape' && position) { event.stopPropagation(); setPosition(null); } }}>
     <button data-record-icon-action {...props} type={props.type ?? 'button'} disabled={disabled} aria-label={label} aria-describedby={position ? id : undefined}
-      className={`inline-flex ${size === 'toolbar' ? 'size-11 border border-slate-300 bg-white' : 'size-9'} shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 [&_svg]:size-5 ${tone === 'primary' ? 'bg-blue-700 text-white hover:enabled:bg-blue-800' : tone === 'danger' ? 'text-rose-700 hover:enabled:bg-rose-50' : 'text-slate-600 hover:enabled:bg-slate-100 hover:enabled:text-blue-700'}`}>
+      className={`inline-flex ${size === 'toolbar' ? 'size-11 min-h-10! border border-slate-300 bg-white' : 'size-9'} shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 [&_svg]:size-5 ${tone === 'primary' ? 'bg-blue-700 text-white hover:enabled:bg-blue-800' : tone === 'danger' ? 'text-rose-700 hover:enabled:bg-rose-50' : 'text-slate-600 hover:enabled:bg-slate-100 hover:enabled:text-blue-700'}`}>
       <span aria-hidden="true">{icon}</span>
     </button>
     {position && createPortal(<span id={id} role="tooltip" onMouseEnter={cancelHide} onMouseLeave={hide} onClick={event => event.stopPropagation()}
