@@ -47,7 +47,6 @@ export function InitialPasswordForm({ token, onCancel, onExpired, onDone }: {
   return (
     <form onSubmit={submit}>
       <fieldset disabled={busy} className="space-y-4">
-        <h2 className="text-xl font-bold text-ink">Đổi mật khẩu lần đầu</h2>
         <p className="text-sm text-ink-muted">Nhập mật khẩu tạm do lễ tân cấp và đặt mật khẩu mới để tiếp tục.</p>
         {([
           ['currentPassword', 'Mật khẩu tạm', 'current-password'],
@@ -68,7 +67,7 @@ export function InitialPasswordForm({ token, onCancel, onExpired, onDone }: {
         <button type="submit" className="h-12 w-full rounded-lg bg-navy px-4 text-sm font-bold text-white disabled:opacity-70">
           {busy ? 'Đang đổi mật khẩu…' : 'Đổi mật khẩu'}
         </button>
-        <button type="button" className="text-sm font-semibold text-primary hover:underline" onClick={onCancel}>
+        <button type="button" className="h-12 w-full rounded-lg border border-navy bg-white px-4 text-sm font-bold text-navy transition-colors hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy" onClick={onCancel}>
           Quay lại đăng nhập
         </button>
       </fieldset>

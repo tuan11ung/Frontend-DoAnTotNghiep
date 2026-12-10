@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, LoaderCircle, LockKeyhole, UserRound } from 'lucide-react';
@@ -10,7 +10,7 @@ import { loginAccount, LoginApiError } from '../api/auth-api';
 import { useBookingReturnTo } from '../hooks/use-booking-return-to';
 import { getPatientAuthHref, getPostLoginDestination } from '../utils/booking-return';
 
-export function LoginForm() {
+export function LoginForm({ onSetupChange }: { onSetupChange?: (active: boolean) => void }) {
   const router = useRouter();
   const passwordChanged = useSearchParams().get('passwordChanged') === '1';
   const returnTo = useBookingReturnTo();
@@ -24,6 +24,10 @@ export function LoginForm() {
   const submitting = useRef(false);
   const [restrictedToken, setRestrictedToken] = useState<string | null>(null);
   const [setupNotice, setSetupNotice] = useState('');
+
+  useEffect(() => {
+    onSetupChange?.(restrictedToken !== null);
+  }, [restrictedToken, onSetupChange]);
 
   function updateSetupStep(active: boolean) {
     const url = new URL(window.location.href);

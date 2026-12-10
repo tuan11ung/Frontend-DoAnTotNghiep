@@ -1,38 +1,28 @@
-import { ArrowRight, HeartPulse, ShieldCheck } from 'lucide-react';
+'use client';
+
+import { useState } from 'react';
+import { ShieldCheck } from 'lucide-react';
 import { LoginForm } from './components/LoginForm';
-import { AuthContinuationLink, BookingContinuationNotice } from './components/AuthContinuation';
+import { BookingContinuationNotice } from './components/AuthContinuation';
 import { DETAIL_TITLE } from '@/src/shared/styles/public-typography';
 
 export function LoginPage() {
+  const [initialPasswordActive, setInitialPasswordActive] = useState(false);
+
   return (
     <section className="relative flex flex-1 items-center justify-center overflow-hidden bg-tint px-4 py-12 sm:px-6 sm:py-16">
       <div className="relative w-full max-w-md">
         <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_24px_70px_-36px_rgba(15,23,42,0.3)]">
           <div className="p-6 sm:p-9">
 
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-tint text-primary ring-1 ring-tint-border">
-            <HeartPulse aria-hidden="true" className="h-7 w-7" />
-          </div>
-
             <div className="mb-7">
-              <h2 className={`${DETAIL_TITLE} text-center`}>Đăng nhập</h2>
+              <h2 className={`${DETAIL_TITLE} text-center`}>
+                {initialPasswordActive ? 'Đổi mật khẩu lần đầu' : 'Đăng nhập'}
+              </h2>
             </div>
 
             <BookingContinuationNotice />
-            <LoginForm />
-
-            <div className="my-7 h-px bg-slate-100" />
-
-            <p className="flex flex-wrap items-center justify-center gap-1.5 text-center text-sm font-medium text-ink-muted">
-              Chưa có tài khoản?
-              <AuthContinuationLink
-                className="inline-flex items-center gap-1 font-bold text-primary transition-colors hover:text-primary-pressed"
-                page="register"
-              >
-                Đăng ký ngay
-                <ArrowRight aria-hidden="true" className="h-4 w-4" />
-              </AuthContinuationLink>
-            </p>
+            <LoginForm onSetupChange={setInitialPasswordActive} />
           </div>
         </div>
 
