@@ -22,6 +22,10 @@ interface PatientProfileDropdownProps {
 
 /** Một dòng: tên đậm (ink, 600), quan hệ trong ngoặc, chữ nhạt (ink-muted, 500). */
 function TargetText({ target }: { target: PatientProfileChoice }): ReactNode {
+  // Lựa chọn "Gia đình" không có quan hệ nên chỉ hiện tên.
+  if (!target.relationship) {
+    return <span className="font-semibold text-ink">{target.name}</span>;
+  }
   return <>
     <span className="font-semibold text-ink">{target.name}</span>
     <span className="font-medium text-ink-muted"> ({target.relationship})</span>

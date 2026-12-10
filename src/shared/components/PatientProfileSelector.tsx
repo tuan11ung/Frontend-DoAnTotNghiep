@@ -47,7 +47,7 @@ export function PatientProfileSelector({ profiles = [], selectedId, loading, err
       {profiles.length > 0 && <PatientProfileDropdown label="Đổi hồ sơ" options={profiles}
         currentTarget={selected} disabled={Boolean(loading || error || onlyCurrentProfile)}
         onSelectTarget={profile => onChange(profile.id)} />}
-      {!compact && showFamilyLink && <Link href="/patient/profile?tab=family" className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600">Quản lý hồ sơ gia đình</Link>}
+      {!compact && showFamilyLink && <Link href="/patient/profile#family" className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600">Quản lý hồ sơ gia đình</Link>}
     </div>}
   </section>;
 }

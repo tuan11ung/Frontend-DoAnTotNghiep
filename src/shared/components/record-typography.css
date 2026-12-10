@@ -270,3 +270,23 @@
   .record-ui [data-schedule-grid] thead th[data-today] { background: var(--color-blue-700) !important; }
   .record-ui [data-schedule-grid] thead th[data-today] * { color: white !important; }
 }
+
+/* Modal của phân hệ bệnh nhân: giữ nguyên khung modal lễ tân, đổi màu theo token mới và chữ lớn hơn một bậc. */
+.record-ui.patient-modal {
+  --record-header: var(--color-navy);
+  --record-primary: var(--color-navy);
+  --record-primary-hover: var(--color-primary-pressed);
+  --record-foreground: var(--color-ink);
+  --record-muted: var(--color-ink-muted);
+  --record-body-size: 15px;
+  --record-label-size: 15px;
+  --record-caption-size: 13px;
+  --record-title-size: 20px;
+  --record-title-line: 28px;
+}
+.record-ui.record-detail-modal.patient-modal { max-width: 46rem; }
+.record-ui.record-detail-modal.patient-modal-confirm { max-width: 30rem; }
+/* iOS tự phóng to khi ô nhập nhỏ hơn 16px. */
+@media (max-width: 639px) {
+  .record-ui.patient-modal { --record-body-size: 16px; }
+}

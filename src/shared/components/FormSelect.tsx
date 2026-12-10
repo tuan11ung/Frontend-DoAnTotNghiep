@@ -4,7 +4,11 @@ import { Children, isValidElement, useEffect, useId, useRef, useState, type Comp
 import { DropdownMenu } from './DropdownMenu';
 import { DropdownOption } from './DropdownOptions';
 
-type Props = Omit<ComponentPropsWithoutRef<'select'>, 'multiple' | 'size'> & { label: string };
+type Props = Omit<ComponentPropsWithoutRef<'select'>, 'multiple' | 'size'> & {
+  label: string;
+  /** Bật khi nằm trong modal/vùng cuộn để danh sách không bị cắt. */
+  floatingResults?: boolean;
+};
 
 function textContent(children: ReactNode): string {
   return Children.toArray(children).map(child => isValidElement<{ children?: ReactNode }>(child)
@@ -12,7 +16,7 @@ function textContent(children: ReactNode): string {
 }
 
 /** Shared dropdown presentation with native form values, change events and validation. */
-export function FormSelect({ label, children, value, defaultValue, disabled, className, onChange, onInvalid, id: suppliedId, ...props }: Props) {
+export function FormSelect({ label, children, value, defaultValue, disabled, className, onChange, onInvalid, id: suppliedId, floatingResults = false, ...props }: Props) {
   const id = useId();
   const native = useRef<HTMLSelectElement>(null);
   const container = useRef<HTMLSpanElement>(null);
@@ -36,7 +40,7 @@ export function FormSelect({ label, children, value, defaultValue, disabled, cla
       {children}
     </select>
     <DropdownMenu label={label} triggerId={suppliedId} describedBy={[props['aria-describedby'], invalid ? id : undefined].filter(Boolean).join(' ') || undefined} value={selected ? textContent(selected.props.children) : label} disabled={Boolean(disabled)}
-      hideTriggerLabel radioMenu showShadow={false} triggerClassName={`[&_[data-mc-dropdown-value]]:max-w-none ${className ?? ''} ${invalid ? 'border-red-500' : ''}`}>
+      hideTriggerLabel radioMenu showShadow={false} floatingResults={floatingResults} triggerClassName={`[&_[data-mc-dropdown-value]]:max-w-none ${className ?? ''} ${invalid ? 'border-red-500' : ''}`}>
       {close => options.filter(option => !option.props.hidden).map((option, index) => {
         const optionValue = String(option.props.value ?? textContent(option.props.children));
         return <DropdownOption key={optionValue + ':' + index} label={option.props.children} disabled={option.props.disabled}

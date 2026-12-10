@@ -11,6 +11,9 @@
 /** Tiêu đề trang (h1), mỗi trang một dòng; cùng cỡ với tiêu đề section để chỉnh riêng sau này. */
 export const PAGE_TITLE = 'text-2xl leading-tight font-bold tracking-tight text-ink sm:text-3xl';
 
+/** Tiêu đề trang (h1) trên dải header navy (PageHeader). */
+export const PAGE_TITLE_ON_DARK = 'text-2xl leading-tight font-bold tracking-tight text-white sm:text-3xl';
+
 /** Tiêu đề section (h2) trên nền sáng. */
 export const SECTION_TITLE = 'text-2xl leading-tight font-bold tracking-tight text-ink sm:text-3xl';
 
@@ -27,7 +30,8 @@ export const ITEM_TITLE = 'text-base leading-snug font-semibold text-ink';
  * Thang 5 cấp cho trang ứng dụng (hồ sơ, lịch hẹn, kết quả, thanh toán...), mỗi cấp khác cấp cha
  * ít nhất về cỡ chữ, không chỉ về độ đậm:
  *   C1 PAGE_TITLE 24/30px 700 > C2 PANEL_TITLE 20px 700 > C3 GROUP_TITLE 18px 600
- *   > C4 DATA_LABEL 14px muted / DATA_VALUE 16px > C5 FIELD_HINT, CAPTION 12px muted.
+ *   > C4 DATA_LABEL 16px muted / DATA_VALUE 16px > C5 FIELD_HINT, CAPTION 12px muted.
+ * C4 theo kiểu modal "Chi tiết lịch hẹn" của lễ tân: nhãn và giá trị cùng cỡ, nằm cùng một dòng, chỉ khác màu.
  * Đường kẻ chỉ dùng cho ranh giới giữa các panel; trong panel, các nhóm tách nhau bằng khoảng trống 32px (space-y-8).
  */
 
@@ -61,8 +65,14 @@ export const FIELD_TEXT = 'text-sm font-medium text-ink placeholder:text-ink-mut
 /** Viền và vòng focus của ô nhập. */
 export const FIELD_FOCUS = 'focus:border-primary focus:ring-tint-border';
 
-/** Nhãn của một trường dữ liệu đang hiển thị (dt, nhãn trong thẻ thông tin). */
-export const DATA_LABEL = 'text-sm font-medium text-ink-muted';
+/** Nhãn của một trường dữ liệu đang hiển thị (dt); cùng cỡ với DATA_VALUE, phân biệt bằng màu. */
+export const DATA_LABEL = 'text-base font-medium text-ink-muted';
+
+/** Một dòng nhãn bên trái, giá trị bên phải (giống modal "Chi tiết lịch hẹn"). */
+export const DATA_ROW = 'grid min-w-0 grid-cols-[8.5rem_minmax(0,1fr)] items-baseline gap-3';
+
+/** Con số cần thấy ngay: số thứ tự khám. */
+export const DATA_HIGHLIGHT = 'text-4xl leading-none font-extrabold tabular-nums text-primary';
 
 /** Giá trị của trường dữ liệu đang hiển thị (dd). */
 export const DATA_VALUE = 'text-base font-medium text-ink';
