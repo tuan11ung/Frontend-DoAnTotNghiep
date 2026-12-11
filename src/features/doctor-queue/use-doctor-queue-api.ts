@@ -75,7 +75,7 @@ function mapPatient(patient: DoctorQueuePatientResponse, now: number): QueuePati
     paymentStatus: patient.consultationPaymentStatus,
     missedTurn: patient.missedTurn,
     clinicalProgress: status === 'return-ready' && patient.clsCompletedAt
-      ? `Có đủ kết quả CLS lúc ${formatTime(patient.clsCompletedAt)}`
+      ? `Đủ kết quả lúc ${formatTime(patient.clsCompletedAt)}`
       : undefined,
     status,
     tags,
@@ -248,12 +248,12 @@ export function useDoctorQueueApi() {
     if (!nextPatient || currentPatient || callingRecord || callingLock.current) return;
     callingLock.current = true;
     setSelectedReturnId('');
+    setError('');
     setCalling(true);
     try {
       const called = await doctorQueueApi.call(nextPatient.id);
       setCallingRecord(called);
       setRecords((previous) => previous.map((item) => item.encounterCode === called.encounterCode ? called : item));
-      setError('');
     } catch (callError) {
       setError(errorMessage(callError));
     } finally {
@@ -363,6 +363,6 @@ export function useDoctorQueueApi() {
     queueReady: Boolean(selectedScheduleId && selectedScheduleId === loadedScheduleId),
     retry: () => void loadRooms(),
     refresh: () => selectedRoom && void loadQueue(selectedRoom, undefined, true),
-    notice, dismissNotice: () => setNotice(''),
+    notice, dismissNotice: () => setNotice(''), dismissError: () => setError(''),
   };
 }

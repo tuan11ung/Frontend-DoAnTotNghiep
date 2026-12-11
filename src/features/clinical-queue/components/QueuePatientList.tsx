@@ -190,7 +190,7 @@ export function QueuePatientList({ patients, nextId, filtered, detailLabel, empt
                         <strong className={`text-base font-extrabold tabular-nums [overflow-wrap:anywhere] ${next ? 'text-primary' : 'text-slate-900'}`}>{String(patient.number).padStart(3, '0')}</strong>
                         {next && <span className="block text-xs font-semibold text-primary">Tiếp theo</span>}
                       </td>
-                      <td className="min-w-40 px-4 py-4 align-middle [overflow-wrap:anywhere]"><PatientIdentity patient={patient} compact hideBirthYear hideCitizenId /></td>
+                      <td className="min-w-40 px-4 py-4 align-middle [overflow-wrap:anywhere]"><PatientIdentity patient={patient} compact hideBirthYear hideCitizenId hideReturnTag /></td>
                       <td className="whitespace-nowrap px-4 py-4 align-middle tabular-nums">{citizenIdText}</td>
                       <td className="whitespace-nowrap px-4 py-4 align-middle tabular-nums">{birthYearText}</td>
                       <td className="px-4 py-4 align-middle">

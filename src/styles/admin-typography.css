@@ -125,6 +125,8 @@
 
 /* Typography only. Do not opt admin into record-ui's layout/control styles. */
 .medconnect-admin-scope {
+  --color-primary: var(--color-slate-800);
+  --color-primary-pressed: var(--color-slate-900);
   --mc-text-page-title: var(--record-title-size);
   --mc-leading-page-title: var(--record-title-line);
   --mc-text-panel-title: var(--record-title-size);
