@@ -11,6 +11,7 @@ import { CarePaymentBadge } from '@/src/shared/components/CarePaymentBadge';
 import type { OrderedService, TechnicianMedicalService, TechnicianOrderDetail } from '@/src/features/technician-queue/technician-api.types';
 import { clinicalField } from './components/clinical-ui';
 import { ClinicalResultReport } from './components/ClinicalResultReport';
+import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { ScrollableTable } from '@/src/shared/components/ScrollableTable';
 import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 import { MoreHorizontal } from 'lucide-react';
@@ -87,8 +88,8 @@ export function DoctorOrdersLive({ encounterId, editable, patientId }: { encount
   }
   return <div className="space-y-6">
     <EncounterDraftNotice state={draftState} onChoice={() => setError('')} />
-    {liveError && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{liveError}</p>}
-    {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+    <ToastMessage message={liveError} tone="warning" durationMs={6000} />
+    <ToastMessage message={error} tone="error" durationMs={6000} onDismiss={() => setError('')} />
     {editable && <section aria-label="Chỉ định cận lâm sàng" className={stitchCard}>
       <div className="space-y-1">
         <h2 className={stitchTitle}>Chỉ định dịch vụ</h2>
@@ -107,9 +108,9 @@ export function DoctorOrdersLive({ encounterId, editable, patientId }: { encount
                 <button type="button" disabled={busy} className="font-bold underline" onClick={() => setCatalogueRevision(value => value + 1)}>Tải lại nhóm</button></p>}
             </div>
             <div className="flex min-w-0 flex-col gap-2 lg:col-span-6">
-              <div className="flex h-5 items-center justify-between gap-2">
+              <div className="flex h-5 items-center gap-2">
                 <h3 className="text-sm font-semibold leading-5 text-ink">Dịch vụ đã chọn</h3>
-                <span className="rounded-md border border-slate-200 bg-slate-50 px-2 text-xs font-semibold leading-5 tabular-nums text-ink-muted">{basket.length + (serviceId ? 1 : 0)} dịch vụ</span>
+                <span aria-label={`${basket.length + (serviceId ? 1 : 0)} dịch vụ`} className="inline-flex min-w-5 items-center justify-center rounded-full border border-tint-border bg-tint px-1.5 text-xs font-semibold leading-5 tabular-nums text-primary">{basket.length + (serviceId ? 1 : 0)}</span>
               </div>
               {(serviceId || note) && <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
                 {serviceId && <p className="text-sm font-semibold text-ink">Dịch vụ #{serviceId}</p>}

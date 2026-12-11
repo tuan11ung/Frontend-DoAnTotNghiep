@@ -1,6 +1,7 @@
 'use client';
 import { handleClinicalTextKeyDown } from './clinical-text-shortcuts';
 import { MoreHorizontal, Search, X } from 'lucide-react';
+import { ToastMessage } from '@/src/shared/components/ToastMessage';
 import { MedicineSearchResults, type MedicineSearchItem, type MedicineSearchCursorResponse } from './components/MedicineSearchResults';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ClinicalApiError, clinicalRequest } from '@/src/shared/lib/clinical-api';
@@ -161,7 +162,7 @@ export function DoctorPrescriptionLive({ encounterId, patientName, editable, dis
     <LiveAllergyAlert allergies={allergies} sticky={false} />
     {editable && allergies.some(a => a.type === 'DRUG' && a.ingredientId == null) && <p className="text-sm text-amber-800">Có khai báo thuốc chưa liên kết hoạt chất. Hãy đối chiếu tên thuốc, phản ứng và ghi chú với người bệnh; hệ thống không tự suy đoán từ tên gần giống.</p>}
     {editable && allergyBlocked && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"><p>Chưa thể hoàn tất đơn: có thuốc xung đột dị ứng hoặc chưa kiểm tra được thành phần. Kiểm tra từng thuốc bên dưới.</p><button type="button" disabled={blocked} className="mt-2 min-h-11 font-semibold underline" onClick={() => { setVerifiedMedicines({}); setCheckRevision(v => v + 1); }}>Tải lại thành phần thuốc</button></div>}
-    {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}{storageError && <p role="status" className="text-sm text-amber-800">{storageError}</p>}
+    <ToastMessage message={error} tone="error" durationMs={6000} /><ToastMessage message={storageError} tone="warning" durationMs={6000} />
     {!loaded && !error && <p role="status">Đang tải đơn thuốc…</p>}
     {saved && !editable ? <><p className="text-sm text-slate-500">Đơn #{saved.id} · {new Date(saved.prescriptedDate).toLocaleString('vi-VN')} · Đã lưu</p>{saved.note && <p className="whitespace-pre-wrap text-sm">{saved.note}</p>}<ul className="divide-y">{saved.medicines.map(m => <li key={m.id} className="space-y-1 py-3 text-sm"><h3 className="font-bold">{m.medicineName} {m.strength}</h3><p>Số lượng: {m.quantity} · {m.durationDays ? `${m.durationDays} ngày` : 'Theo chỉ dẫn'}</p><p>Liều dùng: {m.dosage}</p>{m.usageInstruction && <p>Cách dùng: {m.usageInstruction}</p>}</li>)}</ul></> : loaded && !editable ? <><p className="text-sm text-slate-500">{items.length ? 'Đơn thuốc đã lưu cùng lượt khám.' : 'Lượt khám chưa có đơn thuốc.'}</p><ul>{items.map(i => <li key={i.hospitalMedicineId} className="py-2 text-sm">{i.medicineName} · {i.quantity} · {i.dosage}</li>)}</ul></> : loaded && <>
       {saved && <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-amber-800">Đang chỉnh sửa đơn #{saved.id}. Nội dung mới được lưu khi hoàn tất lượt khám.</p><button type="button" disabled={blocked} className="text-sm font-bold text-rose-700" onClick={() => void deleteSaved()}>Xóa đơn đã lưu</button></div>}

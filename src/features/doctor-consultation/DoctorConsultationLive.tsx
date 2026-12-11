@@ -281,7 +281,7 @@ function ConsultationWorkspace({
                                setTab(id);
                            }}/>
             <EncounterDraftNotice state={draftState} onChoice={() => setError('')}/>
-            {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}{
+            <ToastMessage message={error} tone="error" durationMs={6000} onDismiss={() => setError('')}/>{
                 <ToastMessage message={notice} onDismiss={() => setNotice('')}/>}
             <div hidden={tab !== 'profile'}>
                 <ProfileFrame>
@@ -322,7 +322,6 @@ function ConsultationWorkspace({
                 <section aria-label="Chẩn đoán" className="space-y-4 rounded-lg border border-slate-300 bg-white p-5 shadow-card sm:p-6">
                     <div className="flex items-start justify-between gap-2">
                         <h2 className="relative inline-block pb-2 text-lg font-bold text-ink after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-16 after:rounded-full after:bg-danger/80 after:content-['']">Chẩn đoán</h2>
-                        <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-ink-muted">{diagnoses.length} đã chọn</span>
                     </div>
                     <fieldset disabled={!editable || busy} className="grid items-stretch gap-6 lg:grid-cols-2">
                         <div className="flex min-w-0 flex-col gap-2.5">
@@ -338,7 +337,7 @@ function ConsultationWorkspace({
                             {!editable && <p className="text-sm text-slate-500">Lượt khám đã khóa chỉnh sửa.</p>}
                         </div>
                         <div className="flex min-w-0 flex-col gap-2.5">
-                            <p className="text-sm font-semibold text-ink">Chẩn đoán đã chọn<RequiredMark/></p>
+                            <div className="flex items-center gap-2"><p className="text-sm font-semibold text-ink">Chẩn đoán đã chọn<RequiredMark/></p><span aria-label={`${diagnoses.length} chẩn đoán`} className="inline-flex min-w-5 items-center justify-center rounded-full border border-tint-border bg-tint px-1.5 text-xs font-semibold leading-5 tabular-nums text-primary">{diagnoses.length}</span></div>
                             {!diagnoses.length && <p className="flex min-h-[20rem] flex-1 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-ink-muted">Chưa có chẩn đoán được chọn.</p>}
                             {diagnoses.length > 0 && <ScrollableTable label="Danh sách chẩn đoán đã chọn" maxHeight="20rem"
                                                                       stickyHeader={false}
