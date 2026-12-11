@@ -63,7 +63,7 @@ export function Icd10Picker({selectedIds, onSelect, disabled}: {
                    onKeyDown={e => {
                        if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.preventDefault();
                    }}
-                   className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-11 text-sm text-slate-900 outline-none hover:border-slate-400 focus:border-primary-pressed focus:ring-2 focus:ring-tint-border disabled:bg-slate-100 disabled:opacity-50"/>
+                   className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-11 pr-11 text-sm text-slate-900 outline-none hover:border-slate-400 focus:border-primary-pressed focus:ring-2 focus:ring-tint-border disabled:bg-slate-100 disabled:opacity-50"/>
             {input && <button type="button" disabled={disabled} aria-label="Xóa từ khóa tìm ICD-10"
                               className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-primary-pressed"
                               onClick={() => {

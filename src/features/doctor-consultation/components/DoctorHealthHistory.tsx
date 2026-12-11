@@ -10,9 +10,7 @@ import {ToastMessage} from '@/src/shared/components/ToastMessage';
 import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import {type FormEvent, useEffect, useRef, useState} from 'react';
 import {type ClinicalAllergy, type ClinicalCondition, consultationApi} from '../api/consultation-api';
-import {clinicalButton, clinicalEmpty, clinicalField, clinicalGhostButton} from './clinical-ui';
-import {ProfileSection} from './ProfileSection';
-import {ScrollableTable} from '@/src/shared/components/ScrollableTable';
+import {clinicalButton, clinicalField, clinicalGhostButton} from './clinical-ui';
 import {Icd10Dropdown} from '../Icd10Picker';
 
 type Editor = { kind: 'allergy'; entry?: ClinicalAllergy } | { kind: 'condition'; entry?: ClinicalCondition };
@@ -228,63 +226,48 @@ export function DoctorHealthHistory({
         </StatusBadge>
         {source && <span className="text-xs text-slate-500">{sourceLabel(source)}</span>}
     </>;
-    const scrollArea = 'h-[22rem] lg:h-[34rem] pr-1 [scrollbar-gutter:stable]';
     const sortedAllergies = [...allergies].sort((a, b) => Number(!!a.verified) - Number(!!b.verified));
-    const header = (title: string, addLabel: string, onAdd: () => void) =>
+    const header = (title: string, accent: string, addLabel: string, onAdd: () => void) =>
         <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-lg font-bold">{title}
-            </h2>
+            <h2 className={`relative inline-block pb-2 text-lg font-bold text-ink after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-16 after:rounded-full after:content-[''] ${accent}`}>{title}</h2>
             <button type="button" className={clinicalGhostButton} disabled={locked} onClick={onAdd}>{addLabel}</button>
         </div>;
     // Bệnh đang theo dõi lên trước, bệnh đã khỏi xuống sau
     const sortedConditions = [...conditions].sort((a, b) => Number(a.recovered) - Number(b.recovered));
 
-    return <ProfileSection>
+    return <div className="min-w-0 space-y-5 lg:col-span-7">
         <ToastMessage message={notice} onDismiss={() => setNotice('')}/>
-        <div aria-label="Dị ứng và tiền sử bệnh" className="grid items-start gap-5 divide-y divide-slate-300 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-            <section className="min-w-0 space-y-3 lg:pr-5" aria-label="Dị ứng">
-                {header('Dị ứng', '+ Thêm', () => open({kind: 'allergy'}))}
-                <ScrollableTable label="Danh sách dị ứng" maxHeight="none" stickyHeader={false} className={scrollArea}>
-                {!allergies.length && <p className={clinicalEmpty}>Chưa có khai báo dị ứng. Không đồng nghĩa không dị ứng.</p>}
-                <ul className="space-y-2">{sortedAllergies.map(a =>
-                    <li key={a.id} className="flex min-h-[92px] items-start justify-between gap-3 rounded-xl border border-rose-100 bg-rose-50/40 p-3 text-sm">
-                        <div className="min-w-0 space-y-1 break-words">
-                            <p className="font-semibold">{a.name}
-                                <span className="ml-2 rounded bg-white px-1.5 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">{types[a.type] || a.type}</span>
-                            </p>
-                            <p className="text-slate-600">{a.reaction || 'Chưa cung cấp biểu hiện'}</p>
-                            {a.note && <p className="whitespace-pre-wrap break-words text-slate-600">Ghi chú: {a.note}</p>}
-                            <div className="flex flex-wrap items-center gap-2">{badge(a.verified, a.source)}</div>
-                        </div>
-                        <button type="button" disabled={locked} className={clinicalGhostButton}
-                                onClick={() => open({kind: 'allergy', entry: a})}>{a.verified ? 'Cập nhật' : 'Xác minh'}</button>
-                    </li>)}
-                </ul>
-                </ScrollableTable>
-            </section>
+        <section className="min-w-0 space-y-4 rounded-lg border border-slate-300 bg-white p-5 shadow-card sm:p-6" aria-label="Dị ứng">
+            {header('Tiền sử dị ứng', 'after:bg-danger/80', '+ Thêm', () => open({kind: 'allergy'}))}
+            {!allergies.length && <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm leading-6 text-slate-500">Chưa có khai báo dị ứng. Điều này không đồng nghĩa người bệnh không có dị ứng.</p>}
+            {!!allergies.length && <ul className="divide-y divide-slate-200">
+                {sortedAllergies.map(a => <li key={a.id} className="flex items-start justify-between gap-4 py-4 first:pt-1 last:pb-0">
+                    <div className="min-w-0 space-y-1 break-words">
+                        <p className="text-base font-semibold text-ink">{a.name}<span className="ml-2 inline-flex rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600">{types[a.type] || a.type}</span></p>
+                        <p className="text-sm leading-5 text-slate-600">{a.reaction || 'Chưa cung cấp biểu hiện'}</p>
+                        {a.note && <p className="whitespace-pre-wrap break-words text-sm leading-5 text-slate-600">Ghi chú: {a.note}</p>}
+                        <div className="flex flex-wrap items-center gap-2 pt-1">{badge(a.verified, a.source)}</div>
+                    </div>
+                    <button type="button" disabled={locked} className={clinicalGhostButton} onClick={() => open({kind: 'allergy', entry: a})}>{a.verified ? 'Cập nhật' : 'Xác minh'}</button>
+                </li>)}
+            </ul>}
+        </section>
 
-            <section className="min-w-0 space-y-3 pt-5 lg:pt-0" aria-label="Tiền sử bệnh">
-                {header('Tiền sử bệnh', '+ Thêm', () => open({kind: 'condition'}))}
-                <ScrollableTable label="Danh sách tiền sử bệnh" maxHeight="none" stickyHeader={false} className={scrollArea}>
-                {!conditions.length && <p className={clinicalEmpty}>Chưa có khai báo tiền sử bệnh.</p>}
-                <ul className="space-y-2">{sortedConditions.map(c =>
-                    <li key={c.id} className={'flex min-h-[92px] items-start justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm ' + (c.recovered ? 'bg-slate-50 opacity-75' : 'bg-white')}>
-                        <div className="min-w-0 space-y-1 break-words">
-                            <p className="font-semibold">{c.name}
-                                <span className={'ml-2 rounded px-1.5 py-0.5 text-xs font-medium ' + (c.recovered ? 'bg-slate-200 text-slate-600' : 'bg-tint text-primary')}>
-                                    {c.recovered ? 'Đã khỏi' : 'Đang theo dõi'}</span>
-                            </p>
-                            <p className="text-slate-600">{c.diagnosedYear ? 'Phát hiện năm ' + c.diagnosedYear : 'Chưa có năm phát hiện'}</p>
-                            {c.note && <p className="whitespace-pre-wrap break-words text-slate-600">Ghi chú: {c.note}</p>}
-                            <div className="flex flex-wrap items-center gap-2">{badge(c.verified, c.source)}</div>
-                        </div>
-                        <button type="button" disabled={locked} className={clinicalGhostButton}
-                                onClick={() => open({kind: 'condition', entry: c})}>{c.verified ? 'Cập nhật' : 'Xác minh'}</button>
-                    </li>)}
-                </ul>
-                </ScrollableTable>
-            </section>
-        </div>
+        <section className="min-w-0 space-y-4 rounded-lg border border-slate-300 bg-white p-5 shadow-card sm:p-6" aria-label="Tiền sử bệnh mạn tính">
+            {header('Tiền sử bệnh mạn tính', 'after:bg-amber-400', '+ Thêm', () => open({kind: 'condition'}))}
+            {!conditions.length && <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm leading-6 text-slate-500">Chưa có khai báo tiền sử bệnh.</p>}
+            {!!conditions.length && <ul className="divide-y divide-slate-200">
+                {sortedConditions.map(c => <li key={c.id} className="flex items-start justify-between gap-4 py-4 first:pt-1 last:pb-0">
+                    <div className="min-w-0 space-y-1 break-words">
+                        <p className="text-base font-semibold text-ink">{c.name}<span className={`ml-2 inline-flex rounded-lg px-2 py-0.5 text-xs font-medium ${c.recovered ? 'bg-slate-100 text-slate-600' : 'border border-slate-200 bg-tint text-primary'}`}>{c.recovered ? 'Đã khỏi' : 'Đang theo dõi'}</span></p>
+                        <p className="text-sm leading-5 text-slate-600">{c.diagnosedYear ? 'Phát hiện năm ' + c.diagnosedYear : 'Chưa có năm phát hiện'}</p>
+                        {c.note && <p className="whitespace-pre-wrap break-words text-sm leading-5 text-slate-600">Ghi chú: {c.note}</p>}
+                        <div className="flex flex-wrap items-center gap-2 pt-1">{badge(c.verified, c.source)}</div>
+                    </div>
+                    <button type="button" disabled={locked} className={clinicalGhostButton} onClick={() => open({kind: 'condition', entry: c})}>{c.verified ? 'Cập nhật' : 'Xác minh'}</button>
+                </li>)}
+            </ul>}
+        </section>
         <Modal open={editor !== null} onClose={closeEditor} dismissible={!busy}
                aria-label={`${editor?.entry ? 'Kiểm tra và xác minh' : 'Thêm'} ${editor?.kind === 'allergy' ? 'dị ứng' : 'tiền sử bệnh'}`} size="2xl">
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
@@ -294,5 +277,5 @@ export function DoctorHealthHistory({
             </div>
             {editor && form(editor.kind)}
         </Modal>
-    </ProfileSection>;
+    </div>;
 }

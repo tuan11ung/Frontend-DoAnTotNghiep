@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 export function ProfileFrame({ children }: { children: ReactNode }) {
-  return <div className="divide-y divide-slate-300 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">{children}</div>;
+  return <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6">{children}</div>;
 }
 
 export function ProfileSection({ title, aside, children }: {
