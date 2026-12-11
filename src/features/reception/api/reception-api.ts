@@ -30,7 +30,7 @@ export interface RegisterReceptionPatient {
 export interface ReceptionSlot extends CareCost {
   timeSlotId: number; staffId: number; doctorName: string; rankName?: string; roomId: number; roomName: string;
   roomLocation?: string; specialtyId: number; specialtyName: string; serviceType: 'BHYT' | 'SERVICE';
-  appointmentDate: string; startTime: string; endTime: string; price?: number | null; remainingCapacity: number; held?: boolean;
+  appointmentDate: string; startTime: string; endTime: string; price?: number | null; remainingCapacity: number;
   maxPatients?: number; onlineQuota?: number; onlineBooked?: number; offlineBooked?: number; bookable?: boolean;
 }
 export interface ReceptionBookingRequest {
