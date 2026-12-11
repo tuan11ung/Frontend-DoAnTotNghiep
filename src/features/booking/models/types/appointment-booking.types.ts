@@ -31,11 +31,6 @@ export interface BookingHospitalOption {
   bookingWeeksAhead: number;
 }
 
-export interface BookingSpecialty {
-  specialtyId: number;
-  specialtyName: string;
-}
-
 export interface BookingWindow {
   appointmentDate: string;
   session: 'MORNING' | 'AFTERNOON';

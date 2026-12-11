@@ -2,43 +2,24 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { BookingApiError, bookingApi } from '../api/booking-api';
-import { serviceBookingApi, type ServiceRank } from '../api/service-booking-api';
+import { BookingApiError } from '../api/booking-api';
+import { serviceBookingApi, type ServiceRank, type ServiceSpecialty } from '../api/service-booking-api';
 import { chooseInitialPatientId, errorMessage, findRankId, readInitialMode } from '../models/booking-rules';
 import type { DoctorQualification } from '../models/doctor-qualification';
 import type { BookingHospital, BookingPatientProfile } from '../models/types/appointment-booking.types';
 import type { BookingMode } from '../types';
 import { loadBookingData } from './load-booking-data';
 
-/** Chuyên khoa hiển thị trong dropdown; hai hình thức khám trả về hai kiểu khác nhau nên đổi về một kiểu chung. */
-export interface BookingSpecialtyItem {
-  specialtyId: number;
-  name: string;
-}
-
 /** Danh sách chuyên khoa đã tải, kèm cơ sở và hình thức khám mà nó thuộc về. */
 interface LoadedSpecialties {
   hospitalId: number;
-  insurance: boolean;
-  items: BookingSpecialtyItem[];
+  items: ServiceSpecialty[];
   error?: string;
 }
 
-/** Chuyên khoa của cơ sở theo hình thức khám: BHYT và theo yêu cầu gọi hai API khác nhau. */
-async function loadSpecialties(hospitalId: number, insurance: boolean, signal: AbortSignal): Promise<BookingSpecialtyItem[]> {
-  const items: BookingSpecialtyItem[] = [];
-  if (insurance) {
-    const insuranceSpecialties = await bookingApi.specialties(hospitalId, signal);
-    for (const item of insuranceSpecialties) {
-      items.push({ specialtyId: item.specialtyId, name: item.specialtyName });
-    }
-    return items;
-  }
-  const serviceSpecialties = await serviceBookingApi.specialties(hospitalId, signal);
-  for (const item of serviceSpecialties) {
-    items.push({ specialtyId: item.specialtyId, name: item.name });
-  }
-  return items;
+/** Chuyên khoa được dùng chung cho cả BHYT và dịch vụ. */
+async function loadSpecialties(hospitalId: number, signal: AbortSignal): Promise<ServiceSpecialty[]> {
+  return serviceBookingApi.specialties(hospitalId, signal);
 }
 
 /**
@@ -69,10 +50,10 @@ export function useBookingOptions() {
   const hospital = bootstrap.hospitals.find((item) => item.id === hospitalId);
 
   // Danh sách chuyên khoa đang giữ có thể còn là của cơ sở hoặc hình thức khám chọn trước đó.
-  let specialtyList: BookingSpecialtyItem[] = [];
+  let specialtyList: ServiceSpecialty[] = [];
   let specialtyError: string | undefined;
   let specialtiesLoading = hospitalId !== null;
-  if (specialties && specialties.hospitalId === hospitalId && specialties.insurance === insurance) {
+  if (specialties && specialties.hospitalId === hospitalId) {
     specialtyList = specialties.items;
     specialtyError = specialties.error;
     specialtiesLoading = false;
@@ -137,17 +118,17 @@ export function useBookingOptions() {
     return () => controller.abort();
   }, [requestedHospital, revision]);
 
-  // Tải chuyên khoa khi đổi cơ sở hoặc đổi hình thức khám.
+  // Tải danh mục chuyên khoa dùng chung khi đổi cơ sở.
   useEffect(() => {
     if (hospitalId === null) {
       return;
     }
     const controller = new AbortController();
-    loadSpecialties(hospitalId, insurance, controller.signal).then((items) => {
+    loadSpecialties(hospitalId, controller.signal).then((items) => {
       if (controller.signal.aborted) {
         return;
       }
-      setSpecialties({ hospitalId, insurance, items });
+      setSpecialties({ hospitalId, items });
       const suggested = items.find((item) => String(item.specialtyId) === requestedSpecialty);
       if (!requestedSpecialtyUsed.current && suggested) {
         requestedSpecialtyUsed.current = true;
@@ -170,11 +151,11 @@ export function useBookingOptions() {
       }
     }).catch((caught: unknown) => {
       if (!controller.signal.aborted) {
-        setSpecialties({ hospitalId, insurance, items: [], error: errorMessage(caught, 'Không thể tải chuyên khoa.') });
+        setSpecialties({ hospitalId, items: [], error: errorMessage(caught, 'Không thể tải chuyên khoa.') });
       }
     });
     return () => controller.abort();
-  }, [hospitalId, insurance, requestedSpecialty, revision]);
+  }, [hospitalId, requestedSpecialty, revision]);
 
   // Danh mục trình độ bác sĩ, chỉ cần khi khám theo yêu cầu.
   useEffect(() => {
