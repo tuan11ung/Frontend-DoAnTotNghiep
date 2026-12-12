@@ -1,5 +1,5 @@
 import { CircleAlert, CircleCheck, FilePenLine } from 'lucide-react';
-import type { WorkScheduleCell } from '../types';
+import type { ScheduleCellView } from '../types';
 
 // Each status pairs a colour with a shape so the state reads without relying on hue alone.
 // surface: fills the cell face; edge: an inset bar on the cell's leading edge.
@@ -9,7 +9,7 @@ export const scheduleStatuses = {
   published: { label: 'Đã công bố', Icon: null as typeof CircleCheck | null, surface: 'before:bg-tint-border before:border before:border-solid before:border-primary', edge: '', iconColor: 'text-primary' },
 };
 
-export function getScheduleStatus(cell: WorkScheduleCell | null, dirty: boolean) {
+export function getScheduleStatus(cell: ScheduleCellView | null, dirty: boolean) {
   if (dirty) return scheduleStatuses.unsaved;
   if (cell?.status === 'DRAFT') return scheduleStatuses.draft;
   if (cell?.status === 'ACTIVE') return scheduleStatuses.published;

@@ -1,6 +1,8 @@
 import { businessNow } from '@/src/shared/lib/business-time';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
-import type { DraftChange, DraftEdits, ScheduleSession, WorkScheduleCell, WorkScheduleWeek } from '../models/types/work-schedule.types';
+import type {
+  DraftChange, DraftEdits, ScheduleAssignment, ScheduleCellView, ScheduleDay, ScheduleRoom, ScheduleSession, WorkScheduleWeek,
+} from '../models/types/work-schedule.types';
 
 export function getScheduleToday(now = businessNow()): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -35,21 +37,105 @@ export function scheduleDateLabel(date: string, weekday = false): string {
   return `${day === 'CN' ? 'Chủ nhật' : day}, ${label}`;
 }
 export const cellKey = (roomId: number, date: string, session: ScheduleSession) => `${roomId}:${date}:${session}`;
-export function displayedCell(cell: WorkScheduleCell, date: string, edits: DraftEdits): WorkScheduleCell {
-  const edit = edits[cellKey(cell.roomId, date, cell.session)];
+export function displayedCell(cell: ScheduleCellView, edits: DraftEdits): ScheduleCellView {
+  const edit = edits[cellKey(cell.roomId, cell.date, cell.session)];
   return edit ? { ...cell, ...edit } : cell;
 }
-export function buildDraftChanges(week: WorkScheduleWeek, edits: DraftEdits): DraftChange[] {
-  return week.days.flatMap((day) => day.cells.flatMap((cell): DraftChange[] => {
-    const edit = edits[cellKey(cell.roomId, day.date, cell.session)];
-    if (!edit || edit.staffId === cell.staffId) return [];
-    if (cell.scheduleId === null) {
-      return edit.staffId === null ? [] : [{ action: 'CREATE', roomId: cell.roomId, workDate: day.date, session: cell.session, staffId: edit.staffId }];
+
+// Index of assignments by room/date/session, like a Map<String, Assignment> built once per render.
+export function buildAssignmentIndex(week: WorkScheduleWeek): Map<string, ScheduleAssignment> {
+  const index = new Map<string, ScheduleAssignment>();
+  for (const assignment of week.assignments) {
+    index.set(cellKey(assignment.roomId, assignment.workDate, assignment.session), assignment);
+  }
+  return index;
+}
+
+function buildCellView(room: ScheduleRoom, day: ScheduleDay, session: ScheduleSession,
+  assignment: ScheduleAssignment | undefined, locked: boolean, lockReason: string | null): ScheduleCellView {
+  const cell: ScheduleCellView = {
+    roomId: room.roomId, date: day.date, session,
+    scheduleId: null, staffId: null, doctorName: null, status: null, updatedAt: null,
+    locked, lockReason,
+  };
+  // Keep the doctor info even when the cell is locked, so the grid can still show the name.
+  if (assignment) {
+    cell.scheduleId = assignment.scheduleId;
+    cell.staffId = assignment.staffId;
+    cell.doctorName = assignment.doctorName;
+    cell.status = assignment.status;
+    cell.updatedAt = assignment.updatedAt;
+  }
+  return cell;
+}
+
+function findShiftLockReason(day: ScheduleDay, session: ScheduleSession): string | null {
+  for (const shiftLock of day.shiftLocks) {
+    if (shiftLock.session === session) return shiftLock.lockReason;
+  }
+  return null;
+}
+
+function hasShiftLock(day: ScheduleDay, session: ScheduleSession): boolean {
+  return day.shiftLocks.some((shiftLock) => shiftLock.session === session);
+}
+
+// Builds one grid cell. Priority: day lock, inactive room, assignment, shift lock, empty open cell.
+// An assignment keeps its own lock from the BE: its end time may differ from the shift's configured end.
+export function resolveCell(week: WorkScheduleWeek, index: Map<string, ScheduleAssignment>,
+  room: ScheduleRoom, day: ScheduleDay, session: ScheduleSession, today: string): ScheduleCellView {
+  const assignment = index.get(cellKey(room.roomId, day.date, session));
+  const isPast = day.date < today;
+  if (day.locked || isPast) {
+    let dayReason = day.lockReason;
+    if (dayReason === null && isPast) dayReason = 'SCHEDULE_WORK_DATE_PAST';
+    return buildCellView(room, day, session, assignment, true, dayReason);
+  }
+  if (!room.active) {
+    return buildCellView(room, day, session, assignment, true, 'SCHEDULE_ROOM_INACTIVE');
+  }
+  if (assignment) {
+    return buildCellView(room, day, session, assignment, assignment.locked, assignment.lockReason);
+  }
+  if (hasShiftLock(day, session)) {
+    return buildCellView(room, day, session, undefined, true, findShiftLockReason(day, session));
+  }
+  return buildCellView(room, day, session, undefined, false, null);
+}
+
+export function findCellView(week: WorkScheduleWeek, roomId: number, date: string,
+  session: ScheduleSession, today: string): ScheduleCellView | null {
+  const room = week.rooms.find((item) => item.roomId === roomId);
+  const day = week.days.find((item) => item.date === date);
+  if (!room || !day) return null;
+  return resolveCell(week, buildAssignmentIndex(week), room, day, session, today);
+}
+
+export function buildDraftChanges(week: WorkScheduleWeek, edits: DraftEdits, today: string): DraftChange[] {
+  const index = buildAssignmentIndex(week);
+  const changes: DraftChange[] = [];
+  for (const day of week.days) {
+    for (const room of week.rooms) {
+      for (const shift of week.shifts) {
+        const cell = resolveCell(week, index, room, day, shift.session, today);
+        const change = buildCellChange(cell, edits[cellKey(cell.roomId, cell.date, cell.session)]);
+        if (change) changes.push(change);
+      }
     }
-    if (cell.status !== 'DRAFT' || cell.staffId === null) throw new Error('Ca đã công bố không thể lưu nháp. Vui lòng tải lại lịch.');
-    const snapshot = { scheduleId: cell.scheduleId, expectedStaffId: cell.staffId, expectedUpdatedAt: cell.updatedAt };
-    return edit.staffId === null ? [{ ...snapshot, action: 'REMOVE' }] : [{ ...snapshot, action: 'UPDATE', staffId: edit.staffId }];
-  }));
+  }
+  return changes;
+}
+
+function buildCellChange(cell: ScheduleCellView, edit: DraftEdits[string] | undefined): DraftChange | null {
+  if (!edit || edit.staffId === cell.staffId) return null;
+  if (cell.scheduleId === null) {
+    if (edit.staffId === null) return null;
+    return { action: 'CREATE', roomId: cell.roomId, workDate: cell.date, session: cell.session, staffId: edit.staffId };
+  }
+  if (cell.status !== 'DRAFT' || cell.staffId === null) throw new Error('Ca đã công bố không thể lưu nháp. Vui lòng tải lại lịch.');
+  const snapshot = { scheduleId: cell.scheduleId, expectedStaffId: cell.staffId, expectedUpdatedAt: cell.updatedAt };
+  if (edit.staffId === null) return { ...snapshot, action: 'REMOVE' };
+  return { ...snapshot, action: 'UPDATE', staffId: edit.staffId };
 }
 const LOCK_REASONS: Record<string, string> = {
   SCHEDULE_WORK_DATE_PAST: 'Ngày đã qua, không thể sửa phân công.',

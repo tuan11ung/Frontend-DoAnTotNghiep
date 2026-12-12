@@ -3,7 +3,7 @@ import { AdminDetailRow } from '@/src/shared/components/admin-table/AdminDetailR
 import { DoorOpen, Plus } from 'lucide-react';
 import { ScrollableTable } from '@/src/shared/components/ScrollableTable';
 import { StatusBadge } from '@/src/shared/components/StatusBadge';
-import { cellKey, displayedCell, scheduleDateLabel, scheduleLockLabel } from '../schedule-utils';
+import { buildAssignmentIndex, cellKey, displayedCell, resolveCell, scheduleDateLabel, scheduleLockLabel } from '../schedule-utils';
 import type { DraftEdits, SelectedScheduleCell, WorkScheduleWeek } from '../types';
 import { getScheduleStatus } from './schedule-status';
 import { useScheduleTooltip } from './use-schedule-tooltip';
@@ -20,8 +20,6 @@ interface ScheduleGridProps {
   onScrollLeftChange?: (scrollLeft: number) => void;
 }
 
-// The admin schedule API and its session enum expose these two clinical shifts.
-const sessions = ['MORNING', 'AFTERNOON'] as const;
 const shiftColumnWidth = 144;
 // Day columns scroll sideways while the room column stays pinned to the left edge.
 // Colour tokens, set once on the table (see `scheduleTokens`) so class strings reference names, not hex values.
@@ -45,10 +43,20 @@ const todayColumnClass = 'bg-tint-border';
 const lockedTodaySurface = lockedSurface;
 const editableTodaySurface = 'before:bg-tint before:border before:border-dashed before:border-primary enabled:hover:before:border-primary-pressed enabled:hover:before:bg-tint-border/70';
 
+// Text explaining why a cell is locked, checked in order like if / else if in Java.
+function cellLockText(date: string, today: string, reasonCode: string | null): string {
+  if (date < today) return 'Ngày đã qua không thể chỉnh sửa.';
+  if (reasonCode === 'SCHEDULE_ROOM_INACTIVE') return 'Phòng đã ngừng hoạt động.';
+  const label = scheduleLockLabel(reasonCode);
+  if (label) return label;
+  return 'Ca không khả dụng.';
+}
+
 export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSelectCell, getScrollLeft, onScrollLeftChange }: ScheduleGridProps) {
   const rooms = week.rooms;
   const showRoomTypes = week.rooms.some(room => room.roomType !== 'EXAM');
-  const indexedDays = week.days.map(day => ({ ...day, byCell: new Map(day.cells.map(cell => [`${cell.roomId}:${cell.session}`, cell])) }));
+  const shifts = week.shifts;
+  const assignmentIndex = buildAssignmentIndex(week);
   const tooltip = useScheduleTooltip();
   // The grid scrolls sideways through its viewport; a separate bar under the day columns drives it,
   // so the horizontal scrollbar starts after the pinned room column.
@@ -102,12 +110,12 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
       <ScrollableTable ref={viewport} onScroll={syncFromView} onWheel={scrollSideways} data-schedule-grid data-row-hover="none" label="Bảng phân công lịch làm việc, cuộn để xem đầy đủ" maxHeight="none"
         stickyHeader={false} className="relative isolate h-full scroll-pt-24 scroll-pl-36 sm:scroll-pl-48 [&_thead_th[data-today]]:bg-[var(--sched-today)]! [&_thead_[data-mc-status-badge]]:text-primary!" style={{ ...scheduleTokens, overflowX: 'hidden' }}>
         <table data-mc-specialized className="w-full table-fixed border-separate border-spacing-0 text-left [--schedule-room-width:9rem] sm:[--schedule-room-width:12rem]"
-          style={{ minWidth: `calc(var(--schedule-room-width) + ${week.days.length * sessions.length * shiftColumnWidth}px)` }}>
+          style={{ minWidth: `calc(var(--schedule-room-width) + ${week.days.length * shifts.length * shiftColumnWidth}px)` }}>
           <caption className="sr-only">Phân công theo phòng và ngày, gồm ca sáng và ca chiều.</caption>
           <colgroup><col style={{ width: 'var(--schedule-room-width)' }} /></colgroup>
           {week.days.map(day => (
             <colgroup key={day.date}>
-              {sessions.map(session => <col key={session} style={{ width: shiftColumnWidth }} />)}
+              {shifts.map(shift => <col key={shift.session} style={{ width: shiftColumnWidth }} />)}
             </colgroup>
           ))}
           <thead className="sticky top-0 z-20">
@@ -125,7 +133,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                   : scheduleLockLabel(day.lockReason) || 'Ngày này không thể chỉnh sửa.';
                 return (
                   <th data-today={isToday || undefined} aria-current={isToday ? 'date' : undefined} className={`relative border-r border-slate-200 border-b-slate-100 px-2 py-2.5 text-center last:border-r-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-pressed ${isToday ? 'bg-[var(--sched-today)]' : 'bg-slate-50'}`}
-                    colSpan={sessions.length} id={`schedule-day-${day.date}`} key={day.date} scope="colgroup"
+                    colSpan={shifts.length} id={`schedule-day-${day.date}`} key={day.date} scope="colgroup"
                     tabIndex={locked ? 0 : undefined} {...(locked ? tooltip.bindings([dateLabel, reason]) : {})}>
                     <div className={`mc-table-header font-bold uppercase tracking-wider ${isToday ? 'text-white' : 'text-slate-600'}`}>{weekday}</div>
                     <time className={`block text-base leading-6 font-bold tabular-nums ${isToday ? 'text-white' : 'text-slate-900'}`} dateTime={day.date}>
@@ -138,19 +146,20 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                 );
               })}
             </tr>
-            <tr>{week.days.flatMap(day => sessions.map(session => (
-              <th data-today={day.date === today || undefined} className={`py-2.5 border-b border-slate-200 bg-slate-50 text-center mc-table-header font-bold uppercase tracking-wider text-slate-600 ${session === 'AFTERNOON' ? 'border-r last:border-r-0' : ''}`}
-                id={`${day.date}-${session}`} key={`${day.date}-${session}`} scope="col">{session === 'MORNING' ? 'Sáng' : 'Chiều'}</th>
+            <tr>{week.days.flatMap(day => shifts.map((shift, shiftIndex) => (
+              <th data-today={day.date === today || undefined} className={`py-2.5 border-b border-slate-200 bg-slate-50 text-center mc-table-header font-bold uppercase tracking-wider text-slate-600 ${shiftIndex === shifts.length - 1 ? 'border-r last:border-r-0' : ''}`}
+                id={`${day.date}-${shift.session}`} key={`${day.date}-${shift.session}`} scope="col">{shift.label}</th>
             )))}</tr>
           </thead>
           <tbody>{rooms.map(room => (
             <AdminDetailRow key={room.roomId} title={`Lịch phân công ${room.name}`} hoverHighlight={false} disabled={disabled} fields={[
               ['Phòng', room.name], ['Trạng thái phòng', room.active ? 'Đang hoạt động' : 'Ngừng hoạt động'],
-              ...indexedDays.map(day => [scheduleDateLabel(day.date, true), sessions.map(session => {
-                const base = day.byCell.get(`${room.roomId}:${session}`);
-                const cell = base ? displayedCell(base, day.date, edits) : null;
-                const status = getScheduleStatus(cell, Boolean(edits[cellKey(room.roomId, day.date, session)]));
-                return `${session === 'MORNING' ? 'Sáng' : 'Chiều'}: ${cell?.doctorName ?? 'Chưa phân công'}${status ? ` (${status.label})` : ''}`;
+              ...week.days.map(day => [scheduleDateLabel(day.date, true), shifts.map(shift => {
+                const base = resolveCell(week, assignmentIndex, room, day, shift.session, today);
+                const cell = displayedCell(base, edits);
+                const status = getScheduleStatus(cell, Boolean(edits[cellKey(room.roomId, day.date, shift.session)]));
+                const doctorLabel = cell.doctorName === null ? 'Chưa phân công' : cell.doctorName;
+                return `${shift.label}: ${doctorLabel}${status ? ` (${status.label})` : ''}`;
               }).join('\n')] as const),
             ]}>
               <th className={`sticky left-0 z-10 h-20 border-b border-r border-slate-200 bg-white px-3 py-0 ${roomDividerClass}`} id={`schedule-room-${room.roomId}`} scope="row">
@@ -163,19 +172,18 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                   {!room.active && <span className="mt-1 block text-xs font-semibold text-rose-700">Ngừng hoạt động</span>}
                 </div>
               </th>
-              {indexedDays.flatMap(day => sessions.map(session => {
-                const base = day.byCell.get(`${room.roomId}:${session}`);
-                const cell = base ? displayedCell(base, day.date, edits) : null;
+              {week.days.flatMap(day => shifts.map((shift, shiftIndex) => {
+                const session = shift.session;
+                const base = resolveCell(week, assignmentIndex, room, day, session, today);
+                const cell = displayedCell(base, edits);
                 const dirty = Boolean(edits[cellKey(room.roomId, day.date, session)]);
-                const locked = !cell || cell.locked || day.locked || day.date < today || !room.active;
-                const reasonCode = cell?.lockReason ?? day.lockReason;
-                const lockReason = day.date < today ? 'Ngày đã qua không thể chỉnh sửa.'
-                  : !room.active ? 'Phòng đã ngừng hoạt động.'
-                  : scheduleLockLabel(reasonCode) || 'Ca không khả dụng.';
+                const locked = cell.locked;
+                const reasonCode = cell.lockReason;
+                const lockReason = cellLockText(day.date, today, reasonCode);
                 const selected = selectedCell?.roomId === room.roomId && selectedCell.date === day.date && selectedCell.session === session;
-                const context = `${room.name}, ${scheduleDateLabel(day.date)}, ca ${session === 'MORNING' ? 'sáng' : 'chiều'}`;
+                const context = `${room.name}, ${scheduleDateLabel(day.date)}, ca ${shift.label.toLowerCase()}`;
                 const lifecycle = getScheduleStatus(cell, dirty);
-                const doctorName = cell?.doctorName;
+                const doctorName = cell.doctorName;
                 const name = doctorName ?? (locked ? 'Chưa phân công' : 'Phân công bác sĩ');
                 const availability = locked ? 'Không thể chỉnh sửa' : disabled ? 'Tạm thời không thể chỉnh sửa' : 'Có thể chỉnh sửa';
                 const detail = [name, ...(lifecycle ? [lifecycle.label] : []), availability, ...(locked ? [lockReason] : [])];
@@ -189,7 +197,7 @@ export function ScheduleGrid({ week, edits, selectedCell, today, disabled, onSel
                   )}
                 </>;
                 return (
-                  <td className={`relative ${day.date === today ? todayColumnClass : ''} border-r border-b border-slate-100 p-1 align-middle last:border-r-0 ${session === 'AFTERNOON' ? 'border-r-slate-200' : ''}`}
+                  <td className={`relative ${day.date === today ? todayColumnClass : ''} border-r border-b border-slate-100 p-1 align-middle last:border-r-0 ${shiftIndex === shifts.length - 1 ? 'border-r-slate-200' : ''}`}
                     headers={`schedule-room-${room.roomId} schedule-day-${day.date} ${day.date}-${session}`} key={`${day.date}-${session}`}
                     {...tooltip.bindings(detail)}>
                     {locked ? (

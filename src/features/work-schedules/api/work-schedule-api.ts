@@ -6,18 +6,51 @@ function record(value: unknown): value is Record<string, unknown> {
 }
 const dateString = (value: unknown) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(`${value}T12:00:00Z`));
 const nullableString = (value: unknown) => value === null || typeof value === 'string';
+const sessionValues = ['MORNING', 'AFTERNOON'];
+const statusValues = ['DRAFT', 'ACTIVE', 'CANCELLED'];
+function isValidSession(value: unknown): boolean {
+  return sessionValues.includes(String(value));
+}
+function isValidShift(shift: unknown): boolean {
+  if (!record(shift)) return false;
+  return isValidSession(shift.session) && typeof shift.label === 'string'
+    && typeof shift.startTime === 'string' && typeof shift.endTime === 'string';
+}
+function isValidRoom(room: unknown): boolean {
+  if (!record(room)) return false;
+  const basicOk = typeof room.roomId === 'number' && typeof room.name === 'string' && typeof room.code === 'string'
+    && typeof room.roomType === 'string' && typeof room.active === 'boolean';
+  const serviceTypeOk = room.serviceType == null || room.serviceType === 'BHYT' || room.serviceType === 'SERVICE';
+  return basicOk && serviceTypeOk;
+}
+function isValidShiftLock(shiftLock: unknown): boolean {
+  if (!record(shiftLock)) return false;
+  return isValidSession(shiftLock.session) && nullableString(shiftLock.lockReason);
+}
+function isValidDay(day: unknown): boolean {
+  if (!record(day)) return false;
+  if (!dateString(day.date) || typeof day.locked !== 'boolean' || !nullableString(day.lockReason)) return false;
+  if (!Array.isArray(day.shiftLocks)) return false;
+  return day.shiftLocks.every(isValidShiftLock);
+}
+function isValidAssignment(assignment: unknown): boolean {
+  if (!record(assignment)) return false;
+  const idsOk = typeof assignment.scheduleId === 'number' && typeof assignment.roomId === 'number' && typeof assignment.staffId === 'number';
+  const dateOk = dateString(assignment.workDate) && isValidSession(assignment.session);
+  const doctorOk = typeof assignment.doctorName === 'string' && statusValues.includes(String(assignment.status));
+  const updatedAtOk = nullableString(assignment.updatedAt);
+  const lockOk = typeof assignment.locked === 'boolean' && nullableString(assignment.lockReason);
+  return idsOk && dateOk && doctorOk && updatedAtOk && lockOk;
+}
 function weekResponse(value: unknown): WorkScheduleWeek {
-  if (!record(value) || !dateString(value.weekStart) || typeof value.specialtyId !== 'number'
-    || !Array.isArray(value.rooms) || !Array.isArray(value.days)
-    || typeof value.assignedCount !== 'number' || typeof value.totalCount !== 'number'
-    || !value.rooms.every((room) => record(room) && typeof room.roomId === 'number' && typeof room.name === 'string' && typeof room.code === 'string' && typeof room.roomType === 'string' && typeof room.active === 'boolean'
-      && (room.serviceType == null || room.serviceType === 'BHYT' || room.serviceType === 'SERVICE'))
-    || !value.days.every((day) => record(day) && dateString(day.date) && typeof day.locked === 'boolean' && nullableString(day.lockReason) && Array.isArray(day.cells)
-      && day.cells.every((cell) => record(cell) && typeof cell.roomId === 'number' && ['MORNING', 'AFTERNOON'].includes(String(cell.session))
-        && typeof cell.locked === 'boolean' && nullableString(cell.lockReason) && (cell.scheduleId === null || typeof cell.scheduleId === 'number')
-        && (cell.staffId === null || typeof cell.staffId === 'number') && (cell.doctorName === null || typeof cell.doctorName === 'string')
-        && (cell.updatedAt === null || typeof cell.updatedAt === 'string') && (cell.status === null || ['DRAFT', 'ACTIVE', 'CANCELLED'].includes(String(cell.status)))))) {
-    throw new Error('Dữ liệu lịch từ máy chủ không hợp lệ. Vui lòng tải lại.');
+  const invalidMessage = 'Dữ liệu lịch từ máy chủ không hợp lệ. Vui lòng tải lại.';
+  if (!record(value) || !dateString(value.weekStart) || typeof value.specialtyId !== 'number') throw new Error(invalidMessage);
+  if (!Array.isArray(value.shifts) || !Array.isArray(value.rooms) || !Array.isArray(value.days) || !Array.isArray(value.assignments)) {
+    throw new Error(invalidMessage);
+  }
+  if (!value.shifts.every(isValidShift) || !value.rooms.every(isValidRoom)
+    || !value.days.every(isValidDay) || !value.assignments.every(isValidAssignment)) {
+    throw new Error(invalidMessage);
   }
   return value as unknown as WorkScheduleWeek;
 }

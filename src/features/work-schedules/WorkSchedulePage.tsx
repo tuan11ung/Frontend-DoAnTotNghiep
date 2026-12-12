@@ -10,8 +10,28 @@ import { ScheduleGrid } from './components/ScheduleGrid';
 import { ScheduleRulesInfo } from './components/ScheduleRulesInfo';
 import { ScheduleToolbar } from './components/ScheduleToolbar';
 import { getScheduleStatus } from './components/schedule-status';
-import { cellKey, displayedCell, scheduleDateLabel } from './schedule-utils';
+import { cellKey, findCellView, scheduleDateLabel } from './schedule-utils';
+import type { WorkScheduleWeek } from './types';
 import { useWorkSchedule } from './hooks/use-work-schedule';
+
+// True when the week has a draft assignment in the future whose cell is still editable.
+function weekHasPublishableDraft(week: WorkScheduleWeek | null, today: string): boolean {
+  if (!week) return false;
+  for (const assignment of week.assignments) {
+    if (assignment.status !== 'DRAFT' || assignment.workDate < today) continue;
+    const cell = findCellView(week, assignment.roomId, assignment.workDate, assignment.session, today);
+    if (cell && !cell.locked) return true;
+  }
+  return false;
+}
+
+// Popover text of the shift, e.g. "Ca sáng", built from the short label in the week data.
+function shiftLabel(week: WorkScheduleWeek | null, session: string): string {
+  if (!week) return session;
+  const shift = week.shifts.find((item) => item.session === session);
+  if (shift) return `Ca ${shift.label.toLowerCase()}`;
+  return session;
+}
 
 const gridFrameHeight = 'h-[clamp(16rem,54dvh,38rem)]';
 const footerButtonBase = 'inline-flex h-11 items-center justify-center gap-2 px-3.5 mc-button-text disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary-pressed';
@@ -24,7 +44,7 @@ export function WorkSchedulePage({ enabled = true }: { enabled?: boolean }) {
   const scrollLeft = useRef(0);
   const { week, edits, dirtyCount, loading, busy, selected, selectedCell, selectedRoom, today } = state;
 
-  const hasDraft = dirtyCount > 0 || Boolean(week?.days.some((day) => day.date >= today && day.cells.some((cell) => cell.status === 'DRAFT' && !cell.locked)));
+  const hasDraft = dirtyCount > 0 || weekHasPublishableDraft(week, today);
   const canAssign = Boolean(selected && selectedCell && selectedRoom && selected.date >= today && !selectedCell.locked && !busy && !loading && !state.needsReload);
   const selectedStatus = selected && getScheduleStatus(selectedCell, Boolean(edits[cellKey(selected.roomId, selected.date, selected.session)]));
   const disabledAction = !enabled || busy || loading || state.needsReload;
@@ -101,7 +121,7 @@ export function WorkSchedulePage({ enabled = true }: { enabled?: boolean }) {
           published={selectedCell.status === 'ACTIVE'}
           status={selectedStatus?.label} roomName={selectedRoom.name} rooms={week?.rooms ?? []}
           doctorName={selectedCell.doctorName}
-          dateAndShift={`${scheduleDateLabel(selected.date)} · ${selected.session === 'MORNING' ? 'Ca sáng' : 'Ca chiều'}`}
+          dateAndShift={`${scheduleDateLabel(selected.date)} · ${shiftLabel(week, selected.session)}`}
           trigger={selected.trigger} />
       )}
     </section>

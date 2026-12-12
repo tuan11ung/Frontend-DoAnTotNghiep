@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminApiError } from '../../facility-admin/api/admin-api-client';
 import { workScheduleApi } from '../api/work-schedule-api';
-import { buildDraftChanges, cellKey, displayedCell, getScheduleMonday, getScheduleToday, scheduleDateLabel } from '../utils/schedule-utils';
-import type { DoctorAssignmentOption, DraftEdits, ScheduleSpecialty, SelectedScheduleCell, WorkScheduleWeek } from '../models/types/work-schedule.types';
+import { buildDraftChanges, cellKey, displayedCell, findCellView, getScheduleMonday, getScheduleToday, scheduleDateLabel } from '../utils/schedule-utils';
+import type { DoctorAssignmentOption, DraftEdits, ScheduleSpecialty, ScheduleCellView, SelectedScheduleCell, WorkScheduleWeek } from '../models/types/work-schedule.types';
 
 function errorMessage(error: unknown, week: WorkScheduleWeek | null): string {
   if (error instanceof TypeError) return 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối và thử lại.';
@@ -13,7 +13,9 @@ function errorMessage(error: unknown, week: WorkScheduleWeek | null): string {
     const detail = error.details as Record<string, unknown>;
     if (typeof detail.roomId === 'number' && typeof detail.workDate === 'string') {
       const room = week?.rooms.find((item) => item.roomId === detail.roomId);
-      message += ` (${room?.name ?? `Phòng ${detail.roomId}`}, ${scheduleDateLabel(detail.workDate)}, ${detail.session === 'MORNING' ? 'ca sáng' : 'ca chiều'}).`;
+      const shift = week?.shifts.find((item) => item.session === detail.session);
+      const shiftLabel = shift ? `ca ${shift.label.toLowerCase()}` : String(detail.session);
+      message += ` (${room?.name ?? `Phòng ${detail.roomId}`}, ${scheduleDateLabel(detail.workDate)}, ${shiftLabel}).`;
     } else if (typeof detail.changeIndex === 'number') {
       message += ` (Thay đổi thứ ${detail.changeIndex + 1}).`;
     }
@@ -101,17 +103,31 @@ export function useWorkSchedule(enabled = true) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirtyCount]);
 
-  const selectedDay = week?.days.find((day) => day.date === selected?.date);
-  const selectedBase = selectedDay?.cells.find((cell) => cell.roomId === selected?.roomId && cell.session === selected?.session);
-  const selectedCell = selectedBase && selected ? displayedCell(selectedBase, selected.date, edits) : null;
+  let selectedBase: ScheduleCellView | null = null;
+  if (week && selected) {
+    selectedBase = findCellView(week, selected.roomId, selected.date, selected.session, today);
+  }
+  const selectedCell = selectedBase && selected ? displayedCell(selectedBase, edits) : null;
   const selectedRoom = week?.rooms.find((room) => room.roomId === selected?.roomId);
+  // Cells of other rooms in the same date and shift as the selected cell.
+  function findOtherCells(): ScheduleCellView[] {
+    const result: ScheduleCellView[] = [];
+    if (!week || !selected) return result;
+    for (const room of week.rooms) {
+      if (room.roomId === selected.roomId) continue;
+      const cell = findCellView(week, room.roomId, selected.date, selected.session, today);
+      if (cell) result.push(cell);
+    }
+    return result;
+  }
+  // Built once per render, not once per doctor.
+  const otherCells = findOtherCells();
   const doctorOptions = options.map((doctor) => {
     if (!selected) return doctor;
-    const otherCells = selectedDay?.cells.filter((cell) => cell.roomId !== selected?.roomId && cell.session === selected?.session) ?? [];
-    const occupied = otherCells.find((cell) => displayedCell(cell, selected.date, edits).staffId === doctor.id);
+    const occupied = otherCells.find((cell) => displayedCell(cell, edits).staffId === doctor.id);
     const original = otherCells.find((cell) => cell.staffId === doctor.id);
     const locallyReleased = original && edits[cellKey(original.roomId, selected.date, original.session)]?.staffId !== undefined
-      && displayedCell(original, selected.date, edits).staffId !== doctor.id;
+      && displayedCell(original, edits).staffId !== doctor.id;
     const disabled = Boolean(occupied) || (doctor.disabled && !locallyReleased);
     return { ...doctor, disabled, assignedRoom: occupied ? week?.rooms.find((room) => room.roomId === occupied.roomId)?.code : disabled ? doctor.assignedRoom : undefined };
   });
@@ -150,9 +166,9 @@ export function useWorkSchedule(enabled = true) {
   const cancelDiscard = useCallback(() => setDiscardAction(null), []);
   function openCell(selection: SelectedScheduleCell) {
     if (writing.current || loading || needsReload) return;
-    const day = week?.days.find((item) => item.date === selection.date);
-    const cell = day?.cells.find((item) => item.roomId === selection.roomId && item.session === selection.session);
-    if (!cell || cell.locked || day?.locked || selection.date < getScheduleToday()) return;
+    if (!week) return;
+    const cell = findCellView(week, selection.roomId, selection.date, selection.session, getScheduleToday());
+    if (!cell || cell.locked || selection.date < getScheduleToday()) return;
     if (dirtyCount >= 500 && !edits[cellKey(selection.roomId, selection.date, selection.session)] && cell.status !== 'ACTIVE') {
       setError('Mỗi lần lưu tối đa 500 thay đổi. Hãy lưu nháp trước khi sửa thêm ô.'); return;
     }
@@ -171,7 +187,7 @@ export function useWorkSchedule(enabled = true) {
     setPublishPending(false);
     writing.current = true; setBusy(true); setError(''); setNotice(''); closePopover();
     try {
-      const changes = buildDraftChanges(week, edits);
+      const changes = buildDraftChanges(week, edits, today);
       if (action === 'save-draft' && !changes.length) return;
       const data = await workScheduleApi.save(action, { weekStart, specialtyId, changes });
       setWeek(data); setEdits({}); setNoticeTone('success'); setNotice(action === 'publish' ? 'Đã công bố các ca nháp hợp lệ và cập nhật lịch.' : 'Đã lưu nháp. Các ca nháp chưa mở đặt khám.');
