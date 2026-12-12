@@ -25,7 +25,6 @@ import {
     type PendingAppointment,
     type ReceptionAppointment,
     type ReceptionInvoice,
-    type ReceptionSlot,
     type SpecialtyTransferQuote
 } from '../api/reception-api';
 import {useReceptionData} from '../ReceptionDataProvider';
@@ -151,7 +150,7 @@ export function ReceptionAppointments({
     const [revision, setRevision] = useState(0);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
-    const [slots, setSlots] = useState<ReceptionSlot[] | null>(null);
+    const [specialties, setSpecialties] = useState<{ id: number; name: string }[] | null>(null);
     const [assignmentSpecialtyId, setAssignmentSpecialtyId] = useState('');
     const [notice, setNotice] = useState('');
     const [edit, setEdit] = useState<string | null>(null);
@@ -208,8 +207,8 @@ export function ReceptionAppointments({
     useEffect(() => {
         if (!pending || appointment?.status !== 'PENDING_SPECIALTY') return;
         const controller = new AbortController();
-        receptionApi.slots(appointment.appointmentDate, false, controller.signal, appointment.appointmentId).then(data => {
-            if (!controller.signal.aborted) setSlots(data);
+        receptionApi.specialties(controller.signal).then(data => {
+            if (!controller.signal.aborted) setSpecialties(data);
         }).catch(e => {
             if (!controller.signal.aborted) setError(receptionError(e));
         });
@@ -222,7 +221,7 @@ export function ReceptionAppointments({
         setBusy(true);
         setError('');
         setNotice('');
-        setSlots(null);
+        setSpecialties(null);
         setAssignmentSpecialtyId('');
         try {
             setAppointment(await receptionApi.appointment(value.trim()));
@@ -325,7 +324,13 @@ export function ReceptionAppointments({
             if (pending) {
                 const updated = await receptionApi.assign(appointment.appointmentId, Number(assignmentSpecialtyId));
                 setAppointment(updated);
-                setNotice(demo ? 'Đã phân chuyên khoa trong dữ liệu demo. Không gửi email thật.' : 'Đã phân chuyên khoa. Email xác nhận đang được gửi đến tài khoản đã đặt lịch.');
+                if (demo) {
+                    setNotice('Đã phân chuyên khoa trong dữ liệu demo. Không gửi email thật.');
+                } else if (updated.emailStatus) {
+                    setNotice('Đã phân chuyên khoa. Email xác nhận đang được gửi đến tài khoản đã đặt lịch.');
+                } else {
+                    setNotice('Đã phân chuyên khoa. Tài khoản đặt lịch không có email nên không gửi thư xác nhận.');
+                }
                 setRevision(v => v + 1);
             } else {
                 if (!appointment.qrToken) throw new Error('Lịch chưa có mã tiếp nhận hợp lệ.');
@@ -361,7 +366,12 @@ export function ReceptionAppointments({
                 }
             }
         } catch (e) {
-            setError(receptionError(e));
+            let message = receptionError(e);
+            // Server báo hết chỗ: chuyên khoa vừa chọn không còn slot hợp lệ trong khung giờ đã đặt.
+            if (pending && e instanceof ClinicalApiError && e.code === 'APPOINTMENT_SLOT_UNAVAILABLE') {
+                message = 'Chuyên khoa này không còn chỗ trong khung giờ người bệnh đã đặt. Vui lòng chọn chuyên khoa khác.';
+            }
+            setError(message);
             setRevision(v => v + 1);
             try {
                 setAppointment(await receptionApi.appointment(appointment.appointmentCode));
@@ -493,7 +503,18 @@ export function ReceptionAppointments({
                 } else {
                     // Moved to a later day: still an online booking, checked in on that day.
                     const moved = result.appointment;
-                    setNotice(`Đã chuyển lịch sang ${moved.specialtyName ?? 'chuyên khoa mới'}, ngày ${formatDisplayDate(moved.appointmentDate)} ${moved.startTime.slice(0, 5)}. ${demo ? 'Dữ liệu demo không gửi email thật.' : 'Email xác nhận kèm mã QR mới đang được gửi cho bệnh nhân.'}`);
+                    let specialtyName = moved.specialtyName;
+                    if (!specialtyName) {
+                        specialtyName = 'chuyên khoa mới';
+                    }
+                    let emailNote = 'Chưa có email xác nhận mới được gửi, vui lòng báo lại bệnh nhân thông tin lịch mới.';
+                    if (demo) {
+                        emailNote = 'Dữ liệu demo không gửi email thật.';
+                    } else if (moved.emailStatus === 'QUEUED') {
+                        // QUEUED nghĩa là thư mới vừa được xếp hàng; SENT chỉ là thư cũ đã gửi trước đó.
+                        emailNote = 'Email xác nhận kèm mã QR mới đang được gửi cho bệnh nhân.';
+                    }
+                    setNotice(`Đã chuyển lịch sang ${specialtyName}, ngày ${formatDisplayDate(moved.appointmentDate)} ${moved.startTime.slice(0, 5)}. ${emailNote}`);
                 }
                 onUpdated?.();
             }}/>}
@@ -597,7 +618,7 @@ export function ReceptionAppointments({
         {appointment && <AppointmentDetailsContainer popup={pending} onClose={() => {
             if (busy) return;
             setAppointment(null);
-            setSlots(null);
+            setSpecialties(null);
             setAssignmentSpecialtyId('');
             setError('');
         }}>
@@ -714,19 +735,20 @@ export function ReceptionAppointments({
                 {(!detailOnly || pending) && <form onSubmit={act} className="space-y-4">{pending && appointment.status === 'PENDING_SPECIALTY' && <>
                     <label className="block text-sm font-bold">Chuyên khoa
                         <FormSelect label="Chuyên khoa phân công" className={receptionField} required
-                                    value={assignmentSpecialtyId} disabled={busy || slots === null}
-                                    onChange={e => setAssignmentSpecialtyId(e.target.value)}>
+                                    value={assignmentSpecialtyId} disabled={busy || specialties === null}
+                                    onChange={e => {
+                                        setAssignmentSpecialtyId(e.target.value);
+                                        setError('');
+                                    }}>
                             <option value="">Chọn chuyên khoa</option>
-                            {[...new Map((slots ?? []).map(slot => [slot.specialtyId, slot.specialtyName])).entries()]
-                                .map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                            {specialties !== null && specialties.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
                         </FormSelect>
                     </label>
                     <p className="text-sm text-slate-600">Hệ thống sẽ phân phòng và bác sĩ trong khung giờ đã đặt.</p>
-                    {slots?.length === 0 && (
-                        <p className="text-sm text-amber-800">Chưa có chuyên khoa còn chỗ phù hợp trong khung giờ này.</p>
+                    {specialties !== null && specialties.length === 0 && (
+                        <p className="text-sm text-amber-800">Cơ sở chưa có chuyên khoa nào đang hoạt động.</p>
                     )}
-                    <button type="submit" className={receptionButton} disabled={busy || !assignmentSpecialtyId}>Xác nhận phân chuyên
-                        khoa và gửi email
+                    <button type="submit" className={receptionButton} disabled={busy || !assignmentSpecialtyId}>Xác nhận phân chuyên khoa
                     </button>
                 </>}
                     {!detailOnly && !pending && allowCheckIn && ['BOOKED', 'ABSENT'].includes(appointment.status) && <>
