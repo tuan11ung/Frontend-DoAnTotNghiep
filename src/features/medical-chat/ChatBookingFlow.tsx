@@ -48,10 +48,10 @@ const MAX_REASON_LENGTH = 500;
 const INITIAL_WEEKS = 2;
 const WEEKDAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
-const choiceClass = 'w-full rounded-lg border border-tint-border bg-white px-3 py-2 text-left text-sm hover:border-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed';
-const primaryClass = 'rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary-pressed disabled:opacity-50';
-const dayTileClass = 'rounded-lg border border-tint-border bg-white px-1.5 py-1 text-center text-xs text-navy hover:border-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed';
-const linkButtonClass = 'text-xs font-semibold text-primary underline';
+const choiceClass = 'w-full rounded-lg border border-tint-border bg-white px-3 py-2 text-left text-base font-medium text-ink hover:border-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed';
+const primaryClass = 'rounded-lg bg-primary px-3 py-2 text-base font-semibold text-white hover:bg-primary-pressed disabled:opacity-50';
+const dayTileClass = 'rounded-lg border border-tint-border bg-white px-1.5 py-1 text-center text-xs font-semibold text-navy hover:border-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed';
+const linkButtonClass = 'text-sm font-semibold text-primary underline';
 
 // "2026-12-08" → "T3, 08/12"
 function formatDateLabel(isoDate: string): string {
@@ -144,7 +144,7 @@ function capacityColor(remaining: number): string {
   if (remaining <= 3) {
     return 'font-medium text-amber-700';
   }
-  return 'text-slate-500';
+  return 'text-ink-muted';
 }
 
 function slotId(slot: BookingSlot): string {
@@ -193,12 +193,12 @@ function errorMessage(caught: unknown, fallback: string): string {
 }
 
 function BotLine({ children }: { children: React.ReactNode }) {
-  return <p className="text-sm leading-6 text-slate-800">{children}</p>;
+  return <p className="text-base leading-6 font-medium text-ink">{children}</p>;
 }
 
 function Waiting({ text }: { text: string }) {
   return (
-    <p role="status" className="flex items-center gap-2 text-xs text-slate-500">
+    <p role="status" className="flex items-center gap-2 text-sm text-ink-muted">
       <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
       {text}
     </p>
@@ -402,7 +402,7 @@ function BookingConversation({ specialty, reasonSuggestion, bookingPageHref, onC
     <div className="space-y-3 rounded-lg border border-tint-border bg-white p-3">
       {renderTrail()}
       {renderStep()}
-      {error !== '' && step !== 'failed' && <p role="alert" className="text-xs text-red-700">{error}</p>}
+      {error !== '' && step !== 'failed' && <p role="alert" className="text-xs leading-4 text-danger">{error}</p>}
       <div ref={bottomRef} />
     </div>
   );
@@ -413,22 +413,22 @@ function BookingConversation({ specialty, reasonSuggestion, bookingPageHref, onC
       return null;
     }
     return (
-      <ul className="space-y-1 border-b border-slate-100 pb-2 text-xs text-slate-600">
+      <ul className="space-y-1 border-b border-tint-border pb-2 text-xs leading-4 text-ink-muted">
         <li>
-          Bệnh viện: <span className="font-semibold text-slate-800">{hospital.name}</span>{' '}
+          Bệnh viện: <span className="font-semibold text-ink">{hospital.name}</span>{' '}
           <button type="button" className={linkButtonClass} disabled={step === 'saving'}
             onClick={() => { setHospital(null); setError(''); setStep('chooseHospital'); }}>Đổi</button>
         </li>
         {date !== '' && (
           <li>
-            Ngày: <span className="font-semibold text-slate-800">{formatDateLabel(date)}</span>{' '}
+            Ngày: <span className="font-semibold text-ink">{formatDateLabel(date)}</span>{' '}
             <button type="button" className={linkButtonClass} disabled={step === 'saving'}
               onClick={() => { setDate(''); setSlot(null); setError(''); setStep('chooseDate'); }}>Đổi</button>
           </li>
         )}
         {slot !== null && (
           <li>
-            Giờ: <span className="font-semibold text-slate-800">{formatSlotLabel(slot)}</span>{' '}
+            Giờ: <span className="font-semibold text-ink">{formatSlotLabel(slot)}</span>{' '}
             <button type="button" className={linkButtonClass} disabled={step === 'saving'}
               onClick={() => { setSlot(null); setError(''); setStep('chooseTime'); }}>Đổi</button>
           </li>
@@ -465,7 +465,7 @@ function BookingConversation({ specialty, reasonSuggestion, bookingPageHref, onC
   function renderFailed() {
     return (
       <div className="space-y-2">
-        <p role="alert" className="text-sm text-red-700">{error}</p>
+        <p role="alert" className="text-base text-danger">{error}</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className={linkButtonClass}
             onClick={() => { setError(''); setMissingProfile(false); setStep('loading'); setLoadRevision(loadRevision + 1); }}>Thử lại</button>
@@ -491,8 +491,8 @@ function BookingConversation({ specialty, reasonSuggestion, bookingPageHref, onC
         <BotLine>Các bệnh viện có khám BHYT khoa <b>{specialty.name}</b>. Bạn muốn khám ở đâu?</BotLine>
         {hospitals.map((item) => (
           <button key={item.hospitalId} type="button" className={choiceClass} onClick={() => chooseHospital(item)}>
-            <span className="block font-semibold text-slate-900">{item.name}</span>
-            {item.address && <span className="block text-xs text-slate-500">{item.address}</span>}
+            <span className="block text-base font-semibold text-ink">{item.name}</span>
+            {item.address && <span className="block text-xs leading-4 text-ink-muted">{item.address}</span>}
           </button>
         ))}
       </div>
@@ -532,7 +532,7 @@ function BookingConversation({ specialty, reasonSuggestion, bookingPageHref, onC
         )}
         {visibleWeeks.map((week) => (
           <div key={week.label}>
-            <p className="mb-1 text-xs font-semibold text-slate-600">{week.label}</p>
+            <p className="mb-1 text-xs font-semibold text-ink-muted">{week.label}</p>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-1.5">
               {week.days.map((day) => (
                 <button key={day.date} type="button" className={dayTileClass} onClick={() => chooseDate(day.date)}>
@@ -572,25 +572,25 @@ function BookingConversation({ specialty, reasonSuggestion, bookingPageHref, onC
       <form onSubmit={confirmBooking} className="space-y-2">
         <BotLine>Vui lòng kiểm tra và xác nhận đặt lịch khám BHYT khoa <b>{specialty.name}</b>.</BotLine>
         {profiles.length > 1 && (
-          <label className="block text-xs text-slate-600">
+          <label className="block text-sm font-semibold text-ink-muted">
             Người đi khám
             <select value={patientId === null ? '' : String(patientId)} disabled={saving}
               onChange={(event) => setPatientId(Number(event.target.value))}
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-slate-900">
+              className="mt-1 block w-full rounded-lg border border-tint-border px-3 py-2 text-base font-medium text-ink">
               {profiles.map((profile) => (
                 <option key={profile.id} value={profile.id}>{profile.fullName}</option>
               ))}
             </select>
           </label>
         )}
-        <label className="block text-xs text-slate-600">
+        <label className="block text-sm font-semibold text-ink-muted">
           Lý do khám
           <textarea value={reason} maxLength={MAX_REASON_LENGTH} rows={2} required disabled={saving}
             onChange={(event) => setReason(event.target.value)}
-            className="mt-1 block w-full resize-none rounded-lg border border-slate-300 px-2 py-1.5 text-sm text-slate-900" />
+            className="mt-1 block w-full resize-none rounded-lg border border-tint-border px-3 py-2 text-base font-medium text-ink" />
         </label>
         <CareCostBreakdown cost={slot} estimated flat />
-        <p className="text-xs text-slate-500">
+        <p className="text-xs leading-4 text-ink-muted">
           Khung giờ là thời gian dự kiến có mặt để check-in, không phải giờ khám chính xác.
         </p>
         <button type="submit" disabled={saving} className={primaryClass + ' flex items-center gap-2'}>
@@ -606,8 +606,8 @@ function BookingConversation({ specialty, reasonSuggestion, bookingPageHref, onC
       return null;
     }
     return (
-      <div className="space-y-1 text-sm text-slate-800">
-        <p className="font-semibold text-green-700">Đặt lịch thành công!</p>
+      <div className="space-y-1 text-base font-medium text-ink">
+        <p className="font-semibold text-brand-teal">Đặt lịch thành công!</p>
         <p>Mã lịch hẹn: <b>{appointment.appointmentCode}</b></p>
         <p>{appointment.hospitalName} · khoa {specialty.name}</p>
         <p>

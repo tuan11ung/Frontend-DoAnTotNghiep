@@ -26,8 +26,8 @@ function needsSafetyNote(response: ChatAnswer): boolean {
 function EmergencyBlock({ message }: { message: string }) {
   return (
     <>
-      <p className="whitespace-pre-wrap wrap-anywhere font-semibold text-red-700">{message}</p>
-      <a href="tel:115" className="font-bold text-red-700 underline">Gọi 115 ngay</a>
+      <p className="whitespace-pre-wrap wrap-anywhere font-semibold text-danger">{message}</p>
+      <a href="tel:115" className="font-bold text-danger underline">Gọi 115 ngay</a>
     </>
   );
 }
@@ -41,7 +41,7 @@ function NoMatchBookingLink({ onClose }: { onClose: () => void }) {
         Nếu đặt khám dịch vụ và chưa biết chọn khoa nào, bạn có thể liên hệ bộ phận tiếp đón để được hướng dẫn.
       </p>
       <Link
-        className="inline-block rounded-lg bg-primary px-3 py-1.5 font-semibold text-white hover:bg-primary-pressed"
+        className="inline-block rounded-lg bg-primary px-3 py-2 text-base font-semibold text-white hover:bg-primary-pressed"
         href={bookingHref(null)}
         onClick={onClose}
       >
@@ -75,12 +75,12 @@ function SpecialtyBooking({ specialty, reasonSuggestion, onClose }: {
     <div className="flex flex-wrap items-center gap-3">
       <button
         type="button"
-        className="rounded-lg bg-primary px-3 py-1.5 font-semibold text-white hover:bg-primary-pressed"
+        className="rounded-lg bg-primary px-3 py-2 text-base font-semibold text-white hover:bg-primary-pressed"
         onClick={() => setStarted(true)}
       >
         Đặt lịch khám khoa {specialty.name}
       </button>
-      <Link className="text-xs font-semibold text-primary underline" href={pageHref} onClick={onClose}>
+      <Link className="text-sm font-semibold text-primary underline" href={pageHref} onClick={onClose}>
         Mở trang đặt khám
       </Link>
     </div>
@@ -116,7 +116,7 @@ export function ChatReply({ response, isCurrent, reasonSuggestion, onClose }: {
         </p>
       )}
       {bookingAction}
-      {needsSafetyNote(response) && <p className="text-xs leading-5 text-slate-500">{SAFETY_NOTE}</p>}
+      {needsSafetyNote(response) && <p className="text-xs leading-5 text-ink-muted">{SAFETY_NOTE}</p>}
     </>
   );
 }

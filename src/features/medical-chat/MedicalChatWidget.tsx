@@ -46,7 +46,7 @@ export function MedicalChatWidget() {
     <>
       <div id="medical-chat-panel" role="dialog" aria-label="Trợ lý y tế" inert={!open} data-open={open}
         onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } }}
-        className={`${styles.panel} fixed right-3 bottom-23 z-[70] flex ${sizeClass} flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:right-6 sm:bottom-24`}>
+        className={`${styles.panel} fixed right-3 bottom-23 z-[70] flex ${sizeClass} flex-col overflow-hidden rounded-2xl border border-tint-border bg-white shadow-2xl sm:right-6 sm:bottom-24`}>
         <MedicalChatPanel active={open} expanded={expanded} onToggleExpanded={() => setExpanded(!expanded)} onClose={close} draftRequest={draftRequest} />
       </div>
       <button ref={launcherRef} type="button" onClick={() => open ? close() : setOpen(true)}

@@ -102,8 +102,8 @@ export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, 
     <div className="flex h-full min-h-0 w-full flex-col">
       <header className="flex shrink-0 items-center justify-between gap-2 bg-primary px-4 py-3 text-white">
         <div>
-          <h2 className="text-base font-bold">Trợ lý y tế</h2>
-          <p className="mt-0.5 text-xs text-tint-border">
+          <h2 className="text-lg font-bold">Trợ lý y tế</h2>
+          <p className="mt-0.5 text-sm text-white/80">
             Hỗ trợ chọn chuyên khoa
           </p>
         </div>
@@ -125,35 +125,35 @@ export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, 
           </button>
         </div>
       </header>
-      <p className="shrink-0 border-b border-slate-100 bg-tint px-4 py-2 text-xs leading-5 text-slate-600">
+      <p className="shrink-0 border-b border-tint-border bg-tint px-4 py-2 text-sm leading-5 text-ink-muted">
         Câu trả lời của chatbot chỉ nhằm mục đích tư vấn và cung cấp thông tin. Để được chẩn đoán y tế chính xác, vui lòng hỏi ý kiến của bác sĩ.
       </p>
       <div ref={scrollRef} role="log" aria-label="Hội thoại tra cứu y tế" aria-live="polite" aria-relevant="additions"
         className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-white px-3 py-4">
-        {!exchanges.length && !pending && <div className="rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-600">
+        {!exchanges.length && !pending && <div className="rounded-xl bg-tint p-3 text-base leading-6 text-ink">
           Xin chào! Bạn muốn tìm hiểu về triệu chứng hay bệnh nào?
-          <p className="mt-1 text-xs text-slate-500">Hội thoại được lưu trên trình duyệt này. Bạn có thể xóa bằng biểu tượng thùng rác.</p>
+          <p className="mt-1 text-xs leading-4 text-ink-muted">Hội thoại được lưu trên trình duyệt này. Bạn có thể xóa bằng biểu tượng thùng rác.</p>
         </div>}
         {exchanges.map(({ id, question, response }) => (
           <article key={id} className="space-y-2">
-            <div className="ml-auto w-fit max-w-[90%] rounded-xl bg-primary px-3 py-2 text-sm text-white">
+            <div className="ml-auto w-fit max-w-[90%] rounded-xl bg-primary px-3 py-2 text-base leading-6 font-medium text-white">
               <p className="whitespace-pre-wrap wrap-anywhere">{question}</p>
             </div>
-            <div className="rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-800">
+            <div className="rounded-xl bg-tint p-3 text-base leading-6 font-medium text-ink">
               <ChatReply response={response} isCurrent={id === lastExchangeId} reasonSuggestion={reasonSuggestion} onClose={onClose} />
             </div>
           </article>
         ))}
         {pending && <div className="space-y-2">
-          <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-xl bg-primary px-3 py-2 text-sm wrap-anywhere text-white">{pending}</p>
-          <p role="status" className="flex items-center gap-2 text-xs text-slate-500"><LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Đang tra cứu và trả lời…</p>
+          <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-xl bg-primary px-3 py-2 text-base leading-6 font-medium wrap-anywhere text-white">{pending}</p>
+          <p role="status" className="flex items-center gap-2 text-sm text-ink-muted"><LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Đang tra cứu và trả lời…</p>
         </div>}
       </div>
-      <form onSubmit={handleSubmit} className="shrink-0 border-t border-slate-200 bg-white p-3">
+      <form onSubmit={handleSubmit} className="shrink-0 border-t border-tint-border bg-white p-3">
         {!exchanges.length && !pending && <div className="mb-2 flex flex-wrap gap-1.5" aria-label="Câu hỏi mẫu">
           {['Xin chào.', 'Tôi muốn đặt khám bệnh viện sớm nhất có thể'].map(example => (
             <button key={example} type="button" onClick={() => { setDraft(example); setError(''); inputRef.current?.focus(); }}
-              className="rounded-lg border border-tint-border px-2 py-1 text-xs text-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed">{example}</button>
+              className="rounded-lg border border-tint-border px-2.5 py-1.5 text-sm font-semibold text-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed">{example}</button>
           ))}
         </div>}
         <label htmlFor="medical-chat-question" className="sr-only">Câu hỏi của bạn</label>
@@ -162,16 +162,16 @@ export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, 
             readOnly={pending !== null} onChange={event => setDraft(event.target.value)} onKeyDown={handleInputKeyDown}
             aria-describedby={'medical-chat-hint' + (error ? ' medical-chat-error' : '')}
             placeholder="Nhập câu hỏi của bạn…"
-            className="block min-w-0 flex-1 resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-pressed focus:outline-2 focus:outline-tint-border read-only:bg-slate-50" />
+            className="block min-w-0 flex-1 resize-none rounded-lg border border-tint-border px-3 py-2 text-base leading-6 font-medium text-ink placeholder:text-ink-muted focus:border-primary-pressed focus:outline-2 focus:outline-tint-border read-only:bg-tint" />
           <button type="submit" disabled={!draft.trim() || pending !== null} aria-label={error ? 'Gửi lại câu hỏi' : 'Gửi câu hỏi'}
             className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-white hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-pressed disabled:cursor-not-allowed disabled:opacity-40">
             {pending ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <Send aria-hidden="true" className="size-4" />}
           </button>
         </div>
-        {error && <p id="medical-chat-error" role="alert" className="mt-2 text-xs text-red-700">{error} Câu hỏi vẫn được giữ để gửi lại.</p>}
-        {storageError && <p role="alert" className="mt-2 text-xs text-amber-800">Không ghi được vào bộ nhớ trình duyệt. Hội thoại mới chỉ được giữ trong lần mở website này.</p>}
-        <p id="medical-chat-hint" className="mt-2 text-xs leading-4 text-slate-500">Enter để gửi · Alt+Enter để xuống dòng</p>
-        <p className="text-[10px] leading-4 text-slate-500">{draft.length}/4000 ký tự · Lưu {HISTORY_LIMIT} lượt gần nhất trên thiết bị.</p>
+        {error && <p id="medical-chat-error" role="alert" className="mt-2 text-xs leading-4 text-danger">{error} Câu hỏi vẫn được giữ để gửi lại.</p>}
+        {storageError && <p role="alert" className="mt-2 text-xs leading-4 text-amber-800">Không ghi được vào bộ nhớ trình duyệt. Hội thoại mới chỉ được giữ trong lần mở website này.</p>}
+        <p id="medical-chat-hint" className="mt-2 text-xs leading-4 text-ink-muted">Enter để gửi · Alt+Enter để xuống dòng</p>
+        <p className="text-xs leading-4 text-ink-muted">{draft.length}/4000 ký tự · Lưu {HISTORY_LIMIT} lượt gần nhất trên thiết bị.</p>
       </form>
     </div>
   );
