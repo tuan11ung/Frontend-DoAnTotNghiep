@@ -40,9 +40,9 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
   function renderNavigationItem(item: WorkspaceNavigationItem<S>) {
     const Icon = item.icon;
     const isActive = activeSection === item.id;
-    const className = `group flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left ${recordStyle ? 'text-sm' : 'mc-button-text'} font-semibold transition-colors ${isActive ? 'bg-white text-navy shadow-sm' : receptionClass('text-white hover:bg-white/15', 'text-white hover:bg-white/15')}`;
+    const className = `group flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left ${recordStyle ? 'text-sm' : 'mc-button-text'} font-semibold transition-colors ${isActive ? 'bg-white text-slate-800 shadow-sm' : receptionClass('text-white hover:bg-white/15', 'text-white hover:bg-white/15')}`;
     const content = <>
-      <Icon aria-hidden="true" className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-navy' : 'text-tint'}`} />
+      <Icon aria-hidden="true" className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-slate-800' : 'text-slate-300'}`} />
       <span className="flex-1">{item.label}</span>
     </>;
     return item.href !== undefined ? (
@@ -55,7 +55,7 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
   const closeMobileButton = (
     <button
       aria-label="Đóng menu"
-      className="ml-auto shrink-0 rounded-lg p-2 text-tint-border hover:bg-white/10 lg:hidden"
+      className="ml-auto shrink-0 rounded-lg p-2 text-slate-300 hover:bg-white/10 lg:hidden"
       onClick={onCloseMobile}
       type="button"
     >
@@ -64,26 +64,26 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
   );
 
   return (
-    <div className="flex h-full flex-col bg-navy text-white">
+    <div className="flex h-full flex-col bg-slate-800 text-white">
       {showBrandHeader && <div className="flex h-20 items-center gap-3 border-b border-white/10 px-5">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-navy shadow-sm">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-slate-800 shadow-sm">
           <HeartPulse aria-hidden="true" className="h-6 w-6" />
         </div>
         <div className="min-w-0">
           <p data-mc-sidebar-brand className={receptionClass('truncate mc-card-heading font-extrabold tracking-tight', 'truncate text-base font-extrabold tracking-tight')}>MedConnect</p>
-          <p className={receptionClass('truncate mc-caption text-tint-border', 'truncate text-xs text-tint-border')}>{title}</p>
+          <p className={receptionClass('truncate mc-caption text-slate-300', 'truncate text-xs text-slate-300')}>{title}</p>
         </div>
         {closeMobileButton}
       </div>}
 
       {context && <div className="border-b border-white/10 px-4 py-4">
         <div className="flex items-center gap-3 rounded-xl bg-white/7 px-3 py-3 ring-1 ring-white/10">
-          {context.avatar != null && <div className={receptionClass("flex h-10 w-10 items-center justify-center rounded-lg bg-tint-border mc-body font-extrabold text-navy", "flex h-10 w-10 items-center justify-center rounded-lg bg-tint-border text-sm font-extrabold text-navy")}>
+          {context.avatar != null && <div className={receptionClass("flex h-10 w-10 items-center justify-center rounded-lg bg-slate-200 mc-body font-extrabold text-slate-800", "flex h-10 w-10 items-center justify-center rounded-lg bg-slate-200 text-sm font-extrabold text-slate-800")}>
             {context.avatar}
           </div>}
           <div className="min-w-0">
             <p data-record-hospital-name className={`${recordStyle ? 'text-sm' : 'mc-body'} font-bold ${context.avatar == null ? 'wrap-anywhere' : 'truncate'}`}>{context.title}</p>
-            {context.description != null && <p className={receptionClass('mt-0.5 mc-caption text-tint-border', 'mt-0.5 text-xs text-tint-border')}>{context.description}</p>}
+            {context.description != null && <p className={receptionClass('mt-0.5 mc-caption text-slate-300', 'mt-0.5 text-xs text-slate-300')}>{context.description}</p>}
           </div>
           {!showBrandHeader && closeMobileButton}
         </div>
@@ -92,7 +92,7 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
       <nav aria-label={navigationLabel} className="custom-scrollbar-hide flex-1 space-y-6 overflow-y-auto px-3 py-5">
         {groups.map((group) => (
           <div key={group.label}>
-            <p data-mc-sidebar-group className={receptionClass('mb-2 px-3 mc-caption font-bold uppercase tracking-wider text-tint-border', 'mb-2 px-3 text-xs font-bold uppercase tracking-wider text-tint-border')}>
+            <p data-mc-sidebar-group className={receptionClass('mb-2 px-3 mc-caption font-bold uppercase tracking-wider text-slate-300', 'mb-2 px-3 text-xs font-bold uppercase tracking-wider text-slate-300')}>
               {group.label}
             </p>
             <div className="space-y-1">
@@ -110,11 +110,11 @@ function SidebarContent<S extends string>({ activeSection, title, showBrandHeade
       {(account != null || onLogout) && <div className="border-t border-white/10 p-3">
         {account != null && <div className="mb-2 flex items-center gap-3 rounded-lg px-3 py-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10">
-            {accountAvatar ?? <CircleUserRound className="h-5 w-5 text-tint-border" />}
+            {accountAvatar ?? <CircleUserRound className="h-5 w-5 text-slate-300" />}
           </div>
           <div className="min-w-0 flex-1">
             <p className={receptionClass('truncate mc-body font-semibold', 'truncate text-sm font-semibold')}>{account}</p>
-            <p className={receptionClass('truncate mc-caption text-tint-border', 'truncate text-xs text-tint-border')}>{roleLabel}</p>
+            <p className={receptionClass('truncate mc-caption text-slate-300', 'truncate text-xs text-slate-300')}>{roleLabel}</p>
           </div>
         </div>}
         {onLogout && <button className={receptionClass("flex w-full items-center gap-3 rounded-lg px-3 py-2.5 mc-button-text font-semibold text-white hover:bg-white/15", "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/15")} onClick={onLogout} type="button">

@@ -3,7 +3,7 @@
 import type { ClinicalAllergy } from '../api/consultation-api';
 import { checkMedicineAllergy } from '../prescription-allergy';
 import { Check, Plus } from 'lucide-react';
-import { ScrollableTable } from '@/src/shared/components/ScrollableTable';
+import { AdminTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
 import { useEffect, useRef } from 'react';
 import { clinicalGhostButton } from './clinical-ui';
 
@@ -47,11 +47,11 @@ export function MedicineSearchResults({ catalogue, loading, error, selectedIds, 
     observer.observe(sentinel.current);
     return () => observer.disconnect();
   }, [hasMore, loading, error, disabled, onLoadMore]);
-  return <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-    <ScrollableTable stickyActions ref={root} label="Kết quả tìm kiếm thuốc" aria-busy={loading} maxHeight="min(32rem, 60dvh)">
-      <table className="w-full min-w-[1000px] table-fixed text-left text-sm">
+  return <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white">
+    <AdminTable compactActions stickyActions ref={root} label="Kết quả tìm kiếm thuốc" aria-busy={loading} maxHeight="none" className="min-h-0 flex-1">
+      <table className="w-full min-w-[900px] table-fixed text-left text-sm">
         <caption className="sr-only">Thuốc trong kho bệnh viện phù hợp với từ khóa tìm kiếm</caption>
-        <colgroup><col className="w-[24%]" /><col className="w-[20%]" /><col className="w-[13%]" /><col className="w-[22%]" /><col className="w-[9%]" /><col className="w-[12%]" /></colgroup>
+        <AdminTableColumns fixedLastColumn widths={[240, 190, 130, 220, 90, 120]} />
         <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
           <tr>{['Thuốc', 'Hàm lượng', 'Đường dùng', 'Hoạt chất', 'Tồn kho', 'Thao tác'].map((label, index) =>
             <th key={label} scope="col" className={`px-4 py-3 ${index === 5 ? 'text-right' : ''}`}>{label}</th>)}</tr>
@@ -78,7 +78,7 @@ export function MedicineSearchResults({ catalogue, loading, error, selectedIds, 
         </tbody>
       </table>
       {count > 0 && <div ref={sentinel} className="h-px" aria-hidden="true" />}
-    </ScrollableTable>
+    </AdminTable>
     {count > 0 && loading && <p role="status" className="px-4 py-3 text-center text-sm text-slate-500">Đang tải thêm thuốc…</p>}
     {count > 0 && error && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3"><p role="alert" className="text-sm text-rose-700">{error}</p><button type="button" className={clinicalGhostButton} disabled={disabled || loading} onClick={onRetry}>Thử lại</button></div>}
   </div>;

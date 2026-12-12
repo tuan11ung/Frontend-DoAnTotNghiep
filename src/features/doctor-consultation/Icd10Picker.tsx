@@ -53,7 +53,7 @@ export function Icd10Picker({selectedIds, onSelect, disabled}: {
         const timer = setTimeout(() => setKeyword(input.trim()), 300);
         return () => clearTimeout(timer);
     }, [input]);
-    return <div className="space-y-2">
+    return <div className="flex min-h-0 flex-1 flex-col gap-2">
         <div className="relative">
             <Search aria-hidden="true"
                     className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-500"/>
@@ -63,7 +63,7 @@ export function Icd10Picker({selectedIds, onSelect, disabled}: {
                    onKeyDown={e => {
                        if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.preventDefault();
                    }}
-                   className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-11 text-sm text-slate-900 outline-none hover:border-slate-400 focus:border-primary-pressed focus:ring-2 focus:ring-tint-border disabled:bg-slate-100 disabled:opacity-50"/>
+                   className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-11 pr-11 text-sm text-slate-900 outline-none hover:border-slate-400 focus:border-primary-pressed focus:ring-2 focus:ring-tint-border disabled:bg-slate-100 disabled:opacity-50"/>
             {input && <button type="button" disabled={disabled} aria-label="Xóa từ khóa tìm ICD-10"
                               className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-primary-pressed"
                               onClick={() => {
@@ -72,16 +72,19 @@ export function Icd10Picker({selectedIds, onSelect, disabled}: {
                                   searchInput.current?.focus();
                               }}><X aria-hidden="true" className="size-4"/></button>}
         </div>
-        {!input.trim() && <p className="px-3 py-6 text-center text-sm text-slate-400">Kết quả tìm kiếm sẽ hiển thị ở đây</p>}
-        {input.trim() && (input.trim() !== keyword
-            ? <p role="status" className="px-3 py-2 text-sm text-slate-500">Đang tìm ICD-10…</p>
-            : <Icd10Results key={keyword} keyword={keyword} selectedIds={selectedIds} onSelect={onSelect}
-                            disabled={disabled}/>)}
+        <div className="flex h-[20rem] shrink-0 flex-col">
+            {!input.trim() && <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-200 px-3 text-center text-sm text-slate-400">Kết quả tìm kiếm sẽ hiển thị ở đây</p>}
+            {input.trim() && (input.trim() !== keyword
+                ? <p role="status" className="flex flex-1 items-center justify-center text-sm text-slate-500">Đang tìm ICD-10…</p>
+                : <Icd10Results key={keyword} keyword={keyword} selectedIds={selectedIds} onSelect={onSelect}
+                                disabled={disabled} fill/>)}
+        </div>
     </div>;
 }
 
-function Icd10Results({keyword, selectedIds, onSelect, disabled}: {
+function Icd10Results({keyword, selectedIds, onSelect, disabled, fill = false}: {
     keyword: string;
+    fill?: boolean;
     selectedIds: number[];
     onSelect: (item: Icd10Choice) => void;
     disabled: boolean
@@ -123,7 +126,8 @@ function Icd10Results({keyword, selectedIds, onSelect, disabled}: {
         observer.observe(sentinel.current);
         return () => observer.disconnect();
     }, [hasMore, loading, error, next, disabled]);
-    return <DropdownResults ref={root} role="region" aria-label="Kết quả tìm ICD-10" aria-busy={loading}>
+    return <DropdownResults ref={root} role="region" aria-label="Kết quả tìm ICD-10" aria-busy={loading}
+        className={fill ? 'min-h-0 flex-1' : undefined} maxHeight={fill ? 'none' : undefined}>
         <ul className="divide-y divide-slate-100">{items.map(item => {
             const selected = selectedIds.includes(item.id);
             return <li key={item.id}>

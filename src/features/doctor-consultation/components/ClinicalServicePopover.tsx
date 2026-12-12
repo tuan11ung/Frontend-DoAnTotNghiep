@@ -5,16 +5,18 @@ import { DropdownResults } from '@/src/shared/components/DropdownOptions';
 
 type ClinicalServicePopoverProps = Omit<ComponentProps<typeof DropdownResults>, 'placement'> & {
   anchorRef: RefObject<HTMLInputElement | null>;
+  /** Render in normal flow inside a fixed-height region instead of floating above the page. */
+  inline?: boolean;
 };
 
 /** CLS-only floating results; the shared dropdown retains its existing behavior. */
-export function ClinicalServicePopover({ ref, anchorRef, ...props }: ClinicalServicePopoverProps) {
+export function ClinicalServicePopover({ ref, anchorRef, inline = false, ...props }: ClinicalServicePopoverProps) {
   const surface = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => surface.current!, []);
   useLayoutEffect(() => {
     const menu = surface.current;
     const anchor = anchorRef?.current;
-    if (!menu || !anchor) return;
+    if (inline || !menu || !anchor) return;
     const position = (event?: Event) => {
       if (event?.target instanceof Node && menu.contains(event.target)) return;
       const rect = anchor.getBoundingClientRect();
@@ -54,6 +56,7 @@ export function ClinicalServicePopover({ ref, anchorRef, ...props }: ClinicalSer
       window.visualViewport?.removeEventListener('scroll', position);
       if (menu.matches(':popover-open')) menu.hidePopover();
     };
-  }, [anchorRef]);
+  }, [anchorRef, inline]);
+  if (inline) return <DropdownResults {...props} ref={surface} placement="inline" maxHeight="100%" className="h-full" />;
   return <DropdownResults {...props} ref={surface} popover="manual" placement="overlay" />;
 }

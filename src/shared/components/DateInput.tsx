@@ -21,9 +21,11 @@ interface DateInputProps {
   invalid?: boolean;
   describedBy?: string;
   submitIso?: boolean;
+  /** true: lịch bật ra ngay dưới ô, canh trái theo ô (mặc định canh theo nút lịch bên phải). */
+  pickerBelowField?: boolean;
 }
 
-export function DateInput({ id, name, value, onChange, max, className, invalid, describedBy, submitIso = false, required = true, purpose = 'date' }: DateInputProps) {
+export function DateInput({ id, name, value, onChange, max, className, invalid, describedBy, submitIso = false, required = true, purpose = 'date', pickerBelowField = false }: DateInputProps) {
   const [showDateInput, setShowDateInput] = useState(false);
   const dateInputRef = useRef<HTMLInputElement>(null);
   const textInputRef = useRef<HTMLInputElement>(null);
@@ -70,7 +72,7 @@ export function DateInput({ id, name, value, onChange, max, className, invalid, 
               />
               <input
                 ref={dateInputRef}
-                className={showDateInput ? 'absolute left-0 top-full z-10 mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm' : 'sr-only absolute right-3'}
+                className={showDateInput ? 'absolute left-0 top-full z-10 mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm' : pickerBelowField ? 'pointer-events-none absolute inset-x-0 top-full h-0 w-full opacity-0' : 'sr-only absolute right-3'}
                 type="date"
                 max={max}
                 value={iso}

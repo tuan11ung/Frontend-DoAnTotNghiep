@@ -64,7 +64,13 @@
   font-weight: 500;
   color: var(--record-foreground);
 }
-.record-ui.reception-portal { background: var(--color-slate-50); }
+.record-ui.reception-portal {
+  background: var(--color-slate-50);
+  --color-primary: var(--color-slate-800);
+  --color-primary-pressed: var(--color-slate-900);
+  --record-primary: var(--color-slate-800);
+  --record-primary-hover: var(--color-slate-900);
+}
 .record-ui .admin-appointment-list { zoom: 1; }
 .record-ui [data-record-panel] { border-radius: var(--record-panel-radius); border-color: var(--record-border); }
 .record-ui [data-record-panel-header] { padding-inline: var(--record-panel-padding); padding-bottom: 12px; }

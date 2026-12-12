@@ -46,6 +46,26 @@ type Result = {
     error?: string;
 };
 
+function normalizeText(value: string) {
+    return value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[đĐ]/g, 'd')
+        .toLowerCase()
+        .trim();
+}
+
+function matchesInvoiceKeyword(invoice: ReceptionInvoice, normalizedKeyword: string) {
+    if (!normalizedKeyword) return true;
+    return [
+        invoice.patientName,
+        invoice.patientCode,
+        invoice.invoiceCode,
+        invoice.appointmentCode,
+        invoice.encounterCode,
+    ].some(field => field && normalizeText(field).includes(normalizedKeyword));
+}
+
 export function ReceptionInvoiceList({
     initialKeyword,
     revision,
@@ -86,29 +106,65 @@ export function ReceptionInvoiceList({
     useEffect(() => {
         const controller = new AbortController();
 
-        api.invoices(keyword, page, {
-            size,
-            status: status || undefined,
-            signal: controller.signal,
-        })
-            .then(data => {
+        async function loadInvoices() {
+            const trimmedKeyword = keyword.trim();
+            const serverPage = await api.invoices(keyword, page, {
+                size,
+                status: status || undefined,
+                signal: controller.signal,
+            });
+            if (controller.signal.aborted) return;
+
+            if (trimmedKeyword && serverPage.totalElements === 0) {
+                const allInvoices = await api.invoices('', 0, {
+                    size: 200,
+                    status: status || undefined,
+                    signal: controller.signal,
+                });
                 if (controller.signal.aborted) return;
 
-                if (page > 0 && page >= Math.max(1, data.totalPages)) {
+                const normalized = normalizeText(trimmedKeyword);
+                const matched = allInvoices.content.filter(item =>
+                    matchesInvoiceKeyword(item, normalized),
+                );
+                const totalElements = matched.length;
+                const totalPages = Math.max(1, Math.ceil(totalElements / size));
+                if (page > 0 && page >= totalPages) {
                     setPage(0);
                     return;
                 }
+                const start = page * size;
+                setResult({
+                    key,
+                    data: {
+                        content: matched.slice(start, start + size),
+                        page,
+                        size,
+                        totalElements,
+                        totalPages,
+                        first: page === 0,
+                        last: page >= totalPages - 1,
+                    },
+                });
+                return;
+            }
 
-                setResult({ key, data });
-            })
-            .catch(error => {
-                if (!controller.signal.aborted) {
-                    setResult({
-                        key,
-                        error: receptionError(error),
-                    });
-                }
-            });
+            if (page > 0 && page >= Math.max(1, serverPage.totalPages)) {
+                setPage(0);
+                return;
+            }
+
+            setResult({ key, data: serverPage });
+        }
+
+        loadInvoices().catch(error => {
+            if (!controller.signal.aborted) {
+                setResult({
+                    key,
+                    error: receptionError(error),
+                });
+            }
+        });
 
         return () => controller.abort();
     }, [api, keyword, page, size, status, key]);
@@ -134,7 +190,7 @@ export function ReceptionInvoiceList({
                 >
                     <AutoSearchBar
                         aria-label="Tìm kiếm khoản thu"
-                        placeholder="Tìm theo mã khoản thu, mã lịch hẹn hoặc mã lượt khám"
+                        placeholder="Tìm theo tên bệnh nhân, mã khoản thu, mã lịch hẹn hoặc mã lượt khám"
                         className="min-w-0 flex-1"
                         value={query}
                         appliedValue={keyword}
@@ -244,7 +300,7 @@ export function ReceptionInvoiceList({
                                             >
                                                 <span role="status">
                                                     Không tìm thấy khoản thu phù hợp.
-                                                    Vui lòng kiểm tra lại mã hoặc
+                                                    Vui lòng kiểm tra lại tên bệnh nhân, mã hoặc
                                                     bộ lọc trạng thái.
                                                 </span>
                                             </td>

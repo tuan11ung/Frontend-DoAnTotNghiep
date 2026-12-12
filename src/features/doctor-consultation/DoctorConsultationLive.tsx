@@ -2,7 +2,8 @@
 import { handleClinicalTextKeyDown } from './clinical-text-shortcuts';
 import { checkMedicineAllergy, resolvePrescriptionMedicine, type PrescriptionMedicineLookup } from './prescription-allergy';
 import {useConsultationTab} from './hooks/use-consultation-tab';
-import {ArrowLeft, X} from 'lucide-react';
+import {ArrowLeft, Save, X} from 'lucide-react';
+import {UnderlineTabs} from '@/src/shared/components/UnderlineTabs';
 import {ScrollableTable} from '@/src/shared/components/ScrollableTable';
 import {ToastMessage} from '@/src/shared/components/ToastMessage';
 import {SuccessResult} from '@/src/shared/components/SuccessResult';
@@ -28,8 +29,25 @@ import {clearPrescriptionDraft, DoctorPrescriptionLive} from './DoctorPrescripti
 import {DoctorOrdersLive} from './DoctorOrdersLive';
 import {DoctorHistoryLive} from './DoctorHistoryLive';
 import {clinicalButton, clinicalCard, clinicalField} from './components/clinical-ui';
+import {businessNow} from '@/src/shared/lib/business-time';
 
 const consultationTabs = ['profile', 'history', 'clinical', 'orders', 'prescription', 'conclusion'];
+
+function patientAge(dob: string) {
+    const birthDate = new Date(`${dob.slice(0, 10)}T00:00:00`);
+    if (Number.isNaN(birthDate.getTime())) return null;
+    const now = businessNow();
+    let age = now.getFullYear() - birthDate.getFullYear();
+    if (now < new Date(now.getFullYear(), birthDate.getMonth(), birthDate.getDate())) age--;
+    return age >= 0 ? age : null;
+}
+
+function patientInitials(fullName: string) {
+    const parts = fullName.trim().split(/\s+/).filter(Boolean);
+    return parts.length > 1
+        ? `${parts[0][0]}${parts[parts.length - 1][0]}`.toLocaleUpperCase('vi-VN')
+        : (parts[0]?.slice(0, 2) || '?').toLocaleUpperCase('vi-VN');
+}
 
 export function DoctorConsultationLive({encounterId, patientId}: { encounterId: number; patientId: number }) {
     const [data, setData] = useState<{
@@ -113,6 +131,7 @@ function ConsultationWorkspace({
         icd10Code: d.icd10Code
     })));
     const [conclusion, setConclusion] = useState(initial.finalConclusion ?? '');
+    const [prescriptionNote, setPrescriptionNote] = useState('');
     const [notable, setNotable] = useState(initial.notable);
     const [notableReason, setNotableReason] = useState(initial.notableReason ?? '');
     const [busy, setBusy] = useState(false);
@@ -217,24 +236,52 @@ function ConsultationWorkspace({
         }, 'Đã hoàn tất lượt khám.');
     }
 
-    return <main className="min-h-screen bg-slate-50 px-4 py-6 sm:px-7">
-        <div className="mx-auto max-w-6xl space-y-5"><Link href="/doctor/queue"
-                                                           className="text-sm font-bold text-primary">← Hàng chờ phòng
-            khám</Link>
-            <h1 className="sr-only">Khám bệnh · {patient.fullName}</h1>
-            <div className="sticky top-20 z-40 border-b border-tint-border bg-tint px-4 py-3 text-sm text-slate-800 shadow-sm">
-                Đang khám cho bệnh nhân <strong className="break-words font-bold">{patient.fullName}</strong>
-            </div>
+    const hasNotes = symptoms.trim() !== '' || notes.trim() !== '';
+    const diagnosesValid = diagnoses.length > 0 && !diagnoses.some(d => !d.diagnosisText.trim()) && diagnoses.some(d => d.primary);
+    // Cho lưu khi có ghi nhận lâm sàng hoặc chẩn đoán hợp lệ; đã có chẩn đoán thì phải hợp lệ mới được lưu.
+    const canSaveClinical = diagnoses.length === 0 ? hasNotes : diagnosesValid;
+
+    async function saveClinicalAndDiagnoses() {
+        await save(async () => {
+            let result = encounter;
+            if (hasNotes) result = await consultationApi.clinical(encounter.encounterId, symptoms.trim(), notes.trim());
+            if (diagnoses.length > 0) {
+                result = await consultationApi.diagnoses(encounter.encounterId, diagnoses.map(({icd10Id, diagnosisText, primary}) => ({icd10Id, diagnosisText, primary})));
+            }
+            return result;
+        }, 'Đã lưu khám lâm sàng và chẩn đoán.');
+    }
+
+    const age = patientAge(patient.dob);
+    return <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6">
+        <div className="mx-auto max-w-7xl space-y-6">
+            <header className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-3">
+                    <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full border border-tint-border bg-tint text-base font-semibold text-primary">{patientInitials(patient.fullName)}</span>
+                    <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+                        <h1 className="break-words text-2xl font-bold tracking-tight text-ink md:text-3xl">{patient.fullName}</h1>
+                        {age !== null && <span className="rounded-lg border border-tint-border bg-tint px-2.5 py-0.5 text-xs font-semibold tabular-nums text-primary">{age} tuổi</span>}
+                    </div>
+                </div>
+                <Link href="/doctor/queue" className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-navy transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    <ArrowLeft aria-hidden="true" className="size-3.5" />Hàng chờ phòng khám
+                </Link>
+            </header>
+            <UnderlineTabs compact ariaLabel="Các phần bệnh án" className="border-b border-slate-200"
+                           items={[
+                               {id: 'profile', label: 'Hồ sơ & tiền sử'},
+                               {id: 'history', label: 'Lịch sử khám'},
+                               {id: 'clinical', label: 'Khám lâm sàng & chẩn đoán'},
+                               {id: 'orders', label: 'Chỉ định & kết quả CLS'},
+                               {id: 'prescription', label: 'Kê đơn & kết luận'},
+                           ]}
+                           current={tab}
+                           onSelect={id => {
+                               if (id === 'orders') setOrdersVisited(true);
+                               setTab(id);
+                           }}/>
             <EncounterDraftNotice state={draftState} onChoice={() => setError('')}/>
-            <nav aria-label="Các phần bệnh án"
-                 className="flex flex-wrap gap-2">{[['profile', 'Hồ sơ & tiền sử'], ['history', 'Lịch sử khám'], ['clinical', 'Khám lâm sàng & chẩn đoán'], ['orders', 'Chỉ định & kết quả CLS'], ['prescription', 'Kê đơn & kết luận']].map(([id, label]) =>
-                <button type="button" key={id} aria-pressed={tab === id}
-                        className={tab === id ? clinicalButton : 'rounded-lg border bg-white px-4 py-2.5 text-sm font-semibold'}
-                        onClick={() => {
-                            if (id === 'orders') setOrdersVisited(true);
-                            setTab(id);
-                        }}>{label}</button>)}</nav>
-            {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}{
+            <ToastMessage message={error} tone="error" durationMs={6000} onDismiss={() => setError('')}/>{
                 <ToastMessage message={notice} onDismiss={() => setNotice('')}/>}
             <div hidden={tab !== 'profile'}>
                 <ProfileFrame>
@@ -246,47 +293,39 @@ function ConsultationWorkspace({
                 </ProfileFrame>
             </div>
             {tab === 'history' && <DoctorHistoryLive patientId={patient.id} currentId={encounter.encounterId}/>}
-            {tab === 'clinical' && <>
-                <form className={clinicalCard} onSubmit={e => {
-                    e.preventDefault();
-                    void save(() => consultationApi.clinical(encounter.encounterId, symptoms.trim(), notes.trim()), 'Đã lưu khám lâm sàng.');
-                }}><h2 className="text-lg font-bold">Khám lâm sàng</h2><p className="text-sm text-slate-500">Lý do
-                    khám: {encounter.appointReason}</p>
+            {tab === 'clinical' && <form onSubmit={e => {
+                e.preventDefault();
+                void saveClinicalAndDiagnoses();
+            }} className="space-y-6">
+                <section aria-label="Khám lâm sàng" className="space-y-4 rounded-lg border border-slate-300 bg-white p-5 shadow-card sm:p-6">
+                    <h2 className="relative inline-block pb-2 text-lg font-bold text-ink after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-16 after:rounded-full after:bg-danger/80 after:content-['']">Khám lâm sàng</h2>
+                    <div className="space-y-1 rounded-lg border border-tint-border bg-tint/70 p-4">
+                        <p className="text-xs font-semibold text-primary">Lý do khám</p>
+                        <p className="text-base text-ink">{encounter.appointReason || 'Chưa ghi lý do khám'}</p>
+                    </div>
                     {symptoms.trim() && <div className="rounded-lg bg-slate-50 p-3 text-sm">
                         <p className="font-semibold">Triệu chứng ghi trước đây</p>
                         <p className="whitespace-pre-wrap break-words">{symptoms}</p>
                     </div>}
-                    <fieldset disabled={!editable || busy} className="space-y-4">
-                        <div>
-                            <label htmlFor="clinical-notes" className="block text-sm font-bold">Ghi nhận lâm sàng</label>
-                            <textarea onKeyDown={handleClinicalTextKeyDown} id="clinical-notes" maxLength={10000} rows={5} value={notes}
-                                      onChange={e => setNotes(e.target.value)} className={clinicalField}
-                                      aria-describedby="clinical-notes-help"/>
-                            <p id="clinical-notes-help" className="text-sm text-slate-500">
-                                Ghi triệu chứng bệnh nhân mô tả và các dấu hiệu ghi nhận khi thăm khám. Enter để lưu. Alt+Enter để xuống dòng.
-                            </p>
-                        </div>
-                        <div className="flex justify-end">
-                            <button data-clinical-save type="submit" className={clinicalButton}
-                                    disabled={!symptoms.trim() && !notes.trim()}>Lưu
-                            </button>
-                        </div>
+                    <fieldset disabled={!editable || busy} className="space-y-1.5">
+                        <label htmlFor="clinical-notes" className="block text-sm font-semibold text-ink">Ghi nhận lâm sàng</label>
+                        <textarea onKeyDown={handleClinicalTextKeyDown} id="clinical-notes" maxLength={10000} rows={6} value={notes}
+                                  onChange={e => setNotes(e.target.value)}
+                                  placeholder="Nhập triệu chứng bệnh nhân mô tả, dấu hiệu thực thể khi thăm khám..."
+                                  className="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-primary disabled:bg-slate-100"
+                                  aria-describedby="clinical-notes-help"/>
+                        <p id="clinical-notes-help" className="text-xs text-ink-muted">
+                            Ghi triệu chứng bệnh nhân mô tả và các dấu hiệu ghi nhận khi thăm khám. Enter để lưu. Alt+Enter để xuống dòng.
+                        </p>
                     </fieldset>
-                </form>
-                <form className={clinicalCard} onSubmit={e => {
-                    e.preventDefault();
-                    void save(() => consultationApi.diagnoses(encounter.encounterId, diagnoses.map(({
-                                                                                                        icd10Id,
-                                                                                                        diagnosisText,
-                                                                                                        primary
-                                                                                                    }) => ({
-                        icd10Id,
-                        diagnosisText,
-                        primary
-                    }))), 'Đã lưu chẩn đoán.');
-                }}><h2 className="text-lg font-bold">Chẩn đoán</h2>
-                    <fieldset disabled={!editable || busy} className="grid items-start gap-5 lg:grid-cols-2">
-                        <div className="min-w-0 space-y-3 lg:pr-5">
+                </section>
+                <section aria-label="Chẩn đoán" className="space-y-4 rounded-lg border border-slate-300 bg-white p-5 shadow-card sm:p-6">
+                    <div className="flex items-start justify-between gap-2">
+                        <h2 className="relative inline-block pb-2 text-lg font-bold text-ink after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-16 after:rounded-full after:bg-danger/80 after:content-['']">Chẩn đoán</h2>
+                    </div>
+                    <fieldset disabled={!editable || busy} className="grid items-stretch gap-6 lg:grid-cols-2">
+                        <div className="flex min-w-0 flex-col gap-2.5">
+                            <p className="text-sm font-semibold text-ink">Thêm chẩn đoán</p>
                             {editable && <Icd10Picker disabled={busy || diagnoses.length >= 50}
                                                       selectedIds={diagnoses.flatMap(d => d.icd10Id ? [d.icd10Id] : [])}
                                                       onSelect={item => setDiagnoses(old => old.some(d => d.icd10Id === item.id) || old.length >= 50 ? old : [...old, {
@@ -294,72 +333,59 @@ function ConsultationWorkspace({
                                                           icd10Code: item.code,
                                                           diagnosisText: item.name,
                                                           primary: old.length === 0
-                                                      }])}/>}{!editable &&
-                            <p className="text-sm text-slate-500">Lượt khám đã khóa chỉnh sửa.</p>}</div>
-                        <div
-                            className="min-w-0 space-y-4 border-t border-slate-300 pt-5 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-                            <h3 className="text-sm font-bold text-slate-700">Chẩn đoán đã chọn<RequiredMark/></h3>
-                            <p className="text-sm text-slate-500">Chọn ít nhất một chẩn đoán và đánh dấu bệnh chính trước khi lưu.</p>{!diagnoses.length &&
-                            <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-500">Chưa
-                                có chẩn đoán được chọn.</p>}{diagnoses.length > 0 &&
-                            <ScrollableTable label="Danh sách chẩn đoán đã chọn" maxHeight="1500px" style={{height: '400px'}}
-                                             stickyHeader={false}
-                                             className="space-y-3 pr-2 [scrollbar-gutter:stable]">{diagnoses.map((d, index) =>
-                                <div key={index}
-                                     className={`min-h-24 space-y-2 rounded-xl border p-3 ${d.primary ? 'border-primary bg-tint' : 'border-slate-200 bg-white'}`}>
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <span
-                                            className="text-sm font-bold text-primary">{d.icd10Code || 'Chẩn đoán bổ sung'}</span>
-                                        <div className="ml-auto flex items-center gap-3">
-                                            <label
-                                                className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600">
-                                                <input name="primary" type="radio" required checked={d.primary}
-                                                       className="accent-primary"
-                                                       onChange={() => setDiagnoses(items => items.map((item, i) => ({
-                                                           ...item,
-                                                           primary: i === index
-                                                       })))}/>
-                                                Bệnh chính<RequiredMark/>
-                                            </label>
-                                            <button type="button"
-                                                    aria-label={`Xóa chẩn đoán ${d.icd10Code || index + 1}`}
-                                                    className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-primary-pressed"
-                                                    onClick={() => setDiagnoses(items => items.filter((_, i) => i !== index))}>
-                                                <X aria-hidden="true" className="size-4"/>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <p aria-label={`Nội dung chẩn đoán ${d.icd10Code || index + 1}`}
-                                       className="min-w-0 whitespace-pre-wrap text-sm leading-6 text-slate-900 [overflow-wrap:anywhere]">
-                                        {d.diagnosisText || 'Chưa có nội dung chẩn đoán'}
-                                    </p>
-                                </div>)}</ScrollableTable>}
-
+                                                      }])}/>}
+                            {!editable && <p className="text-sm text-slate-500">Lượt khám đã khóa chỉnh sửa.</p>}
                         </div>
-                        <div className="flex justify-end lg:col-span-2">
-                            <button data-clinical-save type="submit" disabled={!diagnoses.length || diagnoses.some(d => !d.diagnosisText.trim()) || !diagnoses.some(d => d.primary)}
-                                    className={clinicalButton}>Lưu
-                            </button>
+                        <div className="flex min-w-0 flex-col gap-2.5">
+                            <div className="flex items-center gap-2"><p className="text-sm font-semibold text-ink">Chẩn đoán đã chọn<RequiredMark/></p><span aria-label={`${diagnoses.length} chẩn đoán`} className="inline-flex min-w-5 items-center justify-center rounded-full border border-tint-border bg-tint px-1.5 text-xs font-semibold leading-5 tabular-nums text-primary">{diagnoses.length}</span></div>
+                            {!diagnoses.length && <p className="flex min-h-[20rem] flex-1 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-ink-muted">Chưa có chẩn đoán được chọn.</p>}
+                            {diagnoses.length > 0 && <ScrollableTable label="Danh sách chẩn đoán đã chọn" maxHeight="20rem"
+                                                                      stickyHeader={false}
+                                                                      className="space-y-2 pr-2 [scrollbar-gutter:stable]">{diagnoses.map((d, index) =>
+                                <div key={index} className={`flex items-start justify-between gap-2.5 rounded-lg border p-3 ${d.primary ? 'border-tint-border bg-tint/45' : 'border-slate-200 bg-white'}`}>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-baseline gap-2">
+                                            <span className="shrink-0 text-sm font-bold tabular-nums text-primary">{d.icd10Code || 'Bổ sung'}</span>
+                                            <span aria-label={`Nội dung chẩn đoán ${d.icd10Code || index + 1}`} className="min-w-0 whitespace-pre-wrap text-sm text-ink [overflow-wrap:anywhere]">{d.diagnosisText || 'Chưa có nội dung chẩn đoán'}</span>
+                                        </div>
+                                        <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5">
+                                            <input name="primary" type="radio" required checked={d.primary} className="accent-primary"
+                                                   onChange={() => setDiagnoses(items => items.map((item, i) => ({...item, primary: i === index})))}/>
+                                            <span className={`text-xs font-semibold ${d.primary ? 'text-primary' : 'text-ink-muted'}`}>Bệnh chính</span>
+                                        </label>
+                                    </div>
+                                    <button type="button" aria-label={`Xóa chẩn đoán ${d.icd10Code || index + 1}`}
+                                            className="rounded-lg p-1 text-ink-muted hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-primary-pressed"
+                                            onClick={() => setDiagnoses(items => items.filter((_, i) => i !== index))}>
+                                        <X aria-hidden="true" className="size-4"/>
+                                    </button>
+                                </div>)}</ScrollableTable>}
                         </div>
                     </fieldset>
-                </form>
-            </>}
+                    <div className="flex flex-col justify-between gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:items-center">
+                        <p className="text-sm text-ink-muted">Chọn ít nhất một chẩn đoán và đánh dấu bệnh chính trước khi lưu.</p>
+                        <button data-clinical-save type="submit" disabled={!editable || busy || !canSaveClinical}
+                                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
+                            <Save aria-hidden="true" className="size-4"/>Lưu khám &amp; chẩn đoán
+                        </button>
+                    </div>
+                </section>
+            </form>}
             {/* Keep the draft mounted after the first visit, scoped to this encounter's workspace. */}
             {(ordersVisited || tab === 'orders') && <div hidden={tab !== 'orders'}><DoctorOrdersLive encounterId={encounter.encounterId}
                                                                                patientId={patient.id}
                                                                                editable={editable}/></div>}
-            <div hidden={tab !== 'prescription'} className="space-y-5"><DoctorPrescriptionLive encounterId={encounter.encounterId}
+            <div hidden={tab !== 'prescription'} className="space-y-5"><DoctorPrescriptionLive encounterId={encounter.encounterId} note={prescriptionNote} setNote={setPrescriptionNote}
                                                                          patientName={patient.fullName}
                                                                          editable={editable} disabled={busy} allergies={allergies}
                                                                          onDraftChange={onDraftChange}/>
             {tab === 'prescription' &&
-                <form className={clinicalCard} onSubmit={complete}><h2 className="text-lg font-bold">Kết luận lượt
-                    khám</h2>
-                    <fieldset disabled={!editable || busy} className="space-y-4"><label
-                        className="block text-sm font-bold">Kết luận cuối cùng<RequiredMark/><textarea onKeyDown={handleClinicalTextKeyDown} required maxLength={1000}
-                                                                                        rows={5} value={conclusion}
+                <form aria-label="Kết luận lượt khám" className="space-y-5 rounded-lg border border-slate-300 bg-white p-5 shadow-card sm:p-6" onSubmit={complete}><h2 className="relative inline-block pb-2 text-lg font-bold text-ink after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-16 after:rounded-full after:bg-danger/80 after:content-['']">Kết luận lượt khám</h2>
+                    <fieldset disabled={!editable || busy} className="space-y-4"><div className="grid items-start gap-5 lg:grid-cols-2"><label
+                        className="block text-sm font-semibold text-ink">Kết luận cuối cùng<RequiredMark/><textarea onKeyDown={handleClinicalTextKeyDown} required maxLength={1000}
+                                                                                        rows={3} value={conclusion} placeholder="Nhập tóm tắt chẩn đoán xác định, hướng xử trí và kế hoạch tái khám..."
                                                                                         onChange={e => setConclusion(e.target.value)}
-                                                                                        className={clinicalField}/></label><label
+                                                                                        className="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted outline-none focus-visible:outline-2 focus-visible:outline-primary disabled:bg-slate-100"/></label><label className="block text-sm font-semibold text-ink">Lời dặn<textarea onKeyDown={handleClinicalTextKeyDown} maxLength={500} rows={3} value={prescriptionNote} onChange={e => setPrescriptionNote(e.target.value)} placeholder="Nhập lời dặn về chế độ ăn uống, sinh hoạt, theo dõi triệu chứng và thời điểm cần tái khám..." className="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted outline-none focus-visible:outline-2 focus-visible:outline-primary disabled:bg-slate-100"/></label></div><label
                         className="flex items-center gap-3 text-sm"><input type="checkbox" checked={notable}
                                                                            onChange={e => setNotable(e.target.checked)}/>Đánh
                         dấu ca khám đáng chú ý để lãnh đạo xem xét</label>{notable &&
@@ -367,12 +393,9 @@ function ConsultationWorkspace({
                                                                                              value={notableReason}
                                                                                              onChange={e => setNotableReason(e.target.value)}
                                                                                              className={clinicalField}/></label>}
-                        <p className="text-sm text-slate-500">Alt+Enter để xuống dòng. Bấm nút xác nhận để hoàn tất khám.</p>
-                        <p className="text-sm text-slate-500">Hoàn tất sẽ lưu đơn thuốc đang soạn và khóa chỉnh sửa lượt
-                            khám. Tiền khám và từng đợt CLS được thu trước khi thực hiện, không tạo phiếu thu tổng để
-                            thu lại. Cần lưu chẩn đoán chính và lưu hoặc hủy form dị ứng/tiền sử trước khi hoàn tất.</p>
-                        <button className={clinicalButton} type="submit"
-                                disabled={!prescriptionReady || !encounter.diagnoses.some(d => d.primary) || dirtyClinical || dirtyDiagnoses || healthDirty || busy}>{busy ? 'Đang lưu…' : 'Xác nhận hoàn tất khám'}</button>
+                        <div className="flex justify-end">
+                        <button className="inline-flex items-center justify-center rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-pressed disabled:opacity-50" type="submit"
+                                disabled={!prescriptionReady || !encounter.diagnoses.some(d => d.primary) || dirtyClinical || dirtyDiagnoses || healthDirty || busy}>{busy ? 'Đang lưu…' : 'Xác nhận hoàn tất khám'}</button></div>
                     </fieldset>
                     {!editable &&
                         <p role="status" className="text-sm text-emerald-800">Lượt khám đã đóng chỉnh sửa.</p>}</form>}

@@ -22,15 +22,15 @@ export function PatientInfoCard({ patient }: { patient: ClinicalPatient }) {
     ['Địa chỉ', patient.address],
   ];
   return (
-    <section aria-label="Thông tin bệnh nhân" className="min-w-0 space-y-4 py-5 first:pt-0 last:pb-0">
+    <section aria-label="Thông tin bệnh nhân" className="min-w-0 space-y-4 rounded-lg border border-slate-300 bg-white p-5 shadow-card sm:p-6 lg:col-span-5">
       <header>
-        <h2 className="text-lg font-bold">Thông tin bệnh nhân</h2>
+        <h2 className="relative inline-block pb-2 text-lg font-bold text-ink after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-16 after:rounded-full after:bg-primary/80 after:content-['']">Thông tin bệnh nhân</h2>
       </header>
-      <dl className="grid grid-cols-1 gap-x-8 gap-y-4 text-sm sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-x-4 gap-y-4 text-base sm:grid-cols-2 sm:gap-x-5">
         {fields.map(([label, value]) => (
-          <div key={label} className="min-w-0">
-            <dt className="text-xs text-slate-500">{label}</dt>
-            <dd className={`mt-1 break-words leading-6 ${value ? 'font-semibold text-slate-900' : 'text-slate-400'}`}>{value || 'Chưa cập nhật'}</dd>
+          <div key={label} className={`min-w-0 space-y-1 ${label === 'Địa chỉ' ? 'sm:col-span-2' : ''}`}>
+            <dt className="text-xs font-semibold text-ink-muted">{label}</dt>
+            <dd className={`break-words leading-6 ${value ? 'font-semibold text-ink' : 'font-medium text-ink-muted'} ${label === 'CCCD' || label.includes('điện thoại') || label.includes('BHYT') ? 'tabular-nums' : ''}`}>{value || 'Chưa cập nhật'}</dd>
           </div>
         ))}
       </dl>

@@ -10,6 +10,7 @@ import { clinicalButton, clinicalField } from './clinical-ui';
 export interface PrescriptionItem {
   hospitalMedicineId: number;
   medicineName: string;
+  route?: string | null;
   quantity: number;
   dosage: string;
   usageInstruction: string;

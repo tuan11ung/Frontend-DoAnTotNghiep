@@ -3,8 +3,6 @@ import {HospitalArticles} from './components/HospitalArticles';
 import {LabParameters, RankPrices} from './components/ClinicalSettings';
 import {FacilityMedicines} from './components/FacilityMedicines';
 import {ToastMessage} from '@/src/shared/components/ToastMessage';
-import {AdminListPanel} from '@/src/shared/components/admin-table/AdminListPanel';
-import {Building2} from 'lucide-react';
 
 import {ClinicalAccountMenu} from '@/src/shared/components/layout/ClinicalAccountMenu';
 import {WorkspaceLayout} from '@/src/shared/components/layout/WorkspaceLayout';
@@ -286,13 +284,9 @@ export function FacilityAdminPage({ sectionParam }: { sectionParam?: string } = 
                     <DashboardOverview enabled={authorized} departments={departments} onNavigate={navigateToSection} rooms={rooms}
                                        services={services} specialties={specialties} staff={staff}/>}
                 {activeSection === 'facility' &&
-                    <AdminListPanel headingLevel="h1" title={currentContent.title}
-                                    description="Thông tin nhận diện, giờ làm việc và chính sách đặt khám của cơ sở."
-                                    icon={<Building2 className="size-5"/>}>
-                        <FacilityInfoView loading={loading} facility={facility} onSave={saveFacility}
-                                          onSaveFailure={message => showToast({type: 'warning', message})}
-                                          onUploadLogo={uploadLogo}/>
-                    </AdminListPanel>}
+                    <FacilityInfoView loading={loading} facility={facility} onSave={saveFacility}
+                                      onSaveFailure={message => showToast({type: 'warning', message})}
+                                      onUploadLogo={uploadLogo}/>}
                 {activeSection === 'articles' && <HospitalArticles enabled={authorized} specialties={specialties}/>}
                 {activeSection === 'rank-prices' && <h1 className="mb-4 shrink-0 mc-page-title font-bold text-slate-900">{currentContent.title}</h1>}
                 {activeSection === 'rank-prices' && <RankPrices enabled={authorized && !loading} ranks={rankCatalog}/>}
