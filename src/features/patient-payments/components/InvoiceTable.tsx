@@ -67,9 +67,7 @@ export function InvoiceTable({invoices, profileId, encounterId, appointmentId, p
             <tbody>{invoices.slice(page.pageIndex * pageSize, page.to).map(invoice => <tr key={invoice.id}
                                                                                        data-invoice-id={invoice.id}
                                                                                        className="border-b border-slate-200 align-top transition-colors last:border-b-0 hover:bg-slate-50">
-                <td className="px-4 py-3.5"><p className="wrap-anywhere text-sm font-medium text-slate-900">{invoice.facility}</p>
-                    {/* Hóa đơn đặt lịch chưa có lượt khám nên không hiện mã lịch hẹn dưới tên cơ sở. */}
-                    {invoice.encounterId && <p className="text-xs text-slate-500">{invoice.encounterCode}</p>}</td>
+                <td className="px-4 py-3.5"><p className="wrap-anywhere text-sm font-medium text-slate-900">{invoice.facility}</p></td>
                 <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">{formatDisplayDate(invoice.issuedAt)}</td>
                 <td className="px-4 py-3.5">{[...new Set(invoice.lines.map(line => line.group))].map(group =>
                     <p className="text-sm" key={group}>{groupLabel(group)}</p>)}{!invoice.completeBreakdown &&

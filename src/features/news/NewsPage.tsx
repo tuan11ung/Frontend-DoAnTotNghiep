@@ -89,7 +89,7 @@ export function NewsPage() {
   const data = current?.data;
 
   return <div className="flex-1 bg-slate-50">
-    <PageHeader tone="plain" accent title="Tin tức & kiến thức sức khỏe" description="Bài viết y khoa giúp bạn chủ động chăm sóc sức khỏe cho mình và người thân."
+    <PageHeader tone="plain" accent title="Tin tức & kiến thức sức khỏe" description=""
       actions={<form role="search" aria-label="Tìm bài viết" className="w-full md:w-96" onSubmit={event => event.preventDefault()}>
         <AutoSearchBar aria-label="Từ khóa bài viết" placeholder="Tìm bài viết, chủ đề sức khỏe…" maxLength={255}
           value={keyword} appliedValue={query} onValueChange={setKeyword} onSearch={search} />

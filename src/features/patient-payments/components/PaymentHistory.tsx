@@ -2,7 +2,8 @@
 import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 import { AdminAdvancedFilters } from '@/src/shared/components/admin-table/AdminAdvancedFilters';
 
-import { AdminTable } from '@/src/shared/components/admin-table/AdminTable';
+import { AdminTable, AdminTableColumns } from '@/src/shared/components/admin-table/AdminTable';
+import { AdminTableText } from '@/src/shared/components/admin-table/AdminTableText';
 import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { DataTablePagination } from '@/src/shared/components/pagination';
@@ -12,7 +13,9 @@ import { useState } from 'react';
 import { ArrowDownUp, CircleDollarSign, FileCheck2, Info, ReceiptText, RotateCw, Wallet } from 'lucide-react';
 import { methodLabels, money, paymentDate, statusLabels, type Invoice, type PaymentTransaction } from '../payment.types';
 
-const cell = 'px-4 py-3';
+const cell = 'px-4 py-4 align-middle';
+const heading = 'px-4 py-3 font-semibold whitespace-nowrap';
+const sortButton = 'inline-flex items-center gap-2 whitespace-nowrap';
 const control = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-ink hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary';
 const transactionTones: Record<PaymentTransaction['status'], StatusBadgeTone> = { SUCCESS: 'success', PENDING: 'warning', FAILED: 'danger', CANCELLED: 'neutral' };
 const statuses = [{ id: 'ALL', label: 'Tất cả giao dịch' }, { id: 'SUCCESS', label: 'Thành công' }, { id: 'PENDING', label: 'Đang chờ' }, { id: 'FAILED', label: 'Thất bại' }, { id: 'CANCELLED', label: 'Đã hủy' }];
@@ -37,6 +40,11 @@ export function PaymentHistory({ transactions, invoices, profileName, onReceipt,
     return (sort.descending ? -difference : difference) || a.id.localeCompare(b.id);
   });
   const page = paginationModel(filtered.length, pageIndex, pageSize);
+  function sortState(field: 'createdAt' | 'amount'): 'ascending' | 'descending' | 'none' {
+    if (sort.field !== field) return 'none';
+    if (sort.descending) return 'descending';
+    return 'ascending';
+  }
   function sortBy(field: 'createdAt' | 'amount') { setPageIndex(0); setSort(previous => ({ field, descending: previous.field === field ? !previous.descending : true })); }
 
   return <section data-payment-history aria-label="Lịch sử thanh toán" className="min-w-0 space-y-4 bg-white">
@@ -60,11 +68,41 @@ export function PaymentHistory({ transactions, invoices, profileName, onReceipt,
       {onReload && <button type="button" onClick={onReload} className={control}><RotateCw aria-hidden="true" className="size-4" />Tải lại</button>}
     </div>
     {filtered.length ? <><AdminTable className="rounded-lg border border-slate-200" stickyActions label="Bảng lịch sử thanh toán" visibleRows={5.5}>
-      <table className="w-full min-w-[900px] border-collapse text-left text-sm leading-6 text-slate-700"><caption className="sr-only">Các giao dịch thanh toán của {profileName}</caption>
-        <thead className="text-xs"><tr><th scope="col" className={`${cell} font-semibold`}>Mã GD</th><th scope="col" className={`${cell} font-semibold`}>Nội dung</th><th scope="col" aria-sort={sort.field === 'amount' ? sort.descending ? 'descending' : 'ascending' : 'none'} className={`${cell} text-right font-semibold`}><button type="button" onClick={() => sortBy('amount')} className="inline-flex items-center gap-2 whitespace-nowrap">Số tiền<ArrowDownUp aria-hidden="true" className="size-3" /></button></th><th scope="col" className={`${cell} font-semibold`}>Hình thức</th><th scope="col" className={`${cell} font-semibold`}>Trạng thái</th><th scope="col" className={`${cell} font-semibold`}>Người khám</th><th scope="col" aria-sort={sort.field === 'createdAt' ? sort.descending ? 'descending' : 'ascending' : 'none'} className={`${cell} font-semibold`}><button type="button" onClick={() => sortBy('createdAt')} className="inline-flex items-center gap-2 whitespace-nowrap">Thực hiện<ArrowDownUp aria-hidden="true" className="size-3" /></button></th><th scope="col" className={`${cell} font-semibold`}>Hoàn thành</th><th scope="col" className={`${cell} text-center font-semibold`}>Thao tác</th></tr></thead>
-        <tbody>{filtered.slice(page.pageIndex * pageSize, page.to).map(transaction => {
+      <table className="w-full min-w-[1140px] table-fixed text-left text-sm font-medium text-slate-800">
+        <caption className="sr-only">Các giao dịch thanh toán của {profileName}</caption>
+        <AdminTableColumns widths={[210, 250, 125, 105, 130, 115, 115, 90]} />
+        <thead className="text-xs">
+          <tr>
+            <th scope="col" className={heading}>Mã GD</th>
+            <th scope="col" className={heading}>Hóa đơn</th>
+            <th scope="col" aria-sort={sortState('amount')} className={`${heading} text-right`}><button type="button" onClick={() => sortBy('amount')} className={sortButton}>Số tiền<ArrowDownUp aria-hidden="true" className="size-3" /></button></th>
+            <th scope="col" className={heading}>Hình thức</th>
+            <th scope="col" className={heading}>Trạng thái</th>
+            <th scope="col" aria-sort={sortState('createdAt')} className={heading}><button type="button" onClick={() => sortBy('createdAt')} className={sortButton}>Thực hiện<ArrowDownUp aria-hidden="true" className="size-3" /></button></th>
+            <th scope="col" className={heading}>Hoàn thành</th>
+            <th scope="col" className={`${heading} px-2 text-center`}>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200">{filtered.slice(page.pageIndex * pageSize, page.to).map(transaction => {
           const invoice = invoices.find(item => item.id === transaction.invoiceId)!;
-          return <tr key={transaction.id} data-transaction-id={transaction.id} className="border-b border-slate-200 align-top transition-colors last:border-b-0 hover:bg-slate-50"><td className={`${cell} max-w-44 font-mono break-all`}>{transaction.reference?.trim() || '-'}</td><td className={`${cell} min-w-48 max-w-64`}><p className="font-medium">Thanh toán {invoice.code}</p><p>{invoice.facility}</p>{invoice.encounterId && <p className="text-xs text-slate-500">{invoice.encounterCode}</p>}</td><td className={`${cell} text-right whitespace-nowrap`}>{money(transaction.amount)}</td><td className={`${cell} whitespace-nowrap`}>{methodLabels[transaction.method]}</td><td className={cell}><StatusBadge tone={transactionTones[transaction.status]}>{statusLabels[transaction.status]}</StatusBadge></td><td className={`${cell} min-w-32`}>{profileName}</td><td className={`${cell} whitespace-nowrap`}>{transaction.createdAt ? paymentDate(transaction.createdAt) : '-'}</td><td className={`${cell} whitespace-nowrap`}>{transaction.paidAt ? paymentDate(transaction.paidAt) : '-'}</td><td className={`${cell} text-center`}>{transaction.status === 'SUCCESS' ? <AdminTableAction label={`Xem xác nhận ${transaction.reference}`} tooltip="Xem biên lai" tone="primary" icon={<FileCheck2 />} onClick={() => onReceipt(transaction.id)} /> : <span aria-label="Chưa có biên lai" className="text-slate-500">-</span>}</td></tr>;
+          let createdAt = '-';
+          if (transaction.createdAt) createdAt = paymentDate(transaction.createdAt);
+          let paidAt = '-';
+          if (transaction.paidAt) paidAt = paymentDate(transaction.paidAt);
+          let action = <span aria-label="Chưa có biên lai" className="text-slate-500">-</span>;
+          if (transaction.status === 'SUCCESS') {
+            action = <AdminTableAction label={`Xem xác nhận ${transaction.reference}`} tooltip="Xem biên lai" tone="primary" icon={<FileCheck2 />} onClick={() => onReceipt(transaction.id)} />;
+          }
+          return <tr key={transaction.id} data-transaction-id={transaction.id} className="transition-colors hover:bg-slate-50 focus-within:bg-tint">
+            <td className={cell}><AdminTableText text={transaction.reference} lines={1} /></td>
+            <td className={`${cell} wrap-anywhere`}><p className="font-bold text-ink">{invoice.code}</p><p className="mt-0.5 text-xs text-ink-muted">{invoice.facility}</p></td>
+            <td className={`${cell} text-right font-bold whitespace-nowrap tabular-nums`}>{money(transaction.amount)}</td>
+            <td className={cell}>{methodLabels[transaction.method]}</td>
+            <td className={cell}><StatusBadge tone={transactionTones[transaction.status]}>{statusLabels[transaction.status]}</StatusBadge></td>
+            <td className={`${cell} tabular-nums`}>{createdAt}</td>
+            <td className={`${cell} tabular-nums`}>{paidAt}</td>
+            <td className="px-2 py-4 text-center align-middle">{action}</td>
+          </tr>;
         })}</tbody>
       </table>
     </AdminTable>
