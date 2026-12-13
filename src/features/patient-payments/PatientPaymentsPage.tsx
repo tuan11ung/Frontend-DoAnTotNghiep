@@ -5,12 +5,13 @@ import { publicContentWidth } from '@/src/shared/components/layout/public-conten
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { RotateCw, Search } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import { usePatientNavigation, usePatientToken } from '@/src/features/auth/hooks/use-patient-navigation';
 import { usePatientPortalProfiles } from '@/src/features/patient-profile/hooks/use-patient-portal-profiles';
 import { PatientProfileGate, PatientProfilePicker } from '@/src/shared/components/PatientProfilePicker';
 import { PageHeader } from '@/src/shared/components/layout/PageHeader';
 import { BODY_TEXT, BUTTON_PRIMARY } from '@/src/shared/styles/public-typography';
+import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { UnderlineTabs } from '@/src/shared/components/UnderlineTabs';
 import { AdminAdvancedFilters } from '@/src/shared/components/admin-table/AdminAdvancedFilters';
 import { usePayments } from './use-payments';
@@ -27,13 +28,13 @@ export function PatientPaymentsPage() {
   const token = usePatientToken();
   if (!auth.isReady) {
     return <>
-      <PageHeader tone="plain" title={PAGE_NAME} />
+      <PageHeader tone="plain" accent title={PAGE_NAME} />
       <div className={publicContentWidth}><Loading /></div>
     </>;
   }
   if (!token) {
     return <>
-      <PageHeader tone="plain" title={PAGE_NAME} />
+      <PageHeader tone="plain" accent title={PAGE_NAME} />
       <section className={`${publicContentWidth} py-12 text-center`}>
         <p className={BODY_TEXT}>Đăng nhập để xem hóa đơn và lịch sử thanh toán của bạn.</p>
         <Link href="/patient/login" className={`mt-4 ${BUTTON_PRIMARY}`}>Đăng nhập</Link>
@@ -43,7 +44,7 @@ export function PatientPaymentsPage() {
   return <PaymentsWorkspace key={token} token={token} />;
 }
 function Loading() { return <p role="status" className="py-6 text-sm text-ink-muted">Đang tải hóa đơn và giao dịch…</p>; }
-const toolbarButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-ink-muted hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary';
+const toolbarButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-ink hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary';
 
 function PaymentsWorkspace({ token }: { token: string }) {
   const params = useSearchParams();
@@ -60,11 +61,13 @@ function PaymentsWorkspace({ token }: { token: string }) {
     href: paymentsHref(profileId, { tab: item.id, encounter: encounterParam === null ? undefined : encounterParam, appointment: appointmentParam === null ? undefined : appointmentParam }),
   }));
   return <div data-payments-workspace>
-    <PageHeader tone="plain" title={PAGE_NAME}
-      actions={<PatientProfilePicker selection={selector} onChange={id => router.push(paymentsHref(id, { tab }))} />}
-      tabs={<UnderlineTabs tone="light" ariaLabel="Quản lý thanh toán" items={tabs} current={tab} />} />
+    <PageHeader tone="plain" accent title={PAGE_NAME}
+      actions={<PatientProfilePicker selection={selector} onChange={id => router.push(paymentsHref(id, { tab }))} />} />
     <div className={`${publicContentWidth} py-6 sm:py-8`}>
-      <section aria-label="Quản lý thanh toán" className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+      <section aria-label="Quản lý thanh toán" className="min-w-0 space-y-4 rounded-lg border border-slate-300 bg-white p-4 shadow-sm sm:p-6">
+        <div className="border-b border-slate-200">
+          <UnderlineTabs compact ariaLabel="Quản lý thanh toán" items={tabs} current={tab} />
+        </div>
         <PatientProfileGate selection={selector}>
           {profile && <PaymentsContent key={profile.id} token={token} profile={profile} />}
         </PatientProfileGate>
@@ -76,7 +79,7 @@ function PaymentsWorkspace({ token }: { token: string }) {
 function PaymentsContent({ token, profile }: { token: string; profile: BillingProfile }) {
   const router = useRouter(); const params = useSearchParams();
   const { data, error, retry } = usePayments(token, profile.id);
-  const [filter, setFilter] = useState('ALL'); const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('ALL'); const [query, setQuery] = useState(''); const [searchInput, setSearchInput] = useState('');
   const [invoicePage, setInvoicePage] = useState(0);
   const [receiptId, setReceiptId] = useState<string | null>(null);
   if (error) return <div className="flex flex-wrap items-center gap-3 py-2"><p role="alert" className="text-sm text-rose-800">{error}</p><button type="button" onClick={retry} className={toolbarButton}>Thử lại</button></div>;
@@ -93,11 +96,19 @@ function PaymentsContent({ token, profile }: { token: string; profile: BillingPr
     {appointmentParam && <p className="mb-4 rounded-lg border border-tint-border bg-tint p-3 text-sm">Hóa đơn của lịch hẹn {invoices.find(invoice=>invoice.appointmentCode)?.appointmentCode ?? `#${appointmentParam}`}. Khi đã trả tiền khám, bạn chỉ cần check-in và chờ gọi tại bệnh viện. <Link className="font-bold text-primary underline" href={paymentsHref(profile.id,{tab})}>Xem tất cả lịch khám</Link></p>}
     {encounterParam && <p className="mb-4 rounded-lg border border-tint-border bg-tint p-3 text-sm">Các hóa đơn tiền khám và từng đợt CLS của lượt khám #{encounterParam}. <Link className="font-bold text-primary underline" href={paymentsHref(profile.id,{tab})}>Xem tất cả lượt khám</Link></p>}
       {tab === 'history' ? <PaymentHistory transactions={transactions} invoices={invoices} profileName={profile.name} onReceipt={setReceiptId} onReload={retry} /> : <>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="text-sm font-semibold text-ink">Danh sách hóa đơn</h2><div className="flex w-full flex-wrap items-center gap-2 sm:w-auto"><div className="relative w-full sm:w-64"><Search className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 size-4 text-ink-muted" /><input aria-label="Tìm hóa đơn" placeholder="Tìm mã HĐ, lượt khám, cơ sở…" value={query} onChange={e => { setQuery(e.target.value); setInvoicePage(0); }} className="min-h-11 w-full rounded-lg border border-slate-300 py-2 pr-9 pl-3 text-base sm:text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary" /></div><AdminAdvancedFilters activeCount={filter === 'ALL' ? 0 : 1} onReset={() => { setInvoicePage(0); setFilter('ALL'); }}><AdminListFilter floatingResults stackedLabel allValue="ALL" label="Trạng thái" value={filter}
-          options={[{value:'ALL',label:'Tất cả trạng thái'},{value:'UNPAID',label:'Chưa thanh toán'},{value:'PAID',label:'Đã thanh toán đủ'},{value:'CANCELLED',label:'Đã hủy'}]}
-          onChange={value => { setFilter(value); setInvoicePage(0); }} /></AdminAdvancedFilters><button type="button" onClick={retry} className={toolbarButton}><RotateCw className="size-3.5" />Tải lại</button><span role="status" className="inline-flex min-h-9 items-center gap-2 rounded border border-slate-200 px-3 text-xs text-ink-muted">Tổng số: <strong className="text-sm text-rose-600">{filtered.length}</strong></span></div></div>
+        <h2 className="sr-only">Danh sách hóa đơn</h2>
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <AutoSearchBar aria-label="Tìm hóa đơn" placeholder="Tìm mã hóa đơn, lượt khám, cơ sở…" className="min-w-56 flex-1"
+            value={searchInput} appliedValue={query} onValueChange={setSearchInput} onSearch={value => { setQuery(value); setInvoicePage(0); }} />
+          <AdminAdvancedFilters activeCount={filter === 'ALL' ? 0 : 1} onReset={() => { setInvoicePage(0); setFilter('ALL'); }}>
+            <AdminListFilter floatingResults stackedLabel allValue="ALL" label="Trạng thái" value={filter}
+              options={[{value:'ALL',label:'Tất cả trạng thái'},{value:'UNPAID',label:'Chưa thanh toán'},{value:'PAID',label:'Đã thanh toán đủ'},{value:'CANCELLED',label:'Đã hủy'}]}
+              onChange={value => { setFilter(value); setInvoicePage(0); }} />
+          </AdminAdvancedFilters>
+          <button type="button" onClick={retry} className={toolbarButton}><RotateCw aria-hidden="true" className="size-4" />Tải lại</button>
+        </div>
         <InvoiceTable key={JSON.stringify([encounterParam, appointmentParam])} pageIndex={invoicePage} setPageIndex={setInvoicePage} invoices={filtered} profileId={profile.id} encounterId={encounterParam ?? undefined} appointmentId={appointmentParam ?? undefined} />
-        <p className="mt-3 text-sm leading-6 text-ink-muted">Chọn biểu tượng mắt ở cột Thao tác để xem hóa đơn. Trên điện thoại, vuốt ngang để xem toàn bộ bảng.</p>
+        {/* <p className="mt-3 text-sm leading-6 text-ink-muted">Chọn biểu tượng mắt ở cột Thao tác để xem hóa đơn. Trên điện thoại, vuốt ngang để xem toàn bộ bảng.</p> */}
         {invoiceParam !== null && !selected && <div role="status" className="mt-4 rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">Không tìm thấy hóa đơn của lượt khám trong hồ sơ đang chọn. <button type="button" onClick={closeInvoice} className="font-semibold underline">Về danh sách hóa đơn</button></div>}
       </>}
     {selected && tab === 'invoices' && !receipt && <InvoiceDetail key={selected.id} invoice={selected} profile={profile} transactions={transactions} onReceipt={setReceiptId} onClose={closeInvoice} />}

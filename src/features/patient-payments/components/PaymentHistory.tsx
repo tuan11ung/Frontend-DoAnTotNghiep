@@ -2,16 +2,18 @@
 import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
 import { AdminAdvancedFilters } from '@/src/shared/components/admin-table/AdminAdvancedFilters';
 
-import { ScrollableTable } from '@/src/shared/components/ScrollableTable';
+import { AdminTable } from '@/src/shared/components/admin-table/AdminTable';
+import { AdminTableAction } from '@/src/shared/components/admin-table/AdminTableAction';
+import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { DataTablePagination } from '@/src/shared/components/pagination';
 import { paginationModel } from '@/src/shared/components/pagination/pagination-model';
 import { StatusBadge, type StatusBadgeTone } from '@/src/shared/components/StatusBadge';
 import { useState } from 'react';
-import { ArrowDownUp, CircleDollarSign, FileCheck2, RotateCw, Search, Wallet } from 'lucide-react';
+import { ArrowDownUp, CircleDollarSign, FileCheck2, Info, ReceiptText, RotateCw, Wallet } from 'lucide-react';
 import { methodLabels, money, paymentDate, statusLabels, type Invoice, type PaymentTransaction } from '../payment.types';
 
 const cell = 'px-4 py-3';
-const control = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary-pressed';
+const control = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-ink hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary';
 const transactionTones: Record<PaymentTransaction['status'], StatusBadgeTone> = { SUCCESS: 'success', PENDING: 'warning', FAILED: 'danger', CANCELLED: 'neutral' };
 const statuses = [{ id: 'ALL', label: 'Tất cả giao dịch' }, { id: 'SUCCESS', label: 'Thành công' }, { id: 'PENDING', label: 'Đang chờ' }, { id: 'FAILED', label: 'Thất bại' }, { id: 'CANCELLED', label: 'Đã hủy' }];
 
@@ -19,6 +21,7 @@ export function PaymentHistory({ transactions, invoices, profileName, onReceipt,
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [query, setQuery] = useState('');
+  const [searchInput, setSearchInput] = useState('');
   const [status, setStatus] = useState('ALL');
   const [method, setMethod] = useState('ALL');
   const [sort, setSort] = useState<{ field: 'createdAt' | 'amount'; descending: boolean }>({ field: 'createdAt', descending: true });
@@ -37,36 +40,40 @@ export function PaymentHistory({ transactions, invoices, profileName, onReceipt,
   function sortBy(field: 'createdAt' | 'amount') { setPageIndex(0); setSort(previous => ({ field, descending: previous.field === field ? !previous.descending : true })); }
 
   return <section data-payment-history aria-label="Lịch sử thanh toán" className="min-w-0 space-y-4 bg-white">
-    <h2 className="text-base font-semibold text-slate-900">Lịch sử thanh toán</h2>
+    <h2 className="sr-only">Lịch sử thanh toán</h2>
     <div className="grid gap-3 md:grid-cols-2">
-      <div className="rounded border border-emerald-100 bg-emerald-50 px-4 py-3"><Wallet aria-hidden="true" className="mb-2 size-4 text-emerald-600" /><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-medium text-slate-700">Tổng tiền đã thanh toán</p><p data-total-paid className="text-xl font-bold text-emerald-600">{money(totalPaid)}</p></div></div>
-      <div className="rounded border border-rose-100 bg-rose-50 px-4 py-3"><CircleDollarSign aria-hidden="true" className="mb-2 size-4 text-rose-600" /><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-medium text-slate-700">Số tiền còn phải trả</p><p data-total-remaining className="text-xl font-bold text-rose-600">{money(remaining)}</p></div></div>
+      <div className="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-3"><span className="grid size-11 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-700"><Wallet aria-hidden="true" className="size-5" /></span><div className="min-w-0"><p className="text-sm font-medium text-ink-muted">Tổng tiền đã thanh toán</p><p data-total-paid className="text-xl font-bold text-emerald-700 tabular-nums">{money(totalPaid)}</p></div></div>
+      <div className="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-3"><span className="grid size-11 shrink-0 place-items-center rounded-lg bg-rose-50 text-rose-700"><CircleDollarSign aria-hidden="true" className="size-5" /></span><div className="min-w-0"><p className="text-sm font-medium text-ink-muted">Số tiền còn phải trả</p><p data-total-remaining className="text-xl font-bold text-rose-700 tabular-nums">{money(remaining)}</p></div></div>
     </div>
-    <div className="text-xs leading-6 text-slate-500"><p className="font-medium italic text-slate-700">Lưu ý:</p><p>- Chỉ giao dịch thành công được cộng vào tổng tiền đã thanh toán và có biên lai hoặc xác nhận.</p><p>- Giao dịch đang chờ chưa được ghi nhận đã trả. Kiểm tra trạng thái trước khi tạo giao dịch khác.</p></div>
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div role="group" aria-label="Lọc trạng thái giao dịch" className="flex max-w-full flex-wrap gap-1 rounded bg-slate-100 p-1">{statuses.map(item => <button key={item.id} type="button" aria-pressed={status === item.id} onClick={() => { setStatus(item.id); setPageIndex(0); }} className={`min-h-11 rounded-lg px-3 py-2 text-sm transition ${status === item.id ? 'bg-white font-semibold text-primary shadow-sm' : 'text-slate-500 hover:bg-white/70'}`}>{item.label}</button>)}</div>
-      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-        <div className="relative w-full sm:w-60"><Search aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 size-4 text-slate-400" /><input aria-label="Tìm giao dịch" placeholder="Tìm mã GD, hóa đơn, nội dung…" value={query} onChange={event => { setQuery(event.target.value); setPageIndex(0); }} className="min-h-11 w-full rounded-lg border border-slate-300 py-2 pr-9 pl-3 text-base sm:text-sm outline-none focus:border-primary focus:ring-2 focus:ring-tint-border" /></div>
-        <AdminAdvancedFilters activeCount={method === 'ALL' ? 0 : 1} onReset={() => { setPageIndex(0); setMethod('ALL'); }}><AdminListFilter floatingResults stackedLabel allValue="ALL" label="Hình thức thanh toán" value={method}
+    <p className="flex gap-2.5 rounded-lg border border-tint-border bg-tint px-4 py-3 text-sm leading-6 text-ink"><Info aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />Chỉ giao dịch thành công được cộng vào tổng tiền đã thanh toán và có biên lai hoặc xác nhận. Giao dịch đang chờ chưa được ghi nhận đã trả; kiểm tra trạng thái trước khi tạo giao dịch khác.</p>
+    <div className="flex flex-wrap items-center gap-2">
+      <AutoSearchBar aria-label="Tìm giao dịch" placeholder="Tìm mã giao dịch, hóa đơn, nội dung…" className="min-w-56 flex-1"
+        value={searchInput} appliedValue={query} onValueChange={setSearchInput} onSearch={value => { setQuery(value); setPageIndex(0); }} />
+      <AdminAdvancedFilters activeCount={(status === 'ALL' ? 0 : 1) + (method === 'ALL' ? 0 : 1)} onReset={() => { setPageIndex(0); setStatus('ALL'); setMethod('ALL'); }}>
+        <AdminListFilter floatingResults stackedLabel allValue="ALL" label="Trạng thái" value={status}
+          options={statuses.map(item => ({ value: item.id, label: item.label }))}
+          onChange={value => { setStatus(value); setPageIndex(0); }} />
+        <AdminListFilter floatingResults stackedLabel allValue="ALL" label="Hình thức thanh toán" value={method}
           options={[{value:'ALL',label:'Tất cả hình thức'},...Object.entries(methodLabels).map(([value,label])=>({value,label}))]}
-          onChange={value => { setMethod(value); setPageIndex(0); }} /></AdminAdvancedFilters>
-        {onReload && <button type="button" onClick={onReload} className={control}><RotateCw className="size-3.5" />Tải lại</button>}
-        <span role="status" className="inline-flex min-h-9 items-center gap-2 rounded border border-slate-200 px-3 text-xs text-slate-500">Tổng số: <strong className="text-sm text-rose-600">{filtered.length}</strong></span>
-      </div>
+          onChange={value => { setMethod(value); setPageIndex(0); }} />
+      </AdminAdvancedFilters>
+      {onReload && <button type="button" onClick={onReload} className={control}><RotateCw aria-hidden="true" className="size-4" />Tải lại</button>}
     </div>
-    {filtered.length ? <><ScrollableTable className="rounded-lg border border-slate-200" stickyActions label="Bảng lịch sử thanh toán" visibleRows={5.5}>
+    {filtered.length ? <><AdminTable className="rounded-lg border border-slate-200" stickyActions label="Bảng lịch sử thanh toán" visibleRows={5.5}>
       <table className="w-full min-w-[900px] border-collapse text-left text-sm leading-6 text-slate-700"><caption className="sr-only">Các giao dịch thanh toán của {profileName}</caption>
         <thead className="text-xs"><tr><th scope="col" className={`${cell} font-semibold`}>Mã GD</th><th scope="col" className={`${cell} font-semibold`}>Nội dung</th><th scope="col" aria-sort={sort.field === 'amount' ? sort.descending ? 'descending' : 'ascending' : 'none'} className={`${cell} text-right font-semibold`}><button type="button" onClick={() => sortBy('amount')} className="inline-flex items-center gap-2 whitespace-nowrap">Số tiền<ArrowDownUp aria-hidden="true" className="size-3" /></button></th><th scope="col" className={`${cell} font-semibold`}>Hình thức</th><th scope="col" className={`${cell} font-semibold`}>Trạng thái</th><th scope="col" className={`${cell} font-semibold`}>Người khám</th><th scope="col" aria-sort={sort.field === 'createdAt' ? sort.descending ? 'descending' : 'ascending' : 'none'} className={`${cell} font-semibold`}><button type="button" onClick={() => sortBy('createdAt')} className="inline-flex items-center gap-2 whitespace-nowrap">Thực hiện<ArrowDownUp aria-hidden="true" className="size-3" /></button></th><th scope="col" className={`${cell} font-semibold`}>Hoàn thành</th><th scope="col" className={`${cell} text-center font-semibold`}>Thao tác</th></tr></thead>
         <tbody>{filtered.slice(page.pageIndex * pageSize, page.to).map(transaction => {
           const invoice = invoices.find(item => item.id === transaction.invoiceId)!;
-          return <tr key={transaction.id} data-transaction-id={transaction.id} className="border-b border-slate-100 align-top transition-colors last:border-b-0 hover:bg-tint-border"><td className={`${cell} max-w-44 font-mono break-all`}>{transaction.reference?.trim() || '-'}</td><td className={`${cell} min-w-48 max-w-64`}><p className="font-medium">Thanh toán {invoice.code}</p><p>{invoice.facility}</p><p className="text-xs text-slate-400">{invoice.encounterCode}</p></td><td className={`${cell} text-right whitespace-nowrap`}>{money(transaction.amount)}</td><td className={`${cell} whitespace-nowrap`}>{methodLabels[transaction.method]}</td><td className={cell}><StatusBadge tone={transactionTones[transaction.status]}>{statusLabels[transaction.status]}</StatusBadge></td><td className={`${cell} min-w-32`}>{profileName}</td><td className={`${cell} whitespace-nowrap`}>{transaction.createdAt ? paymentDate(transaction.createdAt) : '-'}</td><td className={`${cell} whitespace-nowrap`}>{transaction.paidAt ? paymentDate(transaction.paidAt) : '-'}</td><td className={`${cell} text-center`}>{transaction.status === 'SUCCESS' ? <button type="button" aria-label={`${'Xem xác nhận'} ${transaction.reference}`} onClick={() => onReceipt(transaction.id)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-emerald-700 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600"><FileCheck2 aria-hidden="true" className="size-5" /></button> : <span aria-label="Chưa có biên lai" className="text-slate-500">-</span>}</td></tr>;
+          return <tr key={transaction.id} data-transaction-id={transaction.id} className="border-b border-slate-200 align-top transition-colors last:border-b-0 hover:bg-slate-50"><td className={`${cell} max-w-44 font-mono break-all`}>{transaction.reference?.trim() || '-'}</td><td className={`${cell} min-w-48 max-w-64`}><p className="font-medium">Thanh toán {invoice.code}</p><p>{invoice.facility}</p>{invoice.encounterId && <p className="text-xs text-slate-500">{invoice.encounterCode}</p>}</td><td className={`${cell} text-right whitespace-nowrap`}>{money(transaction.amount)}</td><td className={`${cell} whitespace-nowrap`}>{methodLabels[transaction.method]}</td><td className={cell}><StatusBadge tone={transactionTones[transaction.status]}>{statusLabels[transaction.status]}</StatusBadge></td><td className={`${cell} min-w-32`}>{profileName}</td><td className={`${cell} whitespace-nowrap`}>{transaction.createdAt ? paymentDate(transaction.createdAt) : '-'}</td><td className={`${cell} whitespace-nowrap`}>{transaction.paidAt ? paymentDate(transaction.paidAt) : '-'}</td><td className={`${cell} text-center`}>{transaction.status === 'SUCCESS' ? <AdminTableAction label={`Xem xác nhận ${transaction.reference}`} tooltip="Xem biên lai" tone="primary" icon={<FileCheck2 />} onClick={() => onReceipt(transaction.id)} /> : <span aria-label="Chưa có biên lai" className="text-slate-500">-</span>}</td></tr>;
         })}</tbody>
       </table>
-    </ScrollableTable>
+    </AdminTable>
     <DataTablePagination ariaLabel="Phân trang lịch sử thanh toán" recordLabel="giao dịch" totalRecords={filtered.length}
       pageIndex={page.pageIndex} pageSize={pageSize} onPageChange={setPageIndex}
       onPageSizeChange={size => { setPageSize(size); setPageIndex(0); }} />
-    <p className="text-xs leading-6 text-slate-600">Chọn biểu tượng ở cột Thao tác để xem biên lai.</p>
-    </> : <p role="status" className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">{scoped.length ? 'Không có giao dịch phù hợp.' : 'Chưa có giao dịch thanh toán.'}</p>}
+    </> : <div role="status" className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+      <span className="grid size-16 place-items-center rounded-full bg-tint text-primary"><ReceiptText aria-hidden="true" className="size-8" /></span>
+      <p className="text-lg font-bold text-ink">{scoped.length ? 'Không có giao dịch phù hợp.' : 'Chưa có giao dịch thanh toán.'}</p>
+    </div>}
   </section>;
 }
