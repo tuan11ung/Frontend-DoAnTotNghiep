@@ -17,10 +17,12 @@ interface PageHeaderProps {
   tabs?: ReactNode;
   /** 'band' (mặc định): dải navy full-width. 'plain': tiêu đề trơn trên nền trang, giống trang Lịch khám của tôi. */
   tone?: 'band' | 'plain';
+  /** true: vạch đỏ ngắn dưới tiêu đề, giống trang Lịch khám của tôi (chỉ dùng với tone 'plain'). */
+  accent?: boolean;
 }
 
 /** Dải header navy của các trang bệnh nhân: tiêu đề trái, hành động phải, tab nằm sát mép dưới. */
-export function PageHeader({ title, titleRef, description, back, actions, tabs, tone = 'band' }: PageHeaderProps) {
+export function PageHeader({ title, titleRef, description, back, actions, tabs, tone = 'band', accent = false }: PageHeaderProps) {
   const plain = tone === 'plain';
   let bottomSpace = 'pb-6 sm:pb-8';
   let tabsElement: ReactNode = null;
@@ -45,6 +47,7 @@ export function PageHeader({ title, titleRef, description, back, actions, tabs, 
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-8">
           <div className="min-w-0">
             <h1 ref={titleRef} tabIndex={-1} className={`outline-none wrap-anywhere ${plain ? PAGE_TITLE : PAGE_TITLE_ON_DARK}`}>{title}</h1>
+            {accent && <div aria-hidden="true" className="mt-2 h-1 w-28 rounded-full bg-danger" />}
             {description && <p className={`mt-2 text-base leading-relaxed font-medium ${plain ? 'text-ink-muted' : 'text-white/85'}`}>{description}</p>}
           </div>
           {actions && <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center md:shrink-0">{actions}</div>}
