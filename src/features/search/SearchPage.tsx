@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ArrowRight, BookOpen, Building2, CalendarPlus, Clock3, MapPin, Phone, SearchX, Stethoscope } from 'lucide-react';
 import { publicApi, type PublicArticle, type PublicDoctor, type PublicHospital } from '../public-data/public-api';
 import { hospitalLevelLabels } from '../hospital-detail/data/public-hospital-data';
-import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
+import { AutoSearchBar, SearchBarInput } from '@/src/shared/components/AutoSearchBar';
 import { UnderlineTabs } from '@/src/shared/components/UnderlineTabs';
 import { PaginationBar } from '@/src/shared/components/pagination/PaginationBar';
 import { PageHeader } from '@/src/shared/components/layout/PageHeader';
@@ -21,6 +21,7 @@ const visibleTabs: Tab[] = ['all', 'articles', 'hospitals'];
 const groupIcons = { articles: BookOpen, hospitals: Building2, doctors: Stethoscope };
 const PAGE_SIZE = 10;
 const PREVIEW_SIZE = 3;
+const SEARCH_PLACEHOLDER = 'Tìm bài viết, bệnh viện hoặc bác sĩ…';
 
 type Results =
   | { group: 'articles'; rows: PublicArticle[]; total: number; pages: number }
@@ -156,17 +157,49 @@ function GroupRows({ results }: { results: Results }) {
   return <ul className="divide-y divide-slate-200">{rows}</ul>;
 }
 
-function LoadingRows() {
-  return <div role="status" className="divide-y divide-slate-200">
-    <span className="sr-only">Đang tìm kiếm…</span>
-    {[1, 2, 3].map(row => <div key={row} aria-hidden="true" className="flex animate-pulse gap-4 py-5">
-      <div className="size-16 shrink-0 rounded-lg bg-slate-100" />
-      <div className="flex-1 space-y-3 py-1">
-        <div className="h-4 w-2/5 rounded bg-slate-200" />
-        <div className="h-3 w-4/5 rounded bg-slate-100" />
-        <div className="h-3 w-3/5 rounded bg-slate-100" />
+// Khung chờ phải cùng bố cục và chiều cao với dòng thật, nếu không trang sẽ nhảy khi tải xong.
+function HospitalSkeletonRow() {
+  return <div className="flex flex-col gap-4 py-5 md:flex-row md:items-center md:justify-between md:gap-6">
+    <div className="flex min-w-0 flex-1 items-start gap-4">
+      <div className="size-14 shrink-0 rounded-lg bg-slate-100 sm:size-16" />
+      <div className="min-w-0 flex-1">
+        <div className="flex h-7 items-center"><div className="h-4 w-56 max-w-full rounded bg-slate-200" /></div>
+        <div className="mt-2 h-0.5 w-full max-w-md rounded-full bg-slate-100" />
+        <div className="mt-2.5 space-y-1">
+          {[1, 2, 3].map(line => <div key={line} className="flex h-6 items-center"><div className="h-3 w-48 max-w-full rounded bg-slate-100" /></div>)}
+        </div>
       </div>
-    </div>)}
+    </div>
+    <div className="flex gap-2 md:w-44 md:shrink-0 md:flex-col">
+      <div className="h-11 flex-1 rounded-lg bg-slate-200 md:flex-none" />
+      <div className="h-11 flex-1 rounded-lg bg-slate-100 md:flex-none" />
+    </div>
+  </div>;
+}
+
+function ArticleSkeletonRow() {
+  return <div className="flex items-start gap-4 py-5">
+    <div className="size-20 shrink-0 rounded-lg bg-slate-100 sm:h-28 sm:w-44" />
+    <div className="min-w-0 flex-1 space-y-3 py-1">
+      <div className="h-4 w-3/5 rounded bg-slate-200" />
+      <div className="h-3 w-24 rounded bg-slate-100" />
+      <div className="h-3 w-4/5 rounded bg-slate-100" />
+      <div className="h-3 w-28 rounded bg-slate-100" />
+    </div>
+  </div>;
+}
+
+function LoadingRows({ tab }: { tab: Tab }) {
+  let Row = HospitalSkeletonRow;
+  if (tab === 'all' || tab === 'articles') Row = ArticleSkeletonRow;
+
+  return <div role="status" className="animate-pulse">
+    <span className="sr-only">Đang tìm kiếm…</span>
+    <div aria-hidden="true">
+      <div className="flex h-5 items-center"><div className="h-3 w-32 rounded bg-slate-200" /></div>
+      {tab === 'all' && <div className="mt-4 border-t border-slate-200 pt-4"><div className="flex h-9 items-center"><div className="h-4 w-28 rounded bg-slate-200" /></div></div>}
+      <div className="divide-y divide-slate-200">{[1, 2, 3].map(row => <Row key={row} />)}</div>
+    </div>
   </div>;
 }
 
@@ -194,7 +227,7 @@ function ResultList({ q, tab, page }: { q: string; tab: Tab; page: number }) {
     return () => controller.abort();
   }, [q, tab, page, attempt]);
 
-  if (loading) return <LoadingRows />;
+  if (loading) return <LoadingRows tab={tab} />;
 
   const total = data.reduce((sum, results) => sum + results.total, 0);
   let pages = 0;
@@ -245,6 +278,29 @@ function ResultList({ q, tab, page }: { q: string; tab: Tab; page: number }) {
   </div>;
 }
 
+/** Bố cục chung của trang và khung chờ, để hai trạng thái không lệch nhau. */
+function SearchShell({ q, tab, searchInput, children }: { q: string; tab: Tab | ''; searchInput: ReactNode; children: ReactNode }) {
+  return <div className="flex-1 bg-slate-50">
+    <PageHeader tone="plain" accent title="Kết quả tìm kiếm" description="Tra cứu bệnh viện và bài viết sức khỏe trên MedConnect." />
+    <div className={`${publicContentWidth} py-6 pb-14 sm:pt-8`}>
+      <section aria-label="Danh sách kết quả" className="min-h-[36rem] min-w-0 space-y-4 rounded-lg border border-slate-300 bg-white p-4 shadow-sm sm:p-6">
+        <div className="border-b border-slate-200">
+          <UnderlineTabs<Tab | ''> compact ariaLabel="Nhóm kết quả" current={tab} items={visibleTabs.map(key => ({ id: key, label: tabs[key], href: searchUrl(q, key) }))} />
+        </div>
+        {searchInput}
+        {children}
+      </section>
+    </div>
+  </div>;
+}
+
+/** Hiện trong lúc chưa đọc được URL (fallback của Suspense). */
+export function SearchPageSkeleton() {
+  return <SearchShell q="" tab="" searchInput={<SearchBarInput aria-label="Từ khóa tìm kiếm" placeholder={SEARCH_PLACEHOLDER} readOnly />}>
+    <LoadingRows tab="hospitals" />
+  </SearchShell>;
+}
+
 export function SearchPage() {
   const params = useSearchParams();
   const router = useRouter();
@@ -270,19 +326,10 @@ export function SearchPage() {
   }
   const search = useCallback((value: string) => router.replace(searchUrl(value, tab), { scroll: false }), [router, tab]);
 
-  return <div className="flex-1 bg-slate-50">
-    <PageHeader tone="plain" accent title="Kết quả tìm kiếm" description="Tra cứu bệnh viện và bài viết sức khỏe trên MedConnect." />
-    <div className={`${publicContentWidth} py-6 pb-14 sm:pt-8`}>
-      <section aria-label="Danh sách kết quả" className="min-w-0 space-y-4 rounded-lg border border-slate-300 bg-white p-4 shadow-sm sm:p-6">
-        <div className="border-b border-slate-200">
-          <UnderlineTabs compact ariaLabel="Nhóm kết quả" current={tab} items={visibleTabs.map(key => ({ id: key, label: tabs[key], href: searchUrl(q, key) }))} />
-        </div>
-        <form role="search" aria-label="Tìm trong danh mục" onSubmit={event => event.preventDefault()}>
-          <AutoSearchBar aria-label="Từ khóa tìm kiếm" placeholder="Tìm bài viết, bệnh viện hoặc bác sĩ…" maxLength={255}
-            value={keyword} appliedValue={q} onValueChange={setKeyword} onSearch={search} />
-        </form>
-        <ResultList key={JSON.stringify([q, tab, page])} q={q} tab={tab} page={page} />
-      </section>
-    </div>
-  </div>;
+  return <SearchShell q={q} tab={tab} searchInput={<form role="search" aria-label="Tìm trong danh mục" onSubmit={event => event.preventDefault()}>
+    <AutoSearchBar aria-label="Từ khóa tìm kiếm" placeholder={SEARCH_PLACEHOLDER} maxLength={255}
+      value={keyword} appliedValue={q} onValueChange={setKeyword} onSearch={search} />
+  </form>}>
+    <ResultList key={JSON.stringify([q, tab, page])} q={q} tab={tab} page={page} />
+  </SearchShell>;
 }
