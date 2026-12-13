@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/src/shared/components/layout/PageHeader';
 import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -113,6 +114,7 @@ export function BookingPage() {
     });
 
     return <BookingOnePageForm<number, number | 'unknown'>
+      hideTitle
       patient={{ options: bootstrap.profiles.map(toPatientChoice), current: currentProfile, onSelect: booking.selectPatient }}
       mode={{ value: booking.mode, onSelect: booking.selectMode }}
       hospital={{ options: bootstrap.hospitals, selectedId: booking.hospitalId, onSelect: booking.selectHospital }}
@@ -170,7 +172,9 @@ export function BookingPage() {
     bootstrapErrorAction = <button className={BUTTON_OUTLINE} onClick={booking.retryBootstrap} type="button">Thử lại</button>;
   }
 
-  return <div className="min-h-screen bg-slate-50/60">
+  return <div className="min-h-screen bg-slate-50">
+    {/* Màn đặt thành công có tiêu đề riêng nên không vẽ tiêu đề trang. */}
+    {!appointment && <PageHeader tone="plain" accent title="Đặt lịch khám" />}
     <div className={`${publicContentWidth} py-6 sm:py-8`}>
       {!bootstrap.loaded &&
         <p className="rounded-xl bg-white p-6 text-sm text-ink-muted" role="status">Đang tải thông tin đặt khám...</p>}

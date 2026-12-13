@@ -107,6 +107,8 @@ interface SubmitSection {
 interface BookingOnePageFormProps<H extends string | number, S extends string | number> {
   /** Tiêu đề trang; mặc định "Đặt lịch khám". */
   title?: string;
+  /** true: trang gọi tự vẽ tiêu đề bên ngoài (PageHeader), khung form dùng kiểu card của trang bệnh nhân. */
+  hideTitle?: boolean;
   /** Bệnh nhân tự chọn người khám trong danh sách hồ sơ. */
   patient?: PatientField;
   /** Lễ tân: người khám đã chọn từ trước, chỉ hiển thị (thay cho ô chọn người khám). */
@@ -125,7 +127,7 @@ interface BookingOnePageFormProps<H extends string | number, S extends string | 
 
 /** Đặt lịch khám trên một trang: mục phụ thuộc bị khóa cho tới khi chọn xong mục phía trước. */
 export function BookingOnePageForm<H extends string | number, S extends string | number>({
-  title = 'Đặt lịch khám', patient, fixedPatient, mode, hospital, specialty, qualification, schedule, slots, reason, submit,
+  title = 'Đặt lịch khám', hideTitle = false, patient, fixedPatient, mode, hospital, specialty, qualification, schedule, slots, reason, submit,
 }: BookingOnePageFormProps<H, S>) {
   const missingHintId = useId();
   const saving = submit.saving;
@@ -244,9 +246,13 @@ export function BookingOnePageForm<H extends string | number, S extends string |
     }
   }
 
-  return <form onSubmit={submit.onSubmit} aria-busy={saving}
-    className="space-y-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 lg:p-10">
-    <h1 className={`${PAGE_TITLE} after:mt-2 after:block after:h-1 after:w-30 after:rounded-full after:bg-danger after:content-['']`}>{title}</h1>
+  let formClass = 'rounded-2xl border border-slate-200 p-5 sm:p-8 lg:p-10';
+  if (hideTitle) {
+    formClass = 'rounded-lg border border-slate-300 p-4 shadow-sm sm:p-6';
+  }
+
+  return <form onSubmit={submit.onSubmit} aria-busy={saving} className={`space-y-8 bg-white ${formClass}`}>
+    {!hideTitle && <h1 className={`${PAGE_TITLE} after:mt-2 after:block after:h-1 after:w-30 after:rounded-full after:bg-danger after:content-['']`}>{title}</h1>}
 
     {fixedPatient}
 
