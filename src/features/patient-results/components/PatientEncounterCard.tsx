@@ -4,7 +4,7 @@ import { StatusBadge } from '@/src/shared/components/StatusBadge';
 import { DATA_LABEL, DATA_ROW, DATA_VALUE } from '@/src/shared/styles/public-typography';
 import type { ResultEncounter } from '../models/types/patient-results.types';
 import { availableEncounterText, formatResultDate, patientResultsHref } from '../utils/result-format';
-import { encounterStatuses, resultPanel, resultSecondary } from './patient-result-styles';
+import { encounterStatuses, resultSecondary } from './patient-result-styles';
 
 /** Câu mô tả tiến độ cận lâm sàng của một lần khám. */
 function servicesText(encounter: ResultEncounter): string {
@@ -47,7 +47,7 @@ export function PatientEncounterCard({ encounter }: { encounter: ResultEncounter
     ['Cận lâm sàng', servicesText(encounter)],
   ];
 
-  return <article data-encounter={encounter.id} className={`${resultPanel} relative flex flex-wrap items-center gap-4 p-4 transition-colors hover:border-primary sm:flex-nowrap sm:gap-6 sm:p-5`}>
+  return <article data-encounter={encounter.id} className="relative flex flex-wrap items-center gap-4 rounded-lg py-5 transition-colors hover:bg-slate-50 sm:flex-nowrap sm:gap-6">
     <div className="flex min-w-0 flex-1 basis-full items-start gap-4 sm:basis-auto sm:gap-6">
       <VisitDateTile isoDate={encounter.visitDate} formattedDate={formattedDate} />
       <div className="min-w-0 flex-1">
@@ -55,6 +55,7 @@ export function PatientEncounterCard({ encounter }: { encounter: ResultEncounter
           <h2 className="min-w-0 wrap-anywhere text-lg leading-7 font-bold text-ink">{facility}</h2>
           <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
         </div>
+        <div aria-hidden="true" className="mt-1 h-px w-48 max-w-full rounded-full bg-danger" />
         <dl className="mt-2 space-y-1">
           {rows.map(([label, value]) => {
             // Cơ sở chưa cung cấp thì bỏ hẳn dòng đó.
@@ -68,7 +69,7 @@ export function PatientEncounterCard({ encounter }: { encounter: ResultEncounter
       </div>
     </div>
     <Link href={patientResultsHref(encounter.patientId, encounter.id)} aria-label={`Xem chi tiết lần khám tại ${facility} ngày ${formattedDate}`}
-      className={`${resultSecondary} w-full shrink-0 after:absolute after:inset-0 after:rounded-xl sm:w-auto`}>
+      className={`${resultSecondary} w-full shrink-0 after:absolute after:inset-0 after:rounded-lg sm:w-auto`}>
       Xem chi tiết<ChevronRight aria-hidden="true" className="size-4" />
     </Link>
   </article>;

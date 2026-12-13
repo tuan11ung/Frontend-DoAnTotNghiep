@@ -9,10 +9,10 @@ import { accountRequest } from '../profile-api';
 import { loadHistoryAccess, type Access, type Grant } from './load-history-access';
 import { DataTablePagination } from '@/src/shared/components/pagination';
 import { paginationModel } from '@/src/shared/components/pagination/pagination-model';
+import { UnderlineTabs } from '@/src/shared/components/UnderlineTabs';
 import { HistoryAccessLogItem } from './HistoryAccessLogItem';
 
-const subPanel = '@container min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white';
-const subPanelHeader = 'flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-4 sm:px-5';
+type HistoryTab = 'grants' | 'logs';
 
 /** Trạng thái hiển thị của một quyền: ca đã đóng thì quyền tự kết thúc, ca đang mở thì xét cờ thu hồi. */
 function grantState(grant: Grant): { label: string; tone: StatusBadgeTone } {
@@ -32,6 +32,8 @@ export function MedicalHistoryAccessLive({ patientId }: { patientId: number }) {
   const [data, setData] = useState<Access | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [tab, setTab] = useState<HistoryTab>('grants');
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<Grant | null>(null);
@@ -62,50 +64,61 @@ export function MedicalHistoryAccessLive({ patientId }: { patientId: number }) {
   async function change() {
     const session = getStoredAuthSession();
     if (!selected || !session || lock.current) return;
-    lock.current = true; setBusy(true); setError('');
+    lock.current = true; setBusy(true); setActionError('');
     try {
       await accountRequest('history-access/change', session.accessToken, { patientId, encounterId: selected.encounterId, revoked: !selected.revoked });
       setNotice(selected.revoked ? 'Đã mở lại quyền xem bệnh sử cho ca đang điều trị.' : 'Đã thu hồi quyền xem bệnh sử của ca này.');
       setSelected(null);
       setRevision(value => value + 1);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Không thể thay đổi quyền.');
+      setActionError(e instanceof Error ? e.message : 'Không thể thay đổi quyền.');
     } finally {
       lock.current = false; setBusy(false);
     }
   }
 
-  return <div className="space-y-5 p-5 text-sm sm:p-6">
-    <p className="flex gap-2 text-sm leading-6 text-slate-600"><Info aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
-      Bác sĩ đang điều trị cho bạn được xem các ca khám cũ. Bạn có thể thu hồi quyền này bất cứ lúc nào trong lúc khám; thông tin của ca hiện tại vẫn được dùng để khám. Quyền tự kết thúc khi ca khám đóng.</p>
-    {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700">{error}</p>}
-    <ToastMessage message={notice} onDismiss={() => setNotice('')} />
+  let tabItems: { id: HistoryTab; label: string; count?: number }[] = [
+    { id: 'grants', label: 'Quyền theo lượt khám' },
+    { id: 'logs', label: 'Nhật ký đọc hồ sơ' },
+  ];
+  if (data) {
+    tabItems = [
+      { id: 'grants', label: 'Quyền theo lượt khám', count: grants.length },
+      { id: 'logs', label: 'Nhật ký đọc hồ sơ', count: logs.length },
+    ];
+  }
 
-    <section aria-labelledby="history-grants-heading" className={subPanel}>
-      <div className={subPanelHeader}>
-        <div><h3 id="history-grants-heading" className="text-base font-bold text-slate-900">Quyền theo lượt khám</h3><p className="mt-1 text-sm leading-6 text-slate-500">Mỗi lượt khám đang diễn ra có thể thu hồi hoặc mở lại quyền xem bệnh sử.</p></div>
-        {data && <span className="text-xs font-medium text-slate-500">{activeCount} quyền đang mở</span>}
-      </div>
-      {!data && !error && <GrantSkeleton />}
-      <ul className="divide-y divide-slate-100">{visibleGrants.map(grant => <GrantRow key={grant.encounterId} grant={grant} busy={busy} onToggle={() => setSelected(grant)} />)}</ul>
-      {data && grants.length === 0 && <p className="px-5 py-8 text-center text-sm text-slate-500">Chưa có lượt khám nào cấp quyền xem bệnh sử.</p>}
+  return <div className="space-y-4 text-sm">
+    <div className="border-b border-slate-200">
+      <UnderlineTabs compact ariaLabel="Nội dung quyền truy cập bệnh sử" items={tabItems} current={tab} onSelect={setTab} />
+    </div>
+    <p className="flex gap-2.5 rounded-lg border border-tint-border bg-tint px-4 py-3 text-sm leading-6 text-ink"><Info aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
+      Bác sĩ đang điều trị cho bạn được xem các ca khám cũ. Bạn có thể thu hồi quyền này bất cứ lúc nào trong lúc khám; thông tin của ca hiện tại vẫn được dùng để khám. Quyền tự kết thúc khi ca khám đóng.</p>
+    <ToastMessage message={notice} onDismiss={() => setNotice('')} />
+    <ToastMessage message={actionError} tone="error" durationMs={6000} onDismiss={() => setActionError('')} />
+
+    {error && <div className="rounded-lg border border-rose-200 bg-white p-8 text-center">
+      <p role="alert" className="text-sm text-rose-700">{error}</p>
+      <button type="button" className="mt-3 rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-pressed" onClick={() => { setError(''); setRevision(value => value + 1); }}>Thử lại</button>
+    </div>}
+    {!data && !error && <GrantSkeleton />}
+
+    {tab === 'grants' && data && <section aria-label="Quyền theo lượt khám" className="@container min-w-0">
+      {activeCount > 0 && <p className="flex items-center gap-2.5 pb-2 text-sm text-ink"><span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-emerald-600" /><span><strong className="font-bold text-navy tabular-nums">{activeCount}</strong> quyền đang mở</span></p>}
+      <ul className="divide-y divide-slate-200">{visibleGrants.map(grant => <GrantRow key={grant.encounterId} grant={grant} busy={busy} onToggle={() => setSelected(grant)} />)}</ul>
+      {grants.length === 0 && <EmptyState title="Chưa có lượt khám nào cấp quyền xem bệnh sử" />}
       {grants.length > grantPageSize && <DataTablePagination pageIndex={grantPagination.pageIndex} pageSize={grantPageSize} totalRecords={grants.length} pageSizeOptions={[5, 10, 20]}
         ariaLabel="Phân trang quyền theo lượt khám" recordLabel="lượt khám" disabled={busy}
         onPageChange={setGrantPage} onPageSizeChange={size => { setGrantPageSize(size); setGrantPage(0); }} />}
-    </section>
+    </section>}
 
-    <section aria-labelledby="history-log-heading" className={subPanel}>
-      <div className={subPanelHeader}>
-        <div><h3 id="history-log-heading" className="text-base font-bold text-slate-900">Nhật ký đọc hồ sơ</h3><p className="mt-1 text-sm leading-6 text-slate-500">Theo dõi ai đã xem hồ sơ của bạn và thời điểm truy cập.</p></div>
-        {data && <span className="text-xs font-medium text-slate-500">{logs.length} lượt truy cập</span>}
-      </div>
-      {!data && !error && <GrantSkeleton />}
-      <ol className="divide-y divide-slate-100">{visibleLogs.map(log => <HistoryAccessLogItem key={log.id} log={log} />)}</ol>
-      {data && logs.length === 0 && <p className="px-5 py-8 text-center text-sm text-slate-500">Chưa có nhật ký đọc hồ sơ.</p>}
-      {data && logs.length > 0 && <DataTablePagination pageIndex={logPagination.pageIndex} pageSize={logPageSize} totalRecords={logs.length} pageSizeOptions={[5, 10, 20]}
+    {tab === 'logs' && data && <section aria-label="Nhật ký đọc hồ sơ" className="@container min-w-0">
+      <ol className="divide-y divide-slate-200">{visibleLogs.map(log => <HistoryAccessLogItem key={log.id} log={log} />)}</ol>
+      {logs.length === 0 && <EmptyState title="Chưa có nhật ký đọc hồ sơ" />}
+      {logs.length > 0 && <DataTablePagination pageIndex={logPagination.pageIndex} pageSize={logPageSize} totalRecords={logs.length} pageSizeOptions={[5, 10, 20]}
         ariaLabel="Phân trang nhật ký đọc hồ sơ" disabled={busy}
         onPageChange={setLogPage} onPageSizeChange={size => { setLogPageSize(size); setLogPage(0); }} />}
-    </section>
+    </section>}
 
     <Modal open={selected !== null} onClose={() => { if (!busy) setSelected(null); }} aria-label={selected && selected.revoked ? 'Mở lại quyền bệnh sử' : 'Thu hồi quyền bệnh sử'} size="md" dismissible={!busy}>
       {selected && <div className="space-y-4 p-6">
@@ -142,10 +155,11 @@ function GrantRow({ grant, busy, onToggle }: { grant: Grant; busy: boolean; onTo
       <ShieldOff aria-hidden="true" className="size-4" />Thu hồi quyền</button>;
   }
 
-  return <li className="flex flex-col gap-3 px-4 py-4 [overflow-wrap:anywhere] sm:px-5 @min-[36rem]:flex-row @min-[36rem]:items-center">
+  return <li className="flex flex-col gap-3 py-4 [overflow-wrap:anywhere] @min-[36rem]:flex-row @min-[36rem]:items-center">
+    <span aria-hidden="true" className="hidden size-11 shrink-0 place-items-center rounded-lg border border-tint-border bg-tint text-primary @min-[36rem]:grid"><Stethoscope className="size-5" /></span>
     <div className="min-w-0 flex-1">
-      <p className="flex items-center gap-1.5 text-base font-semibold leading-6 text-slate-900"><Stethoscope aria-hidden="true" className="size-4 shrink-0 text-slate-400" />{grant.doctorName || 'Chưa cập nhật bác sĩ'}</p>
-      <p className="mt-1 flex items-start gap-1.5 text-sm leading-6 text-slate-600"><Building2 aria-hidden="true" className="mt-1 size-3.5 shrink-0" />{grant.hospitalName || 'Chưa cập nhật cơ sở'}</p>
+      <p className="text-base font-bold leading-6 text-ink">{grant.doctorName || 'Chưa cập nhật bác sĩ'}</p>
+      <p className="mt-1 flex items-start gap-1.5 text-sm leading-6 text-ink-muted"><Building2 aria-hidden="true" className="mt-1 size-3.5 shrink-0" />{grant.hospitalName || 'Chưa cập nhật cơ sở'}</p>
       <p className="mt-1 text-xs leading-5 text-slate-500">Lượt khám: <span className="font-medium text-slate-600">{grant.encounterCode}</span></p>
     </div>
     <div className="flex flex-wrap items-center gap-3 @min-[36rem]:justify-end">
@@ -155,8 +169,15 @@ function GrantRow({ grant, busy, onToggle }: { grant: Grant; busy: boolean; onTo
   </li>;
 }
 
+function EmptyState({ title }: { title: string }) {
+  return <div className="p-6 text-center sm:p-12">
+    <span aria-hidden="true" className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-tint text-primary"><ShieldCheck className="size-8" /></span>
+    <h2 className="text-lg font-bold text-ink">{title}</h2>
+  </div>;
+}
+
 function GrantSkeleton() {
-  return <div aria-hidden="true" className="divide-y divide-slate-100 motion-safe:animate-pulse">
-    {[0, 1].map(item => <div key={item} className="space-y-2 px-4 py-5 sm:px-5"><div className="h-4 w-48 rounded bg-slate-100" /><div className="h-3 w-64 max-w-full rounded bg-slate-100" /></div>)}
+  return <div aria-hidden="true" className="divide-y divide-slate-200 motion-safe:animate-pulse">
+    {[0, 1].map(item => <div key={item} className="space-y-2 py-5"><div className="h-4 w-48 rounded bg-slate-100" /><div className="h-3 w-64 max-w-full rounded bg-slate-100" /></div>)}
   </div>;
 }

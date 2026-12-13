@@ -10,14 +10,14 @@ export function HistoryAccessLogItem({ log }: { log: View }) {
     ? { label: 'Xem kết quả CLS', color: 'bg-violet-50 text-violet-700' }
     : log.eventType === 'ENCOUNTER_VIEWED'
       ? { label: 'Xem bệnh án', color: 'bg-tint text-primary' }
-      : { label: 'Đọc hồ sơ', color: 'bg-teal-50 text-teal-700' };
+      : { label: 'Đọc hồ sơ', color: 'bg-slate-100 text-ink-muted' };
   const timestamp = formatDisplayDateTime(log.viewedAt, true);
   const [date, time] = timestamp.split(' ');
 
-  return <li className="flex min-w-0 gap-3 px-4 py-5 [overflow-wrap:anywhere] sm:px-5">
+  return <li className="flex min-w-0 gap-3 py-4 [overflow-wrap:anywhere]">
     <div className="min-w-0 flex-1">
       <div className="flex min-w-0 flex-col gap-2 @min-[32rem]:flex-row @min-[32rem]:items-start @min-[32rem]:justify-between @min-[32rem]:gap-5">
-        <div className="min-w-0"><p className="text-base font-semibold leading-6 text-slate-900">{log.doctorName?.trim() || 'Chưa cập nhật bác sĩ'}</p><p className="mt-1 flex items-start gap-1.5 text-sm leading-6 text-slate-600"><Building2 aria-hidden="true" className="mt-1 size-3.5 shrink-0" /><span>{log.hospitalName?.trim() || 'Chưa cập nhật cơ sở'}</span></p></div>
+        <div className="min-w-0"><p className="text-base font-bold leading-6 text-ink">{log.doctorName?.trim() || 'Chưa cập nhật bác sĩ'}</p><p className="mt-1 flex items-start gap-1.5 text-sm leading-6 text-slate-600"><Building2 aria-hidden="true" className="mt-1 size-3.5 shrink-0" /><span>{log.hospitalName?.trim() || 'Chưa cập nhật cơ sở'}</span></p></div>
         <time dateTime={timestamp === '—' ? undefined : log.viewedAt} className="inline-flex shrink-0 items-start gap-1.5 text-sm leading-6 text-slate-600 @min-[32rem]:text-right"><Clock3 aria-hidden="true" className="mt-1 size-3.5" /><span><span className="font-semibold text-slate-700">{time || 'Chưa cập nhật giờ'}</span><span className="ml-2 @min-[32rem]:ml-0 @min-[32rem]:block">{date}</span></span></time>
       </div>
       <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">

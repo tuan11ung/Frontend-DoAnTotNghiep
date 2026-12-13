@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { FileSearch, X } from 'lucide-react';
-import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
+import { UnderlineTabs } from '@/src/shared/components/UnderlineTabs';
 import { GROUP_TITLE, BODY_TEXT } from '@/src/shared/styles/public-typography';
 import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { DataTablePagination } from '@/src/shared/components/pagination';
@@ -10,17 +10,11 @@ import { paginationModel } from '@/src/shared/components/pagination/pagination-m
 import { PatientEncounterCard } from './PatientEncounterCard';
 import type { ResultEncounter } from '../models/types/patient-results.types';
 import { normalizeResultSearch } from '../utils/result-format';
-import { resultPanel } from './patient-result-styles';
 
 type EncounterFilter = 'ALL' | 'COMPLETED' | 'IN_PROGRESS';
 
 const SMALLEST_PAGE_SIZE = 10;
 
-const filterOptions: { value: EncounterFilter; label: string }[] = [
-  { value: 'ALL', label: 'Tất cả trạng thái' },
-  { value: 'COMPLETED', label: 'Hoàn thành' },
-  { value: 'IN_PROGRESS', label: 'Đang thực hiện' },
-];
 
 export function EncounterList({ encounters }: { encounters: ResultEncounter[] }) {
   const [query, setQuery] = useState('');
@@ -36,6 +30,13 @@ export function EncounterList({ encounters }: { encounters: ResultEncounter[] })
   const page = paginationModel(filtered.length, pageIndex, pageSize);
   const visibleEncounters = filtered.slice(page.pageIndex * page.size, page.to);
 
+  // Số đếm trên tab tính theo kết quả tìm kiếm hiện tại.
+  const tabs: { id: EncounterFilter; label: string; count: number }[] = [
+    { id: 'ALL', label: 'Tất cả', count: matched.length },
+    { id: 'COMPLETED', label: 'Hoàn thành', count: matched.filter(encounter => encounter.status === 'COMPLETED').length },
+    { id: 'IN_PROGRESS', label: 'Đang thực hiện', count: matched.filter(encounter => encounter.status === 'IN_PROGRESS').length },
+  ];
+
   const applySearch = useCallback((value: string) => {
     setAppliedQuery(value);
     setPageIndex(0);
@@ -48,20 +49,18 @@ export function EncounterList({ encounters }: { encounters: ResultEncounter[] })
     emptyText = 'Thử từ khóa khác hoặc đổi trạng thái.';
   }
 
-  return <section aria-labelledby="encounter-list-title" className="space-y-4">
+  return <section aria-labelledby="encounter-list-title" className="space-y-4 rounded-lg border border-slate-300 bg-white p-4 shadow-sm sm:p-6">
     <h2 id="encounter-list-title" ref={heading} tabIndex={-1} className="sr-only">Danh sách lần khám</h2>
-    {encounters.length > 0 && <div className="flex flex-wrap items-center gap-3">
-      <AutoSearchBar aria-label="Tìm lần khám theo cơ sở, chuyên khoa hoặc bác sĩ" autoComplete="off"
-        value={query} appliedValue={appliedQuery} onValueChange={setQuery} onSearch={applySearch}
-        placeholder="Tìm cơ sở, chuyên khoa, bác sĩ…" className="w-full sm:w-80" />
-      <div className="w-full sm:w-56">
-        <AdminListFilter compact allValue="ALL" label="Trạng thái" value={filter} options={filterOptions}
-          onChange={value => { setFilter(value); setPageIndex(0); }} />
-      </div>
-      <p role="status" className="text-base font-medium text-ink-muted sm:ml-auto"><strong className="font-bold text-ink tabular-nums">{filtered.length}</strong> lần khám</p>
-    </div>}
+    <div className="border-b border-slate-200">
+      <UnderlineTabs compact ariaLabel="Lọc lần khám theo trạng thái" items={tabs} current={filter}
+        onSelect={value => { setFilter(value); setPageIndex(0); }} />
+    </div>
+    <AutoSearchBar aria-label="Tìm lần khám theo cơ sở, chuyên khoa hoặc bác sĩ" autoComplete="off"
+      value={query} appliedValue={appliedQuery} onValueChange={setQuery} onSearch={applySearch}
+      placeholder="Tìm cơ sở, chuyên khoa, bác sĩ…" className="w-full" />
+    <p role="status" className="sr-only">{filtered.length} lần khám</p>
     {filtered.length > 0 && <>
-      <ul className="space-y-3">
+      <ul className="divide-y divide-slate-200">
         {visibleEncounters.map(encounter => <li key={encounter.id}><PatientEncounterCard encounter={encounter} /></li>)}
       </ul>
       {/* Danh sách vừa một trang nhỏ nhất thì không cần thanh phân trang. */}
@@ -70,7 +69,7 @@ export function EncounterList({ encounters }: { encounters: ResultEncounter[] })
         onPageChange={index => { setPageIndex(index); heading.current?.focus(); }}
         onPageSizeChange={size => { setPageSize(size); setPageIndex(0); heading.current?.focus(); }} />}
     </>}
-    {!filtered.length && <div className={`${resultPanel} flex flex-col items-center gap-2 px-6 py-12 text-center`}>
+    {!filtered.length && <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
       <span className="mb-2 grid size-16 place-items-center rounded-full bg-tint text-primary"><FileSearch aria-hidden="true" className="size-8" /></span>
       <h3 className={GROUP_TITLE}>{emptyTitle}</h3>
       <p className={BODY_TEXT}>{emptyText}</p>
