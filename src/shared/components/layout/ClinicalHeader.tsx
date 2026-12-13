@@ -27,11 +27,17 @@ export function ClinicalHeader({ workspace }: { workspace: ClinicalWorkspace }) 
     });
   }
 
+  // Bác sĩ không nhận thông báo, nên không gắn chuông (chuông tự gọi API và mở kết nối riêng).
+  let bell = null;
+  if (workspace !== 'doctor') {
+    bell = <PatientNotificationBell allowStaff />;
+  }
+
   let trailing = null;
   if (navigation.ready) {
     if (navigation.links.length > 0) {
       trailing = <>
-        <PatientNotificationBell allowStaff />
+        {bell}
         <ClinicalAccountMenu key={pathname} additionalLinks={accountLinks} />
       </>;
     } else {

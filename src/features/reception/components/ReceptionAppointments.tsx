@@ -335,18 +335,20 @@ export function ReceptionAppointments({
             } else {
                 if (!appointment.qrToken) throw new Error('Lịch chưa có mã tiếp nhận hợp lệ.');
                 const accepted = await receptionApi.checkIn(appointment.qrToken);
-                setAppointment({...appointment, status: 'CHECKED_IN', displayStatus: null});
+                let checkedInAppointment: ReceptionAppointment = {...appointment, status: 'CHECKED_IN', displayStatus: null};
 
                 if (!detailOnly) {
+                    setAppointment(checkedInAppointment);
                     setAcceptedCode(accepted.encounterCode);
                     setAcceptedPaymentStatus(accepted.consultationPaymentStatus);
                 }
                 onUpdated?.();
                 try {
-                    setAppointment(await receptionApi.appointment(appointment.appointmentCode));
+                    checkedInAppointment = await receptionApi.appointment(appointment.appointmentCode);
                 } catch { /* Keep the confirmed check-in if refreshing the detail fails. */
                 }
-                setNotice(`Đã check-in. Mã lượt khám: ${accepted.encounterCode}.`);
+                // Tìm hóa đơn trước khi đổi giao diện, để modal chuyển thẳng sang hóa đơn.
+                let unpaidInvoiceId: number | null = null;
                 if (detailOnly && accepted.consultationPaymentStatus !== 'PAID') {
                     try {
                         let invoiceId = accepted.consultationInvoiceId;
@@ -358,12 +360,18 @@ export function ReceptionAppointments({
                         }
                         if (invoiceId != null) {
                             const invoice = await receptionApi.invoice(invoiceId);
-                            if (invoice.invoice.status === 'UNPAID') setPaymentInvoiceId(invoiceId);
+                            if (invoice.invoice.status === 'UNPAID') {
+                                unpaidInvoiceId = invoiceId;
+                            }
                         }
                     } catch {
                         setError('Đã check-in thành công nhưng chưa tải được hóa đơn. Vui lòng mở lại phần viện phí để thử lại.');
                     }
                 }
+                // React gộp các lần set state liền nhau thành một lần vẽ lại.
+                setAppointment(checkedInAppointment);
+                setNotice(`Đã check-in. Mã lượt khám: ${accepted.encounterCode}.`);
+                setPaymentInvoiceId(unpaidInvoiceId);
             }
         } catch (e) {
             let message = receptionError(e);

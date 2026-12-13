@@ -68,7 +68,7 @@ function callDisabledReason(state: ReturnType<typeof useDoctorQueueApi>) {
   if (feePending) return `${feePending} bệnh nhân cần xác nhận viện phí với lễ tân.`;
   const notCheckedIn = waiting.filter(patient => patient.checkedIn === false).length;
   if (notCheckedIn) return `${notCheckedIn} bệnh nhân chưa hoàn tất thủ tục check-in.`;
-  return 'Chưa xác định được lượt đủ điều kiện. Hãy làm mới hàng chờ.';
+  return 'Hàng chờ đang vắng';
 }
 
 export function DoctorQueueWorkspaceLive({ hospitalId }: { hospitalId?: number }) {

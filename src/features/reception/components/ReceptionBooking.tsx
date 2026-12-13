@@ -33,7 +33,7 @@ function RetryAlert({ message, onRetry }: { message: string; onRetry: () => void
 
 /** Đăng ký khám tại quầy: một trang duy nhất, giống trang đặt khám của bệnh nhân nhưng người khám và cơ sở đã cố định. */
 export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
-  patient: ReceptionPatient; visible: boolean; onBusyChange?: (busy: boolean) => void; onBooked: (patientName: string) => void;
+  patient: ReceptionPatient; visible: boolean; onBusyChange?: (busy: boolean) => void; onBooked: (patientName: string, appointmentCode: string) => void;
 }) {
   const panelRef = useRef<HTMLElement>(null);
   const booking = useReceptionBookingForm({ patient, visible, onBusyChange, onBooked });

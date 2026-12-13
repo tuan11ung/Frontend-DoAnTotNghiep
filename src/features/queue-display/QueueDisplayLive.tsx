@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Maximize } from 'lucide-react';
+import { Maximize, Volume2 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { publicApi, publicRequest, type PublicHospital } from '../public-data/public-api';
+import { speak } from './announce';
 import { QueueClock } from './components/QueueClock';
 import { PublicQueueBoard } from './components/PublicQueueBoard';
 import './public-queue.css';
@@ -47,6 +48,7 @@ export function QueueDisplayLive() {
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
   const [presenting, setPresenting] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
   const element = useRef<HTMLElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
@@ -109,7 +111,15 @@ export function QueueDisplayLive() {
   const shiftLabel = room ? [sessionLabel(room.session), hours].filter(Boolean).join(' · ') : '';
   const roomDetails = [room?.specialtyName, room?.location, room?.doctorName && `Bác sĩ ${room.doctorName}`, shiftLabel].filter(Boolean);
 
+  // Trình duyệt chỉ cho phát tiếng sau khi người dùng bấm, nên loa phải bật bằng một nút.
+  function enableSound() {
+    if (soundOn) return;
+    setSoundOn(true);
+    speak('Đã bật loa');
+  }
+
   function startPresentation() {
+    enableSound();
     restoreFocus.current = true;
     setPresenting(true);
     // Browser rejection still leaves a usable presentation and an exit control.
@@ -157,6 +167,9 @@ export function QueueDisplayLive() {
               {validRooms?.map(item => <option key={item.scheduleId} value={item.scheduleId}>{[item.code, item.name, sessionLabel(item.session)].filter(Boolean).join(' · ')}</option>)}
             </select>
           </label>
+          <button type="button" disabled={soundOn} onClick={enableSound} className={`${action} border border-slate-300 bg-white text-ink enabled:hover:bg-slate-50 disabled:opacity-60`}>
+            <Volume2 className="size-4" aria-hidden="true" /> {soundOn ? 'Loa đang bật' : 'Bật loa'}
+          </button>
           <button ref={startButton} type="button" disabled={!room} onClick={startPresentation} className={`${action} bg-primary text-white enabled:hover:bg-primary-pressed disabled:opacity-50`}>
             <Maximize className="size-4" aria-hidden="true" /> Bật trình chiếu
           </button>
@@ -169,7 +182,7 @@ export function QueueDisplayLive() {
       </div>}
 
       {room ? (
-        <PublicQueueBoard key={`${hospitalId}:${room.scheduleId}`} hospitalId={hospitalId} scheduleId={room.scheduleId} presenting={presenting} />
+        <PublicQueueBoard key={`${hospitalId}:${room.scheduleId}`} hospitalId={hospitalId} scheduleId={room.scheduleId} presenting={presenting} soundOn={soundOn} roomName={room.name} />
       ) : (
         <section className="grid flex-1 place-items-center rounded-2xl border border-tint-border bg-white p-6 text-center text-xl font-semibold text-ink-muted" role="status">
           {error ? 'Chưa tải được cấu hình bảng gọi số.'

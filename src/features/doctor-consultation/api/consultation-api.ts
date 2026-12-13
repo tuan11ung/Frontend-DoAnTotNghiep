@@ -4,9 +4,9 @@ import { doctorQueueApi } from '@/src/features/doctor-queue/api/doctor-queue-api
 
 export async function resolveDoctorPatientId(encounterId: number, signal?: AbortSignal) {
   if (!Number.isSafeInteger(encounterId) || encounterId <= 0) throw new Error('Mã lượt khám không hợp lệ.');
-  const rooms = await doctorQueueApi.getRooms(signal);
+  const rooms = await doctorQueueApi.getTodayWorkSchedules(signal);
   for (const room of rooms) {
-    const queue = await doctorQueueApi.getQueue(room.roomId, room.scheduleId, signal);
+    const queue = await doctorQueueApi.getQueuedAppointments(room.scheduleId, signal);
     const record = queue.find(item => item.encounterId === encounterId);
     if (record) return record.patientId;
   }

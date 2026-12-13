@@ -18,8 +18,8 @@ import {appointmentChannelLabel, appointmentStatusConfig} from '@/src/shared/typ
 import {AppointmentStatusBadge} from '@/src/shared/components/AppointmentStatusBadge';
 import {bookingToday} from '@/src/features/booking/utils/booking-dates';
 import type {ApiPage} from '@/src/shared/lib/clinical-api';
-import type {ReceptionAppointment, ReceptionAppointmentListItem, ReceptionInvoice} from '../api/reception-api';
-import {ReceptionInvoiceStatus} from './ReceptionInvoiceStatus';
+import type {ReceptionAppointmentListItem} from '../api/reception-api';
+import {ReceptionAppointmentDetailDialog} from './ReceptionAppointmentDetailDialog';
 import {useReceptionData} from '../ReceptionDataProvider';
 import {ReceptionAppointments} from './ReceptionAppointments';
 import {ReceptionDialog} from './ReceptionDialog';
@@ -55,10 +55,6 @@ export function ReceptionAppointmentList() {
     const [revision, setRevision] = useState(0);
     const [result, setResult] = useState<Result | null>(null);
     const [selected, setSelected] = useState<{ code: string } | null>(params.has('checkin') && initialCode ? {code: initialCode} : null);
-    const [closing, setClosing] = useState(false);
-    const [appointmentHeader, setAppointmentHeader] = useState<ReceptionAppointment | null>(null);
-    const [invoiceView, setInvoiceView] = useState(false);
-    const [invoiceHeader, setInvoiceHeader] = useState<ReceptionInvoice | null>(null);
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState('');
     const returnFocus = useRef<HTMLElement | null>(null);
@@ -91,11 +87,6 @@ export function ReceptionAppointmentList() {
         setKeyword(value);
         setPage(0);
     }, [setKeyword, setPage]);
-
-    function close() {
-        if (busy) return;
-        setClosing(true);
-    }
 
     return <>
         <AdminListPanel title="Tra cứu lịch hẹn" headingLevel="h1" aria-label="Tra cứu lịch hẹn" appointmentListLayout
@@ -208,20 +199,16 @@ export function ReceptionAppointmentList() {
         {lookupOpen && <ReceptionDialog title="Check-in bằng QR" onClose={() => setLookupOpen(false)}>
           <ReceptionAppointments pending={false} onLookupResult={code => { setLookupOpen(false); setSelected({code}); }} />
         </ReceptionDialog>}
-        {selected && <ReceptionDialog compact flush={invoiceView} headerBadge={invoiceView ? invoiceHeader && <ReceptionInvoiceStatus invoice={invoiceHeader} /> : appointmentHeader?.appointmentCode === selected.code ? <AppointmentStatusBadge soft status={appointmentHeader.status} displayStatus={appointmentHeader.displayStatus} /> : undefined} wide title={invoiceView ? 'Chi tiết hóa đơn' : 'Chi tiết lịch hẹn'}
-                                      open={!closing} onClose={close} onAfterClose={() => {
-                                          setSelected(null);
-                                          setClosing(false);
-                                          returnFocus.current?.focus();
-                                      }}>
-            <ReceptionAppointments key={selected.code} pending={false} initialReference={selected.code} detailOnly
-                                   allowCheckIn onDetailChange={setAppointmentHeader}
-                                   onInvoiceChange={setInvoiceHeader} onInvoiceViewChange={setInvoiceView}
-                                   onBusyChange={setBusy} onUpdated={() => {
+        {selected && <ReceptionAppointmentDetailDialog key={selected.code} code={selected.code}
+            onBusyChange={setBusy}
+            onClosed={() => {
+                setSelected(null);
+                returnFocus.current?.focus();
+            }}
+            onUpdated={() => {
                 setRevision(v => v + 1);
                 setNotice('Đã cập nhật lịch hẹn.');
-            }}/>
-        </ReceptionDialog>}
+            }}/>}
         <ToastMessage message={notice} onDismiss={() => setNotice('')}/>
     </>;
 }

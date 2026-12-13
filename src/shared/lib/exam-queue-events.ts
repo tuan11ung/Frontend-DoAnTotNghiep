@@ -2,7 +2,9 @@ import { authenticatedFetch } from './authenticated-fetch';
 import { AUTH_STORAGE_KEY, getStoredAuthSession } from '@/src/features/auth/auth-storage';
 
 export type ExamQueueScope = { kind: 'clinic'; workScheduleId: number } | { kind: 'cls' } | { kind: 'patient' } | { kind: 'public'; hospitalId: number; scheduleId: number };
-type Listener = { change: () => void; error?: (message: string) => void };
+/** Dữ liệu của sự kiện patient-called: số nào của ca nào vừa được gọi. */
+export interface PatientCalledMessage { scheduleId: number; queueNumber: number; callCount: number }
+type Listener = { change: () => void; error?: (message: string) => void; patientCalled?: (message: PatientCalledMessage) => void };
 type Feed = { listeners: Set<Listener>; stop: () => void };
 const feeds = new Map<string, Feed>();
 const CONNECTION_ERROR = 'Mất kết nối cập nhật hàng chờ. Dữ liệu có thể đã cũ; hệ thống đang kết nối lại.';
@@ -16,6 +18,18 @@ function identity() {
     return JSON.stringify([claims.sub, claims.hid, claims.sid, Array.isArray(claims.roles) ? [...claims.roles].sort() : []]);
   }
   catch { return ''; }
+}
+
+function readPatientCalled(data: string): PatientCalledMessage | null {
+  try {
+    const value = JSON.parse(data);
+    if (typeof value.scheduleId === 'number' && typeof value.queueNumber === 'number' && typeof value.callCount === 'number') {
+      return value;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 /** One authenticated fetch stream per scope, shared by queue cards/dialogs and workload counters. */
@@ -34,7 +48,8 @@ function subscribe(scope: ExamQueueScope, listener: Listener) {
     let controller: AbortController | undefined;
     const notify = () => { for (const item of listeners) item.change(); };
     const fail = (message: string) => { for (const item of listeners) item.error?.(message); };
-    const visible = () => document.visibilityState !== 'hidden' && navigator.onLine;
+    // Bảng gọi số công khai phải nghe được lượt gọi cả khi tab bị che, nên không ngắt kết nối khi ẩn.
+    const visible = () => (scope.kind === 'public' || document.visibilityState !== 'hidden') && navigator.onLine;
     async function connect() {
       if (disposed || connecting || !visible()) return;
       if (scope.kind !== 'public' && (!owner || identity() !== owner)) { fail('Phiên đăng nhập đã thay đổi. Vui lòng đăng nhập lại.'); return; }
@@ -61,13 +76,22 @@ function subscribe(scope: ExamQueueScope, listener: Listener) {
         }
         reader = response.body.getReader();
         const decoder = new TextDecoder();
-        let buffer = '', eventName = '';
+        let buffer = '', eventName = '', eventData = '';
+        function announce() {
+          const message = readPatientCalled(eventData);
+          if (!message) return;
+          for (const item of listeners) {
+            if (item.patientCalled) item.patientCalled(message);
+          }
+        }
         function line(value: string) {
           if (!value) {
             if (eventName === 'ready' || eventName === 'queue-changed' || eventName === 'cls-changed') { attempt = 0; notify(); }
-            eventName = ''; return;
+            if (eventName === 'patient-called') announce();
+            eventName = ''; eventData = ''; return;
           }
           if (value.startsWith('event:')) eventName = value.slice(6).trim();
+          if (value.startsWith('data:')) eventData = value.slice(5).trim();
         }
         while (!active.signal.aborted) {
           const chunk = await reader.read();
@@ -106,12 +130,12 @@ function subscribe(scope: ExamQueueScope, listener: Listener) {
     }
     const storage = (event: StorageEvent) => { if (!event.key || event.key === AUTH_STORAGE_KEY) resume(); };
     window.addEventListener('online', resume); window.addEventListener('offline', resume);
-    window.addEventListener('focus', resume); document.addEventListener('visibilitychange', resume);
+    document.addEventListener('visibilitychange', resume);
     window.addEventListener('storage', storage);
     feed = { listeners, stop: () => {
       disposed = true; clearTimeout(retry); controller?.abort();
       window.removeEventListener('online', resume); window.removeEventListener('offline', resume);
-      window.removeEventListener('focus', resume); document.removeEventListener('visibilitychange', resume);
+      document.removeEventListener('visibilitychange', resume);
       window.removeEventListener('storage', storage); feeds.delete(key);
     } };
     feeds.set(key, feed);
@@ -123,7 +147,8 @@ function subscribe(scope: ExamQueueScope, listener: Listener) {
 }
 
 /** Coalesce events arriving during a REST read: always perform one more read after an in-flight invalidation. */
-export function watchExamQueue(scope: ExamQueueScope, refresh: (signal: AbortSignal) => Promise<void>, onError?: (message: string) => void) {
+export function watchExamQueue(scope: ExamQueueScope, refresh: (signal: AbortSignal) => Promise<void>, onError?: (message: string) => void,
+  onPatientCalled?: (message: PatientCalledMessage) => void) {
   const controller = new AbortController();
   let running = false, dirty = false, attempts = 0;
   let retry: ReturnType<typeof setTimeout> | undefined;
@@ -147,7 +172,7 @@ export function watchExamQueue(scope: ExamQueueScope, refresh: (signal: AbortSig
       }
     } finally { running = false; }
   }
-  const stop = subscribe(scope, { change: () => { void flush(); }, error: onError });
+  const stop = subscribe(scope, { change: () => { void flush(); }, error: onError, patientCalled: onPatientCalled });
   void flush();
   return () => { controller.abort(); clearTimeout(retry); stop(); };
 }

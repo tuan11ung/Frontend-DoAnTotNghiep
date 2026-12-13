@@ -128,7 +128,7 @@ export function useDoctorQueueApi() {
     const version = ++requestVersion.current;
     if (showRefresh) setRefreshing(true);
     try {
-      const nextRecords = await doctorQueueApi.getQueue(room.roomId, room.scheduleId, signal);
+      const nextRecords = await doctorQueueApi.getQueuedAppointments(room.scheduleId, signal);
       if (!signal?.aborted && version === requestVersion.current && selectedScheduleRef.current === String(room.scheduleId)) {
         setRecords(nextRecords);
         setLoadedScheduleId(String(room.scheduleId));
@@ -149,7 +149,7 @@ export function useDoctorQueueApi() {
     setLoading(true);
     setError('');
     try {
-      const nextRooms = await doctorQueueApi.getRooms(signal);
+      const nextRooms = await doctorQueueApi.getTodayWorkSchedules(signal);
       if (signal?.aborted) return;
       setRooms(nextRooms);
       const room = nextRooms.find(item => String(item.scheduleId) === selectedScheduleRef.current)
@@ -263,20 +263,22 @@ export function useDoctorQueueApi() {
   }
 
   async function recallPatient() {
-    if (!callingRecord?.encounterCode) return 0;
-    const called = await doctorQueueApi.call(callingRecord.encounterCode);
-    setCallingRecord(called);
-    setRecords((previous) => previous.map((item) => item.encounterCode === called.encounterCode ? called : item));
-    return called.callCount;
+    if (!callingRecord || !callingRecord.encounterCode) return 0;
+    const encounterCode = callingRecord.encounterCode;
+    const result = await doctorQueueApi.recall(encounterCode);
+    // {...item, x} là bản sao của item với field x được thay.
+    setCallingRecord({ ...callingRecord, callCount: result.callCount });
+    setRecords((previous) => previous.map((item) => item.encounterCode === encounterCode ? { ...item, callCount: result.callCount } : item));
+    return result.callCount;
   }
 
   async function admitPatient() {
     if (!callingRecord?.encounterCode || !selectedRoom) return;
     const patientName = callingRecord.patientName;
-    const started = await doctorQueueApi.start(callingRecord.encounterCode);
+    const started = await doctorQueueApi.startEncounter(callingRecord.encounterCode);
     setCallingRecord(null);
     setNotice(`${patientName} đã vào phòng.`);
-    await loadQueue(selectedRoom);
+    // Không tải lại hàng chờ ở đây: chuyển trang ngay, hàng chờ tự cập nhật qua SSE.
     router.push(`/doctor/encounters/${started.encounterId}?patientId=${started.patientId}`);
   }
 

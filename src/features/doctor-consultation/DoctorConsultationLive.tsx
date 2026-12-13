@@ -141,7 +141,9 @@ function ConsultationWorkspace({
     const [prescription, setPrescription] = useState<PrescriptionDraft>();
     const [prescriptionReady, setPrescriptionReady] = useState(false);
     const [prescriptionMedicines, setPrescriptionMedicines] = useState<PrescriptionMedicineLookup[]>([]);
-    const onDraftChange = useCallback((draft: PrescriptionDraft | undefined, ready: boolean, medicines: PrescriptionMedicineLookup[]) => {
+    const [prescriptionBlockReason, setPrescriptionBlockReason] = useState('Đơn thuốc chưa tải xong.');
+    const onDraftChange = useCallback((draft: PrescriptionDraft | undefined, ready: boolean, medicines: PrescriptionMedicineLookup[], blockReason: string) => {
+        setPrescriptionBlockReason(blockReason);
         setPrescriptionMedicines(medicines);
         setPrescription(draft);
         setPrescriptionReady(ready);
@@ -234,6 +236,27 @@ function ConsultationWorkspace({
             onClosed();
             return result;
         }, 'Đã hoàn tất lượt khám.');
+    }
+
+    // Những điều đang làm nút "Xác nhận hoàn tất khám" bị mờ.
+    const completeBlockers: string[] = [];
+    if (!editable) {
+        completeBlockers.push('Lượt khám không còn ở trạng thái đang khám.');
+    }
+    if (!encounter.diagnoses.some(d => d.primary)) {
+        completeBlockers.push('Chưa lưu chẩn đoán chính.');
+    }
+    if (dirtyClinical) {
+        completeBlockers.push('Triệu chứng hoặc ghi chú khám chưa lưu.');
+    }
+    if (dirtyDiagnoses) {
+        completeBlockers.push('Chẩn đoán đã sửa nhưng chưa lưu.');
+    }
+    if (healthDirty) {
+        completeBlockers.push('Form dị ứng hoặc tiền sử chưa lưu hay huỷ.');
+    }
+    if (!prescriptionReady) {
+        completeBlockers.push(prescriptionBlockReason);
     }
 
     const hasNotes = symptoms.trim() !== '' || notes.trim() !== '';
@@ -395,7 +418,11 @@ function ConsultationWorkspace({
                                                                                              className={clinicalField}/></label>}
                         <div className="flex justify-end">
                         <button className="inline-flex items-center justify-center rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-pressed disabled:opacity-50" type="submit"
-                                disabled={!prescriptionReady || !encounter.diagnoses.some(d => d.primary) || dirtyClinical || dirtyDiagnoses || healthDirty || busy}>{busy ? 'Đang lưu…' : 'Xác nhận hoàn tất khám'}</button></div>
+                                disabled={completeBlockers.length > 0 || busy}>{busy ? 'Đang lưu…' : 'Xác nhận hoàn tất khám'}</button></div>
+                        {completeBlockers.length > 0 &&
+                            <ul role="status" className="list-inside list-disc text-right text-sm text-amber-800">
+                                {completeBlockers.map(reason => <li key={reason}>{reason}</li>)}
+                            </ul>}
                     </fieldset>
                     {!editable &&
                         <p role="status" className="text-sm text-emerald-800">Lượt khám đã đóng chỉnh sửa.</p>}</form>}

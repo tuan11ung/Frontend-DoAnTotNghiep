@@ -48,7 +48,6 @@ export interface DoctorQueuePatientResponse {
   clsCompletedAt: string | null;
   returnedToRoomAt: string | null;
   callCount: number;
-  lastCalledAt: string | null;
 }
 
 export class DoctorQueueApiError extends Error {
@@ -92,11 +91,12 @@ async function doctorQueueRequest<T>(path: string, body: unknown, signal?: Abort
 }
 
 export const doctorQueueApi = {
-  getRooms: (signal?: AbortSignal) => doctorQueueRequest<DoctorQueueRoomResponse[]>('work-schedules/my-queue-rooms', {}, signal),
-  getQueue: (roomId: number, workScheduleId: number, signal?: AbortSignal) => doctorQueueRequest<DoctorQueuePatientResponse[]>('encounters/doctor-queue', { roomId, workScheduleId }, signal),
+  getTodayWorkSchedules: (signal?: AbortSignal) => doctorQueueRequest<DoctorQueueRoomResponse[]>('work-schedules/current', {}, signal),
+  getQueuedAppointments: (workScheduleId: number, signal?: AbortSignal) => doctorQueueRequest<DoctorQueuePatientResponse[]>('appointments/queue', { workScheduleId }, signal),
   call: (encounterCode: string) => doctorQueueRequest<DoctorQueuePatientResponse>('encounters/call', { encounterCode }),
+  recall: (encounterCode: string) => doctorQueueRequest<{ callCount: number }>('encounters/recall', { encounterCode }),
   markAbsent: (encounterCode: string) => doctorQueueRequest<DoctorQueuePatientResponse>('encounters/absent', { encounterCode }),
   markPresent: (encounterCode: string) => doctorQueueRequest<DoctorQueuePatientResponse>('encounters/present', { encounterCode }),
-  start: (encounterCode: string) => doctorQueueRequest<{ encounterId: number; patientId: number }>('encounters/start', { encounterCode }),
+  startEncounter: (encounterCode: string) => doctorQueueRequest<{ encounterId: number; patientId: number }>('encounters/start', { encounterCode }),
   resumeAfterCls: (encounterCode: string) => doctorQueueRequest<DoctorQueuePatientResponse>('encounters/resume-after-cls', { encounterCode }),
 };

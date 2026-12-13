@@ -22,7 +22,7 @@ export function clearPrescriptionDraft(encounterId: number) {
   catch { /* The clinical workspace must still close when browser storage is unavailable. */ }
 }
 
-export function DoctorPrescriptionLive({ encounterId, patientName, editable, disabled = false, allergies, onDraftChange, note, setNote }: { note: string; setNote: (value: string) => void; allergies: ClinicalAllergy[]; encounterId: number; patientName: string; editable: boolean; disabled?: boolean; onDraftChange?: (draft: PrescriptionDraft | undefined, ready: boolean, medicines: PrescriptionMedicineLookup[]) => void }) {
+export function DoctorPrescriptionLive({ encounterId, patientName, editable, disabled = false, allergies, onDraftChange, note, setNote }: { note: string; setNote: (value: string) => void; allergies: ClinicalAllergy[]; encounterId: number; patientName: string; editable: boolean; disabled?: boolean; onDraftChange?: (draft: PrescriptionDraft | undefined, ready: boolean, medicines: PrescriptionMedicineLookup[], blockReason: string) => void }) {
   const [saved, setSaved] = useState<Prescription | null>(null); const [loaded, setLoaded] = useState(false);
   const [catalogue, setCatalogue] = useState<MedicineSearchCursorResponse | null>(null); const [keyword, setKeyword] = useState(''); const [query, setQuery] = useState(''); const [afterId, setAfterId] = useState<number | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -94,7 +94,20 @@ export function DoctorPrescriptionLive({ encounterId, patientName, editable, dis
     !Number.isSafeInteger(i.durationDays) || i.durationDays < 1 || i.durationDays > 2147483647 ||
     !i.dosage.trim() || i.dosage.length > 255 || i.usageInstruction.length > 300);
   const draft = useMemo<PrescriptionDraft | undefined>(() => !items.length && !note.trim() && !saved ? undefined : ({ note: note.trim(), medicines: items.map(i => ({ hospitalMedicineId: i.hospitalMedicineId, quantity: i.quantity, dosage: i.dosage.trim(), usageInstruction: i.usageInstruction.trim(), durationDays: i.durationDays })) }), [items, note, saved]);
-  useEffect(() => { onDraftChange?.(draft, loaded && restored && !error && !invalidDraft && !allergyBlocked && !editor, lookups); }, [draft, loaded, restored, error, invalidDraft, allergyBlocked, editor, lookups, onDraftChange]);
+  // Lý do đơn thuốc chưa cho hoàn tất khám; chuỗi rỗng nghĩa là đã sẵn sàng.
+  let blockReason = '';
+  if (error) {
+    blockReason = 'Đơn thuốc báo lỗi: ' + error;
+  } else if (!loaded || !restored) {
+    blockReason = 'Đơn thuốc chưa tải xong.';
+  } else if (editor) {
+    blockReason = 'Đang mở khung sửa thuốc, hãy lưu hoặc đóng khung đó.';
+  } else if (invalidDraft) {
+    blockReason = 'Đơn thuốc còn thiếu hoặc sai liều dùng, số lượng, số ngày hoặc lời dặn.';
+  } else if (allergyBlocked) {
+    blockReason = 'Có thuốc xung đột dị ứng hoặc chưa kiểm tra được thành phần.';
+  }
+  useEffect(() => { onDraftChange?.(draft, blockReason === '', lookups, blockReason); }, [draft, blockReason, lookups, onDraftChange]);
   useEffect(() => {
     const controller = new AbortController();
     clinicalRequest<Prescription>('prescriptions/detail', { encounterId }, controller.signal).then(p => { if (!controller.signal.aborted) { setSaved(p); setLoaded(true); setError('');

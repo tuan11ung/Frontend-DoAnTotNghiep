@@ -81,7 +81,7 @@ interface Params {
   patient: ReceptionPatient;
   visible: boolean;
   onBusyChange?: (busy: boolean) => void;
-  onBooked: (patientName: string) => void;
+  onBooked: (patientName: string, appointmentCode: string) => void;
 }
 
 /** State và xử lý của form đăng ký khám tại quầy (cơ sở và người khám đã cố định). */
@@ -343,11 +343,11 @@ export function useReceptionBookingForm({ patient, visible, onBusyChange, onBook
     setBusy(true);
     setError('');
     try {
-      await api.createBooking({
+      const created = await api.createBooking({
         patientId: patient.id, serviceType, rankId: searchRankId,
         specialtyId, window: toBookingWindow(date, choice.id), appointReason: reason.trim(),
       });
-      onBooked(patient.fullName);
+      onBooked(patient.fullName, created.appointmentCode);
     } catch (cause) {
       // Khung giờ có thể vừa hết chỗ: bỏ dữ liệu cũ và tải lại.
       setSchedule(undefined);

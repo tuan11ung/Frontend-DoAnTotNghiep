@@ -28,7 +28,7 @@ import { formatDisplayDate } from '@/src/shared/utils/date-format';
 
 
 
-export function ReceptionRegistration({ lookupOnly, createOnly = false, onFormViewChange, onBooked }: { lookupOnly: boolean; createOnly?: boolean; onFormViewChange?: (active: boolean) => void; onBooked?: (patientName: string) => void }) {
+export function ReceptionRegistration({ lookupOnly, createOnly = false, onFormViewChange, onBooked }: { lookupOnly: boolean; createOnly?: boolean; onFormViewChange?: (active: boolean) => void; onBooked?: (patientName: string, appointmentCode: string) => void }) {
   const { api: receptionApi, href } = useReceptionData();
   const router = useRouter();
   const params = useSearchParams(); const patientCode = params.get('patientCode');
@@ -172,13 +172,13 @@ export function ReceptionRegistration({ lookupOnly, createOnly = false, onFormVi
         setIssuedAccount(null);
       }}
     />}
-    {patient && !lookupOnly && <ReceptionBooking key={patient.id} patient={patient} visible={bookingVisible} onBusyChange={setBookingBusy} onBooked={patientName => {
+    {patient && !lookupOnly && <ReceptionBooking key={patient.id} patient={patient} visible={bookingVisible} onBusyChange={setBookingBusy} onBooked={(patientName, appointmentCode) => {
       setPatient(null);
       choosePatient();
       resetSearch('');
       setCreating(false);
       setBookingBusy(false);
-      if (onBooked) onBooked(patientName);
+      if (onBooked) onBooked(patientName, appointmentCode);
       else setNotice(`Đã đăng ký khám cho bệnh nhân ${patientName} thành công.`);
       router.replace(href('registration'));
     }} />}

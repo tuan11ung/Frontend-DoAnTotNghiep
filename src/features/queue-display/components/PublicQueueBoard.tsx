@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, Ticket } from 'lucide-react';
-import { watchExamQueue } from '@/src/shared/lib/exam-queue-events';
+import { watchExamQueue, type PatientCalledMessage } from '@/src/shared/lib/exam-queue-events';
 import { DISPLAY_TIME_ZONE } from '@/src/shared/utils/date-format';
 import { publicRequest } from '../../public-data/public-api';
+import { speakQueueNumber } from '../announce';
 
 
 interface QueueTicket {
@@ -15,6 +16,8 @@ interface QueueTicket {
 
 interface QueueSnapshot {
   tickets: QueueTicket[];
+  /** Số lần đã gọi người đang được gọi. */
+  callCount: number;
   updatedAt: string;
 }
 
@@ -24,29 +27,47 @@ const timeFormat = new Intl.DateTimeFormat('vi-VN', {
 const visibleWaitingCount = 6;
 const ticketNumber = (ticket: QueueTicket) => String(ticket.number).padStart(3, '0');
 
-export function PublicQueueBoard({ hospitalId, scheduleId, presenting }: {
+export function PublicQueueBoard({ hospitalId, scheduleId, presenting, soundOn, roomName }: {
   hospitalId: number;
   scheduleId: number;
   presenting: boolean;
+  soundOn: boolean;
+  roomName: string;
 }) {
   const [snapshot, setSnapshot] = useState<QueueSnapshot | null>(null);
   const [receivedAt, setReceivedAt] = useState<Date | null>(null);
   const [disconnected, setDisconnected] = useState(false);
   const [retry, setRetry] = useState(0);
+  // useRef giữ giá trị mới nhất như một field, để bật loa không phải mở lại kết nối SSE.
+  const speaker = useRef({ soundOn, roomName });
+  useEffect(() => { speaker.current = { soundOn, roomName }; }, [soundOn, roomName]);
 
-  useEffect(() => watchExamQueue({ kind: 'public', hospitalId, scheduleId }, async signal => {
-    const data = await publicRequest<QueueSnapshot>('directory/queue/display', { hospitalId, scheduleId }, signal);
-    if (!Array.isArray(data.tickets) || data.tickets.some(ticket =>
-      !ticket || (!(typeof ticket.number === 'number' && Number.isSafeInteger(ticket.number) && ticket.number > 0)
-        && !(typeof ticket.number === 'string' && /^\d+$/.test(ticket.number) && Number(ticket.number) > 0)))) {
-      throw new Error('Dữ liệu hàng chờ không hợp lệ.');
+  useEffect(() => {
+    function handlePatientCalled(message: PatientCalledMessage) {
+      if (message.scheduleId !== scheduleId) return;
+      // Gọi lại không tải lại hàng chờ, nên số lần gọi lấy ngay từ tin nhắn.
+      setSnapshot(previous => {
+        if (!previous) return previous;
+        return { ...previous, callCount: message.callCount };
+      });
+      if (!speaker.current.soundOn) return;
+      speakQueueNumber(message.queueNumber, speaker.current.roomName);
     }
-    if (signal.aborted) return;
-    const updated = Date.parse(data.updatedAt);
-    setSnapshot(data);
-    setReceivedAt(Number.isFinite(updated) ? new Date(updated) : new Date());
-    setDisconnected(false);
-  }, () => setDisconnected(true)), [hospitalId, scheduleId, retry]);
+
+    return watchExamQueue({ kind: 'public', hospitalId, scheduleId }, async signal => {
+      const data = await publicRequest<QueueSnapshot>('directory/queue/display', { hospitalId, scheduleId }, signal);
+      if (!Array.isArray(data.tickets) || data.tickets.some(ticket =>
+        !ticket || (!(typeof ticket.number === 'number' && Number.isSafeInteger(ticket.number) && ticket.number > 0)
+          && !(typeof ticket.number === 'string' && /^\d+$/.test(ticket.number) && Number(ticket.number) > 0)))) {
+        throw new Error('Dữ liệu hàng chờ không hợp lệ.');
+      }
+      if (signal.aborted) return;
+      const updated = Date.parse(data.updatedAt);
+      setSnapshot(data);
+      setReceivedAt(Number.isFinite(updated) ? new Date(updated) : new Date());
+      setDisconnected(false);
+    }, () => setDisconnected(true), handlePatientCalled);
+  }, [hospitalId, scheduleId, retry]);
 
   const tickets = snapshot?.tickets ?? [];
   const called = tickets.filter(ticket => ticket.status === 'CALLED' || (ticket.status === 'WAITING' && ticket.calledAt));
@@ -87,6 +108,7 @@ export function PublicQueueBoard({ hospitalId, scheduleId, presenting }: {
                     <div key={ticket.number} className="public-queue-activeNumber">
                       <h2 className="public-queue-panelTitle">{examining ? 'Đang khám' : 'Đang mời bệnh nhân'}</h2>
                       <p className="public-queue-heroNumber">{ticketNumber(ticket)}</p>
+                      {ticket.status === 'CALLED' && snapshot.callCount > 1 && <p className="public-queue-instruction">Lần gọi {snapshot.callCount}</p>}
                       {!disconnected && <p className="public-queue-instruction">{examining ? 'Bác sĩ đang thực hiện khám' : 'Vui lòng vào phòng khám'}</p>}
                     </div>
                   );
