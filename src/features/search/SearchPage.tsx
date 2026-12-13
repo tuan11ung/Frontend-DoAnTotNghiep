@@ -281,7 +281,7 @@ function ResultList({ q, tab, page }: { q: string; tab: Tab; page: number }) {
 /** Bố cục chung của trang và khung chờ, để hai trạng thái không lệch nhau. */
 function SearchShell({ q, tab, searchInput, children }: { q: string; tab: Tab | ''; searchInput: ReactNode; children: ReactNode }) {
   return <div className="flex-1 bg-slate-50">
-    <PageHeader tone="plain" accent title="Kết quả tìm kiếm" description="Tra cứu bệnh viện và bài viết sức khỏe trên MedConnect." />
+    <PageHeader tone="plain" accent title="Kết quả tìm kiếm" description="" />
     <div className={`${publicContentWidth} py-6 pb-14 sm:pt-8`}>
       <section aria-label="Danh sách kết quả" className="min-h-[36rem] min-w-0 space-y-4 rounded-lg border border-slate-300 bg-white p-4 shadow-sm sm:p-6">
         <div className="border-b border-slate-200">
