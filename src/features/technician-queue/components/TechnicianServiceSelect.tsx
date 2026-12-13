@@ -67,13 +67,13 @@ export function TechnicianServiceSelect({ services, value, loading, onChange }: 
 
   return (
     <div className="min-w-0" ref={rootRef} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false); }}>
-      <label className="text-[11px] font-bold text-slate-500" htmlFor="technician-service">Dịch vụ CLS</label>
-      <div className="relative mt-2">
-        <Search aria-hidden="true" className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-slate-400" />
+      <label className="sr-only" htmlFor="technician-service">Dịch vụ CLS</label>
+      <div className="relative">
+        <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-500" />
         <input
           aria-autocomplete="list" aria-controls={expanded ? listId : undefined} aria-expanded={expanded}
           aria-activedescendant={expanded ? `${listId}-${active}` : undefined}
-          autoComplete="off" className="h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white pr-9 pl-9 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus-visible:border-primary-pressed focus-visible:ring-2 focus-visible:ring-tint-border disabled:bg-slate-50"
+          autoComplete="off" className="h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white pr-9 pl-9 text-sm text-slate-800 outline-none placeholder:text-slate-500 hover:border-slate-400 focus-visible:border-primary-pressed focus-visible:ring-2 focus-visible:ring-tint-border disabled:bg-slate-50"
           disabled={loading} id="technician-service" role="combobox" spellCheck={false} ref={inputRef}
           placeholder={loading ? 'Đang tải dịch vụ…' : 'Tìm mã hoặc tên dịch vụ…'}
           value={loading ? '' : expanded ? query : selected ? selectedLabel : ''}

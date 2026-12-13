@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { ToastMessage } from '@/src/shared/components/ToastMessage';
+import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import { technicianApi, TechnicianApiError } from './api/technician-api';
 import { useTechnicianAccess } from './hooks/use-technician-queue';
 import { TechnicianStatusBadge } from './components/TechnicianOrderList';
@@ -46,21 +49,45 @@ function PatientWorkspace({encounterId,roomId}:{encounterId:number;roomId:number
   },[encounterId,roomId,revision]);
   function select(id:number){if(id===selectedId)return;if(dirty&&!window.confirm('Kết quả chưa lưu. Bạn có muốn bỏ thay đổi để chuyển dịch vụ?'))return;setDirty(false);setSelectedId(id);}
   function back(){if(dirty&&!window.confirm('Kết quả chưa lưu. Bạn vẫn muốn về hàng chờ?'))return;router.push('/technician/queue');}
-  return <main className="mx-auto max-w-[1500px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
-    <button type="button" onClick={back} className="text-sm font-semibold text-primary">← Hàng chờ CLS</button>
-    {error&&<p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error}<button type="button" className="ml-3 underline" onClick={()=>setRevision(value=>value+1)}>Tải lại</button></p>}
+  let initials='';
+  let birthDate='';
+  if(group){
+    // Hai chữ cái: chữ đầu của họ và của tên.
+    const words=group.patientFullName.trim().split(/\s+/);
+    initials=words[0].charAt(0);
+    if(words.length>1)initials+=words[words.length-1].charAt(0);
+    initials=initials.toUpperCase();
+    if(group.orders.length>0&&group.orders[0].patientDob)birthDate=formatDisplayDate(group.orders[0].patientDob);
+  }
+  const backButton=<button type="button" onClick={back} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-navy hover:border-tint-border hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary">
+    <ArrowLeft aria-hidden="true" className="size-4" />Về hàng chờ
+  </button>;
+  return <main className="mx-auto max-w-[1500px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:px-10">
+    {group&&<ToastMessage message={error} tone="error" durationMs={6000} />}
+    {error&&!group&&<p role="alert" className="rounded-lg bg-rose-50 p-4 text-sm text-rose-700">{error}<button type="button" className="ml-3 underline" onClick={()=>setRevision(value=>value+1)}>Tải lại</button></p>}
+    {!group&&<div>{backButton}</div>}
     {!group&&!error&&<p role="status">Đang tải bệnh nhân và các dịch vụ tại phòng…</p>}
-    {group&&<><header><h1 className="text-2xl font-bold text-slate-900">{group.patientFullName}</h1><p className="mt-1 text-sm text-slate-500">{group.patientCode} · Lượt khám #{group.encounterId} · {group.roomName}</p></header>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,3fr)]">
-        <aside className="min-w-0 space-y-3 rounded-2xl border border-slate-200 bg-white p-4 lg:sticky lg:top-28">
-          <h2 className="font-bold">Dịch vụ tại phòng ({group.orders.length})</h2>
+    {group&&<><header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full border border-tint-border bg-tint text-base font-bold text-primary">{initials}</span>
+          <div className="min-w-0 space-y-1">
+            <h1 className="text-2xl leading-tight font-bold text-ink wrap-anywhere md:text-3xl">{group.patientFullName}</h1>
+            <p className="text-sm text-ink-muted tabular-nums">{group.patientCode} · Lượt khám #{group.encounterId}{birthDate&&` · Ngày sinh: ${birthDate}`}{group.roomName&&` · ${group.roomName}`}</p>
+          </div>
+        </div>
+        {backButton}
+      </header>
+      <div className="grid items-start gap-5 lg:grid-cols-12">
+        <aside aria-label="Danh sách dịch vụ tại phòng" className="min-w-0 space-y-4 rounded-lg border border-slate-300 bg-white p-5 shadow-card lg:sticky lg:top-28 lg:col-span-4">
+          <h2 className="relative inline-block pb-2 text-lg font-bold text-ink after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-12 after:rounded-full after:bg-danger/80 after:content-['']">Dịch vụ tại phòng ({group.orders.length})</h2>
           <nav aria-label="Dịch vụ của bệnh nhân" className="max-h-[65vh] space-y-2 overflow-y-auto">{group.orders.map(order=><button
             key={order.id} type="button" aria-current={selectedId===order.id?'true':undefined} onClick={()=>select(order.id)}
-            className={`w-full space-y-2 rounded-xl border p-3 text-left text-sm ${selectedId===order.id?'border-primary bg-tint':'border-slate-200 hover:bg-slate-50'}`}>
-            <strong className="block">{order.serviceName}</strong><TechnicianStatusBadge status={order.status} />
+            className={`w-full space-y-2.5 rounded-lg border p-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${selectedId===order.id?'border-primary bg-tint/70':'border-slate-200 hover:bg-slate-50'}`}>
+            <span className="block text-base font-semibold text-ink text-pretty">{order.serviceName}</span>
+            <span className="flex flex-wrap items-center justify-between gap-2"><TechnicianStatusBadge status={order.status} /><span className="text-xs font-semibold text-ink-muted tabular-nums">Chỉ định #{order.id}</span></span>
           </button>)}</nav>
         </aside>
-        <section aria-label="Nhập kết quả dịch vụ" className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <section aria-label="Chi tiết kết quả dịch vụ cận lâm sàng" className="min-w-0 rounded-lg border border-slate-300 bg-white p-5 shadow-card sm:p-6 lg:col-span-8">
           {selectedId&&<ServiceResult key={selectedId} orderId={selectedId} encounterId={encounterId} roomId={roomId}
             onChanged={()=>setRevision(value=>value+1)} onClose={()=>router.push('/technician/queue')} onDirtyChange={setDirty} />}
         </section>
@@ -81,7 +108,7 @@ function ServiceResult({orderId,encounterId,roomId,onChanged,onClose,onDirtyChan
     }).catch(cause=>{if(!controller.signal.aborted)setSnapshot({attempt,detail:null,error:cause instanceof Error?cause.message:'Không thể tải kết quả.'});});
     return()=>controller.abort();
   },[orderId,encounterId,roomId,attempt]);
-  if(snapshot?.attempt!==attempt)return <p role="status" className="p-6">Đang tải dịch vụ…</p>;
-  if(!snapshot.detail)return <p role="alert" className="p-6 text-sm text-rose-700">{snapshot.error}<button type="button" className="ml-3 underline" onClick={()=>setAttempt(value=>value+1)}>Tải lại dịch vụ</button></p>;
+  if(snapshot?.attempt!==attempt)return <p role="status">Đang tải dịch vụ…</p>;
+  if(!snapshot.detail)return <p role="alert" className="text-sm text-rose-700">{snapshot.error}<button type="button" className="ml-3 underline" onClick={()=>setAttempt(value=>value+1)}>Tải lại dịch vụ</button></p>;
   return <TechnicianResultPanel key={attempt} initialDetail={snapshot.detail} onClose={onClose} onChanged={onChanged} onDirtyChange={onDirtyChange} onReload={()=>setAttempt(value=>value+1)} />;
 }
