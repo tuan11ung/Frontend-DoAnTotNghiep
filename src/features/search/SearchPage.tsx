@@ -1,9 +1,16 @@
 'use client';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, Building2, ChevronLeft, ChevronRight, Search, Stethoscope } from 'lucide-react';
-import { publicApi } from '../public-data/public-api';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { ArrowRight, BookOpen, Building2, CalendarPlus, Clock3, MapPin, Phone, SearchX, Stethoscope } from 'lucide-react';
+import { publicApi, type PublicArticle, type PublicDoctor, type PublicHospital } from '../public-data/public-api';
+import { hospitalLevelLabels } from '../hospital-detail/data/public-hospital-data';
+import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
+import { UnderlineTabs } from '@/src/shared/components/UnderlineTabs';
+import { PaginationBar } from '@/src/shared/components/pagination/PaginationBar';
+import { PageHeader } from '@/src/shared/components/layout/PageHeader';
+import { publicContentWidth } from '@/src/shared/components/layout/public-content-width';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 
 const tabs = { all: 'Tất cả', articles: 'Bài viết', hospitals: 'Bệnh viện', doctors: 'Bác sĩ' };
@@ -11,94 +18,271 @@ type Tab = keyof typeof tabs;
 type Group = Exclude<Tab, 'all'>;
 const order: Group[] = ['articles', 'hospitals', 'doctors'];
 const visibleTabs: Tab[] = ['all', 'articles', 'hospitals'];
-const icons = { articles: BookOpen, hospitals: Building2, doctors: Stethoscope };
-type Row = { id: number; title: string; description?: string | null; meta?: string; href: string };
-type Results = { group: Group; rows: Row[]; total: number; pages: number };
+const groupIcons = { articles: BookOpen, hospitals: Building2, doctors: Stethoscope };
+const PAGE_SIZE = 10;
+const PREVIEW_SIZE = 3;
+
+type Results =
+  | { group: 'articles'; rows: PublicArticle[]; total: number; pages: number }
+  | { group: 'hospitals'; rows: PublicHospital[]; total: number; pages: number }
+  | { group: 'doctors'; rows: PublicDoctor[]; total: number; pages: number };
+
+const primaryAction = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+const outlineAction = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-ink hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary';
+const titleLink = 'rounded-sm hover:text-primary focus-visible:outline-2 focus-visible:outline-primary';
+
 function searchUrl(q: string, tab: Tab, page = 0) {
   const params = new URLSearchParams();
   if (q) params.set('q', q);
-  if (tab !== 'all') params.set('type',tab);
-  if (page) params.set('page',String(page));
-  return params.size ? '/search?' + params : '/search';
+  if (tab !== 'all') params.set('type', tab);
+  if (page) params.set('page', String(page));
+  if (params.size) return '/search?' + params;
+  return '/search';
 }
 
 async function loadGroup(group: Group, q: string, page: number, size: number, signal: AbortSignal): Promise<Results> {
   if (group === 'articles') {
-    const data = await publicApi.articles(q,page,size,signal);
-    return {group,total:data.totalElements,pages:data.totalPages,rows:data.content.map(a=>({id:a.id,title:a.title,description:a.summary,meta:[a.specialtyName,a.publishedAt && formatDisplayDate(a.publishedAt)].filter(Boolean).join(' · '),href:'/news/'+a.id}))};
+    const data = await publicApi.articles(q, page, size, signal);
+    return { group, total: data.totalElements, pages: data.totalPages, rows: data.content };
   }
   if (group === 'hospitals') {
-    const data = await publicApi.hospitals(q,page,size,signal);
-    return {group,total:data.totalElements,pages:data.totalPages,rows:data.content.map(h=>({id:h.id,title:h.name,description:h.address || h.province,meta:h.hotline || undefined,href:'/hospitals/'+h.id}))};
+    const data = await publicApi.hospitals(q, page, size, signal);
+    return { group, total: data.totalElements, pages: data.totalPages, rows: data.content };
   }
-  const data = await publicApi.doctors(q,page,size,signal);
-  return {group,total:data.totalElements,pages:data.totalPages,rows:data.content.map(d=>({id:d.id,title:d.name,description:d.hospitalName,meta:[d.qualification,d.specialtyName].filter(Boolean).join(' · '),href:'/doctors/'+d.id}))};
+  const data = await publicApi.doctors(q, page, size, signal);
+  return { group, total: data.totalElements, pages: data.totalPages, rows: data.content };
 }
-function ResultList({q,tab,page}: {q:string;tab:Tab;page:number}) {
-  const [data,setData]=useState<Results[]>([]);
-  const [failed,setFailed]=useState<Group[]>([]);
-  const [loading,setLoading]=useState(true);
-  const [attempt,retry]=useState(0);
-  useEffect(()=>{
-    const controller=new AbortController();
-    const groups=tab==='all'?order:[tab];
-    Promise.allSettled(groups.map(g=>loadGroup(g,q,page,tab==='all'?3:10,controller.signal))).then(res=>{
-      if(controller.signal.aborted)return;
-      setFailed(groups.filter((_,i)=>res[i].status==='rejected'));
-      setData(res.flatMap(r=>r.status==='fulfilled'?[r.value]:[]));
+
+/** Ảnh đại diện của một kết quả; không có ảnh hoặc tải lỗi thì hiện icon. */
+function Thumbnail({ url, icon, className, fit }: { url?: string | null; icon: ReactNode; className: string; fit: string }) {
+  const [broken, setBroken] = useState(false);
+  let content = icon;
+  if (url && !broken) {
+    content = <Image src={url} alt="" fill unoptimized className={fit} onError={() => setBroken(true)} />;
+  }
+  return <div aria-hidden="true" className={`relative grid shrink-0 place-items-center overflow-hidden rounded-lg border border-tint-border bg-tint text-primary ${className}`}>{content}</div>;
+}
+
+function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return <li className="flex min-w-0 items-start gap-2 [&>svg]:mt-1 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-primary">{icon}<span className="min-w-0 break-words">{children}</span></li>;
+}
+
+function openingHours(hospital: PublicHospital) {
+  const ranges: string[] = [];
+  if (hospital.morningStart && hospital.morningEnd) {
+    ranges.push(`${hospital.morningStart.slice(0, 5)}–${hospital.morningEnd.slice(0, 5)}`);
+  }
+  if (hospital.afternoonStart && hospital.afternoonEnd) {
+    ranges.push(`${hospital.afternoonStart.slice(0, 5)}–${hospital.afternoonEnd.slice(0, 5)}`);
+  }
+  return ranges.join(', ');
+}
+
+function HospitalRow({ hospital }: { hospital: PublicHospital }) {
+  const href = '/hospitals/' + hospital.id;
+  const address = hospital.address || hospital.province;
+  const hours = openingHours(hospital);
+  const suspended = hospital.status === 'SUSPENDED';
+
+  return <li className="flex flex-col gap-4 py-5 md:flex-row md:items-center md:justify-between md:gap-6">
+    <div className="flex min-w-0 flex-1 items-start gap-4">
+      <Thumbnail url={hospital.logoUrl} icon={<Building2 className="size-7" />} className="size-14 sm:size-16" fit="object-contain p-1.5" />
+      <div className="min-w-0 flex-1">
+        <div className="flex max-w-md flex-wrap items-center gap-x-3 gap-y-1">
+          <h3 className="text-lg font-bold wrap-anywhere text-ink"><Link href={href} className={titleLink}>{hospital.name}</Link></h3>
+          {hospital.level && <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-primary">{hospitalLevelLabels[hospital.level]}</span>}
+          {suspended && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Tạm ngừng</span>}
+        </div>
+        <div aria-hidden="true" className="mt-2 h-0.5 w-full max-w-md rounded-full bg-danger" />
+        <ul className="mt-2.5 space-y-1 text-sm leading-6 text-ink-muted">
+          {address && <Fact icon={<MapPin aria-hidden="true" />}>{address}</Fact>}
+          {hospital.hotline && <Fact icon={<Phone aria-hidden="true" />}>{hospital.hotline}</Fact>}
+          {hours && <Fact icon={<Clock3 aria-hidden="true" />}>Giờ làm việc: {hours}</Fact>}
+        </ul>
+      </div>
+    </div>
+    <div className="flex flex-wrap gap-2 md:w-44 md:shrink-0 md:flex-col">
+      {!suspended && <Link href={`/booking?hospitalId=${hospital.id}`} className={`flex-1 md:flex-none ${primaryAction}`}><CalendarPlus aria-hidden="true" className="size-4" />Đặt lịch khám</Link>}
+      <Link href={href} aria-label={`Xem chi tiết ${hospital.name}`} className={`flex-1 md:flex-none ${outlineAction}`}>Xem chi tiết</Link>
+    </div>
+  </li>;
+}
+
+function ArticleRow({ article }: { article: PublicArticle }) {
+  let published = '';
+  if (article.publishedAt) {
+    published = formatDisplayDate(article.publishedAt);
+  }
+  const meta = [article.specialtyName, published].filter(Boolean).join(' · ');
+
+  // Link ở tiêu đề phủ cả dòng (after:inset-0) nên bấm vào đâu cũng mở bài viết.
+  return <li className="group relative flex items-start gap-4 py-5">
+    <Thumbnail url={article.thumbnailUrl} icon={<BookOpen className="size-7" />} className="size-20 sm:h-28 sm:w-44" fit="object-cover" />
+    <div className="min-w-0 flex-1">
+      <h3 className="text-base font-bold wrap-anywhere text-ink sm:text-lg">
+        <Link href={'/news/' + article.id} className="after:absolute after:inset-0 group-hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">{article.title}</Link>
+      </h3>
+      {meta && <p className="mt-1 text-xs font-medium text-ink-muted">{meta}</p>}
+      {article.summary && <p className="mt-2 line-clamp-2 text-sm leading-6 text-ink-muted">{article.summary}</p>}
+      <p aria-hidden="true" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary">Đọc bài viết <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></p>
+    </div>
+  </li>;
+}
+
+function DoctorRow({ doctor }: { doctor: PublicDoctor }) {
+  const meta = [doctor.qualification, doctor.specialtyName].filter(Boolean).join(' · ');
+  return <li className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex min-w-0 items-start gap-4">
+      <Thumbnail icon={<Stethoscope className="size-7" />} className="size-14" fit="object-cover" />
+      <div className="min-w-0">
+        <h3 className="text-lg font-bold wrap-anywhere text-ink"><Link href={'/doctors/' + doctor.id} className={titleLink}>{doctor.name}</Link></h3>
+        {meta && <p className="text-sm leading-6 text-ink-muted">{meta}</p>}
+        <p className="text-sm leading-6 text-ink-muted">{doctor.hospitalName}</p>
+      </div>
+    </div>
+    <Link href={'/doctors/' + doctor.id} aria-label={`Xem chi tiết ${doctor.name}`} className={outlineAction}>Xem chi tiết</Link>
+  </li>;
+}
+
+function GroupRows({ results }: { results: Results }) {
+  let rows: ReactNode;
+  if (results.group === 'hospitals') {
+    rows = results.rows.map(hospital => <HospitalRow key={hospital.id} hospital={hospital} />);
+  } else if (results.group === 'articles') {
+    rows = results.rows.map(article => <ArticleRow key={article.id} article={article} />);
+  } else {
+    rows = results.rows.map(doctor => <DoctorRow key={doctor.id} doctor={doctor} />);
+  }
+  return <ul className="divide-y divide-slate-200">{rows}</ul>;
+}
+
+function LoadingRows() {
+  return <div role="status" className="divide-y divide-slate-200">
+    <span className="sr-only">Đang tìm kiếm…</span>
+    {[1, 2, 3].map(row => <div key={row} aria-hidden="true" className="flex animate-pulse gap-4 py-5">
+      <div className="size-16 shrink-0 rounded-lg bg-slate-100" />
+      <div className="flex-1 space-y-3 py-1">
+        <div className="h-4 w-2/5 rounded bg-slate-200" />
+        <div className="h-3 w-4/5 rounded bg-slate-100" />
+        <div className="h-3 w-3/5 rounded bg-slate-100" />
+      </div>
+    </div>)}
+  </div>;
+}
+
+function ResultList({ q, tab, page }: { q: string; tab: Tab; page: number }) {
+  const router = useRouter();
+  const [data, setData] = useState<Results[]>([]);
+  const [failed, setFailed] = useState<Group[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [attempt, retry] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let groups = order;
+    let size = PREVIEW_SIZE;
+    if (tab !== 'all') {
+      groups = [tab];
+      size = PAGE_SIZE;
+    }
+    Promise.allSettled(groups.map(group => loadGroup(group, q, page, size, controller.signal))).then(responses => {
+      if (controller.signal.aborted) return;
+      setFailed(groups.filter((_, index) => responses[index].status === 'rejected'));
+      setData(responses.flatMap(response => response.status === 'fulfilled' ? [response.value] : []));
       setLoading(false);
     });
-    return ()=>controller.abort();
-  },[q,tab,page,attempt]);
-  const total=data.reduce((n,g)=>n+g.total,0), pages=data[0]?.pages || 0;
-  return <section aria-label="Danh sách kết quả" aria-busy={loading} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-9">
-    {failed.length>0 && !loading && <p role="alert" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm">Không tải được {failed.map(g=>tabs[g].toLowerCase()).join(', ')}. <button onClick={()=>{setLoading(true);retry(v=>v+1);}} className="font-semibold underline">Thử lại</button></p>}
-    {loading ? <p role="status" className="py-8 text-slate-600">Đang tìm kiếm…</p> : <>
-      {total>0 && <p className="mb-5 text-sm text-slate-600"><strong className="text-slate-900">{tab!=='all' && page*10<total ? (page*10+1)+'–'+Math.min((page+1)*10,total)+' trên ' : ''}{total.toLocaleString('vi-VN')} kết quả</strong>{q && <> cho “<span className="break-words">{q}</span>”</>}</p>}
-      {!total && !failed.length && <div role="status" className="py-8 text-center"><Search className="mx-auto mb-3 text-primary"/><h2 className="font-bold">Không tìm thấy kết quả{q && ' cho “'+q+'”'}</h2><p className="mt-2 text-sm text-slate-600">Thử từ khóa ngắn hơn hoặc chuyển sang nhóm khác.</p></div>}
-      {data.map(({group,rows,total:count})=>{
-        if(!rows.length)return null;
-        const Icon=icons[group];
-        return <section key={group} aria-labelledby={tab === 'all' ? `search-group-${group}` : undefined}
-          className={tab === 'all' ? 'border-t border-slate-200 pt-4 [&+section]:mt-3 sm:pt-5' : undefined}>
-          {tab === 'all' && <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <h2 id={`search-group-${group}`} className="flex items-center gap-2.5 text-lg font-bold text-slate-900">
-              <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-              {tabs[group]}
-            </h2>
-            {count > rows.length && <Link className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-primary hover:bg-tint-border focus-visible:outline-2 focus-visible:outline-primary-pressed" href={searchUrl(q, group)}>
-              Xem tất cả ({count}) <ArrowRight aria-hidden="true" size={14} />
-            </Link>}
-          </div>}
-          <ul className="divide-y divide-slate-100">{rows.map(r=>{
-            return <li key={r.id} className="py-4 sm:py-5">
-              <h3 className="font-bold text-slate-900"><Link href={r.href} className="hover:text-primary-pressed hover:underline">{r.title}</Link></h3>
-              {r.meta && <p className="mt-1 text-xs text-slate-600">{r.meta}</p>}{r.description && <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-700">{r.description}</p>}
-              <div className="mt-3 flex gap-5 text-sm font-semibold text-primary"><Link className="inline-flex items-center gap-1" href={r.href}>{group==='articles'?'Đọc bài viết':'Xem chi tiết'} <ArrowRight size={14}/></Link></div>
-            </li>;
-          })}</ul>
-        </section>;
-      })}
-      {tab!=='all' && !failed.length && (pages>1 || page>0) && <nav aria-label="Phân trang" className="mt-5 flex items-center justify-center gap-5 border-t border-slate-200 pt-5 text-sm">
-        {page>0 && <Link href={searchUrl(q,tab,Math.min(page-1,Math.max(0,pages-1)))} className="flex items-center text-primary"><ChevronLeft size={16}/>Trang trước</Link>}
-        <span>{page>=pages ? 'Trang không có kết quả' : 'Trang '+(page+1)+' / '+pages}</span>{page+1<pages && <Link href={searchUrl(q,tab,page+1)} className="flex items-center text-primary">Trang sau<ChevronRight size={16}/></Link>}
-      </nav>}
-    </>}
-  </section>;
+    return () => controller.abort();
+  }, [q, tab, page, attempt]);
+
+  if (loading) return <LoadingRows />;
+
+  const total = data.reduce((sum, results) => sum + results.total, 0);
+  let pages = 0;
+  if (tab !== 'all' && data.length > 0) {
+    pages = data[0].pages;
+  }
+  let countLabel = `${total.toLocaleString('vi-VN')} kết quả`;
+  if (tab !== 'all' && page * PAGE_SIZE < total) {
+    countLabel = `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, total)} trên ${countLabel}`;
+  }
+
+  return <div>
+    {failed.length > 0 && <p role="alert" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+      Không tải được {failed.map(group => tabs[group].toLowerCase()).join(', ')}. <button type="button" onClick={() => { setLoading(true); retry(value => value + 1); }} className="font-semibold underline">Thử lại</button>
+    </p>}
+    {total > 0 && <p role="status" className="text-sm text-ink-muted"><strong className="text-ink">{countLabel}</strong>{q && <> cho “<span className="break-words">{q}</span>”</>}</p>}
+    {!total && !failed.length && <div role="status" className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+      <span className="grid size-16 place-items-center rounded-full bg-tint text-primary"><SearchX aria-hidden="true" className="size-8" /></span>
+      <h2 className="text-lg font-bold wrap-anywhere text-ink">Không tìm thấy kết quả{q && ` cho “${q}”`}</h2>
+      <p className="text-sm text-ink-muted">Thử từ khóa ngắn hơn hoặc chuyển sang nhóm khác.</p>
+      {q && <Link href={searchUrl('', tab)} className={outlineAction}>Xóa từ khóa</Link>}
+    </div>}
+
+    {data.map(results => {
+      if (!results.rows.length) return null;
+      if (tab !== 'all') return <GroupRows key={results.group} results={results} />;
+
+      const Icon = groupIcons[results.group];
+      return <section key={results.group} aria-labelledby={`search-group-${results.group}`} className="mt-4 border-t border-slate-200 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <h2 id={`search-group-${results.group}`} className="flex items-center gap-2.5 text-lg font-bold text-ink">
+            <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
+            {tabs[results.group]}
+          </h2>
+          {results.total > results.rows.length && <Link href={searchUrl(q, results.group)} className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary">
+            Xem tất cả ({results.total}) <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>}
+        </div>
+        <GroupRows results={results} />
+      </section>;
+    })}
+
+    {pages > 1 && page < pages && <PaginationBar className="border-t border-slate-200 pt-4" currentPage={page + 1} totalPages={pages}
+      onPrevious={() => router.push(searchUrl(q, tab, page - 1))} onNext={() => router.push(searchUrl(q, tab, page + 1))} />}
+    {tab !== 'all' && page > 0 && total > 0 && page >= pages && <p className="py-6 text-center text-sm text-ink-muted">
+      Trang này không có kết quả. <Link href={searchUrl(q, tab)} className="font-semibold text-primary underline">Về trang đầu</Link>
+    </p>}
+  </div>;
 }
+
 export function SearchPage() {
-  const params=useSearchParams(),router=useRouter();
-  const q=(params.get('q') ?? params.get('keyword') ?? params.get('specialty') ?? '').trim().slice(0,255);
-  const aliases:Record<string,Tab>={hospital:'hospitals',clinic:'hospitals',doctor:'doctors',...Object.fromEntries(Object.keys(tabs).map(k=>[k,k]))};
-  const raw=params.get('type') || 'all', tab=Object.hasOwn(aliases,raw)?aliases[raw]:'all';
-  const n=Number(params.get('page')),page=tab!=='all' && Number.isSafeInteger(n) && n>0 && n<=10000?n:0;
+  const params = useSearchParams();
+  const router = useRouter();
+  const q = (params.get('q') ?? params.get('keyword') ?? params.get('specialty') ?? '').trim().slice(0, 255);
+  const aliases: Record<string, Tab> = { hospital: 'hospitals', clinic: 'hospitals', doctor: 'doctors', ...Object.fromEntries(Object.keys(tabs).map(key => [key, key])) };
+  const raw = params.get('type') || 'all';
+  let tab: Tab = 'all';
+  if (Object.hasOwn(aliases, raw)) {
+    tab = aliases[raw];
+  }
+  const requestedPage = Number(params.get('page'));
+  let page = 0;
+  if (tab !== 'all' && Number.isSafeInteger(requestedPage) && requestedPage > 0 && requestedPage <= 10000) {
+    page = requestedPage;
+  }
+
+  // Ô nhập giữ giá trị riêng; khi URL đổi từ nơi khác (nút Back, link) thì cập nhật lại theo URL.
+  const [keyword, setKeyword] = useState(q);
+  const [syncedQuery, setSyncedQuery] = useState(q);
+  if (syncedQuery !== q) {
+    setSyncedQuery(q);
+    if (keyword.trim() !== q) setKeyword(q);
+  }
+  const search = useCallback((value: string) => router.replace(searchUrl(value, tab), { scroll: false }), [router, tab]);
+
   return <div className="flex-1 bg-slate-50">
-    <header className="relative isolate grid min-h-40 place-items-center overflow-hidden bg-navy px-4 py-10 text-center text-white sm:min-h-52">
-    <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(15,40,75,.95),rgba(18,61,102,.78)),url('/images/home/medical-campus.svg')] bg-cover bg-center"/>
-    <div><p className="mb-2 text-xs font-bold uppercase tracking-[.18em] text-tint-border">Tra cứu MedConnect</p><h1 className="text-3xl font-extrabold sm:text-4xl">Kết quả tìm kiếm</h1></div></header>
-    <div className="mx-auto max-w-5xl px-4 pt-5 pb-14 sm:px-6">
-    <form role="search" aria-label="Tìm trong danh mục" className="mx-auto mt-2 flex max-w-2xl overflow-hidden rounded-xl border border-slate-300 bg-white focus-within:ring-2 focus-within:ring-primary" onSubmit={e=>{e.preventDefault();router.push(searchUrl(String(new FormData(e.currentTarget).get('q') || '').trim(),tab));}}>
-      <input key={q} defaultValue={q} name="q" type="search" maxLength={255} aria-label="Từ khóa tìm kiếm" placeholder="Tìm bài viết, bệnh viện hoặc bác sĩ…" className="min-w-0 flex-1 px-4 py-4 outline-none"/><button aria-label="Tìm kiếm" className="grid w-16 place-items-center bg-primary text-white hover:bg-primary-pressed"><Search size={21}/></button></form>
-    <nav aria-label="Nhóm kết quả" className="my-5 flex flex-wrap justify-center gap-x-2 sm:gap-x-7">{visibleTabs.map(k=><Link key={k} aria-current={tab===k?'page':undefined} href={searchUrl(q,k)} className={'border-b-2 px-2 py-3 text-sm font-semibold '+(tab===k?'border-primary text-primary':'border-transparent text-slate-600 hover:text-primary-pressed')}>{tabs[k]}</Link>)}</nav>
-    <ResultList key={JSON.stringify([q,tab,page])} q={q} tab={tab} page={page}/></div></div>;
+    <PageHeader tone="plain" accent title="Kết quả tìm kiếm" description="Tra cứu bệnh viện và bài viết sức khỏe trên MedConnect." />
+    <div className={`${publicContentWidth} py-6 pb-14 sm:pt-8`}>
+      <section aria-label="Danh sách kết quả" className="min-w-0 space-y-4 rounded-lg border border-slate-300 bg-white p-4 shadow-sm sm:p-6">
+        <div className="border-b border-slate-200">
+          <UnderlineTabs compact ariaLabel="Nhóm kết quả" current={tab} items={visibleTabs.map(key => ({ id: key, label: tabs[key], href: searchUrl(q, key) }))} />
+        </div>
+        <form role="search" aria-label="Tìm trong danh mục" onSubmit={event => event.preventDefault()}>
+          <AutoSearchBar aria-label="Từ khóa tìm kiếm" placeholder="Tìm bài viết, bệnh viện hoặc bác sĩ…" maxLength={255}
+            value={keyword} appliedValue={q} onValueChange={setKeyword} onSearch={search} />
+        </form>
+        <ResultList key={JSON.stringify([q, tab, page])} q={q} tab={tab} page={page} />
+      </section>
+    </div>
+  </div>;
 }
