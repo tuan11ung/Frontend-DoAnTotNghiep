@@ -47,8 +47,12 @@ function HistoryAccessContent({ token }: { token: string }) {
   if (!profile) return <Loading />;
   return <>
     <div className={`${publicContentWidth} py-6 sm:py-8`}>
-    <header className="mb-6"><h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Quyền truy cập bệnh sử</h1><p className="mt-2 text-sm leading-6 text-slate-600">Quản lý quyền xem bệnh sử và theo dõi nhật ký truy cập hồ sơ của <strong className="font-semibold text-slate-800">{profile.fullName}</strong>.</p></header>
-    <MedicalHistoryAccess patientId={profile.id} />
+    <header className="mb-6">
+      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Quyền truy cập bệnh sử</h1>
+      <div aria-hidden="true" className="mt-2 h-1 w-28 rounded-full bg-danger" />
+      <p className="mt-3 text-sm leading-6 text-ink-muted">Quản lý quyền xem bệnh sử và theo dõi nhật ký truy cập hồ sơ của <strong className="font-semibold text-ink">{profile.fullName}</strong>.</p>
+    </header>
+    <MedicalHistoryAccess patientId={profile.id} showHeading={false} />
     </div>
   </>;
 }
