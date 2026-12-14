@@ -39,16 +39,19 @@ function invoiceNote(invoice: Invoice): string {
   return 'Vui lòng thanh toán tại quầy lễ tân.';
 }
 
-/** Dialog chi tiết hóa đơn ở trang Hóa đơn & thanh toán. */
-export function InvoiceDetail({ invoice, profile, transactions, onReceipt, onClose }: InvoiceDetailProps & { onClose: () => void }) {
+/** Dialog chi tiết hóa đơn, mở từ trang Hóa đơn & thanh toán và tab Viện phí của lần khám. */
+export function InvoiceDetail({ invoice, profile, transactions, onReceipt, onClose, hideCodes }: InvoiceDetailProps & { onClose: () => void; hideCodes?: boolean }) {
   return <PaymentDialog title={`Thông tin thanh toán${invoice.kindLabel ? ` · ${invoice.kindLabel}` : ''}`} onClose={onClose} wide>
-    <InvoiceDetailContent invoice={invoice} profile={profile} transactions={transactions} onReceipt={onReceipt}
+    <InvoiceDetailContent invoice={invoice} profile={profile} transactions={transactions} onReceipt={onReceipt} hideCodes={hideCodes}
       footer={<div className="flex justify-center border-t border-slate-100 pt-4"><button type="button" onClick={onClose} className="rounded border border-slate-200 px-5 py-2 text-xs text-slate-600 hover:bg-slate-50">Đóng</button></div>} />
   </PaymentDialog>;
 }
 
-/** Nội dung hóa đơn, dùng chung cho dialog và tab Viện phí của lần khám. */
-export function InvoiceDetailContent({ invoice, profile, transactions, onReceipt, footer }: InvoiceDetailProps & { footer?: ReactNode }) {
+function InvoiceDetailContent({ invoice, profile, transactions, onReceipt, footer, hideCodes = false }: InvoiceDetailProps & {
+  footer?: ReactNode;
+  /** true: bỏ dòng mã hóa đơn và mã lần khám ở đầu nội dung. */
+  hideCodes?: boolean;
+}) {
   const [tab, setTab] = useState<InvoiceTab>('detail');
   const payments = transactions.filter(t => t.invoiceId === invoice.id);
   const paid = invoice.status === 'PAID';
@@ -65,7 +68,7 @@ export function InvoiceDetailContent({ invoice, profile, transactions, onReceipt
     { label: 'Số tiền còn phải trả', content: <span className={!paid ? 'font-bold text-rose-600' : 'font-medium'}>{money(invoice.status === 'UNPAID' ? invoice.total : 0)}</span> },
   ];
   return <div className="space-y-5 p-4 sm:p-5">
-      <p className="text-xs text-slate-500">Mã hóa đơn: <strong className="font-mono text-sm font-medium text-slate-800">{invoice.code}</strong> · {invoice.encounterCode}</p>
+      {!hideCodes && <p className="text-xs text-slate-500">Mã hóa đơn: <strong className="font-mono text-sm font-medium text-slate-800">{invoice.code}</strong> · {invoice.encounterCode}</p>}
       <dl className="grid overflow-hidden rounded border-t border-l border-slate-200 md:grid-cols-2">{summary.map(item => <div key={item.label} className="grid grid-cols-[minmax(100px,0.8fr)_minmax(0,1.5fr)] border-r border-b border-slate-200 text-xs leading-6"><dt className="flex items-center border-r border-slate-200 bg-slate-50 px-3 py-3 font-medium text-slate-600">{item.label}</dt><dd className="min-w-0 px-4 py-3 break-words text-sm text-slate-800">{item.content}</dd></div>)}</dl>
       <UnderlineTabs compact ariaLabel="Thông tin hóa đơn" className="border-b border-slate-200" items={invoiceTabs} current={tab} onSelect={setTab} />
       {tab === 'history' ? <div role="region" aria-label="Lịch sử giao dịch"><PaymentHistory transactions={payments} invoices={[invoice]} profileName={profile.name} onReceipt={onReceipt} /></div> : <div role="region" aria-label="Chi tiết" className="space-y-4">

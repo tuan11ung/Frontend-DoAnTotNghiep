@@ -5,6 +5,7 @@ import { DATA_LABEL, DATA_ROW, DATA_VALUE } from '@/src/shared/styles/public-typ
 import type { ResultEncounter } from '../models/types/patient-results.types';
 import { availableEncounterText, formatResultDate, patientResultsHref } from '../utils/result-format';
 import { encounterStatuses, resultSecondary } from './patient-result-styles';
+import { VisitDateTile } from './VisitDateTile';
 
 /** Câu mô tả tiến độ cận lâm sàng của một lần khám. */
 function servicesText(encounter: ResultEncounter): string {
@@ -17,20 +18,6 @@ function servicesText(encounter: ResultEncounter): string {
     return `${encounter.cancelledServiceCount} dịch vụ đã hủy`;
   }
   return 'Không có chỉ định';
-}
-
-/** Ô ngày khám: ngày cỡ lớn, tháng/năm cỡ nhỏ. formattedDate dạng dd/mm/yyyy. */
-function VisitDateTile({ isoDate, formattedDate }: { isoDate: string; formattedDate: string }) {
-  const parts = formattedDate.split('/');
-  let content = <span className="text-sm font-semibold text-ink-muted">{formattedDate}</span>;
-  if (parts.length === 3) {
-    const [day, month, year] = parts;
-    content = <>
-      <span className="block text-3xl leading-none font-extrabold text-primary tabular-nums">{day}</span>
-      <span className="mt-1.5 block text-sm leading-tight font-semibold whitespace-nowrap text-ink-muted tabular-nums">{month}/{year}</span>
-    </>;
-  }
-  return <time dateTime={isoDate} aria-label={`Ngày khám ${formattedDate}`} className="grid w-20 shrink-0 content-center justify-items-center self-start rounded-xl bg-tint px-2 py-3 text-center sm:w-24 sm:self-stretch">{content}</time>;
 }
 
 /** Card một lần khám trong trang Lịch sử khám; bấm chỗ nào trên card cũng mở chi tiết. */

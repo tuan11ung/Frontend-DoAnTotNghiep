@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, ClipboardList, FileClock, MapPin, ShieldCheck } from 'lucide-react';
 import { UnderlineTabs } from '@/src/shared/components/UnderlineTabs';
@@ -10,15 +9,13 @@ import type { ResultEncounter, ResultPatient, ResultDetailHref } from '../models
 import { ClinicalServiceList } from './ClinicalServiceList';
 import { EncounterCard } from './EncounterCard';
 import { EncounterOverview } from './EncounterOverview';
-import { availableEncounterText, formatResultDate, patientResultsHref } from '../utils/result-format';
+import { availableEncounterText, formatResultDate, formatResultTime, patientResultsHref } from '../utils/result-format';
 import { EncounterBilling } from '@/src/features/patient-payments/components/EncounterBilling';
 import { EncounterPrescription, EncounterRecordSections } from './EncounterRecordSections';
 import { PatientEncounterPrescription } from './PatientEncounterPrescription';
 import { PatientEncounterRecord } from './PatientEncounterRecord';
-import { VisitDateTile } from './VisitDateTile';
-import { EncounterAiQuestion } from './EncounterAiQuestion';
 import { PatientClsOrders } from './PatientClsOrders';
-import { encounterStatuses, resultPanel, resultSecondary } from './patient-result-styles';
+import { encounterStatuses, resultPanel } from './patient-result-styles';
 
 const tabs = [
   { id: 'overview', label: 'Tổng quan' }, { id: 'services', label: 'Dịch vụ' },
@@ -44,7 +41,6 @@ export function EncounterDetail(props: EncounterDetailProps) {
       <div className="flex items-center gap-3 px-3 py-4 sm:px-5"><Link href={backHref} aria-label={doctor ? "Quay lại màn Khám bệnh" : "Về danh sách ca khám"} className="rounded-lg p-1.5 text-slate-500 hover:bg-tint hover:text-primary-pressed"><ArrowLeft className="size-5" /></Link><div><h1 className="text-lg font-extrabold text-slate-900 sm:text-xl">{doctor ? "Chi tiết phiên khám cũ" : "Thông tin đợt khám"}</h1><p className="mt-0.5 text-[10px] text-slate-500 sm:text-xs">{doctor && <>{encounter.code} · </>}{tab.label}</p></div></div>
       <nav aria-label="Thông tin đợt khám" className={`grid px-2 ${doctor ? "grid-cols-3" : "grid-cols-4"}`}>{visibleTabs.map((item) => <Link key={item.id} href={href({ tab: item.id })} aria-current={tab.id === item.id ? 'page' : undefined} className={`border-b-[3px] px-1 py-3 text-center text-xs font-semibold transition-colors sm:text-sm ${tab.id === item.id ? 'border-primary bg-tint/60 text-primary' : 'border-transparent text-slate-500 hover:bg-slate-50 hover:text-primary-pressed'}`}>{item.label}</Link>)}</nav>
     </div>
-    <div className="mb-5"><EncounterAiQuestion key={encounter.id} encounter={encounter}/></div>
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="min-w-0 space-y-5">
         {tab.id !== 'services' && <EncounterCard encounter={encounter} patient={patient} detail />}
@@ -61,6 +57,24 @@ export function EncounterDetail(props: EncounterDetailProps) {
   </div>;
 }
 
+/** Giờ vào – ra ở header. Ra khác ngày vào thì ghi kèm ngày để không đọc nhầm. */
+function visitTimes(record: ResultEncounter['record']): { label: string; value: string } | null {
+  if (!record) return null;
+  let admitted = '';
+  if (record.admittedAt) admitted = formatResultTime(record.admittedAt);
+  let discharged = '';
+  if (record.dischargeDate) discharged = formatResultTime(record.dischargeDate);
+  if (record.admittedAt && record.dischargeDate) {
+    const dischargedOn = formatResultDate(record.dischargeDate);
+    if (formatResultDate(record.admittedAt) !== dischargedOn) discharged = `${discharged} ${dischargedOn}`;
+  }
+
+  if (admitted && discharged) return { label: 'Vào – Ra', value: `${admitted} – ${discharged}` };
+  if (admitted) return { label: 'Giờ vào', value: admitted };
+  if (discharged) return { label: 'Giờ ra', value: discharged };
+  return null;
+}
+
 function PatientEncounterDetail({ encounter, patient, tab, href }: {
   encounter: ResultEncounter; patient: ResultPatient; tab: string; href: ResultDetailHref;
 }) {
@@ -71,57 +85,36 @@ function PatientEncounterDetail({ encounter, patient, tab, href }: {
   let facility = availableEncounterText(encounter.facilityName);
   if (!facility) facility = 'Lần khám';
 
-  const facts: [label: string, value: string | undefined][] = [
-    ['Bác sĩ', availableEncounterText(encounter.doctorName)],
-    ['Chuyên khoa', availableEncounterText(encounter.specialty)],
-  ];
-
-  // Chỉ gợi ý hỏi trợ lý khi đã có chẩn đoán hoặc kết luận để hỏi.
-  let assistant: ReactNode = null;
-  const record = encounter.record;
-  if (record && ((record.diagnoses && record.diagnoses.length > 0) || record.conclusion)) {
-    assistant = <EncounterAiQuestion key={encounter.id} encounter={encounter} className={`${resultSecondary} w-full`} />;
-  }
+  const times = visitTimes(encounter.record);
 
   return <div data-shared-encounter-detail data-display-mode="patient">
     {/* Header, tab và nội dung nằm chung một khung; header giữ nguyên chiều cao khi đổi tab. */}
     <div className={`${resultPanel} overflow-clip shadow-sm`}>
     <header>
-      <div className="flex items-start gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-5">
-        <VisitDateTile isoDate={encounter.visitDate} formattedDate={formattedDate} />
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-5">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h2 className="min-w-0 wrap-anywhere text-xl leading-7 font-bold text-ink">{facility}</h2>
+            <h2 className="min-w-0 wrap-anywhere text-lg leading-7 font-bold text-ink">{facility}</h2>
             <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
           </div>
-          <div aria-hidden="true" className="mt-1 h-px w-48 max-w-full rounded-full bg-danger" />
-          <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-1">
-            {facts.map(([label, value]) => {
-              // Cơ sở chưa cung cấp thì bỏ hẳn mục đó.
-              if (!value) return null;
-              return <div key={label} className="flex min-w-0 flex-wrap gap-x-2 text-base leading-6 font-medium">
-                <dt className="text-ink-muted">{label}</dt>
-                <dd className="wrap-anywhere text-ink">{value}</dd>
-              </div>;
-            })}
-          </dl>
+          <p className="mt-1 text-base leading-6 font-medium text-ink-muted">Ngày khám: <span className="font-bold text-ink tabular-nums">{formattedDate}</span></p>
         </div>
+        {times && <dl className="shrink-0 border-t border-slate-200 pt-3 sm:border-t-0 sm:pt-0 sm:text-right">
+          <dt className="text-sm font-semibold text-ink-muted">{times.label}</dt>
+          <dd className="text-base font-bold text-ink tabular-nums">{times.value}</dd>
+        </dl>}
       </div>
-      {/* Màn hẹp: chữ nhỏ hơn và ẩn số đếm để đủ chỗ cho cả 4 tab. */}
-      <UnderlineTabs ariaLabel="Thông tin lần khám" className="border-y border-slate-200 px-4 pt-3 max-sm:justify-between max-sm:gap-2! max-sm:px-3 max-sm:[&>a]:text-sm max-sm:[&_span]:hidden sm:px-6" current={tab}
+      {/* Màn hẹp: chữ nhỏ hơn để đủ chỗ cho cả 4 tab. */}
+      <UnderlineTabs ariaLabel="Thông tin lần khám" className="border-y border-slate-200 px-4 pt-3 max-sm:justify-between max-sm:gap-2! max-sm:px-3 max-sm:[&>a]:text-sm sm:px-6" current={tab}
         items={tabs.map(item => {
           let label = item.label;
-          let count: number | undefined;
-          if (item.id === 'services') {
-            label = 'Cận lâm sàng';
-            if (encounter.services.length > 0) count = encounter.services.length;
-          }
-          return { id: item.id, label, count, href: href({ tab: item.id }) };
+          if (item.id === 'services') label = 'Cận lâm sàng';
+          return { id: item.id, label, href: href({ tab: item.id }) };
         })} />
     </header>
     {/* Chiều cao tối thiểu để tab ít nội dung không làm trang co lại và nhảy vị trí. */}
     <div className="min-h-[60dvh]">
-      {tab === 'overview' && <PatientEncounterRecord encounter={encounter} progress={overview} assistant={assistant} />}
+      {tab === 'overview' && <PatientEncounterRecord encounter={encounter} progress={overview} />}
       {tab === 'services' && (encounter.source === 'api'
         ? <PatientClsOrders key={encounter.id} patientId={Number(patient.id)} encounterId={Number(encounter.id)} />
         : <div className="p-4 sm:px-6"><ClinicalServiceList encounter={encounter} initialGroup="ALL" initialStatus="ALL" href={href} /></div>)}

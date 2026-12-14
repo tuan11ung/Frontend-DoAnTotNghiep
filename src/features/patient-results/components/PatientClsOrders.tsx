@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { FileCheck2, FlaskConical, MapPin, RefreshCw } from 'lucide-react';
+import { ChevronRight, FileCheck2, FlaskConical, MapPin, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { watchExamQueue } from '@/src/shared/lib/exam-queue-events';
 import { DataTablePagination } from '@/src/shared/components/pagination';
@@ -13,7 +13,7 @@ import type { OrderedService } from '@/src/features/technician-queue/technician-
 import { loadAllPatientOrders, loadPatientOrders } from '../api/patient-results-api';
 import { formatResultDate, patientResultsHref } from '../utils/result-format';
 import { GROUP_TITLE } from '@/src/shared/styles/public-typography';
-import { resultFilter, resultPanel, resultPrimary, resultRefresh } from './patient-result-styles';
+import { resultFilter, resultPanel, resultRefresh } from './patient-result-styles';
 
 const statuses = {
   ORDERED: { label: 'Chưa thực hiện', tone: 'neutral' },
@@ -40,7 +40,17 @@ function ServiceRow({ order, tracking, profileScope }: { order: OrderedService; 
   const location = !cancelled && !completed && !unpaid && !invoiceCancelled
     ? room || (order.paymentStatus === 'PAID' && order.status === 'ORDERED' ? 'Đang chờ phân phòng' : null)
     : null;
-  // Màn chi tiết lần khám (không phải tracking) có thêm ô icon trạng thái ở đầu dòng.
+  let billingNote = '';
+  if (invoiceCancelled) {
+    billingNote = 'Hóa đơn đã hủy';
+  } else if (cancelled) {
+    if (order.paymentStatus === 'PAID') billingNote = 'Đã thanh toán';
+  } else if (!completed) {
+    if (order.paymentStatus === 'FEE_PENDING') billingNote = 'Chưa xác định phí';
+    else if (order.paymentStatus === 'NOT_BILLED') billingNote = 'Chưa có hóa đơn';
+  }
+
+  // Icon ở đầu dòng cho biết trạng thái.
   let icon = <FlaskConical aria-hidden="true" className="size-5" />;
   let iconTone = 'bg-slate-100 text-slate-500';
   if (completed) {
@@ -49,48 +59,65 @@ function ServiceRow({ order, tracking, profileScope }: { order: OrderedService; 
   } else if (order.status === 'WAITING_RESULT' || order.status === 'IN_PROGRESS') {
     iconTone = 'bg-amber-50 text-amber-700';
   }
+  const iconBox = <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${iconTone}`}>{icon}</span>;
 
-  let resultLink = null;
+  let nameColor = 'text-ink';
+  if (cancelled) nameColor = 'text-ink-muted';
+  const name = <h3 className={`wrap-anywhere text-base font-semibold leading-6 ${nameColor}`}>{order.serviceName}</h3>;
+
+  // Có kết quả thì ngày quan trọng là ngày có kết quả; ngày chỉ định chỉ ghi thêm khi khác ngày đó.
+  let resultDate = '';
+  if (completed && order.completedDate) resultDate = formatResultDate(order.completedDate);
+  const orderedDate = formatResultDate(order.orderedDate);
+  const dates = <div className="mt-1 flex flex-wrap gap-x-5 text-sm leading-6 text-ink-muted">
+    {orderedDate !== resultDate && <p>Chỉ định ngày <time dateTime={order.orderedDate} className="font-medium text-ink">{orderedDate}</time></p>}
+    {resultDate && <p>Có kết quả ngày <time dateTime={order.completedDate ?? undefined} className="font-medium text-ink">{resultDate}</time></p>}
+    {billingNote && <p>{billingNote}</p>}
+  </div>;
+
+  const row = 'flex min-w-0 items-start gap-3 px-4 py-3 sm:gap-4 sm:px-6';
+
+  // Đã có kết quả: cả dòng là liên kết mở phiếu, không lặp lại trạng thái bằng nhãn.
   if (completed) {
-    resultLink = <div className={tracking ? 'mt-3 flex justify-end' : 'mt-3 flex justify-end sm:mt-0 sm:shrink-0 sm:self-center'}>
-      <Link className={resultPrimary}
+    return <li>
+      <Link className={`${row} group hover:bg-tint focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary`}
         href={patientResultsHref(String(order.patientId), String(order.encounterId), {
           tab: 'services', service: String(order.id), view: tracking ? 'services' : undefined, scope: profileScope ? 'profile' : undefined,
         })}>
-        Xem kết quả
+        {iconBox}
+        <div className="min-w-0 flex-1">
+          <span className="sr-only">Đã có kết quả: </span>
+          {name}
+          {dates}
+        </div>
+        <span className="flex shrink-0 items-center gap-1 self-center text-sm font-bold text-primary">
+          <span className="group-hover:underline max-sm:sr-only">Xem kết quả</span>
+          <ChevronRight aria-hidden="true" className="size-4" />
+        </span>
       </Link>
-    </div>;
+    </li>;
   }
 
-  return <li className="flex min-w-0 items-start gap-3 px-4 py-4 sm:gap-4 sm:px-6">
-    {!tracking && <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${iconTone}`}>{icon}</span>}
-    <div className={tracking ? 'min-w-0 flex-1' : 'min-w-0 flex-1 sm:flex sm:items-start sm:gap-4'}>
-    <div className="min-w-0 flex-1">
-    <div className={tracking ? 'flex flex-wrap items-start justify-between gap-x-4 gap-y-2' : 'flex flex-wrap items-center gap-x-3 gap-y-1'}>
-      <h3 className={`min-w-0 wrap-anywhere text-base font-semibold leading-6 text-ink ${tracking ? 'flex-1 basis-48' : ''}`}>{order.serviceName}</h3>
-      <StatusBadge tone={state?.tone ?? 'neutral'} wrap>
-        {state?.label ?? order.statusLabel}
-      </StatusBadge>
-    </div>
-    <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm leading-6 text-ink-muted">
-      <div><dt className="inline">Ngày chỉ định </dt><dd className="inline font-medium text-ink"><time dateTime={order.orderedDate}>{formatResultDate(order.orderedDate)}</time></dd></div>
-      {completed && order.completedDate && <div><dt className="inline">Ngày có kết quả </dt><dd className="inline font-medium text-ink"><time dateTime={order.completedDate}>{formatResultDate(order.completedDate)}</time></dd></div>}
-    </dl>
-    {!cancelled && !completed && unpaid && <p className="mt-2 text-sm text-ink-muted">Cần thanh toán đợt chỉ định trước khi thực hiện.</p>}
-    {location && <p className="mt-2 flex items-start gap-2 text-sm leading-6 text-ink">
-      <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
-      <span className="wrap-anywhere">{room ? <><strong>Nơi thực hiện:</strong> {location}</> : location}</span>
-    </p>}
-    {invoiceCancelled && <p className="mt-2 text-sm text-ink-muted">Hóa đơn đã hủy</p>}
-    {!cancelled && !completed && order.paymentStatus === 'FEE_PENDING' && <p className="mt-2 text-sm text-ink-muted">Chưa xác định phí</p>}
-    {!cancelled && !completed && order.paymentStatus === 'NOT_BILLED' && <p className="mt-2 text-sm text-ink-muted">Chưa có hóa đơn</p>}
-    {cancelled && !invoiceCancelled && order.paymentStatus === 'PAID' && <p className="mt-2 text-sm text-ink-muted">Đã thanh toán</p>}
-    {!cancelled && !invoiceCancelled && unpaid && order.insuranceDiscountPercent === 80 && <details className="mt-2 text-sm text-ink-muted">
-      <summary className="w-fit py-1 font-semibold text-primary">Chi tiết chi phí dịch vụ</summary>
-      <CareCostBreakdown cost={{ ...order, price: order.detailedPrice }} />
-    </details>}
-    </div>
-    {resultLink}
+  return <li className={row}>
+    {iconBox}
+    {/* Trạng thái luôn ở cột phải; màn hẹp thì xuống dưới nội dung. */}
+    <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+      <div className="min-w-0 flex-1">
+        {name}
+        {dates}
+        {!cancelled && unpaid && <p className="mt-1 text-sm text-ink-muted">Cần thanh toán đợt chỉ định trước khi thực hiện.</p>}
+        {location && <p className="mt-1 flex items-start gap-2 text-sm leading-6 text-ink">
+          <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
+          <span className="wrap-anywhere">{room ? <><strong>Nơi thực hiện:</strong> {location}</> : location}</span>
+        </p>}
+        {!cancelled && !invoiceCancelled && unpaid && order.insuranceDiscountPercent === 80 && <details className="mt-1 text-sm text-ink-muted">
+          <summary className="w-fit py-1 font-semibold text-primary">Chi tiết chi phí dịch vụ</summary>
+          <CareCostBreakdown cost={{ ...order, price: order.detailedPrice }} />
+        </details>}
+      </div>
+      <div className="shrink-0 self-start sm:self-center">
+        <StatusBadge tone={state?.tone ?? 'neutral'} wrap>{state?.label ?? order.statusLabel}</StatusBadge>
+      </div>
     </div>
   </li>;
 }
@@ -167,7 +194,10 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-baseline gap-x-2">
           <h2 id="patient-orders-heading" className={tracking ? 'text-xl font-bold text-ink sm:text-2xl' : GROUP_TITLE}>Danh sách dịch vụ</h2>
-          {data && <p role="status" className="text-sm text-ink-muted">{tracking ? `(${total})` : `${total} dịch vụ`}</p>}
+          {data && tracking && <p role="status" className="text-sm text-ink-muted">({total})</p>}
+          {data && !tracking && <p role="status" className="min-w-6 self-center rounded-full bg-tint px-2 text-center text-xs leading-6 font-bold text-primary tabular-nums">
+            {total}<span className="sr-only"> dịch vụ</span>
+          </p>}
         </div>
         {tracking && <button type="button" onClick={refresh} disabled={updating || (!data && !error)} className={resultRefresh}>
           <RefreshCw aria-hidden="true" className={`size-4 ${updating ? 'motion-safe:animate-spin' : ''}`} />

@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { ArrowLeft, UserRound } from 'lucide-react';
 import { usePatientNavigation, usePatientToken } from '@/src/features/auth/hooks/use-patient-navigation';
 import { usePatientPortalProfiles } from '@/src/features/patient-profile/hooks/use-patient-portal-profiles';
 import { PatientProfileGate, PatientProfilePicker } from '@/src/shared/components/PatientProfilePicker';
@@ -10,7 +11,7 @@ import { PageHeader } from '@/src/shared/components/layout/PageHeader';
 import { BODY_TEXT, BUTTON_PRIMARY } from '@/src/shared/styles/public-typography';
 import { PatientResultsContent } from './PatientResultsContent';
 import { PatientPublishedResult } from './PatientPublishedResult';
-import { resultsContentWidth } from './components/patient-result-styles';
+import { resultsContentWidth, visitDetailWidth } from './components/patient-result-styles';
 import { patientResultsHref } from './utils/result-format';
 
 const PAGE_NAME = 'Lịch sử khám';
@@ -70,10 +71,28 @@ function PatientResultsWorkspace() {
     description = selected.fullName;
   }
 
-  // Trang chi tiết lần khám dùng nút quay lại thay cho đường dẫn kiểu breadcrumb.
-  let backVariant: 'link' | 'button' = 'link';
-  if (!isList && !isReport && !tracking) {
-    backVariant = 'button';
+  // Trang chi tiết lần khám: tên hồ sơ cạnh tiêu đề, nút quay lại nằm ngay dưới thẻ nội dung.
+  const isVisitDetail = !isList && !isReport && !tracking;
+  let headerBack = back;
+  let backButton: ReactNode = null;
+  let titleBadge: ReactNode = null;
+  // Tiêu đề, thẻ và nút quay lại chung một cột hẹp ở giữa để cùng một mép trái.
+  let width = resultsContentWidth;
+  if (isVisitDetail) {
+    // Nút quay lại đặt dưới thẻ, thẳng mép trái với thẻ, thay cho link phía trên tiêu đề.
+    headerBack = undefined;
+    if (back) {
+      backButton = <Link href={back.href} aria-label={`Quay lại ${back.label}`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-navy transition-colors hover:border-navy hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy">
+        <ArrowLeft aria-hidden="true" className="size-4" />Quay lại
+      </Link>;
+    }
+    width = visitDetailWidth;
+    if (description) {
+      titleBadge = <p className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-tint-border bg-tint px-3 py-1 text-sm font-semibold text-navy">
+        <UserRound aria-hidden="true" className="size-4 shrink-0 text-primary" /><span className="sr-only">Hồ sơ: </span><span className="wrap-anywhere">{description}</span>
+      </p>;
+      description = undefined;
+    }
   }
 
   let profilePicker: ReactNode = null;
@@ -97,9 +116,11 @@ function PatientResultsWorkspace() {
   }
 
   return <>
-    <PageHeader tone="plain" accent title={title} description={description} back={back} backVariant={backVariant} actions={profilePicker} />
-    <div className={`${resultsContentWidth} space-y-5 py-6 sm:py-8`}>
+    <PageHeader tone="plain" accent title={title} description={description} back={headerBack} actions={profilePicker}
+      titleBadge={titleBadge} widthClassName={width} />
+    <div className={`${width} space-y-5 py-6 sm:py-8`}>
       <PatientProfileGate selection={selector}>{screen}</PatientProfileGate>
+      {backButton}
     </div>
   </>;
 }
