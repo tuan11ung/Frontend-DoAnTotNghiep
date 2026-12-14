@@ -75,12 +75,6 @@ export async function loadPatientResults(patientId: number, encounterId: string 
   return { encounters, trackedEncounterIds: [...ordersByEncounter.keys()].map(String) };
 }
 
-export async function loadEncounterDiagnoses(patientId: number, encounterId: number, signal: AbortSignal) {
-  const detail = await request<EncounterDetail>('encounters/detail', { encounterId }, signal);
-  if (detail.patientId !== patientId || detail.encounterId !== encounterId) throw new Error('Kết quả không thuộc hồ sơ đang xem.');
-  return detail.diagnoses ?? [];
-}
-
 export async function loadPatientPrescription(patientId: number, encounterId: number, signal: AbortSignal) {
   try {
     const prescription = await request<ResultPrescription>('prescriptions/detail', { patientId, encounterId }, signal);
