@@ -13,15 +13,15 @@ import { normalizeResultSearch } from '../utils/result-format';
 
 type EncounterFilter = 'ALL' | 'COMPLETED' | 'IN_PROGRESS';
 
-const SMALLEST_PAGE_SIZE = 10;
-
+const DEFAULT_PAGE_SIZE = 10;
+const PAGE_SIZE_OPTIONS = [5, 10, 20];
 
 export function EncounterList({ encounters }: { encounters: ResultEncounter[] }) {
   const [query, setQuery] = useState('');
   const [appliedQuery, setAppliedQuery] = useState('');
   const [filter, setFilter] = useState<EncounterFilter>('ALL');
   const [pageIndex, setPageIndex] = useState(0);
-  const [pageSize, setPageSize] = useState(SMALLEST_PAGE_SIZE);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const heading = useRef<HTMLHeadingElement>(null);
   const searchTerm = normalizeResultSearch(appliedQuery);
   const matched = searchTerm ? encounters.filter(encounter =>
@@ -63,11 +63,10 @@ export function EncounterList({ encounters }: { encounters: ResultEncounter[] })
       <ul className="divide-y divide-slate-200">
         {visibleEncounters.map(encounter => <li key={encounter.id}><PatientEncounterCard encounter={encounter} /></li>)}
       </ul>
-      {/* Danh sách vừa một trang nhỏ nhất thì không cần thanh phân trang. */}
-      {filtered.length > SMALLEST_PAGE_SIZE && <DataTablePagination className="bg-transparent px-0 sm:px-0 [&_[aria-current=page]]:border-navy! [&_[aria-current=page]]:bg-navy!" pageIndex={page.pageIndex} pageSize={page.size} totalRecords={page.total}
+      <DataTablePagination className="px-0! pb-0!" hideSinglePageNavigation pageSizeOptions={PAGE_SIZE_OPTIONS} pageIndex={page.pageIndex} pageSize={page.size} totalRecords={page.total}
         ariaLabel="Phân trang danh sách lần khám" recordLabel="lần khám"
         onPageChange={index => { setPageIndex(index); heading.current?.focus(); }}
-        onPageSizeChange={size => { setPageSize(size); setPageIndex(0); heading.current?.focus(); }} />}
+        onPageSizeChange={size => { setPageSize(size); setPageIndex(0); heading.current?.focus(); }} />
     </>}
     {!filtered.length && <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
       <span className="mb-2 grid size-16 place-items-center rounded-full bg-tint text-primary"><FileSearch aria-hidden="true" className="size-8" /></span>
