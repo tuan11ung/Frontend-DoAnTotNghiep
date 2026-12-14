@@ -12,7 +12,8 @@ async function request(token: string, path: 'search' | 'detail', body: object, s
   if (!response.ok || !object(value) || value.success !== true) throw new Error('Không thể tải hóa đơn. Vui lòng thử lại.');
   return value.data;
 }
-export async function loadPayments(token: string, profileId: string, signal: AbortSignal): Promise<Pick<PaymentData, 'invoices' | 'transactions'>> {
+/** encounterId: chỉ tải chi tiết hóa đơn của một lần khám; bỏ trống thì tải hết. */
+export async function loadPayments(token: string, profileId: string, signal: AbortSignal, encounterId?: string): Promise<Pick<PaymentData, 'invoices' | 'transactions'>> {
   if (!id(Number(profileId))) throw invalid();
   const summaries: Record<string, unknown>[] = [];
   for (let page = 0; ; page++) {
@@ -22,13 +23,18 @@ export async function loadPayments(token: string, profileId: string, signal: Abo
     summaries.push(...result.content); if (result.last) break;
   }
   if (new Set(summaries.map(i => i.id)).size !== summaries.length) throw invalid();
+  // Kết quả search đã có encounterId nên lọc ở đây, khỏi gọi detail cho hóa đơn của lần khám khác.
+  let wanted = summaries;
+  if (encounterId !== undefined) {
+    wanted = summaries.filter(summary => String(summary.encounterId) === encounterId);
+  }
   const invoices: Invoice[] = []; const transactions: PaymentTransaction[] = [];
-  for (let start = 0; start < summaries.length; start += 5) {
-    const details = await Promise.all(summaries.slice(start, start + 5).map(summary => request(token, 'detail', { patientId: Number(profileId), invoiceId: summary.id }, signal)));
+  for (let start = 0; start < wanted.length; start += 5) {
+    const details = await Promise.all(wanted.slice(start, start + 5).map(summary => request(token, 'detail', { patientId: Number(profileId), invoiceId: summary.id }, signal)));
     details.forEach((detail, index) => {
       if (!object(detail) || !object(detail.invoice) || !Array.isArray(detail.transactions)) throw invalid();
       const bill = detail.invoice;
-      if (bill.id !== summaries[start + index].id || (bill.encounterId != null && !id(bill.encounterId)) || (bill.encounterId == null && !id(bill.appointmentId)) || typeof bill.invoiceCode !== 'string' || !amount(bill.totalAmount) || !['PAID', 'UNPAID', 'CANCELLED'].includes(String(bill.status)) || typeof bill.createdAt !== 'string' || !Number.isFinite(Date.parse(bill.createdAt)) || !amount(detail.consultationAmount) || !amount(detail.paraclinicalAmount)) throw invalid();
+      if (bill.id !== wanted[start + index].id || (bill.encounterId != null && !id(bill.encounterId)) || (bill.encounterId == null && !id(bill.appointmentId)) || typeof bill.invoiceCode !== 'string' || !amount(bill.totalAmount) || !['PAID', 'UNPAID', 'CANCELLED'].includes(String(bill.status)) || typeof bill.createdAt !== 'string' || !Number.isFinite(Date.parse(bill.createdAt)) || !amount(detail.consultationAmount) || !amount(detail.paraclinicalAmount)) throw invalid();
       if (bill.kind != null && !['CONSULTATION', 'CONSULTATION_ADJUST', 'PARACLINICAL', 'LEGACY'].includes(String(bill.kind))) throw invalid();
       if (detail.lines != null && (!Array.isArray(detail.lines) || !detail.lines.every(line => object(line) && typeof line.name === 'string' && typeof line.code === 'string' && amount(line.amount) && typeof line.cancelled === 'boolean'))) throw invalid();
       const gross = detail.originalTotalAmount ?? bill.totalAmount;
