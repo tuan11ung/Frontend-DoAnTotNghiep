@@ -131,7 +131,7 @@ export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, 
       <div ref={scrollRef} role="log" aria-label="Hội thoại tra cứu y tế" aria-live="polite" aria-relevant="additions"
         className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-white px-3 py-4">
         {!exchanges.length && !pending && <div className="rounded-xl bg-tint p-3 text-base leading-6 text-ink">
-          Xin chào! Bạn muốn tìm hiểu về triệu chứng hay bệnh nào?
+          Xin chào! Bạn muốn đặt khám chuyên khoa nào?
           <p className="mt-1 text-xs leading-4 text-ink-muted">Hội thoại được lưu trên trình duyệt này. Bạn có thể xóa bằng biểu tượng thùng rác.</p>
         </div>}
         {exchanges.map(({ id, question, response }) => (
