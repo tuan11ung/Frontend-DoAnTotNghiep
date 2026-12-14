@@ -21,7 +21,7 @@ interface AppointmentCardProps {
   queueError?: boolean;
 }
 
-/** Màu chip trạng thái theo thiết kế: xanh lá (đã check-in, hoàn tất), tint (đã đặt), đỏ (hủy, vắng). */
+/** Màu chip trạng thái theo thiết kế: xanh lá (đã check-in, hoàn tất), đỏ (hủy, vắng). */
 function statusChipClass(appointment: PatientAppointment, expired: boolean): string {
   const base = 'inline-flex max-w-full items-center rounded-lg px-2.5 py-0.5 text-xs font-semibold leading-5';
   if (expired) {
@@ -62,6 +62,11 @@ export function AppointmentCard({
   // Lịch vắng mặt không còn số thứ tự để theo dõi.
   const isAbsent = appointment.status === 'NO_SHOW' || (isExpired && appointment.status === 'BOOKED');
   const showTicket = !isCompleted && !isCancelled && !isAbsent;
+  // Lịch đang chờ khám (đã đặt, chưa quá hạn) không cần chip; chỉ hiện chip khi trạng thái có thay đổi.
+  let showStatusBadge = true;
+  if (appointment.status === 'BOOKED' && !isExpired) {
+    showStatusBadge = false;
+  }
 
   // Mỗi thao tác trả focus về nút "..." trước khi mở hộp thoại, giống cách cũ của trang này.
   const actions: RowAction[] = [];
@@ -99,7 +104,7 @@ export function AppointmentCard({
         <div className="min-w-0 w-fit max-w-full">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
             <h2 className="text-lg font-bold leading-7 text-ink">{hospitalName}</h2>
-            <span role="status" className={statusChipClass(appointment, isExpired)}>{statusConfig.label}</span>
+            {showStatusBadge && <span role="status" className={statusChipClass(appointment, isExpired)}>{statusConfig.label}</span>}
           </div>
           <p className="mt-0.5 text-sm leading-5 text-ink-muted">{hospitalAddress}</p>
           {/* Gạch đỏ ngắn dưới tên và địa chỉ, dài hơn khối chữ một chút. */}
