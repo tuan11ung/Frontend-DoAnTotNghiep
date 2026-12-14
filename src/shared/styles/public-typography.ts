@@ -9,7 +9,7 @@
  */
 
 /** Tiêu đề trang (h1), mỗi trang một dòng; cùng cỡ với tiêu đề section để chỉnh riêng sau này. */
-export const PAGE_TITLE = 'text-2xl leading-tight font-bold tracking-tight text-ink sm:text-3xl';
+export const PAGE_TITLE = 'text-2xl font-bold tracking-tight text-ink sm:text-3xl';
 
 /** Tiêu đề trang (h1) trên dải header navy (PageHeader). */
 export const PAGE_TITLE_ON_DARK = 'text-2xl leading-tight font-bold tracking-tight text-white sm:text-3xl';

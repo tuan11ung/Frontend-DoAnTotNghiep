@@ -43,7 +43,7 @@ function ProfileContent({ token }: { token: string }) {
   return <>
     <div className={`${publicContentWidth} py-6 sm:py-8`}>
       {/* Gạch đỏ dưới tiêu đề vẽ bằng ::after, theo Stitch. */}
-      <h1 className="mb-6 text-2xl leading-tight font-bold text-ink md:text-3xl after:mt-2 after:block after:h-1 after:w-28 after:rounded-full after:bg-danger after:content-['']">Hồ sơ cá nhân</h1>
+      <h1 className="mb-6 text-2xl font-bold tracking-tight text-ink sm:text-3xl after:mt-2 after:block after:h-1 after:w-28 after:rounded-full after:bg-danger after:content-['']">Hồ sơ cá nhân</h1>
       <div className="grid items-start gap-6 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-4 lg:sticky lg:top-24">{personalColumn}</div>
         <div className="min-w-0 space-y-6 lg:col-span-8">

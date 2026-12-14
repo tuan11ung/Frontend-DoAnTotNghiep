@@ -252,7 +252,7 @@ export function BookingOnePageForm<H extends string | number, S extends string |
   }
 
   return <form onSubmit={submit.onSubmit} aria-busy={saving} className={`space-y-8 bg-white ${formClass}`}>
-    {!hideTitle && <h1 className={`${PAGE_TITLE} after:mt-2 after:block after:h-1 after:w-30 after:rounded-full after:bg-danger after:content-['']`}>{title}</h1>}
+    {!hideTitle && <h1 className={`${PAGE_TITLE} after:mt-2 after:block after:h-1 after:w-28 after:rounded-full after:bg-danger after:content-['']`}>{title}</h1>}
 
     {fixedPatient}
 

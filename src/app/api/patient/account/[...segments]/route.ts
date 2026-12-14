@@ -2,7 +2,7 @@ import { resolveBackendOrigin } from '@/src/shared/lib/backend-origin';
 import { NextResponse } from 'next/server';
 
 const endpoints = new Set([
-  'history-access/list', 'history-access/change',
+  'history-access/list',
   'profiles/list', 'profiles/detail', 'profiles/update', 'family-members/create', 'family-members/remove',
   'allergies/list', 'allergies/save', 'allergies/delete', 'conditions/list', 'conditions/save', 'conditions/delete',
 ]);

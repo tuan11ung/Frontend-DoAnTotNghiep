@@ -11,7 +11,7 @@ import { useAccountIdentity } from '@/src/features/auth/hooks/use-account-identi
 
 const accountLinks = [
   { href: '/patient/profile', label: 'Hồ sơ cá nhân', Icon: CircleUserRound },
-  { href: '/patient/history-access', label: 'Quyền truy cập bệnh sử', Icon: ShieldCheck },
+  { href: '/patient/history-access', label: 'Nhật ký truy cập hồ sơ', Icon: ShieldCheck },
   { href: '/patient/appointments', label: 'Xem lịch khám', Icon: CalendarDays },
   { href: '/patient/results', label: 'Lịch sử khám', Icon: ClipboardList },
   { href: '/patient/payments', label: 'Thanh toán & hóa đơn', Icon: Wallet },

@@ -1,29 +1,33 @@
-import { Building2, Clock3 } from 'lucide-react';
-import { formatDisplayDateTime } from '@/src/shared/utils/date-format';
+import { Eye, FileText, FlaskConical, History } from 'lucide-react';
 import type { View } from './load-history-access';
 
-export function HistoryAccessLogItem({ log }: { log: View }) {
-  // Preserve the existing event labels and fallback for unrecognized events.
-  const event = log.resource === 'HISTORY_VIEW'
-    ? { label: 'Xem bệnh sử', color: 'bg-tint text-primary' }
-    : log.eventType === 'CLS_RESULT_VIEWED'
-    ? { label: 'Xem kết quả CLS', color: 'bg-violet-50 text-violet-700' }
-    : log.eventType === 'ENCOUNTER_VIEWED'
-      ? { label: 'Xem bệnh án', color: 'bg-tint text-primary' }
-      : { label: 'Đọc hồ sơ', color: 'bg-slate-100 text-ink-muted' };
-  const timestamp = formatDisplayDateTime(log.viewedAt, true);
-  const [date, time] = timestamp.split(' ');
+/** Loại nội dung đã được đọc: icon và câu mô tả đi sau tên bác sĩ. */
+function accessKind(log: View) {
+  if (log.resource === 'HISTORY_VIEW') return { action: 'đã xem bệnh sử', Icon: History };
+  if (log.eventType === 'CLS_RESULT_VIEWED') return { action: 'đã xem kết quả cận lâm sàng', Icon: FlaskConical };
+  if (log.eventType === 'ENCOUNTER_VIEWED') return { action: 'đã xem bệnh án', Icon: FileText };
+  return { action: 'đã đọc hồ sơ', Icon: Eye };
+}
 
-  return <li className="flex min-w-0 gap-3 py-4 [overflow-wrap:anywhere]">
-    <div className="min-w-0 flex-1">
-      <div className="flex min-w-0 flex-col gap-2 @min-[32rem]:flex-row @min-[32rem]:items-start @min-[32rem]:justify-between @min-[32rem]:gap-5">
-        <div className="min-w-0"><p className="text-base font-bold leading-6 text-ink">{log.doctorName?.trim() || 'Chưa cập nhật bác sĩ'}</p><p className="mt-1 flex items-start gap-1.5 text-sm leading-6 text-slate-600"><Building2 aria-hidden="true" className="mt-1 size-3.5 shrink-0" /><span>{log.hospitalName?.trim() || 'Chưa cập nhật cơ sở'}</span></p></div>
-        <time dateTime={timestamp === '—' ? undefined : log.viewedAt} className="inline-flex shrink-0 items-start gap-1.5 text-sm leading-6 text-slate-600 @min-[32rem]:text-right"><Clock3 aria-hidden="true" className="mt-1 size-3.5" /><span><span className="font-semibold text-slate-700">{time || 'Chưa cập nhật giờ'}</span><span className="ml-2 @min-[32rem]:ml-0 @min-[32rem]:block">{date}</span></span></time>
+/** Một lần đọc hồ sơ: giờ ở cột trái, sau đó là ai đã xem gì và ở đâu. Ngày đã ghi ở đầu nhóm. */
+export function HistoryAccessLogItem({ log, time }: { log: View; time: string }) {
+  const { action, Icon } = accessKind(log);
+  let doctor = 'Bác sĩ chưa cập nhật tên';
+  if (log.doctorName && log.doctorName.trim()) doctor = log.doctorName.trim();
+  let hospital = 'Chưa cập nhật cơ sở';
+  if (log.hospitalName && log.hospitalName.trim()) hospital = log.hospitalName.trim();
+  let encounterCode = '-';
+  if (log.encounterCode && log.encounterCode.trim()) encounterCode = log.encounterCode.trim();
+
+  return <li className="flex items-start gap-3 px-4 py-3 wrap-anywhere sm:gap-4 sm:px-6">
+    <time dateTime={log.viewedAt} className="w-[4.5rem] shrink-0 pt-2 text-sm font-semibold leading-6 text-ink-muted tabular-nums">{time}</time>
+    <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-lg bg-tint text-primary"><Icon className="size-5" /></span>
+    <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      <div className="min-w-0">
+        <p className="text-base leading-6 text-ink"><strong className="font-bold">{doctor}</strong> {action}</p>
+        <p className="text-sm leading-6 text-ink-muted">{hospital}</p>
       </div>
-      <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-        <span className={`rounded-md px-2.5 py-1 text-xs font-semibold leading-5 ${event.color}`}>{event.label}</span>
-        <p className="min-w-0 text-xs leading-5 text-slate-500">Lượt khám: <span className="font-medium text-slate-600 [overflow-wrap:anywhere]">{log.encounterCode?.trim() || 'Chưa cập nhật'}</span></p>
-      </div>
+      <p className="shrink-0 text-sm leading-6 text-ink-muted">Lượt khám <span className="font-semibold text-ink">{encounterCode}</span></p>
     </div>
   </li>;
 }

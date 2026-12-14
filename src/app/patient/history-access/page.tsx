@@ -5,11 +5,11 @@ import type { Metadata } from 'next';
 import { HistoryAccessPage } from '@/src/features/patient-profile/history-access/HistoryAccessPage';
 
 export const metadata: Metadata = {
-  title: 'Quyền truy cập bệnh sử | MedConnect',
-  description: 'Quản lý quyền xem bệnh sử và theo dõi nhật ký truy cập hồ sơ.',
+  title: 'Nhật ký truy cập hồ sơ | MedConnect',
+  description: 'Theo dõi ai đã đọc hồ sơ y tế của bạn.',
   robots: { index: false, follow: false },
 };
 
 export default function HistoryAccessRoute() {
-  return <PublicLayout background="muted"><Suspense fallback={<p role="status" className={`${publicContentWidth} py-8 text-sm text-slate-500`}>Đang tải quyền truy cập bệnh sử…</p>}><HistoryAccessPage /></Suspense></PublicLayout>;
+  return <PublicLayout background="muted"><Suspense fallback={<p role="status" className={`${publicContentWidth} py-8 text-sm text-slate-500`}>Đang tải nhật ký truy cập…</p>}><HistoryAccessPage /></Suspense></PublicLayout>;
 }
