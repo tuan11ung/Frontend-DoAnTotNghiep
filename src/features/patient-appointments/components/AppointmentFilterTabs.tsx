@@ -7,6 +7,7 @@ interface AppointmentFilterTabsProps {
   currentTab: AppointmentFilterTab;
   onTabChange: (tab: AppointmentFilterTab) => void;
   counts: {
+    all: number;
     upcoming: number;
     ongoing: number;
     history: number;
@@ -17,6 +18,7 @@ interface AppointmentFilterTabsProps {
 
 export function AppointmentFilterTabs({ currentTab, onTabChange, counts }: AppointmentFilterTabsProps) {
   const tabs: { id: AppointmentFilterTab; label: string; count: number }[] = [
+    { id: 'ALL', label: 'Tất cả', count: counts.all },
     { id: 'UPCOMING', label: 'Sắp tới', count: counts.upcoming },
     { id: 'ONGOING', label: 'Đang khám', count: counts.ongoing },
     { id: 'HISTORY', label: 'Đã khám', count: counts.history },

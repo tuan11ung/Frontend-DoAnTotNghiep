@@ -1,6 +1,6 @@
 export * from '@/src/shared/types/appointment';
 
-export type AppointmentFilterTab = 'UPCOMING' | 'ONGOING' | 'HISTORY' | 'ABSENT' | 'CANCELLED';
+export type AppointmentFilterTab = 'ALL' | 'UPCOMING' | 'ONGOING' | 'HISTORY' | 'ABSENT' | 'CANCELLED';
 
 export interface CancelAppointmentInput {
   appointmentId: string;

@@ -1,11 +1,12 @@
 import { isAppointmentExpired } from '@/src/features/appointment-tracking/utils/appointment-tracking';
 import type { AppointmentFilterTab, PatientAppointment } from '../models/types/appointment.types';
 
-/** Bộ lọc ngoài tab: hồ sơ người khám, từ khóa và ngày khám (ISO yyyy-MM-dd, rỗng = bỏ qua). */
+/** Bộ lọc ngoài tab: hồ sơ người khám, từ khóa và khoảng ngày khám (ISO yyyy-MM-dd, rỗng = bỏ qua). */
 export interface AppointmentFilters {
   profileId: string;
   keyword: string;
-  dateIso: string;
+  fromIso: string;
+  toIso: string;
   /** Bộ lọc nâng cao; 'ALL' = bỏ qua. */
   hospitalId: string;
   doctorName: string;
@@ -23,6 +24,9 @@ export function isAbsentAppointment(appointment: PatientAppointment, today: stri
 }
 
 export function matchesAppointmentTab(appointment: PatientAppointment, tab: AppointmentFilterTab, today: string): boolean {
+  if (tab === 'ALL') {
+    return true;
+  }
   const expired = isAppointmentExpired(appointment, today);
   if (tab === 'UPCOMING') {
     return ['BOOKED', 'PENDING_SPECIALTY'].includes(appointment.status) && !expired;
@@ -66,7 +70,7 @@ function matchesKeyword(appointment: PatientAppointment, keyword: string): boole
   return false;
 }
 
-/** Áp hồ sơ, từ khóa, ngày khám và bộ lọc nâng cao (bệnh viện, bác sĩ, buổi khám); tab được lọc riêng để đếm số lượng từng tab. */
+/** Áp hồ sơ, từ khóa, khoảng ngày khám và bộ lọc nâng cao (bệnh viện, bác sĩ, buổi khám); tab được lọc riêng để đếm số lượng từng tab. */
 export function matchesAppointmentFilters(appointment: PatientAppointment, filters: AppointmentFilters): boolean {
   if (!matchesProfile(appointment, filters.profileId)) {
     return false;
@@ -74,7 +78,10 @@ export function matchesAppointmentFilters(appointment: PatientAppointment, filte
   if (!matchesKeyword(appointment, filters.keyword)) {
     return false;
   }
-  if (filters.dateIso !== '' && appointment.workDate !== filters.dateIso) {
+  if (filters.fromIso !== '' && appointment.workDate < filters.fromIso) {
+    return false;
+  }
+  if (filters.toIso !== '' && appointment.workDate > filters.toIso) {
     return false;
   }
   if (filters.hospitalId !== 'ALL' && appointment.hospitalId !== filters.hospitalId) {

@@ -9,6 +9,7 @@ import {
   CalendarClock,
   AlertCircle,
   PlusCircle,
+  X,
 } from 'lucide-react';
 import { usePatientAppointments } from './hooks/usePatientAppointments';
 import { relationshipLabels } from '@/src/features/booking/models/booking-patient';
@@ -18,6 +19,8 @@ import { AutoSearchBar } from '@/src/shared/components/AutoSearchBar';
 import { DateInput, dateInputIso } from '@/src/shared/components/DateInput';
 import { AdminAdvancedFilters } from '@/src/shared/components/admin-table/AdminAdvancedFilters';
 import { AdminListFilter } from '@/src/shared/components/admin-table/AdminListFilter';
+import { DataTablePagination } from '@/src/shared/components/pagination/DataTablePagination';
+import { paginationModel } from '@/src/shared/components/pagination/pagination-model';
 import { AppointmentFilterTabs } from './components/AppointmentFilterTabs';
 import { CancelAppointmentDialog } from './workflow/CancelAppointmentDialog';
 import { AppointmentQrDialog } from './workflow/AppointmentQrDialog';
@@ -32,12 +35,19 @@ const sessionOptions = [
   { value: 'afternoon', label: 'Buổi chiều' },
 ];
 
+const PAGE_SIZE_OPTIONS = [5, 10, 20];
+
+const DATE_INPUT_CLASS = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-3 pr-11 text-sm tabular-nums placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-primary';
+
 const BOOK_BUTTON_CLASS = 'inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy';
 
 /** Tiêu đề và mô tả khi tab không có lịch khám nào. */
 function emptyStateText(tab: AppointmentFilterTab, searching: boolean): { title: string; description: string } {
   if (searching) {
-    return { title: 'Không tìm thấy lịch khám phù hợp', description: 'Thử thay đổi từ khóa, ngày khám hoặc hồ sơ đang chọn.' };
+    return { title: 'Không tìm thấy lịch khám phù hợp', description: 'Thử thay đổi từ khóa, khoảng ngày khám hoặc hồ sơ đang chọn.' };
+  }
+  if (tab === 'ALL') {
+    return { title: 'Chưa có lịch khám nào', description: 'Các lịch khám của hồ sơ đang chọn sẽ xuất hiện tại đây.' };
   }
   if (tab === 'UPCOMING') {
     return { title: 'Không có lịch khám sắp tới nào', description: 'Bạn hiện chưa có cuộc hẹn khám bệnh nào sắp diễn ra cho hồ sơ đang chọn.' };
@@ -65,12 +75,29 @@ export function PatientAppointmentsPage() {
   const [selectedProfile, setSelectedProfile] = useState<string>(initialTarget);
   const [keywordInput, setKeywordInput] = useState('');
   const [keyword, setKeyword] = useState('');
-  const [dateText, setDateText] = useState('');
+  const [fromText, setFromText] = useState('');
+  const [toText, setToText] = useState('');
   const [hospitalFilter, setHospitalFilter] = useState('ALL');
   const [doctorFilter, setDoctorFilter] = useState('ALL');
   const [sessionFilter, setSessionFilter] = useState('ALL');
   const [specialtyFilter, setSpecialtyFilter] = useState('ALL');
-  const dateIso = dateInputIso(dateText);
+  // Ngày nhập dở hoặc khoảng ngày ngược thì chưa lọc theo ngày.
+  let fromIso = dateInputIso(fromText);
+  let toIso = dateInputIso(toText);
+  let dateError = '';
+  if (fromIso !== '' && toIso !== '' && fromIso > toIso) {
+    dateError = 'Ngày bắt đầu phải trước hoặc trùng ngày kết thúc.';
+    fromIso = '';
+    toIso = '';
+  }
+  let dateRangeLabel = '';
+  if (fromIso !== '' && toIso !== '') {
+    dateRangeLabel = `${fromText} – ${toText}`;
+  } else if (fromIso !== '') {
+    dateRangeLabel = `Từ ${fromText}`;
+  } else if (toIso !== '') {
+    dateRangeLabel = `Đến ${toText}`;
+  }
   const profileChoices = [
     {id:'ALL',name:'Toàn bộ gia đình',relationship:'Tất cả hồ sơ'},
     {id:'SELF',name:profiles.find(profile=>profile.relationship==='SELF')?.fullName || 'Bản thân',relationship:'Bản thân'},
@@ -78,10 +105,17 @@ export function PatientAppointmentsPage() {
       id:String(profile.id), name:profile.fullName, relationship:relationshipLabels[profile.relationship] ?? 'Người thân',
     })),
   ];
-  const advancedCount = Number(hospitalFilter !== 'ALL') + Number(doctorFilter !== 'ALL') + Number(sessionFilter !== 'ALL') + Number(specialtyFilter !== 'ALL');
-  const hasExtraFilter = keywordInput !== '' || dateText !== '' || selectedProfile !== 'ALL' || advancedCount > 0;
+  const hasDateText = fromText !== '' || toText !== '';
+  const advancedCount = Number(hasDateText) + Number(hospitalFilter !== 'ALL') + Number(doctorFilter !== 'ALL') + Number(sessionFilter !== 'ALL') + Number(specialtyFilter !== 'ALL');
+  const hasExtraFilter = keywordInput !== '' || selectedProfile !== 'ALL' || advancedCount > 0;
+
+  function clearDateRange() {
+    setFromText('');
+    setToText('');
+  }
 
   function resetAdvancedFilters() {
+    clearDateRange();
     setHospitalFilter('ALL');
     setDoctorFilter('ALL');
     setSessionFilter('ALL');
@@ -92,7 +126,6 @@ export function PatientAppointmentsPage() {
     resetAdvancedFilters();
     setKeywordInput('');
     setKeyword('');
-    setDateText('');
     setSelectedProfile('ALL');
   }
 
@@ -158,9 +191,9 @@ export function PatientAppointmentsPage() {
 
   // Lịch thỏa hồ sơ, từ khóa và ngày; tab chỉ chia nhỏ tiếp danh sách này.
   const filteredByControls = useMemo(() => {
-    const filters = { profileId: selectedProfile, keyword, dateIso, hospitalId: hospitalFilter, doctorName: doctorFilter, session: sessionFilter, specialtyId: specialtyFilter };
+    const filters = { profileId: selectedProfile, keyword, fromIso, toIso, hospitalId: hospitalFilter, doctorName: doctorFilter, session: sessionFilter, specialtyId: specialtyFilter };
     return appointments.filter((apt) => matchesAppointmentFilters(apt, filters));
-  }, [appointments, selectedProfile, keyword, dateIso, hospitalFilter, doctorFilter, sessionFilter, specialtyFilter]);
+  }, [appointments, selectedProfile, keyword, fromIso, toIso, hospitalFilter, doctorFilter, sessionFilter, specialtyFilter]);
 
   const filteredAppointments = useMemo(
     () => filteredByControls.filter((apt) => matchesAppointmentTab(apt, currentTab, today)),
@@ -169,12 +202,29 @@ export function PatientAppointmentsPage() {
 
   // Số đếm từng tab dùng cùng quy tắc với danh sách đang hiển thị.
   const tabCounts = useMemo(() => ({
+    all: filteredByControls.length,
     upcoming: filteredByControls.filter((a) => matchesAppointmentTab(a, 'UPCOMING', today)).length,
     ongoing: filteredByControls.filter((a) => matchesAppointmentTab(a, 'ONGOING', today)).length,
     history: filteredByControls.filter((a) => matchesAppointmentTab(a, 'HISTORY', today)).length,
     absent: filteredByControls.filter((a) => matchesAppointmentTab(a, 'ABSENT', today)).length,
     cancelled: filteredByControls.filter((a) => matchesAppointmentTab(a, 'CANCELLED', today)).length,
   }), [filteredByControls, today]);
+
+  // Phân trang phía trình duyệt; đổi tab, bộ lọc hoặc số dòng thì về trang đầu.
+  const [pageSize, setPageSize] = useState(10);
+  const pageKey = JSON.stringify([currentTab, selectedProfile, keyword, fromIso, toIso, hospitalFilter, doctorFilter, sessionFilter, specialtyFilter, pageSize]);
+  const [page, setPage] = useState({ key: pageKey, index: 0 });
+  if (page.key !== pageKey) {
+    setPage({ key: pageKey, index: 0 });
+  }
+  const pageIndex = paginationModel(filteredAppointments.length, page.index, pageSize).pageIndex;
+  const pageAppointments = filteredAppointments.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  function changePage(index: number) {
+    setPage({ key: pageKey, index });
+    listRef.current?.scrollIntoView({ block: 'start' });
+  }
 
   if (auth.isReady && !auth.isAuthenticated) return <div className="mx-auto max-w-5xl p-8 text-center"><h1 className="text-xl font-bold">Lịch khám của tôi</h1><p className="my-4">Vui lòng đăng nhập để xem lịch khám.</p><Link href="/patient/login" className="font-bold text-primary">Đăng nhập</Link></div>;
 
@@ -224,11 +274,23 @@ export function PatientAppointmentsPage() {
                 options={profileChoices} currentTarget={profileChoices.find(profile=>profile.id===selectedProfile)}
                 onSelectTarget={profile => setSelectedProfile(profile.id)} />
             </div>
-            <div className="w-full lg:w-44">
-              <DateInput id="appointment-date-filter" value={dateText} onChange={setDateText} required={false}
-                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-3 pr-11 text-sm tabular-nums placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-primary" />
-            </div>
             <AdminAdvancedFilters activeCount={advancedCount} onReset={resetAdvancedFilters}>
+              <fieldset className="min-w-0">
+                <legend className="mb-1 mc-form-label font-semibold">Khoảng ngày khám</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="min-w-0">
+                    <label htmlFor="appointment-date-from" className="mb-1 block text-xs text-slate-600">Từ ngày</label>
+                    <DateInput id="appointment-date-from" value={fromText} onChange={setFromText} required={false} pickerBelowField
+                      invalid={dateError !== ''} describedBy={dateError !== '' ? 'appointment-date-error' : undefined} className={DATE_INPUT_CLASS} />
+                  </div>
+                  <div className="min-w-0">
+                    <label htmlFor="appointment-date-to" className="mb-1 block text-xs text-slate-600">Đến ngày</label>
+                    <DateInput id="appointment-date-to" value={toText} onChange={setToText} required={false} pickerBelowField
+                      invalid={dateError !== ''} describedBy={dateError !== '' ? 'appointment-date-error' : undefined} className={DATE_INPUT_CLASS} />
+                  </div>
+                </div>
+                {dateError !== '' && <p id="appointment-date-error" role="alert" className="mt-1.5 text-xs text-rose-700">{dateError}</p>}
+              </fieldset>
               <AdminListFilter stackedLabel floatingResults allValue="ALL" label="Bệnh viện" value={hospitalFilter}
                 options={hospitalOptions} onChange={setHospitalFilter} />
               <AdminListFilter stackedLabel floatingResults allValue="ALL" label="Bác sĩ" value={doctorFilter}
@@ -239,6 +301,14 @@ export function PatientAppointmentsPage() {
                 options={specialtyOptions} onChange={setSpecialtyFilter} />
             </AdminAdvancedFilters>
           </div>
+
+          {dateRangeLabel !== '' && <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+              Ngày khám:
+              <span className="inline-flex items-center gap-1 rounded-lg border border-tint-border bg-tint py-1 pl-2.5 pr-1 font-semibold tabular-nums text-primary">
+                {dateRangeLabel}
+                <button type="button" aria-label="Bỏ lọc ngày khám" onClick={clearDateRange} className="grid size-6 place-items-center rounded-md hover:bg-white focus-visible:outline-2 focus-visible:outline-primary"><X aria-hidden="true" className="size-3.5" /></button>
+              </span>
+            </p>}
 
           {(storageError || queueError) && <p role="alert" className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900"><AlertCircle className="size-4 shrink-0" />{storageError || 'Chưa tải được hàng chờ. Vui lòng thử lại.'}</p>}
           {currentTab === 'UPCOMING' && tabCounts.ongoing > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-tint-border bg-tint px-4 py-3">
@@ -271,8 +341,9 @@ export function PatientAppointmentsPage() {
               </Link>}
             </div>
           ) : (
-            <div className="divide-y divide-slate-200">
-              {filteredAppointments.map((apt) => (
+            <div>
+              <div ref={listRef} className="scroll-mt-24 divide-y divide-slate-200">
+              {pageAppointments.map((apt) => (
                 <AppointmentCard
                   key={apt.id}
                   appointment={apt}
@@ -283,6 +354,10 @@ export function PatientAppointmentsPage() {
                   queueRoom={rooms.find(room => room.key === JSON.stringify([apt.hospitalId, apt.departmentName, apt.roomName, apt.workDate]))}
                 />
               ))}
+              </div>
+              <DataTablePagination pageIndex={pageIndex} pageSize={pageSize} totalRecords={filteredAppointments.length}
+                pageSizeOptions={PAGE_SIZE_OPTIONS} onPageChange={changePage} onPageSizeChange={setPageSize}
+                recordLabel="lịch khám" ariaLabel="Phân trang lịch khám" hideSinglePageNavigation className="mt-4 px-0! pb-0!" />
             </div>
           )}
         </section>
