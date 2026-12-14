@@ -71,7 +71,7 @@ export function PatientAppointmentsPage() {
   const { auth, appointments, profiles, loading, storageError, queueError, rooms, cancelAppointment, refresh } = usePatientAppointments();
 
   // Filters state
-  const [currentTab, setCurrentTab] = useState<AppointmentFilterTab>(searchParams.get('tab') === 'ongoing' ? 'ONGOING' : 'UPCOMING');
+  const [currentTab, setCurrentTab] = useState<AppointmentFilterTab>(searchParams.get('tab') === 'ongoing' ? 'ONGOING' : 'ALL');
   const [selectedProfile, setSelectedProfile] = useState<string>(initialTarget);
   const [keywordInput, setKeywordInput] = useState('');
   const [keyword, setKeyword] = useState('');
@@ -311,7 +311,7 @@ export function PatientAppointmentsPage() {
             </p>}
 
           {(storageError || queueError) && <p role="alert" className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900"><AlertCircle className="size-4 shrink-0" />{storageError || 'Chưa tải được hàng chờ. Vui lòng thử lại.'}</p>}
-          {currentTab === 'UPCOMING' && tabCounts.ongoing > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-tint-border bg-tint px-4 py-3">
+          {(currentTab === 'ALL' || currentTab === 'UPCOMING') && tabCounts.ongoing > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-tint-border bg-tint px-4 py-3">
               <p className="flex items-center gap-2.5 text-sm text-ink">
                 <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-emerald-600" />
                 <span><strong className="font-bold text-navy tabular-nums">{tabCounts.ongoing}</strong> lịch đã check-in đang diễn ra</span>
@@ -357,7 +357,7 @@ export function PatientAppointmentsPage() {
               </div>
               <DataTablePagination pageIndex={pageIndex} pageSize={pageSize} totalRecords={filteredAppointments.length}
                 pageSizeOptions={PAGE_SIZE_OPTIONS} onPageChange={changePage} onPageSizeChange={setPageSize}
-                recordLabel="lịch khám" ariaLabel="Phân trang lịch khám" hideSinglePageNavigation className="mt-4 px-0! pb-0!" />
+                recordLabel="lịch khám" ariaLabel="Phân trang lịch khám" className="mt-4 px-0! pb-0!" />
             </div>
           )}
         </section>

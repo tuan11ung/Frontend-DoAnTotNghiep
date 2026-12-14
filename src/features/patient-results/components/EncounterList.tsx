@@ -63,7 +63,7 @@ export function EncounterList({ encounters }: { encounters: ResultEncounter[] })
       <ul className="divide-y divide-slate-200">
         {visibleEncounters.map(encounter => <li key={encounter.id}><PatientEncounterCard encounter={encounter} /></li>)}
       </ul>
-      <DataTablePagination className="px-0! pb-0!" hideSinglePageNavigation pageSizeOptions={PAGE_SIZE_OPTIONS} pageIndex={page.pageIndex} pageSize={page.size} totalRecords={page.total}
+      <DataTablePagination className="px-0! pb-0!" pageSizeOptions={PAGE_SIZE_OPTIONS} pageIndex={page.pageIndex} pageSize={page.size} totalRecords={page.total}
         ariaLabel="Phân trang danh sách lần khám" recordLabel="lần khám"
         onPageChange={index => { setPageIndex(index); heading.current?.focus(); }}
         onPageSizeChange={size => { setPageSize(size); setPageIndex(0); heading.current?.focus(); }} />
