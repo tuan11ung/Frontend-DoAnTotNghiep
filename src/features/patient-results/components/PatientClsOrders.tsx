@@ -141,7 +141,7 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
     else batches.set(batch, [order]);
   }
 
-  return <section aria-labelledby="patient-orders-heading" className={tracking ? 'space-y-3' : resultPanel}>
+  return <section aria-labelledby="patient-orders-heading" className={tracking ? 'space-y-3' : undefined}>
     <header className={tracking ? '' : 'border-b border-slate-200 px-4 py-4 sm:px-6'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className={tracking ? 'flex flex-wrap items-baseline gap-x-2' : undefined}>

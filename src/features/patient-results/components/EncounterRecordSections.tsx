@@ -1,6 +1,6 @@
 import { Activity, CalendarDays, ClipboardCheck, FileClock, Pill, ShieldAlert } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { resultPanel, resultSectionTitle } from './patient-result-styles';
+import { resultSectionTitle } from './patient-result-styles';
 import type { ResultEncounter } from '../models/types/patient-results.types';
 import { availableEncounterText, formatResultDate, formatResultTime } from '../utils/result-format';
 import { loadPatientPrescription } from '../api/patient-results-api';
@@ -31,7 +31,7 @@ export function PatientEncounterRecord({ encounter, progress }: { encounter: Res
     { label: 'Chẩn đoán kèm theo', items: record?.diagnoses?.filter(item => !item.primary) },
   ];
 
-  return <div data-shared-encounter-record className={resultPanel}>
+  return <div data-shared-encounter-record>
     <section aria-labelledby="visit-info" className={groupClass}>
       <h2 id="visit-info" className={resultSectionTitle}>Thông tin lần khám</h2>
       <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -134,7 +134,7 @@ export function PatientEncounterPrescription({ encounter }: { encounter: ResultE
     return () => controller.abort();
   }, [id, patientId, source, revision]);
 
-  return <section className={resultPanel} aria-labelledby="patient-prescription">
+  return <section aria-labelledby="patient-prescription">
     <header className="p-4 sm:px-6">
       <h2 id="patient-prescription" className={resultSectionTitle}>Đơn thuốc của lần khám</h2>
       {data?.note && <p className={`mt-2 ${medicalText}`}>{data.note}</p>}

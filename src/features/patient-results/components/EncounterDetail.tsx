@@ -67,37 +67,41 @@ function PatientEncounterDetail({ encounter, patient, tab, href, refreshAction }
   const overview = <EncounterOverview encounter={encounter} href={href} compact />;
 
   return <div data-shared-encounter-detail data-display-mode="patient">
-    <header className={`${resultPanel} mb-5`}>
+    {/* Header, tab và nội dung nằm chung một khung; header giữ nguyên chiều cao khi đổi tab. */}
+    <div className={`${resultPanel} overflow-clip`}>
+    <header>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="wrap-anywhere text-xl leading-7 font-bold text-ink">{encounter.facilityName || 'Lần khám'}</h2>
             <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
           </div>
-          {tab !== 'overview' && <p className="mt-1 wrap-anywhere text-base leading-6 font-medium text-ink-muted">
+          <p className="mt-1 wrap-anywhere text-base leading-6 font-medium text-ink-muted">
             <time dateTime={encounter.visitDate}>{formatResultDate(encounter.visitDate)}</time>
             {metadata.length > 0 && <> · {metadata.join(' · ')}</>}
-          </p>}
+          </p>
         </div>
-        {tab !== 'services' && refreshAction}
+        {refreshAction}
       </div>
-      <UnderlineTabs ariaLabel="Thông tin lần khám" className="border-t border-slate-200 px-4 pt-3 sm:px-6" current={tab}
+      <UnderlineTabs ariaLabel="Thông tin lần khám" className="border-y border-slate-200 px-4 pt-3 sm:px-6" current={tab}
         items={tabs.map(item => {
           let label = item.label;
           if (item.id === 'services') label = 'Cận lâm sàng';
           return { id: item.id, label, href: href({ tab: item.id }) };
         })} />
     </header>
-    <div className="space-y-5">
-      {tab === 'overview' && <>
-        <PatientEncounterRecord encounter={encounter} progress={overview} />
-        {encounter.record && (encounter.record.diagnoses?.length || encounter.record.conclusion) ? <EncounterAiQuestion key={encounter.id} encounter={encounter} /> : null}
-      </>}
+    {/* Chiều cao tối thiểu để tab ít nội dung không làm trang co lại và nhảy vị trí. */}
+    <div className="min-h-[60dvh]">
+      {tab === 'overview' && <PatientEncounterRecord encounter={encounter} progress={overview} />}
       {tab === 'services' && (encounter.source === 'api'
         ? <PatientClsOrders key={encounter.id} patientId={Number(patient.id)} encounterId={Number(encounter.id)} />
-        : <ClinicalServiceList encounter={encounter} initialGroup="ALL" initialStatus="ALL" href={href} />)}
+        : <div className="p-4 sm:px-6"><ClinicalServiceList encounter={encounter} initialGroup="ALL" initialStatus="ALL" href={href} /></div>)}
       {tab === 'prescriptions' && <PatientEncounterPrescription key={encounter.id} encounter={encounter} />}
       {tab === 'billing' && <EncounterBillingLink profileId={patient.id} encounterId={encounter.id} />}
     </div>
+    </div>
+    {tab === 'overview' && encounter.record && (encounter.record.diagnoses?.length || encounter.record.conclusion)
+      ? <div className="mt-5"><EncounterAiQuestion key={encounter.id} encounter={encounter} /></div>
+      : null}
   </div>;
 }

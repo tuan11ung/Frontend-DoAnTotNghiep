@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ReceiptText, ArrowUpRight } from 'lucide-react';
 import { paymentsHref } from '../payment.types';
 export function EncounterBillingLink({ profileId, encounterId }: { profileId: string; encounterId: string }) {
-  return <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:px-6">
+  return <section className="flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
     <div className="min-w-0">
       <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><ReceiptText aria-hidden="true" className="size-5 shrink-0 text-primary" />Viện phí lần khám</h2>
       <p className="mt-1 text-sm leading-6 text-slate-600">Xem tiền khám, chi phí từng đợt cận lâm sàng và lịch sử thanh toán.</p>
