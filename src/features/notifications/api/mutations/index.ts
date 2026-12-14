@@ -1,2 +1,0 @@
-// Mutations for notifications
-export {};

@@ -1,2 +1,0 @@
-// Queries for search
-export {};

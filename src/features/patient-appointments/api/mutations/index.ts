@@ -1,2 +1,0 @@
-// Mutations for appointments
-export {};

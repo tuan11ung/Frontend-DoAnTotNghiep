@@ -1,2 +1,0 @@
-// Queries for notifications
-export {};

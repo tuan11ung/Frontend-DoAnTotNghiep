@@ -1,2 +1,0 @@
-// Hooks for notifications
-export {};
