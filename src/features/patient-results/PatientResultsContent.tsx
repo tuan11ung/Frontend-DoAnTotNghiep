@@ -63,7 +63,7 @@ export function PatientResultsContent({ profile, encounterId, tracking }: {
     </div>}
     {data ? encounter
       ? <EncounterDetail encounter={encounter} patient={patient} />
-      : <EncounterList key={patient.id} encounters={data.encounters} />
+      : <EncounterList key={patient.id} patientId={profile.id} encounters={data.encounters} />
       : !error && <p role="status" className={`${stateBox} py-6 text-sm text-ink-muted`}>Đang tải dữ liệu lần khám…</p>}
   </>;
 }

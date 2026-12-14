@@ -8,6 +8,7 @@ export function resultEncounter(detail: EncounterSummary): ResultEncounter {
     patientId: String(detail.patientId), facilityName: detail.hospitalName,
     specialty: 'Chưa được cung cấp', doctorName: detail.doctorName || 'Chưa cập nhật',
     roomName: 'Chưa được cung cấp',
+    doctorId: detail.staffId, diagnoses: detail.diagnoses,
     visitDate: detail.checkedInDate || detail.appointmentDate,
     status: detail.status === 'COMPLETED' ? 'COMPLETED' : 'IN_PROGRESS',
     services: [], record: detail.finalConclusion ? { conclusion: detail.finalConclusion } : undefined,

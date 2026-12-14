@@ -38,6 +38,9 @@ export interface ResultEncounter {
   facilityName: string;
   specialty: string;
   doctorName: string;
+  doctorId?: number;
+  /** Chẩn đoán đi kèm danh sách, nếu backend có trả. */
+  diagnoses?: import('@/src/features/doctor-consultation/api/consultation-api').EncounterDiagnosis[];
   roomName: string;
   visitDate: string;
   status: 'IN_PROGRESS' | 'COMPLETED';
