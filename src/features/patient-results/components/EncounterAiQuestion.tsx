@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { ResultEncounter } from '../models/types/patient-results.types';
 
 /** Keep clinical context in this component's memory; no external transmission without an API. */
-export function EncounterAiQuestion({encounter}:{encounter:ResultEncounter}) {
+const defaultTriggerClass='rounded-lg border border-tint-border bg-tint px-4 py-2 text-xs font-bold text-primary';
+export function EncounterAiQuestion({encounter,className=defaultTriggerClass}:{encounter:ResultEncounter;className?:string}) {
   const [open,setOpen]=useState(false);
-  return <><button type="button" className="rounded-lg border border-tint-border bg-tint px-4 py-2 text-xs font-bold text-primary" onClick={()=>setOpen(true)}>Hỏi trợ lý AI về kết quả này</button>
+  return <><button type="button" className={className} onClick={()=>setOpen(true)}>Hỏi trợ lý AI về kết quả này</button>
     {open && <QuestionDialog encounter={encounter} onClose={()=>setOpen(false)}/>}</>;
 }
 function QuestionDialog({encounter,onClose}:{encounter:ResultEncounter;onClose:()=>void}) {

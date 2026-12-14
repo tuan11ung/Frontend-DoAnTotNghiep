@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, RefreshCw } from 'lucide-react';
+import { FileCheck2, FlaskConical, MapPin, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { watchExamQueue } from '@/src/shared/lib/exam-queue-events';
 import { DataTablePagination } from '@/src/shared/components/pagination';
@@ -12,7 +12,8 @@ import { paymentsHref } from '@/src/features/patient-payments/payment.types';
 import type { OrderedService } from '@/src/features/technician-queue/technician-api.types';
 import { loadAllPatientOrders, loadPatientOrders } from '../api/patient-results-api';
 import { formatResultDate, patientResultsHref } from '../utils/result-format';
-import { resultFilter, resultPanel, resultPrimary, resultRefresh, resultSecondary, resultSectionTitle } from './patient-result-styles';
+import { GROUP_TITLE } from '@/src/shared/styles/public-typography';
+import { resultFilter, resultPanel, resultPrimary, resultRefresh } from './patient-result-styles';
 
 const statuses = {
   ORDERED: { label: 'Chưa thực hiện', tone: 'neutral' },
@@ -39,9 +40,34 @@ function ServiceRow({ order, tracking, profileScope }: { order: OrderedService; 
   const location = !cancelled && !completed && !unpaid && !invoiceCancelled
     ? room || (order.paymentStatus === 'PAID' && order.status === 'ORDERED' ? 'Đang chờ phân phòng' : null)
     : null;
-  return <li className="min-w-0 px-4 py-4 sm:px-6">
-    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-      <h3 className="min-w-0 flex-1 basis-48 wrap-anywhere text-base font-semibold leading-6 text-ink">{order.serviceName}</h3>
+  // Màn chi tiết lần khám (không phải tracking) có thêm ô icon trạng thái ở đầu dòng.
+  let icon = <FlaskConical aria-hidden="true" className="size-5" />;
+  let iconTone = 'bg-slate-100 text-slate-500';
+  if (completed) {
+    icon = <FileCheck2 aria-hidden="true" className="size-5" />;
+    iconTone = 'bg-emerald-50 text-emerald-700';
+  } else if (order.status === 'WAITING_RESULT' || order.status === 'IN_PROGRESS') {
+    iconTone = 'bg-amber-50 text-amber-700';
+  }
+
+  let resultLink = null;
+  if (completed) {
+    resultLink = <div className={tracking ? 'mt-3 flex justify-end' : 'mt-3 flex justify-end sm:mt-0 sm:shrink-0 sm:self-center'}>
+      <Link className={resultPrimary}
+        href={patientResultsHref(String(order.patientId), String(order.encounterId), {
+          tab: 'services', service: String(order.id), view: tracking ? 'services' : undefined, scope: profileScope ? 'profile' : undefined,
+        })}>
+        Xem kết quả
+      </Link>
+    </div>;
+  }
+
+  return <li className="flex min-w-0 items-start gap-3 px-4 py-4 sm:gap-4 sm:px-6">
+    {!tracking && <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${iconTone}`}>{icon}</span>}
+    <div className={tracking ? 'min-w-0 flex-1' : 'min-w-0 flex-1 sm:flex sm:items-start sm:gap-4'}>
+    <div className="min-w-0 flex-1">
+    <div className={tracking ? 'flex flex-wrap items-start justify-between gap-x-4 gap-y-2' : 'flex flex-wrap items-center gap-x-3 gap-y-1'}>
+      <h3 className={`min-w-0 wrap-anywhere text-base font-semibold leading-6 text-ink ${tracking ? 'flex-1 basis-48' : ''}`}>{order.serviceName}</h3>
       <StatusBadge tone={state?.tone ?? 'neutral'} wrap>
         {state?.label ?? order.statusLabel}
       </StatusBadge>
@@ -63,14 +89,9 @@ function ServiceRow({ order, tracking, profileScope }: { order: OrderedService; 
       <summary className="w-fit py-1 font-semibold text-primary">Chi tiết chi phí dịch vụ</summary>
       <CareCostBreakdown cost={{ ...order, price: order.detailedPrice }} />
     </details>}
-    {completed && <div className="mt-3 flex justify-end">
-      <Link className={resultPrimary}
-        href={patientResultsHref(String(order.patientId), String(order.encounterId), {
-          tab: 'services', service: String(order.id), view: tracking ? 'services' : undefined, scope: profileScope ? 'profile' : undefined,
-        })}>
-        Xem kết quả
-      </Link>
-    </div>}
+    </div>
+    {resultLink}
+    </div>
   </li>;
 }
 
@@ -144,14 +165,14 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
   return <section aria-labelledby="patient-orders-heading" className={tracking ? 'space-y-3' : undefined}>
     <header className={tracking ? '' : 'border-b border-slate-200 px-4 py-4 sm:px-6'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className={tracking ? 'flex flex-wrap items-baseline gap-x-2' : undefined}>
-          <h2 id="patient-orders-heading" className={tracking ? 'text-xl font-bold text-ink sm:text-2xl' : resultSectionTitle}>Danh sách dịch vụ</h2>
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <h2 id="patient-orders-heading" className={tracking ? 'text-xl font-bold text-ink sm:text-2xl' : GROUP_TITLE}>Danh sách dịch vụ</h2>
           {data && <p role="status" className="text-sm text-ink-muted">{tracking ? `(${total})` : `${total} dịch vụ`}</p>}
         </div>
-        <button type="button" onClick={refresh} disabled={updating || (!data && !error)} className={tracking ? resultRefresh : resultSecondary}>
+        {tracking && <button type="button" onClick={refresh} disabled={updating || (!data && !error)} className={resultRefresh}>
           <RefreshCw aria-hidden="true" className={`size-4 ${updating ? 'motion-safe:animate-spin' : ''}`} />
-          {updating ? 'Đang tải…' : tracking ? 'Làm mới' : 'Làm mới dữ liệu'}
-        </button>
+          {updating ? 'Đang tải…' : 'Làm mới'}
+        </button>}
       </div>
       <div role="group" aria-label="Lọc trạng thái dịch vụ" className="mt-3 flex flex-wrap gap-2">
         {filters.map(item => <button key={item.id} type="button" aria-pressed={filter === item.id}
@@ -162,7 +183,7 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
             setError('');
             setUpdating(false);
           }}
-          className={tracking ? resultFilter : filter === item.id ? resultPrimary : resultSecondary}>{item.label}</button>)}
+          className={resultFilter}>{item.label}</button>)}
       </div>
     </header>
     {error && <div role="alert" className="px-4 py-4 text-sm text-rose-800 sm:px-6">

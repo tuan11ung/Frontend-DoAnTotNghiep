@@ -11,18 +11,21 @@ import { ClinicalServiceList } from './ClinicalServiceList';
 import { EncounterCard } from './EncounterCard';
 import { EncounterOverview } from './EncounterOverview';
 import { availableEncounterText, formatResultDate, patientResultsHref } from '../utils/result-format';
-import { EncounterBillingLink } from '@/src/features/patient-payments/components/EncounterBillingLink';
-import { EncounterPrescription, EncounterRecordSections, PatientEncounterPrescription, PatientEncounterRecord } from './EncounterRecordSections';
+import { EncounterBilling } from '@/src/features/patient-payments/components/EncounterBilling';
+import { EncounterPrescription, EncounterRecordSections } from './EncounterRecordSections';
+import { PatientEncounterPrescription } from './PatientEncounterPrescription';
+import { PatientEncounterRecord } from './PatientEncounterRecord';
+import { VisitDateTile } from './VisitDateTile';
 import { EncounterAiQuestion } from './EncounterAiQuestion';
 import { PatientClsOrders } from './PatientClsOrders';
-import { encounterStatuses, resultPanel } from './patient-result-styles';
+import { encounterStatuses, resultPanel, resultSecondary } from './patient-result-styles';
 
 const tabs = [
   { id: 'overview', label: 'Tổng quan' }, { id: 'services', label: 'Dịch vụ' },
   { id: 'prescriptions', label: 'Đơn thuốc' }, { id: 'billing', label: 'Viện phí' },
 ];
 
-type EncounterDetailProps = { encounter: ResultEncounter; patient: ResultPatient } & ({ mode?: 'patient'; navigation?: never; refreshAction?: ReactNode } | { mode: 'doctor'; navigation: { backHref: string; href: ResultDetailHref } });
+type EncounterDetailProps = { encounter: ResultEncounter; patient: ResultPatient } & ({ mode?: 'patient'; navigation?: never } | { mode: 'doctor'; navigation: { backHref: string; href: ResultDetailHref } });
 export function EncounterDetail(props: EncounterDetailProps) {
   const { encounter, patient } = props;
   const doctor = props.mode === 'doctor';
@@ -34,7 +37,7 @@ export function EncounterDetail(props: EncounterDetailProps) {
   const group = params.get('group') || 'ALL';
   const status = params.get('status') || 'ALL';
 
-  if (!doctor) return <PatientEncounterDetail encounter={encounter} patient={patient} tab={tab.id} href={href} refreshAction={props.refreshAction} />;
+  if (!doctor) return <PatientEncounterDetail encounter={encounter} patient={patient} tab={tab.id} href={href} />;
 
   return <div data-shared-encounter-detail data-display-mode={doctor ? 'doctor' : 'patient'}>
     <div className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
@@ -47,7 +50,6 @@ export function EncounterDetail(props: EncounterDetailProps) {
         {tab.id !== 'services' && <EncounterCard encounter={encounter} patient={patient} detail />}
         {tab.id === 'overview' && <><EncounterRecordSections encounter={encounter} /><EncounterOverview encounter={encounter} href={href} /></>}
         {tab.id === 'services' && <ClinicalServiceList key={`${encounter.id}:${group}:${status}`} encounter={encounter} initialGroup={group} initialStatus={status} href={href} />}
-        {!doctor && tab.id === 'billing' && <EncounterBillingLink profileId={patient.id} encounterId={encounter.id} />}
         {tab.id === 'prescriptions' && <EncounterPrescription encounter={encounter} />}
       </div>
       <aside className="hidden space-y-4 lg:block">
@@ -59,49 +61,73 @@ export function EncounterDetail(props: EncounterDetailProps) {
   </div>;
 }
 
-function PatientEncounterDetail({ encounter, patient, tab, href, refreshAction }: {
-  encounter: ResultEncounter; patient: ResultPatient; tab: string; href: ResultDetailHref; refreshAction?: ReactNode;
+function PatientEncounterDetail({ encounter, patient, tab, href }: {
+  encounter: ResultEncounter; patient: ResultPatient; tab: string; href: ResultDetailHref;
 }) {
   const status = encounterStatuses[encounter.status];
-  const metadata = [availableEncounterText(encounter.specialty), availableEncounterText(encounter.doctorName)].filter(Boolean);
+  const formattedDate = formatResultDate(encounter.visitDate);
   const overview = <EncounterOverview encounter={encounter} href={href} compact />;
+
+  let facility = availableEncounterText(encounter.facilityName);
+  if (!facility) facility = 'Lần khám';
+
+  const facts: [label: string, value: string | undefined][] = [
+    ['Bác sĩ', availableEncounterText(encounter.doctorName)],
+    ['Chuyên khoa', availableEncounterText(encounter.specialty)],
+  ];
+
+  // Chỉ gợi ý hỏi trợ lý khi đã có chẩn đoán hoặc kết luận để hỏi.
+  let assistant: ReactNode = null;
+  const record = encounter.record;
+  if (record && ((record.diagnoses && record.diagnoses.length > 0) || record.conclusion)) {
+    assistant = <EncounterAiQuestion key={encounter.id} encounter={encounter} className={`${resultSecondary} w-full`} />;
+  }
 
   return <div data-shared-encounter-detail data-display-mode="patient">
     {/* Header, tab và nội dung nằm chung một khung; header giữ nguyên chiều cao khi đổi tab. */}
-    <div className={`${resultPanel} overflow-clip`}>
+    <div className={`${resultPanel} overflow-clip shadow-sm`}>
     <header>
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="wrap-anywhere text-xl leading-7 font-bold text-ink">{encounter.facilityName || 'Lần khám'}</h2>
+      <div className="flex items-start gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-5">
+        <VisitDateTile isoDate={encounter.visitDate} formattedDate={formattedDate} />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <h2 className="min-w-0 wrap-anywhere text-xl leading-7 font-bold text-ink">{facility}</h2>
             <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
           </div>
-          <p className="mt-1 wrap-anywhere text-base leading-6 font-medium text-ink-muted">
-            <time dateTime={encounter.visitDate}>{formatResultDate(encounter.visitDate)}</time>
-            {metadata.length > 0 && <> · {metadata.join(' · ')}</>}
-          </p>
+          <div aria-hidden="true" className="mt-1 h-px w-48 max-w-full rounded-full bg-danger" />
+          <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-1">
+            {facts.map(([label, value]) => {
+              // Cơ sở chưa cung cấp thì bỏ hẳn mục đó.
+              if (!value) return null;
+              return <div key={label} className="flex min-w-0 flex-wrap gap-x-2 text-base leading-6 font-medium">
+                <dt className="text-ink-muted">{label}</dt>
+                <dd className="wrap-anywhere text-ink">{value}</dd>
+              </div>;
+            })}
+          </dl>
         </div>
-        {refreshAction}
       </div>
-      <UnderlineTabs ariaLabel="Thông tin lần khám" className="border-y border-slate-200 px-4 pt-3 sm:px-6" current={tab}
+      {/* Màn hẹp: chữ nhỏ hơn và ẩn số đếm để đủ chỗ cho cả 4 tab. */}
+      <UnderlineTabs ariaLabel="Thông tin lần khám" className="border-y border-slate-200 px-4 pt-3 max-sm:justify-between max-sm:gap-2! max-sm:px-3 max-sm:[&>a]:text-sm max-sm:[&_span]:hidden sm:px-6" current={tab}
         items={tabs.map(item => {
           let label = item.label;
-          if (item.id === 'services') label = 'Cận lâm sàng';
-          return { id: item.id, label, href: href({ tab: item.id }) };
+          let count: number | undefined;
+          if (item.id === 'services') {
+            label = 'Cận lâm sàng';
+            if (encounter.services.length > 0) count = encounter.services.length;
+          }
+          return { id: item.id, label, count, href: href({ tab: item.id }) };
         })} />
     </header>
     {/* Chiều cao tối thiểu để tab ít nội dung không làm trang co lại và nhảy vị trí. */}
     <div className="min-h-[60dvh]">
-      {tab === 'overview' && <PatientEncounterRecord encounter={encounter} progress={overview} />}
+      {tab === 'overview' && <PatientEncounterRecord encounter={encounter} progress={overview} assistant={assistant} />}
       {tab === 'services' && (encounter.source === 'api'
         ? <PatientClsOrders key={encounter.id} patientId={Number(patient.id)} encounterId={Number(encounter.id)} />
         : <div className="p-4 sm:px-6"><ClinicalServiceList encounter={encounter} initialGroup="ALL" initialStatus="ALL" href={href} /></div>)}
       {tab === 'prescriptions' && <PatientEncounterPrescription key={encounter.id} encounter={encounter} />}
-      {tab === 'billing' && <EncounterBillingLink profileId={patient.id} encounterId={encounter.id} />}
+      {tab === 'billing' && <EncounterBilling key={encounter.id} profile={patient} encounterId={encounter.id} />}
     </div>
     </div>
-    {tab === 'overview' && encounter.record && (encounter.record.diagnoses?.length || encounter.record.conclusion)
-      ? <div className="mt-5"><EncounterAiQuestion key={encounter.id} encounter={encounter} /></div>
-      : null}
   </div>;
 }

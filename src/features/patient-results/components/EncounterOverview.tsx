@@ -22,14 +22,14 @@ export function EncounterOverview({ encounter, href: customHref, compact = false
     const cancelled = encounter.cancelledServiceCount ?? 0;
     return <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-slate-900">Tiến độ cận lâm sàng</h3>
+        <h3 className="text-base font-semibold text-ink">Tiến độ cận lâm sàng</h3>
         {(total > 0 || cancelled > 0) && <Link href={href({ tab: 'services' })} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline">
           Xem danh sách dịch vụ <ChevronRight aria-hidden="true" className="size-4" />
         </Link>}
       </div>
       <p className="mt-2 text-sm leading-6 text-slate-700">{total ? <><strong>{ready}/{total}</strong> dịch vụ đã có kết quả</> : 'Chưa có chỉ định cận lâm sàng đang được thực hiện hoặc đã có kết quả.'}</p>
       {total > 0 && ready < total && <>
-        <progress aria-label="Tiến độ có kết quả" value={ready} max={total} className="mt-3 block h-2 w-full rounded-full accent-primary" />
+        <progress aria-label="Tiến độ có kết quả" value={ready} max={total} className="mt-3 block h-2 w-full appearance-none overflow-hidden rounded-full bg-slate-100 [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-slate-100 [&::-webkit-progress-value]:bg-primary" />
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
           {counts.AWAITING_RESULT > 0 && <li>{counts.AWAITING_RESULT} đang thực hiện hoặc chờ kết quả</li>}
           {counts.NOT_STARTED > 0 && <li>{counts.NOT_STARTED} chưa thực hiện</li>}

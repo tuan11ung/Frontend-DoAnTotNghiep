@@ -70,6 +70,12 @@ function PatientResultsWorkspace() {
     description = selected.fullName;
   }
 
+  // Trang chi tiết lần khám dùng nút quay lại thay cho đường dẫn kiểu breadcrumb.
+  let backVariant: 'link' | 'button' = 'link';
+  if (!isList && !isReport && !tracking) {
+    backVariant = 'button';
+  }
+
   let profilePicker: ReactNode = null;
   if (isList) {
     let view: 'services' | undefined;
@@ -91,7 +97,7 @@ function PatientResultsWorkspace() {
   }
 
   return <>
-    <PageHeader tone="plain" accent title={title} description={description} back={back} actions={profilePicker} />
+    <PageHeader tone="plain" accent title={title} description={description} back={back} backVariant={backVariant} actions={profilePicker} />
     <div className={`${resultsContentWidth} space-y-5 py-6 sm:py-8`}>
       <PatientProfileGate selection={selector}>{screen}</PatientProfileGate>
     </div>
