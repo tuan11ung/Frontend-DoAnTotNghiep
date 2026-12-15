@@ -157,7 +157,7 @@ export function BookingPage() {
         successSpecialtyName = booking.specialtyName;
       }
       content = <BookingSuccessStep service={!booking.insurance} appointment={appointment}
-        specialtyName={successSpecialtyName} onReset={booking.reset} />;
+        specialtyName={successSpecialtyName} />;
     } else {
       content = renderForm();
     }
