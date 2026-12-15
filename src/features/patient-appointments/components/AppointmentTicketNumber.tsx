@@ -1,5 +1,6 @@
 import { formatQueueNumber } from '@/src/shared/utils/queue-number';
 import { Ticket } from 'lucide-react';
+import { QueueNumberTile } from '@/src/shared/components/QueueNumberTile';
 import type { PatientAppointment } from '../models/types/appointment.types';
 import type { VisitQueueRoom } from '@/src/features/appointment-tracking/types';
 import { appointmentQueueKey } from '@/src/features/appointment-tracking/utils/appointment-tracking';
@@ -26,14 +27,8 @@ export function AppointmentTicketNumber({ appointment, room, queueError = false,
     } else if (['BOOKED', 'PENDING_SPECIALTY'].includes(appointment.status)) {
       tileText = 'Chưa cấp';
     }
-    let tileTextClass = 'mt-0.5 text-sm font-semibold leading-6 text-primary';
-    if (number != null && !queueError) {
-      tileTextClass = 'mt-0.5 whitespace-nowrap text-3xl font-extrabold leading-tight text-primary tabular-nums';
-    }
-    return <div data-appointment-ticket={appointment.id} aria-label="Số thứ tự của bạn" className="min-w-28 shrink-0 rounded-lg border border-tint-border bg-tint px-4 py-3 text-center">
-      <p className="text-xs font-semibold uppercase tracking-wider text-primary">Số thứ tự</p>
-      <p aria-live="polite" aria-atomic="true" className={tileTextClass}>{tileText}</p>
-    </div>;
+    const isNumber = number != null && !queueError;
+    return <QueueNumberTile data-appointment-ticket={appointment.id} aria-label="Số thứ tự của bạn" className="min-w-28 shrink-0" text={tileText} isNumber={isNumber} />;
   }
 
   if (variant === 'ticket') return (

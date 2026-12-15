@@ -1,31 +1,107 @@
 'use client';
 
-import { formatQueueNumber } from '@/src/shared/utils/queue-number';
-
-
 import Link from 'next/link';
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
-import { CircleCheck, Clock3, Download, Info } from 'lucide-react';
+import { Download } from 'lucide-react';
+import { QueueNumberTile } from '@/src/shared/components/QueueNumberTile';
+import { formatQueueNumber } from '@/src/shared/utils/queue-number';
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
 import { money, paymentsHref } from '@/src/features/patient-payments/payment.types';
 import type { BookedAppointment } from '../models/types/appointment-booking.types';
-import { BUTTON_OUTLINE, BUTTON_PRIMARY, DETAIL_TITLE, PAGE_TITLE } from '@/src/shared/styles/public-typography';
+import { BODY_SMALL, BUTTON_PRIMARY, DATA_LABEL, PAGE_TITLE } from '@/src/shared/styles/public-typography';
 
 const genderLabels = { MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' };
-const labelClass = 'text-sm text-ink-muted';
-const headingClass = `mb-3 ${DETAIL_TITLE}`;
+const groupTitleClass = "relative inline-block pb-2 text-lg font-semibold text-ink after:absolute after:bottom-0 after:left-0 after:h-[3px] after:w-16 after:rounded-full after:bg-danger/80 after:content-['']";
 
-export function BookingSuccessStep({ appointment, specialtyName, onReset, service = false }: {
-  appointment: BookedAppointment; specialtyName: string; onReset: () => void; service?: boolean;
+function orDash(value?: string | null): string {
+  if (value && value.trim()) return value.trim();
+  return '-';
+}
+
+/** Một cặp nhãn - giá trị trong lưới thông tin. */
+function Field({ label, children, wide = false }: { label: string; children: ReactNode; wide?: boolean }) {
+  let className = 'min-w-0 space-y-0.5';
+  if (wide) className = 'min-w-0 space-y-0.5 sm:col-span-2';
+  return <div className={className}>
+    <dt className={DATA_LABEL}>{label}</dt>
+    <dd className="break-words text-base font-semibold text-ink">{children}</dd>
+  </div>;
+}
+
+export function BookingSuccessStep({ appointment, specialtyName, service = false }: {
+  appointment: BookedAppointment; specialtyName: string; service?: boolean;
 }) {
   const pending = appointment.status === 'PENDING_SPECIALTY';
-  const StatusIcon = pending ? Clock3 : CircleCheck;
   const time = [appointment.startTime, appointment.endTime].filter(Boolean).map(t => t.slice(0, 5)).join(' – ');
-  const discount = appointment.insuranceDiscountAmount;
-  const percent = appointment.insuranceDiscountPercent;
   const hasQr = !pending && Boolean(appointment.qrToken);
   const qrCanvas = useRef<HTMLCanvasElement>(null);
+
+  let serviceType = 'Khám BHYT';
+  if (service) serviceType = 'Khám dịch vụ';
+
+  let specialty = specialtyName;
+  if (!specialty) {
+    if (pending) specialty = 'Chờ phân chuyên khoa';
+    else specialty = '-';
+  }
+  let room = orDash(appointment.roomName);
+  if (!appointment.roomName && pending) room = 'Chờ phân phòng';
+  if (appointment.roomName && appointment.roomLocation) room = `${appointment.roomName} - ${appointment.roomLocation}`;
+
+  let timeLabel = 'Khung giờ';
+  if (pending) timeLabel = 'Khung giờ mong muốn';
+
+  let gender = '-';
+  if (appointment.patientGender) gender = genderLabels[appointment.patientGender];
+
+  let queue = 'Chưa cấp';
+  if (appointment.queueNumber != null) queue = formatQueueNumber(appointment.queueNumber);
+
+  let title = 'Đặt lịch khám thành công';
+  if (pending) title = 'Đã gửi yêu cầu đặt khám';
+  let pendingNote: ReactNode = null;
+  if (pending) {
+    pendingNote = <p role="status" className="rounded-lg bg-warning-container px-4 py-3 text-sm font-medium text-amber-800">
+      Đã giữ chỗ trong khung giờ mong muốn. Lễ tân sẽ phân chuyên khoa, bác sĩ và phòng; phí khám được xác định sau khi phân công. Bạn sẽ nhận thông báo khi lịch được phân.
+    </p>;
+  }
+
+  let guide: ReactNode = null;
+  if (!pending) {
+    let documents = 'Mang theo CCCD và thẻ BHYT.';
+    if (service) documents = 'Mang theo CCCD hoặc giấy tờ tùy thân.';
+    guide = <>
+      <div className="border-t border-slate-200" />
+      <div className="space-y-3">
+        <h2 className={groupTitleClass}>Hướng dẫn khám</h2>
+        <ul className="space-y-1.5 text-base leading-relaxed font-medium text-ink-muted">
+          <li>Có mặt trước giờ hẹn 15 phút.</li>
+          <li>{documents}</li>
+          <li>Nhịn ăn 6–8 tiếng trước khi khám (chỉ uống nước lọc) nếu có dự kiến làm xét nghiệm máu hoặc siêu âm ổ bụng.</li>
+        </ul>
+      </div>
+    </>;
+  }
+
+  let cost: ReactNode = null;
+  if (!pending && appointment.price != null) {
+    cost = <Field label="Chi phí khám dự kiến">
+        <span className="tabular-nums">{money(appointment.price)}</span>
+        <Link className="ml-3 text-sm font-bold text-primary underline underline-offset-4" href={paymentsHref(String(appointment.patientId), { appointment: String(appointment.appointmentId) })}>Xem hóa đơn</Link>
+      </Field>;
+  }
+
+  let qrBlock: ReactNode = <p className="text-sm text-ink-muted">Chưa có mã QR để check-in.</p>;
+  if (pending) qrBlock = null;
+  if (hasQr && appointment.qrToken) {
+    qrBlock = <>
+      <QRCodeCanvas ref={qrCanvas} role="img" aria-label="Mã QR check-in lịch hẹn" className="mx-auto" style={{ width: '100%', maxWidth: 176, height: 'auto' }} level="M" marginSize={2} size={440} value={appointment.qrToken} />
+      <button type="button" onClick={downloadQr} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-navy transition-colors hover:border-tint-border hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy">
+        <Download aria-hidden="true" className="size-4 shrink-0" />Tải mã QR
+      </button>
+    </>;
+  }
 
   function downloadQr() {
     if (!qrCanvas.current) return;
@@ -35,80 +111,61 @@ export function BookingSuccessStep({ appointment, specialtyName, onReset, servic
     link.click();
   }
 
-  return <section aria-labelledby="booking-result-title" className="mx-auto w-full max-w-4xl space-y-6 rounded-2xl border border-slate-200 bg-white p-4 text-left text-ink shadow-sm sm:p-7">
-    <header className="flex items-start gap-3 border-b border-slate-200 pb-5">
-      <StatusIcon aria-hidden="true" className={`mt-1 size-7 shrink-0 ${pending ? 'text-amber-700' : 'text-emerald-700'}`} />
-      <div>
-        <h1 id="booking-result-title" className={PAGE_TITLE}>{pending ? 'Đã gửi yêu cầu đặt khám' : 'Đặt lịch thành công'}</h1>
-        <p className="mt-1 text-sm leading-relaxed text-ink-muted">{pending ? 'Đã giữ chỗ trong khung giờ mong muốn. Lễ tân sẽ phân chuyên khoa, bác sĩ và phòng. Phí khám được xác định sau khi phân công.' : 'Lịch khám của bạn đã được ghi nhận.'}</p>
-      </div>
-    </header>
-
-    <div className="grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,1fr)_260px]">
-      <section className="min-w-0 space-y-4 rounded-xl bg-slate-50 p-4 sm:p-5" aria-label="Thông tin lịch hẹn">
-        <h2 className={DETAIL_TITLE}>Thông tin lịch hẹn</h2>
-        <div className="min-w-0 space-y-1">
-          <p className="break-words text-lg font-semibold leading-snug text-ink">{appointment.hospitalName || 'Chưa cập nhật cơ sở'}</p>
-          <p className="break-words text-sm text-ink-muted">{specialtyName || (pending ? 'Chờ phân chuyên khoa' : 'Chưa cập nhật chuyên khoa')}</p>
-        </div>
-        <dl className="space-y-3 text-sm">
-          <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
-            <dt className={labelClass}>Phòng khám</dt>
-            <dd className="min-w-0 break-words text-right font-medium text-ink">{appointment.roomName || (pending ? 'Chờ phân phòng' : 'Chưa cập nhật')}{appointment.roomLocation && <span className="block font-normal text-ink-muted">{appointment.roomLocation}</span>}</dd>
-          </div>
-        </dl>
-        <div className="border-t border-slate-200 pt-3">
-          <p className={labelClass}>{pending ? 'Khung giờ check-in mong muốn' : 'Thời gian dự kiến check-in'}</p>
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <p className="text-xl font-semibold tabular-nums text-primary">{time || 'Chưa cập nhật'}</p>
-            <p className="text-sm font-medium text-ink">{formatDisplayDate(appointment.appointmentDate)}</p>
-          </div>
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">Thời gian dự kiến có mặt tại bệnh viện, không phải giờ bắt đầu khám.</p>
-        </div>
-      </section>
-
-      <aside aria-label="Thông tin tiếp nhận" className="min-w-0 space-y-3 text-center md:row-span-2">
-        <p className={labelClass}>Số thứ tự của bạn</p>
-        <p className="text-2xl font-bold tabular-nums text-primary">{appointment.queueNumber != null ? formatQueueNumber(appointment.queueNumber) : 'Chưa cấp'}</p>
-        {hasQr && appointment.qrToken && <>
-          <QRCodeCanvas ref={qrCanvas} role="img" aria-label="Mã QR để đối chiếu lịch hẹn tại quầy" className="mx-auto" style={{ width: '100%', maxWidth: 230, height: 'auto' }} level="M" marginSize={4} size={460} value={appointment.qrToken} />
-          <button type="button" onClick={downloadQr} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-tint px-4 text-sm font-semibold text-primary hover:bg-tint-border">
-            <Download aria-hidden="true" className="size-4" />Tải mã QR (.png)
-          </button>
-        </>}
-        <div><p className={labelClass}>Mã lịch hẹn</p><p className="select-all break-all font-mono font-semibold">{appointment.appointmentCode || 'Chưa cập nhật'}</p></div>
-        <p className="text-sm leading-relaxed text-ink-muted">{pending ? 'Bạn sẽ nhận thông báo khi lịch được phân chuyên khoa.' : hasQr ? 'Xuất trình mã QR tại quầy tiếp nhận để nhân viên đối chiếu lịch hẹn.' : 'Chưa có mã QR để check-in.'}</p>
-      </aside>
-
-      <section className="min-w-0 space-y-4 rounded-xl bg-slate-50 p-4 sm:p-5" aria-label="Thông tin người khám">
-        <h2 className={DETAIL_TITLE}>Thông tin người khám</h2>
-        <div className="min-w-0">
-          <p className="break-words text-lg font-semibold text-ink">{appointment.patientName || 'Chưa cập nhật'}</p>
-          <p className="mt-1 text-sm text-ink-muted">{appointment.patientGender ? genderLabels[appointment.patientGender] : 'Chưa cập nhật giới tính'}</p>
-        </div>
-        <dl className="grid min-w-0 gap-3 text-sm min-[400px]:grid-cols-2">
-          {[['CCCD', appointment.patientMaskedNationalId], ['Điện thoại', appointment.patientMaskedPhone]].map(([label, value]) =>
-            <div className="min-w-0" key={label}><dt className={labelClass}>{label}</dt><dd className="mt-1 break-words font-medium text-ink">{value || 'Chưa cập nhật'}</dd></div>)}
-          <div className="min-w-0 min-[400px]:col-span-2"><dt className={labelClass}>Lý do khám / triệu chứng</dt><dd className="mt-1 whitespace-pre-wrap break-words leading-relaxed text-ink">{appointment.appointReason || 'Chưa cập nhật'}</dd></div>
-        </dl>
-      </section>
+  return <div className="space-y-5">
+    <div>
+      <h1 id="booking-result-title" className={`${PAGE_TITLE} after:mt-2 after:block after:h-1 after:w-28 after:rounded-full after:bg-danger after:content-['']`}>{title}</h1>
     </div>
+    {pendingNote}
+    <section aria-labelledby="booking-result-title" className="relative space-y-5 overflow-hidden rounded-lg border border-slate-300 bg-white p-4 text-left text-ink shadow-sm sm:p-6">
+      <div aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${pending ? 'bg-amber-500' : 'bg-emerald-600'}`} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-8">
+        <div className="min-w-0 space-y-5">
+          <div className="space-y-3">
+            <h2 className={groupTitleClass}>Thông tin lịch hẹn</h2>
+            <div className="grid gap-x-6 gap-y-3.5 sm:grid-cols-2">
+              <dl className="min-w-0 space-y-3.5">
+                <Field label="Bệnh viện">{orDash(appointment.hospitalName)}</Field>
+                <Field label="Chuyên khoa">{specialty}</Field>
+                <Field label="Phòng khám">{room}</Field>
+              </dl>
+              <dl className="min-w-0 space-y-3.5">
+                <Field label="Ngày hẹn khám"><span className="tabular-nums">{formatDisplayDate(appointment.appointmentDate)}</span></Field>
+                <Field label={timeLabel}><span className="tabular-nums">{orDash(time)}</span></Field>
+                <Field label="Loại dịch vụ">{serviceType}</Field>
+                {cost}
+              </dl>
+            </div>
+          </div>
+          <div className="border-t border-slate-200" />
+          <div className="space-y-3">
+            <h2 className={groupTitleClass}>Thông tin bệnh nhân</h2>
+            <dl className="grid gap-x-6 gap-y-3.5 sm:grid-cols-2">
+              <Field label="Họ và tên">{orDash(appointment.patientName)}</Field>
+              <Field label="Giới tính">{gender}</Field>
+              <Field label="CCCD">{orDash(appointment.patientMaskedNationalId)}</Field>
+              <Field label="Điện thoại">{orDash(appointment.patientMaskedPhone)}</Field>
+              <Field label="Lý do khám / triệu chứng" wide><span className="whitespace-pre-wrap leading-relaxed">{orDash(appointment.appointReason)}</span></Field>
+            </dl>
+          </div>
+          {guide}
+        </div>
 
-    {!pending && <section className="border-t border-slate-200 pt-4">
-      <h2 className={headingClass}>Chi phí khám</h2>
-      {appointment.price == null ? <p className={labelClass}>Chưa có thông tin chi phí.</p> : <>
-        <dl className="space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
-          {appointment.originalPrice != null && <div className="flex justify-between gap-3"><dt>Giá gốc</dt><dd className="whitespace-nowrap tabular-nums">{money(appointment.originalPrice)}</dd></div>}
-          {discount != null && discount > 0 && <div className="flex justify-between gap-3"><dt>Giảm BHYT{percent != null && percent > 0 && ` (${percent}%)`}</dt><dd className="whitespace-nowrap tabular-nums">−{money(discount)}</dd></div>}
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-slate-200 pt-2 font-bold"><dt>Phần bệnh nhân chi trả</dt><dd className="whitespace-nowrap text-lg tabular-nums">{money(appointment.price)}</dd></div>
-        </dl>
-        <Link className="mt-2 inline-flex py-2 text-sm font-bold text-primary underline underline-offset-4" href={paymentsHref(String(appointment.patientId), { appointment: String(appointment.appointmentId) })}>Xem hóa đơn</Link>
-      </>}
-    </section>}
-    {!pending && <div className="flex gap-3 rounded-xl bg-tint p-4 text-sm text-ink"><Info aria-hidden="true" className="size-5 shrink-0" /><div><h2 className="font-bold">Lưu ý khi đến khám</h2><p className="mt-1">{service ? 'Mang theo giấy tờ tùy thân để lễ tân đối chiếu.' : 'Mang theo giấy tờ tùy thân và thông tin BHYT để lễ tân đối chiếu.'}</p></div></div>}
-    <footer className="flex flex-col gap-3 sm:flex-row">
-      <Link className={`${BUTTON_PRIMARY} text-center`} href="/patient/appointments">Xem lịch khám của tôi</Link>
-      <button className={BUTTON_OUTLINE} onClick={onReset} type="button">Đặt lịch khác</button>
-    </footer>
-  </section>;
+        <aside aria-label="Số thứ tự và mã QR check-in" className="flex min-w-0 flex-col items-center space-y-5 text-center lg:border-l lg:border-slate-200 lg:pl-8">
+          <QueueNumberTile className="w-full" text={queue} isNumber={appointment.queueNumber != null} />
+          <div className="flex w-full flex-col items-center space-y-3">
+            {hasQr && <p className={BODY_SMALL}>Mã QR check-in</p>}
+            {qrBlock}
+          </div>
+          <div className="w-full">
+            {/* <p className={BODY_SMALL}>Mã lịch hẹn</p>
+            <p className="select-all break-all font-mono text-base font-semibold">{orDash(appointment.appointmentCode)}</p> */}
+          </div>
+        </aside>
+      </div>
+
+      <div className="flex items-center justify-end">
+        <Link className={`${BUTTON_PRIMARY} w-full text-center sm:w-auto`} href="/patient/appointments">Lịch khám của tôi</Link>
+      </div>
+    </section>
+  </div>;
 }
