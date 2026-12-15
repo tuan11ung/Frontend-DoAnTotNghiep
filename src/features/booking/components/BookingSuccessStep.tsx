@@ -86,10 +86,13 @@ export function BookingSuccessStep({ appointment, specialtyName, service = false
 
   let cost: ReactNode = null;
   if (!pending && appointment.price != null) {
-    cost = <Field label="Chi phí khám dự kiến">
-        <span className="tabular-nums">{money(appointment.price)}</span>
-        <Link className="ml-3 text-sm font-bold text-primary underline underline-offset-4" href={paymentsHref(String(appointment.patientId), { appointment: String(appointment.appointmentId) })}>Xem hóa đơn</Link>
-      </Field>;
+    cost = <dl className="space-y-0.5 border-t border-slate-200 pt-4">
+      <dt className={DATA_LABEL}>Chi phí khám dự kiến</dt>
+      <dd className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span className="text-xl font-semibold text-ink tabular-nums">{money(appointment.price)}</span>
+        <Link className="text-base font-semibold text-primary underline underline-offset-4" href={paymentsHref(String(appointment.patientId), { appointment: String(appointment.appointmentId) })}>Xem hóa đơn</Link>
+      </dd>
+    </dl>;
   }
 
   let qrBlock: ReactNode = <p className="text-sm text-ink-muted">Chưa có mã QR để check-in.</p>;
@@ -132,8 +135,8 @@ export function BookingSuccessStep({ appointment, specialtyName, service = false
                 <Field label="Ngày hẹn khám"><span className="tabular-nums">{formatDisplayDate(appointment.appointmentDate)}</span></Field>
                 <Field label={timeLabel}><span className="tabular-nums">{orDash(time)}</span></Field>
                 <Field label="Loại dịch vụ">{serviceType}</Field>
-                {cost}
               </dl>
+              {cost && <div className="sm:col-span-2">{cost}</div>}
             </div>
           </div>
           <div className="border-t border-slate-200" />
@@ -151,7 +154,7 @@ export function BookingSuccessStep({ appointment, specialtyName, service = false
         </div>
 
         <aside aria-label="Số thứ tự và mã QR check-in" className="flex min-w-0 flex-col items-center space-y-5 text-center lg:border-l lg:border-slate-200 lg:pl-8">
-          <QueueNumberTile className="w-full" text={queue} isNumber={appointment.queueNumber != null} />
+          <QueueNumberTile className="w-fit min-w-36" text={queue} isNumber={appointment.queueNumber != null} />
           <div className="flex w-full flex-col items-center space-y-3">
             {hasQr && <p className={BODY_SMALL}>Mã QR check-in</p>}
             {qrBlock}
