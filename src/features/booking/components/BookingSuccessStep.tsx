@@ -124,15 +124,15 @@ export function BookingSuccessStep({ appointment, specialtyName, service = false
             <h2 className={groupTitleClass}>Thông tin lịch hẹn</h2>
             <div className="grid gap-x-6 gap-y-3.5 sm:grid-cols-2">
               <dl className="min-w-0 space-y-3.5">
-                <Field label="Loại dịch vụ">{serviceType}</Field>
-                <Field label="Ngày hẹn khám"><span className="tabular-nums">{formatDisplayDate(appointment.appointmentDate)}</span></Field>
-                <Field label={timeLabel}><span className="tabular-nums">{orDash(time)}</span></Field>
-                {cost}
-              </dl>
-              <dl className="min-w-0 space-y-3.5">
-                <Field label="Cơ sở y tế">{orDash(appointment.hospitalName)}</Field>
+                <Field label="Bệnh viện">{orDash(appointment.hospitalName)}</Field>
                 <Field label="Chuyên khoa">{specialty}</Field>
                 <Field label="Phòng khám">{room}</Field>
+              </dl>
+              <dl className="min-w-0 space-y-3.5">
+                <Field label="Ngày hẹn khám"><span className="tabular-nums">{formatDisplayDate(appointment.appointmentDate)}</span></Field>
+                <Field label={timeLabel}><span className="tabular-nums">{orDash(time)}</span></Field>
+                <Field label="Loại dịch vụ">{serviceType}</Field>
+                {cost}
               </dl>
             </div>
           </div>
