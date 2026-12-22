@@ -49,6 +49,10 @@ export function BookingSuccessStep({ appointment, specialtyName, service = false
   if (!appointment.roomName && pending) room = 'Chờ phân phòng';
   if (appointment.roomName && appointment.roomLocation) room = `${appointment.roomName} - ${appointment.roomLocation}`;
 
+  let doctor = orDash(appointment.doctorName);
+  if (!appointment.doctorName && pending) doctor = 'Chờ phân bác sĩ';
+  if (appointment.doctorName && appointment.rankName) doctor = `${appointment.rankName} ${appointment.doctorName}`;
+
   let timeLabel = 'Khung giờ';
   if (pending) timeLabel = 'Khung giờ mong muốn';
 
@@ -129,6 +133,7 @@ export function BookingSuccessStep({ appointment, specialtyName, service = false
               <dl className="min-w-0 space-y-3.5">
                 <Field label="Bệnh viện">{orDash(appointment.hospitalName)}</Field>
                 <Field label="Chuyên khoa">{specialty}</Field>
+                <Field label="Bác sĩ">{doctor}</Field>
                 <Field label="Phòng khám">{room}</Field>
               </dl>
               <dl className="min-w-0 space-y-3.5">

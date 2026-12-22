@@ -52,10 +52,10 @@ export function ReceptionBooking({ patient, visible, onBusyChange, onBooked }: {
     calendar = <BookingCalendar key={`${booking.mode}/${booking.specialtyId}/${booking.qualification}`}
       hospitalId={booking.hospitalId} specialtyId={booking.specialtyId} date={booking.date}
       minDate={booking.today} maxDate={booking.latestDate} loadDates={booking.loadDates}
-      dayLabels="today" required onDate={booking.selectDate} />;
+      required onDate={booking.selectDate} />;
   } else {
     calendar = <BookingCalendar disabled hospitalId={0} specialtyId={null} date="" minDate={booking.today}
-      maxDate={booking.today} onDate={() => undefined} dayLabels="today" required />;
+      maxDate={booking.today} onDate={() => undefined} required />;
   }
 
   const specialtyOptions: { id: number; name: string }[] = [];

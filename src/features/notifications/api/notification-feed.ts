@@ -68,7 +68,7 @@ class NotificationFeed {
       beforeConnect: async () => { if (firstConnection) { firstConnection = false; await initial; } else await this.refresh(); },
       onConnected: () => { void this.refresh(); },
       onStatus: status => this.update({ connectionError: status === 'connected' ? '' : status === 'unavailable'
-        ? 'Chưa kết nối được thông báo trực tiếp. Mở danh sách hoặc chọn Làm mới để đồng bộ.'
+        ? 'Chưa kết nối được thông báo trực tiếp. Mở lại danh sách thông báo để đồng bộ.'
         : 'Đang kết nối lại thông báo. Danh sách sẽ được đồng bộ khi kết nối trở lại.' }),
     });
     const onVisible = () => { if (document.visibilityState === 'visible') void this.refresh(); };

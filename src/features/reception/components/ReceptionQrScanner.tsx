@@ -69,6 +69,7 @@ export function ReceptionQrScanner({ onScan, onClose }: { onScan: (value: string
         controls = await reader.decodeFromStream(stream, video, (result, decodeError, scanner) => {
           if (disposed || detected) return;
           if (decodeError && !isExpectedQrDecodeMiss(decodeError)) {
+            console.error('Bộ đọc QR đã dừng. Hãy thử lại camera, đổi camera hoặc chọn ảnh QR.', decodeError);
             failed = true;
             scanner.stop();
             stop();
@@ -96,6 +97,12 @@ export function ReceptionQrScanner({ onScan, onClose }: { onScan: (value: string
         }
       } catch (cause) {
         stop();
+        console.error('[ReceptionQrScanner] Không thể khởi động webcam quét QR:', {
+          error: cause,
+          secureContext: window.isSecureContext,
+          getUserMediaAvailable: Boolean(navigator.mediaDevices?.getUserMedia),
+          selectedCamera: cameraId || 'auto',
+        });
         if (!disposed) setError(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia
           ? 'Camera cần HTTPS hoặc localhost và trình duyệt hỗ trợ truy cập webcam. Bạn vẫn có thể nhập mã lịch hẹn.'
           : cameraError(cause));

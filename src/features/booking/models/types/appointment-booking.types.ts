@@ -55,6 +55,8 @@ export interface BookedAppointment extends CareCost {
   patientMaskedPhone?: string | null;
   hospitalId: number;
   hospitalName: string;
+  doctorName?: string | null;
+  rankName?: string | null;
   roomId?: number;
   roomName?: string;
   roomLocation?: string;

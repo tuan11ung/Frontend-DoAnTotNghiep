@@ -30,7 +30,7 @@ const noticeClass = 'text-sm font-medium text-ink-muted';
 const twoColumnGridClass = 'grid gap-x-10 gap-y-5 *:min-w-0 lg:grid-cols-2';
 const modes: { value: BookingMode; label: string }[] = [
   { value: 'bhyt', label: 'Khám BHYT' },
-  { value: 'demand', label: 'Khám theo yêu cầu' },
+  { value: 'demand', label: 'Dịch vụ' },
 ];
 
 // Mỗi nhóm prop dưới đây tương đương một DTO cho một khu vực của form.

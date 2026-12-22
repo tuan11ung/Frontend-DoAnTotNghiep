@@ -31,3 +31,5 @@ export function SuccessResult({ title, description, actionLabel, actionHref, act
     </Link>
   </section>;
 }
+
+

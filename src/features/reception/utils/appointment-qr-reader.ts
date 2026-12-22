@@ -10,7 +10,16 @@ export async function createAppointmentQrReader() {
   });
 }
 
+// Khung hình chưa có QR đọc được thì ZXing ném một trong ba lỗi này; camera vẫn phải quét tiếp.
+// Dùng getKind() (chuỗi cố định của thư viện), không dùng error.name: bản build production
+// đổi tên class nên error.name không còn là 'NotFoundException'.
 export function isExpectedQrDecodeMiss(error: unknown) {
-  const name = error && typeof error === 'object' && 'name' in error ? error.name : '';
-  return name === 'NotFoundException' || name === 'ChecksumException' || name === 'FormatException';
+  if (!error || typeof error !== 'object') {
+    return false;
+  }
+  if (!('getKind' in error) || typeof error.getKind !== 'function') {
+    return false;
+  }
+  const kind = error.getKind();
+  return kind === 'NotFoundException' || kind === 'ChecksumException' || kind === 'FormatException';
 }

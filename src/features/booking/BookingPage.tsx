@@ -61,10 +61,10 @@ export function BookingPage() {
     if (!scheduleLockedMessage && hospital) {
       calendar = <BookingCalendar key={`${booking.mode}/${hospital.id}/${booking.specialtyId}/${booking.rankId}/${booking.slotRevision}`}
         hospitalId={hospital.id} specialtyId={booking.selectedSpecialty} date={booking.date} minDate={booking.today}
-        maxDate={booking.lastDate} loadDates={booking.loadDates} dayLabels="today" required onDate={booking.selectDate} />;
+        maxDate={booking.lastDate} loadDates={booking.loadDates} required onDate={booking.selectDate} />;
     } else {
       calendar = <BookingCalendar disabled hospitalId={0} specialtyId={null} date="" minDate={booking.today}
-        maxDate={booking.today} onDate={() => undefined} dayLabels="today" required />;
+        maxDate={booking.today} onDate={() => undefined} required />;
     }
 
     const specialtyOptions: { id: number | 'unknown'; name: string }[] = [{ id: 'unknown', name: 'Không rõ' }];

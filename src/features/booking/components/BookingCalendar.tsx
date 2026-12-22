@@ -1,13 +1,15 @@
 'use client';
 
 import { formatDisplayDate } from '@/src/shared/utils/date-format';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { bookingApi } from '../api/booking-api';
 import { RequiredMark } from '@/src/shared/components/RequiredMark';
+import { controlFocus, controlHover } from '@/src/shared/components/control-states';
 import { FIELD_LABEL } from '@/src/shared/styles/public-typography';
 
-const weekdays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+const weekdayNames = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+const weekdayShortNames = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 function calendarDate(year: number, month: number, day: number) {
   return new Date(Date.UTC(year, month - 1, day));
@@ -15,6 +17,13 @@ function calendarDate(year: number, month: number, day: number) {
 
 function dateKey(date: Date) {
   return date.toISOString().slice(0, 10);
+}
+
+/** Ví dụ "Thứ 3, 15/12/2026" cho ngày dạng yyyy-MM-dd. */
+function describeDate(key: string): string {
+  const [year, month, day] = key.split('-').map(Number);
+  const weekdayIndex = (calendarDate(year, month, day).getUTCDay() + 6) % 7;
+  return weekdayNames[weekdayIndex] + ', ' + formatDisplayDate(key);
 }
 
 /** Lý do không thể đặt. Chỉ hiển thị khi có đủ dữ liệu. */
@@ -104,52 +113,42 @@ function findNearestBookable(
   return sorted[0];
 }
 
-function getDayLabel(state: CalendarDayState): string {
-  if (!state.isInMonth) return '';
-  if (state.isSelected && state.isToday) return 'Hôm nay';
-  if (state.isSelected) return 'Đang chọn';
-  if (state.isToday && state.isBookable) return 'Hôm nay';
-  if (state.isToday && !state.isBookable) return 'Hôm nay';
-  if (state.isLoading) return '';
-  switch (state.unavailableReason) {
-    case 'past': return 'Đã qua';
-    case 'out-of-range': return 'Ngoài phạm vi';
-    case 'no-slot': return 'Không có lịch';
-    default: return '';
+/**
+ * Chỉ ngày còn lịch mới có nền; ngày đã qua, hết lịch hay ngoài phạm vi chỉ là số mờ,
+ * để mắt đi thẳng tới các ngày bấm được.
+ */
+function getDayClasses(state: CalendarDayState): string {
+  const base = 'relative flex h-11 w-full items-center justify-center rounded-lg text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-pressed sm:h-10';
+
+  if (!state.isInMonth) {
+    return `${base} cursor-default text-transparent`;
   }
-}
-
-function getDayClasses(state: CalendarDayState, isOutOfMonth: boolean): string {
-  const base = 'flex min-h-[3.75rem] w-full flex-col items-center justify-center rounded-lg border px-0.5 py-1.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-primary sm:min-h-16';
-
-  if (isOutOfMonth) {
-    return `${base} border-transparent bg-transparent text-slate-300 cursor-default`;
-  }
-
   if (state.isSelected) {
-    return `${base} border-primary bg-primary text-white ring-1 ring-primary shadow-sm cursor-pointer`;
+    return `${base} cursor-pointer bg-primary font-bold text-white`;
   }
-
   if (state.isBookable) {
-    const todayBorder = state.isToday ? 'border-primary ring-1 ring-tint-border' : 'border-slate-300 hover:border-primary hover:shadow-sm';
-    return `${base} ${todayBorder} bg-white text-ink cursor-pointer`;
+    return `${base} cursor-pointer bg-tint font-bold text-ink hover:bg-tint-border`;
   }
-
-  if (state.isToday) {
-    // Hôm nay nhưng không đặt được: xám với border nổi bật nhẹ để nhận biết
-    return `${base} border-slate-300 bg-slate-100 text-ink-muted cursor-not-allowed`;
-  }
-
   if (state.isLoading) {
-    return `${base} border-slate-100 bg-slate-50 text-slate-300 animate-pulse cursor-default`;
+    return `${base} cursor-default animate-pulse bg-slate-50 text-slate-300`;
   }
-
-  // past, out-of-range, no-slot
-  const isSubdued = state.unavailableReason === 'past';
-  return `${base} border-slate-100 bg-slate-50 ${isSubdued ? 'text-slate-300' : 'text-slate-400'} cursor-not-allowed`;
+  return `${base} cursor-not-allowed font-medium text-slate-300`;
 }
 
-export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDate, onDate, loadDates, autoSelectDate = true, flat = false, disabled = false, dayLabels = 'full', required = false }: {
+function getAccessibleLabel(key: string, state: CalendarDayState): string {
+  const parts: string[] = [describeDate(key)];
+  if (state.isToday) parts.push('Hôm nay');
+  if (state.isSelected) parts.push('Đang chọn');
+  if (state.isBookable && !state.isSelected) parts.push('Có thể đặt lịch');
+  if (!state.isBookable && !state.isLoading) {
+    if (state.unavailableReason === 'past') parts.push('Đã qua');
+    if (state.unavailableReason === 'out-of-range') parts.push('Ngoài phạm vi đặt lịch');
+    if (state.unavailableReason === 'no-slot') parts.push('Không có lịch khả dụng');
+  }
+  return parts.join(', ');
+}
+
+export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDate, onDate, loadDates, autoSelectDate = true, disabled = false, required = false }: {
   hospitalId: number;
   specialtyId: number | null;
   date: string;
@@ -158,14 +157,15 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
   onDate: (date: string) => void;
   loadDates?: (fromDate: string, toDate: string, signal: AbortSignal) => Promise<string[]>;
   autoSelectDate?: boolean;
-  flat?: boolean;
-  /** Khóa lịch khi chưa đủ thông tin phía trước: không tải dữ liệu, mọi ngày làm mờ. */
+  /** Khóa lịch khi chưa đủ thông tin phía trước: không tải dữ liệu, không mở được lịch. */
   disabled?: boolean;
-  /** 'today': chỉ ghi chữ "Hôm nay", ngày đã qua hoặc không đặt được chỉ làm mờ. */
-  dayLabels?: 'full' | 'today';
   /** Hiện dấu * đỏ cạnh tiêu đề lịch. */
   required?: boolean;
 }) {
+  const labelId = useId();
+  const panelId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
   const firstMonth = minDate.slice(0, 7);
   const lastMonth = maxDate.slice(0, 7);
   const [visibleMonth, setVisibleMonth] = useState(() => (date || minDate).slice(0, 7));
@@ -174,7 +174,12 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
   // Giữ track xem đã tự động chọn ngày mặc định chưa (chỉ 1 lần khi khởi tạo)
   const autoSelectedRef = useRef(false);
 
-  const monthKey = visibleMonth < firstMonth ? firstMonth : visibleMonth > lastMonth ? lastMonth : visibleMonth;
+  let monthKey = visibleMonth;
+  if (visibleMonth < firstMonth) {
+    monthKey = firstMonth;
+  } else if (visibleMonth > lastMonth) {
+    monthKey = lastMonth;
+  }
   const [year, month] = monthKey.split('-').map(Number);
   const monthStart = calendarDate(year, month, 1);
   const monthEnd = dateKey(calendarDate(year, month + 1, 0));
@@ -231,142 +236,156 @@ export function BookingCalendar({ hospitalId, specialtyId, date, minDate, maxDat
     setVisibleMonth(dateKey(calendarDate(year, month + offset, 1)).slice(0, 7));
   }
 
-  return (
-    <div className={flat ? "max-w-xl space-y-2" : "space-y-2"}>
-      {/* Tiêu đề nằm ngoài khung lịch, cùng kiểu với nhãn của các ô nhập phía trên */}
-      <h3 className={FIELD_LABEL}>Chọn ngày khám{required && <RequiredMark />}</h3>
+  function closePanel() {
+    setOpen(false);
+  }
 
-      <div className={flat ? "space-y-1" : "space-y-1 rounded-xl border border-slate-200 p-2 sm:p-4"}>
-      {/* Header: điều hướng tháng */}
-      <div className="flex flex-wrap items-center justify-end gap-2 pb-1">
-        <div className="flex items-center gap-1 rounded-lg bg-tint p-1 text-ink">
+  function pickDate(key: string) {
+    onDate(key);
+    setOpen(false);
+    trigger.current?.focus();
+  }
+
+  // Nội dung hiển thị trên nút: ngày đang chọn, hoặc gợi ý khi chưa chọn
+  let triggerText = 'Chọn ngày khám';
+  let triggerTextClass = 'font-medium text-ink-muted';
+  if (date) {
+    triggerText = describeDate(date);
+    triggerTextClass = 'font-semibold text-ink';
+  }
+
+  let panel = null;
+  if (open && !disabled) {
+    const cells = Array.from({ length: cellCount }, (_, index) => {
+      const day = calendarDate(year, month, index - leadingDays + 1);
+      const key = dateKey(day);
+      const inMonth = key.startsWith(monthKey);
+      const state = getDayState({ key, inMonth, minDate, maxDate, selectedDate: date, current });
+
+      if (!inMonth) {
+        return <span key={key} aria-hidden="true" className="h-11 sm:h-10" />;
+      }
+
+      let todayDot = null;
+      if (state.isToday && !state.isSelected) {
+        todayDot = <span aria-hidden="true" className="absolute bottom-1 size-1 rounded-full bg-primary" />;
+      }
+
+      return (
+        <button
+          key={key}
+          type="button"
+          disabled={!state.isBookable}
+          onClick={() => pickDate(key)}
+          aria-current={state.isToday ? 'date' : undefined}
+          aria-pressed={state.isSelected || undefined}
+          aria-label={getAccessibleLabel(key, state)}
+          className={getDayClasses(state)}
+        >
+          {day.getUTCDate()}
+          {todayDot}
+        </button>
+      );
+    });
+
+    let status = null;
+    if (!current) {
+      status = <p role="status" className="pt-2 text-xs text-ink-muted">Đang tải lịch trong tháng...</p>;
+    } else if (current.error) {
+      status = (
+        <div className="flex flex-wrap items-center gap-2 pt-2 text-sm">
+          <p role="alert" className="text-rose-700">{current.error}</p>
+          <button type="button" className="font-semibold text-primary underline" onClick={() => setRetry((value) => value + 1)}>
+            Thử lại
+          </button>
+        </div>
+      );
+    }
+
+    panel = (
+      // tabIndex={-1}: bấm vào vùng trống của bảng vẫn giữ focus trong bảng, nên bảng không tự đóng.
+      <div
+        id={panelId}
+        role="dialog"
+        aria-label="Chọn ngày khám"
+        tabIndex={-1}
+        className="absolute inset-x-0 top-full z-20 mt-1 rounded-xl border border-slate-200 bg-white p-3 shadow-md outline-none sm:right-auto sm:w-80"
+      >
+        <div className="flex items-center justify-between pb-2">
           <button
             type="button"
             aria-label="Tháng trước"
             disabled={monthKey === firstMonth}
             onClick={() => moveMonth(-1)}
-            className="rounded p-1 hover:bg-tint-border disabled:opacity-30"
+            className="grid size-9 place-items-center rounded-lg text-ink hover:bg-tint disabled:opacity-30"
           >
             <ChevronLeft size={18} />
           </button>
-          <span aria-live="polite" className="min-w-28 text-center text-sm font-semibold">
-            Tháng {month}, {year}
-          </span>
+          <span aria-live="polite" className="text-sm font-bold text-ink">Tháng {month}, {year}</span>
           <button
             type="button"
             aria-label="Tháng sau"
             disabled={monthKey === lastMonth}
             onClick={() => moveMonth(1)}
-            className="rounded p-1 hover:bg-tint-border disabled:opacity-30"
+            className="grid size-9 place-items-center rounded-lg text-ink hover:bg-tint disabled:opacity-30"
           >
             <ChevronRight size={18} />
           </button>
         </div>
-      </div>
 
-      {/* Grid Calendar */}
-      <div className="grid grid-cols-7 gap-0.5 text-center sm:gap-1" aria-busy={!current} aria-label="Lịch chọn ngày khám">
-        {/* Tiêu đề ngày trong tuần */}
-        {weekdays.map((weekday) => (
-          <span key={weekday} className="py-1.5 text-xs font-semibold uppercase text-ink-muted">
-            {weekday}
-          </span>
-        ))}
-
-        {/* Các ô ngày */}
-        {Array.from({ length: cellCount }, (_, index) => {
-          const day = calendarDate(year, month, index - leadingDays + 1);
-          const key = dateKey(day);
-          const inMonth = key.startsWith(monthKey);
-          const isOutOfMonth = !inMonth;
-
-          const state = getDayState({ key, inMonth, minDate, maxDate, selectedDate: date, current });
-          let label = getDayLabel(state);
-          if (dayLabels === 'today') {
-            label = '';
-            if (state.isToday) {
-              label = 'Hôm nay';
-            }
-          }
-          const classes = getDayClasses(state, isOutOfMonth);
-
-          // Aria label đầy đủ
-          const accessibleLabel = [
-            formatDisplayDate(key),
-            state.isToday && 'Hôm nay',
-            state.isSelected && 'Đang chọn',
-            state.isBookable && !state.isSelected ? 'Có thể đặt lịch' : '',
-            !state.isBookable && state.isInMonth && !state.isLoading && state.unavailableReason === 'past' ? 'Đã qua' : '',
-            !state.isBookable && state.isInMonth && !state.isLoading && state.unavailableReason === 'out-of-range' ? 'Ngoài phạm vi đặt lịch' : '',
-            !state.isBookable && state.isInMonth && !state.isLoading && state.unavailableReason === 'no-slot' ? 'Không có lịch khả dụng' : '',
-          ].filter(Boolean).join(', ');
-
-          return (
-            <button
-              key={key}
-              type="button"
-              disabled={!state.isBookable}
-              onClick={() => state.isBookable ? onDate(key) : undefined}
-              aria-current={state.isToday ? 'date' : undefined}
-              aria-pressed={state.isSelected || undefined}
-              aria-label={accessibleLabel}
-              className={classes}
-            >
-              {/* Số ngày */}
-              <span className={`text-sm font-bold leading-none sm:text-base ${state.isSelected ? 'text-white' : ''}`}>
-                {day.getUTCDate()}
-              </span>
-
-              {/* Nhãn trạng thái — chỉ hiện trong tháng */}
-              {inMonth && label && (
-                <span
-                  className={`mt-0.5 block truncate px-0.5 text-xs leading-tight ${
-                    state.isSelected
-                      ? 'text-white'
-                      : state.isToday
-                      ? 'font-medium text-ink'
-                      : state.isBookable
-                      ? 'text-ink-muted'
-                      : 'text-slate-400'
-                  }`}
-                >
-                  {label}
-                </span>
-              )}
-
-              {/* Dot indicator cho "hôm nay" khi không available để vẫn nhận biết */}
-              {inMonth && state.isToday && !state.isSelected && (
-                <span
-                  className={`mt-0.5 block h-1 w-1 flex-shrink-0 rounded-full ${state.isBookable ? 'bg-primary' : 'bg-slate-400'}`}
-                  aria-hidden="true"
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Trạng thái loading/error */}
-      {!current && (
-        <p role="status" className="pt-1 text-xs text-ink-muted">
-          Đang tải lịch trong tháng...
-        </p>
-      )}
-      {current?.error && (
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
-          <p role="alert" className="text-rose-700">{current.error}</p>
-          <button
-            type="button"
-            className="font-semibold text-primary underline"
-            onClick={() => setRetry((value) => value + 1)}
-          >
-            Thử lại
-          </button>
+        <div className="grid grid-cols-7 gap-1 text-center" aria-busy={!current} aria-label="Lịch chọn ngày khám">
+          {weekdayShortNames.map((name, index) => (
+            <span key={name} title={weekdayNames[index]} className="py-1 text-xs font-semibold text-ink-muted">{name}</span>
+          ))}
+          {cells}
         </div>
-      )}
+
+        {status}
+        <p className="pt-2 text-xs text-ink-muted">Ngày có nền màu là ngày còn lịch khám.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="space-y-2"
+      onBlur={(event) => {
+        // Focus rời khỏi cả nút lẫn bảng lịch thì đóng bảng
+        if (!event.currentTarget.contains(event.relatedTarget)) closePanel();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && open && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          event.stopPropagation();
+          trigger.current?.focus();
+          closePanel();
+        }
+      }}
+    >
+      <div className="relative">
+        {/* Nhãn cùng kiểu với các ô chọn phía trên */}
+        <span id={labelId} className={`mb-2 block ${FIELD_LABEL}`}>Chọn ngày khám{required && <RequiredMark />}</span>
+        <button
+          ref={trigger}
+          type="button"
+          disabled={disabled}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          aria-labelledby={labelId}
+          onClick={() => setOpen((value) => !value)}
+          className={`flex h-15 w-full items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white px-4 text-left text-sm transition-colors ${controlHover} ${controlFocus}`}
+        >
+          <span className="flex min-w-0 items-center gap-3">
+            <CalendarDays aria-hidden="true" className="size-5 shrink-0 text-primary" />
+            <span className={`truncate ${triggerTextClass}`}>{triggerText}</span>
+          </span>
+          <ChevronDown aria-hidden="true" className={`size-4 shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? 'rotate-180' : 'rotate-0'}`} />
+        </button>
+        {panel}
       </div>
 
-      {/* Thông báo ngắn khi hôm nay không khả dụng: nằm ngoài khung lịch, ngay dưới lịch */}
+      {/* Thông báo ngắn khi hôm nay không khả dụng: nằm ngay dưới nút chọn ngày */}
       {showTodayUnavailableNotice && (
         <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
           {nearestBookable
