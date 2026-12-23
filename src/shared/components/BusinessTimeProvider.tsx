@@ -1,20 +1,15 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { businessNow, synchronizeBusinessTime } from '@/src/shared/lib/business-time';
+import { useEffect, useState } from 'react';
+import { synchronizeBusinessTime } from '@/src/shared/lib/business-time';
 import { HeartbeatLoader } from './HeartbeatLoader';
 
 type TimeResponse = { now: string; zone: string; demoEnabled: boolean };
-const DemoClockOffset = createContext(0);
-export const useDemoClockOffset = () => useContext(DemoClockOffset);
 
 export function BusinessTimeProvider({ children }: { children: React.ReactNode }) {
   const [time, setTime] = useState<TimeResponse | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [label, setLabel] = useState('');
-  const [bannerHeight, setBannerHeight] = useState(0);
-  const bannerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -33,22 +28,6 @@ export function BusinessTimeProvider({ children }: { children: React.ReactNode }
     return () => controller.abort();
   }, [attempt]);
 
-  useEffect(() => {
-    if (!time?.demoEnabled) return;
-    const update = () => setLabel(businessNow().toLocaleString('vi-VN', { timeZone: time.zone, hour12: false }));
-    update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
-  }, [time]);
-
-  useEffect(() => {
-    const banner = bannerRef.current;
-    if (!banner) return;
-    const observer = new ResizeObserver(() => setBannerHeight(banner.offsetHeight));
-    observer.observe(banner);
-    return () => observer.disconnect();
-  }, [time?.demoEnabled]);
-
   if (!time) {
     if (!error) {
       return <HeartbeatLoader />;
@@ -59,10 +38,5 @@ export function BusinessTimeProvider({ children }: { children: React.ReactNode }
     </div>;
   }
 
-  return <DemoClockOffset.Provider value={time.demoEnabled ? bannerHeight : 0}>
-    {time.demoEnabled && <div ref={bannerRef} className="sticky top-0 z-[100] bg-amber-100 px-4 py-2 text-center text-sm font-semibold text-amber-950">
-      Đang dùng giờ demo · {label || 'Đang đồng bộ…'}
-    </div>}
-    {children}
-  </DemoClockOffset.Provider>;
+  return <>{children}</>;
 }

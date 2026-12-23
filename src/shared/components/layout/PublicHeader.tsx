@@ -16,7 +16,6 @@ import { useAccountIdentity } from '@/src/features/auth/hooks/use-account-identi
 import { BrandLogoMark } from '@/src/shared/components/BrandLogoMark';
 import { AppHeader } from './AppHeader';
 import { BrandWordmark } from './BrandWordmark';
-import { useDemoClockOffset } from '@/src/shared/components/BusinessTimeProvider';
 
 interface PublicHeaderProps {
   onSelectTab?: (tab: AppointmentTabType) => void;
@@ -67,7 +66,6 @@ function NavLinksFallback({ mobile = false }: { mobile?: boolean }) {
 
 export function PublicHeader({ onSelectTab }: PublicHeaderProps) {
   const router = useRouter();
-  const demoClockOffset = useDemoClockOffset();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { state, isAuthenticated } = usePatientNavigation();
@@ -91,7 +89,7 @@ export function PublicHeader({ onSelectTab }: PublicHeaderProps) {
   }
 
   return (
-    <AppHeader variant="public" purpose="site-navigation-header" style={{ top: demoClockOffset }}
+    <AppHeader variant="public" purpose="site-navigation-header"
       below={mobileMenuOpen && <div id="mobile-navigation" className="border-t border-slate-100 bg-white px-4 py-4 xl:hidden"><Suspense fallback={<NavLinksFallback mobile />}><NavLinksContent mobile onSelectTab={onSelectTab} onCloseMobile={() => setMobileMenuOpen(false)} /></Suspense></div>}>
         <Link aria-label="MedConnect Trang chủ" className="group flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:gap-2.5" href="/" onClick={() => setMobileMenuOpen(false)}>
           <BrandWordmark tagline="Y tế & Sức khỏe" />

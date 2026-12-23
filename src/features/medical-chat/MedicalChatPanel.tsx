@@ -72,10 +72,20 @@ export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, 
     setDraft(input.value);
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const question = draft.trim();
-    if (!question || draft.length > 4000 || requestRef.current) return;
+    if (draft.length > 4000) return;
+    void sendQuestion(draft.trim());
+  }
+
+  // Bấm câu hỏi mẫu là gửi luôn. Vẫn ghi vào ô nhập để khi gửi lỗi thì bấm nút Gửi lại được.
+  function sendExample(example: string) {
+    setDraft(example);
+    void sendQuestion(example);
+  }
+
+  async function sendQuestion(question: string) {
+    if (!question || requestRef.current) return;
     const controller = new AbortController();
     requestRef.current = controller;
     inputRef.current?.focus();
@@ -152,7 +162,7 @@ export function MedicalChatPanel({ active, expanded, onToggleExpanded, onClose, 
       <form onSubmit={handleSubmit} className="shrink-0 border-t border-tint-border bg-white p-3">
         {!exchanges.length && !pending && <div className="mb-2 flex flex-wrap gap-1.5" aria-label="Câu hỏi mẫu">
           {['Xin chào.', 'Tôi muốn đặt khám bệnh viện sớm nhất có thể'].map(example => (
-            <button key={example} type="button" onClick={() => { setDraft(example); setError(''); inputRef.current?.focus(); }}
+            <button key={example} type="button" onClick={() => sendExample(example)}
               className="rounded-lg border border-tint-border px-2.5 py-1.5 text-sm font-semibold text-primary hover:bg-tint focus-visible:outline-2 focus-visible:outline-primary-pressed">{example}</button>
           ))}
         </div>}

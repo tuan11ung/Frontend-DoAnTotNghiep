@@ -51,7 +51,7 @@ function NoMatchBookingLink({ onClose }: { onClose: () => void }) {
   );
 }
 
-// Đã có chuyên khoa: đặt lịch ngay trong khung chat, hoặc mở trang đặt khám đầy đủ.
+// Đã có chuyên khoa: đặt lịch ngay trong khung chat.
 function SpecialtyBooking({ specialty, reasonSuggestion, onClose }: {
   specialty: ChatSpecialty;
   reasonSuggestion: string;
@@ -72,7 +72,7 @@ function SpecialtyBooking({ specialty, reasonSuggestion, onClose }: {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div>
       <button
         type="button"
         className="rounded-lg bg-primary px-3 py-2 text-base font-semibold text-white hover:bg-primary-pressed"
@@ -80,9 +80,6 @@ function SpecialtyBooking({ specialty, reasonSuggestion, onClose }: {
       >
         Đặt lịch khám khoa {specialty.name}
       </button>
-      <Link className="text-sm font-semibold text-primary underline" href={pageHref} onClick={onClose}>
-        Mở trang đặt khám
-      </Link>
     </div>
   );
 }
