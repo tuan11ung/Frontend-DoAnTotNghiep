@@ -122,7 +122,6 @@ function ConsultationWorkspace({
     // Old conclusion links now open the combined prescription and conclusion tab.
     const tab = requestedTab === 'conclusion' ? 'prescription' : requestedTab;
     const [ordersVisited, setOrdersVisited] = useState(tab === 'orders');
-    const [symptoms, setSymptoms] = useState(initial.symptoms ?? '');
     const [notes, setNotes] = useState(initial.clinicalNotes ?? '');
     const [diagnoses, setDiagnoses] = useState(initial.diagnoses.map(d => ({
         icd10Id: d.icd10Id,
@@ -149,7 +148,12 @@ function ConsultationWorkspace({
         setPrescriptionReady(ready);
     }, []);
     const editable = encounter.status === 'IN_PROGRESS';
-    const dirtyClinical = symptoms !== (encounter.symptoms ?? '') || notes !== (encounter.clinicalNotes ?? '');
+    const savedSymptoms = encounter.symptoms ? encounter.symptoms : '';
+    const savedNotes = encounter.clinicalNotes ? encounter.clinicalNotes : '';
+    // BE cắt khoảng trắng và dòng trống ở đầu/cuối khi lưu, nên so sánh cũng phải bỏ chúng.
+    const dirtyClinical = notes.trim() !== savedNotes.trim();
+    // Màn hình không còn ô triệu chứng, nhưng vẫn gửi lại giá trị cũ để BE không xóa mất.
+    const hasNotes = savedSymptoms.trim() !== '' || notes.trim() !== '';
     const savedDiagnoses = encounter.diagnoses.map(d => ({
         icd10Id: d.icd10Id,
         diagnosisText: d.diagnosisText || d.icd10Name || '',
@@ -167,11 +171,10 @@ function ConsultationWorkspace({
     const baseline = JSON.stringify([encounter.symptoms ?? '', encounter.clinicalNotes ?? '', savedDiagnoses, encounter.finalConclusion ?? '', encounter.notable, encounter.notableReason ?? '']);
     const dirtyDraft = dirtyClinical || dirtyDiagnoses || conclusion !== (encounter.finalConclusion ?? '') || notable !== encounter.notable || notableReason !== (encounter.notableReason ?? '');
     const draftState = useEncounterDraft(encounter.encounterId, 'clinical', baseline,
-        {symptoms, notes, diagnoses, conclusion, notable, notableReason}, value => {
-            if (typeof value.symptoms !== 'string' || value.symptoms.length > 10000 || typeof value.notes !== 'string' || value.notes.length > 10000 || !Array.isArray(value.diagnoses) || value.diagnoses.length > 50
+        {notes, diagnoses, conclusion, notable, notableReason}, value => {
+            if (typeof value.notes !== 'string' || value.notes.length > 10000 || !Array.isArray(value.diagnoses) || value.diagnoses.length > 50
                 || value.diagnoses.some(d => !d || typeof d.diagnosisText !== 'string' || d.diagnosisText.length > 500 || (d.icd10Code != null && (typeof d.icd10Code !== 'string' || d.icd10Code.length > 50)) || typeof d.primary !== 'boolean' || (d.icd10Id != null && (!Number.isSafeInteger(d.icd10Id) || d.icd10Id <= 0)))
                 || typeof value.conclusion !== 'string' || typeof value.notable !== 'boolean' || typeof value.notableReason !== 'string' || value.notableReason.length > 500 || value.conclusion.length > 1000) return false;
-            setSymptoms(value.symptoms);
             setNotes(value.notes);
             setDiagnoses(value.diagnoses);
             setConclusion(value.conclusion);
@@ -203,8 +206,8 @@ function ConsultationWorkspace({
 
     function complete(event: FormEvent) {
         event.preventDefault();
-        if (dirtyClinical || dirtyDiagnoses || healthDirty) {
-            setError('Vui lòng lưu khám lâm sàng, chẩn đoán và lưu hoặc hủy form dị ứng/tiền sử trước khi hoàn tất.');
+        if (dirtyDiagnoses || healthDirty) {
+            setError('Vui lòng lưu chẩn đoán và lưu hoặc hủy form dị ứng/tiền sử trước khi hoàn tất.');
             return;
         }
         if (!prescriptionReady) {
@@ -229,6 +232,11 @@ function ConsultationWorkspace({
                     }
                 }
             }
+            // Ghi nhận lâm sàng chưa lưu thì lưu luôn, để bác sĩ không phải quay lại tab khám.
+            // BE không nhận ghi nhận rỗng, nên khi không còn gì để lưu thì giữ bản cũ.
+            if (dirtyClinical && hasNotes) {
+                setEncounter(await consultationApi.clinical(encounter.encounterId, savedSymptoms.trim(), notes.trim()));
+            }
             const result = await consultationApi.complete(encounter.encounterId, conclusion.trim(), notable, notableReason.trim(), prescription);
             clearPrescriptionDraft(encounter.encounterId);
             clearEncounterDraft(encounter.encounterId, 'clinical');
@@ -246,9 +254,6 @@ function ConsultationWorkspace({
     if (!encounter.diagnoses.some(d => d.primary)) {
         completeBlockers.push('Chưa lưu chẩn đoán chính.');
     }
-    if (dirtyClinical) {
-        completeBlockers.push('Triệu chứng hoặc ghi chú khám chưa lưu.');
-    }
     if (dirtyDiagnoses) {
         completeBlockers.push('Chẩn đoán đã sửa nhưng chưa lưu.');
     }
@@ -259,7 +264,6 @@ function ConsultationWorkspace({
         completeBlockers.push(prescriptionBlockReason);
     }
 
-    const hasNotes = symptoms.trim() !== '' || notes.trim() !== '';
     const diagnosesValid = diagnoses.length > 0 && !diagnoses.some(d => !d.diagnosisText.trim()) && diagnoses.some(d => d.primary);
     // Cho lưu khi có ghi nhận lâm sàng hoặc chẩn đoán hợp lệ; đã có chẩn đoán thì phải hợp lệ mới được lưu.
     const canSaveClinical = diagnoses.length === 0 ? hasNotes : diagnosesValid;
@@ -267,7 +271,7 @@ function ConsultationWorkspace({
     async function saveClinicalAndDiagnoses() {
         await save(async () => {
             let result = encounter;
-            if (hasNotes) result = await consultationApi.clinical(encounter.encounterId, symptoms.trim(), notes.trim());
+            if (hasNotes) result = await consultationApi.clinical(encounter.encounterId, savedSymptoms.trim(), notes.trim());
             if (diagnoses.length > 0) {
                 result = await consultationApi.diagnoses(encounter.encounterId, diagnoses.map(({icd10Id, diagnosisText, primary}) => ({icd10Id, diagnosisText, primary})));
             }
@@ -326,10 +330,6 @@ function ConsultationWorkspace({
                         <p className="text-xs font-semibold text-primary">Lý do khám</p>
                         <p className="text-base text-ink">{encounter.appointReason || 'Chưa ghi lý do khám'}</p>
                     </div>
-                    {symptoms.trim() && <div className="rounded-lg bg-slate-50 p-3 text-sm">
-                        <p className="font-semibold">Triệu chứng ghi trước đây</p>
-                        <p className="whitespace-pre-wrap break-words">{symptoms}</p>
-                    </div>}
                     <fieldset disabled={!editable || busy} className="space-y-1.5">
                         <label htmlFor="clinical-notes" className="block text-sm font-semibold text-ink">Ghi nhận lâm sàng</label>
                         <textarea onKeyDown={handleClinicalTextKeyDown} id="clinical-notes" maxLength={10000} rows={6} value={notes}
