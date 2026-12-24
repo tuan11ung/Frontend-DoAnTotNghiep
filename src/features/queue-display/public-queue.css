@@ -131,6 +131,17 @@
   font-size: min(6.75vw, 12dvh, 17cqw, 17rem);
 }
 
+.public-queue-patientName {
+  font-size: clamp(1.5rem, 2.6vw, 6rem);
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.public-queue-activeNumbers[data-multiple='true'] .public-queue-patientName {
+  font-size: clamp(1.25rem, 1.8vw, 4rem);
+}
+
 .public-queue-instruction {
   font-size: clamp(1rem, 1.5vw, 3.5rem);
   font-weight: 600;

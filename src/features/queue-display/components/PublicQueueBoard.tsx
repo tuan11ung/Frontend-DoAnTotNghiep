@@ -12,6 +12,8 @@ interface QueueTicket {
   number: number | string;
   status: 'WAITING' | 'CALLED' | 'IN_PROGRESS' | 'WAITING_PAYMENT';
   calledAt?: string;
+  /** BE chỉ trả cho người đang được gọi. */
+  patientName?: string;
 }
 
 interface QueueSnapshot {
@@ -108,6 +110,7 @@ export function PublicQueueBoard({ hospitalId, scheduleId, presenting, soundOn, 
                     <div key={ticket.number} className="public-queue-activeNumber">
                       <h2 className="public-queue-panelTitle">{examining ? 'Đang khám' : 'Đang mời bệnh nhân'}</h2>
                       <p className="public-queue-heroNumber">{ticketNumber(ticket)}</p>
+                      {ticket.patientName && <p className="public-queue-patientName">{ticket.patientName}</p>}
                       {ticket.status === 'CALLED' && snapshot.callCount > 1 && <p className="public-queue-instruction">Lần gọi {snapshot.callCount}</p>}
                       {!disconnected && <p className="public-queue-instruction">{examining ? 'Bác sĩ đang thực hiện khám' : 'Vui lòng vào phòng khám'}</p>}
                     </div>
