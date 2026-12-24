@@ -1,16 +1,16 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 import type { EncounterImage } from '../models/types/patient-results.types';
 export type EncounterImageLoader = (imageId: string, viewId: string, signal: AbortSignal) => Promise<EncounterImage>;
 
-export function EncounterImageDialog({ images, initialId, onClose, loadImage, header }: { images: EncounterImage[]; initialId: string; onClose: () => void; loadImage?: EncounterImageLoader; header?: ReactNode }) {
+export function EncounterImageDialog({ images, initialId, onClose, loadImage }: { images: EncounterImage[]; initialId: string; onClose: () => void; loadImage?: EncounterImageLoader }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(() => Math.max(0, images.findIndex(image => image.id === initialId)));
   useEffect(() => { const dialog = ref.current; dialog?.showModal(); const previous = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { dialog?.close(); document.body.style.overflow = previous; }; }, []);
-  return <dialog ref={ref} aria-labelledby="past-image-title" onCancel={event => { event.preventDefault(); onClose(); }} className="fixed inset-0 m-auto max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-5xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl backdrop:bg-slate-950/60 sm:p-5">{header}<div className="my-4 flex items-center justify-between gap-3"><h2 id="past-image-title" className="text-sm font-bold">Ảnh của phiên khám · {index + 1}/{images.length}</h2><button autoFocus type="button" aria-label="Đóng ảnh phiên khám" onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X className="size-5" /></button></div>
+  return <dialog ref={ref} aria-labelledby="past-image-title" onCancel={event => { event.preventDefault(); onClose(); }} className="fixed inset-0 m-auto max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-5xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl backdrop:bg-slate-950/60 sm:p-5"><div className="my-4 flex items-center justify-between gap-3"><h2 id="past-image-title" className="text-sm font-bold">Ảnh của phiên khám · {index + 1}/{images.length}</h2><button autoFocus type="button" aria-label="Đóng ảnh phiên khám" onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X className="size-5" /></button></div>
     <ImagePane key={images[index].id} image={images[index]} loadImage={loadImage} />
     <div className="mt-4 flex justify-between gap-2"><button type="button" disabled={index === 0} onClick={() => setIndex(value => value - 1)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs disabled:opacity-40"><ChevronLeft className="size-4" />Ảnh trước</button><button type="button" disabled={index === images.length - 1} onClick={() => setIndex(value => value + 1)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">Ảnh tiếp<ChevronRight className="size-4" /></button></div>
   </dialog>;

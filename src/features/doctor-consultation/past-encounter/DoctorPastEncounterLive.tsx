@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { consultationApi, resolveDoctorPatientId, type EncounterDetail, type ClinicalAllergy } from '../api/consultation-api';
+import { consultationApi, resolveDoctorPatientId, type EncounterDetail } from '../api/consultation-api';
 import { useSearchParams } from 'next/navigation';
 import { loadPastEncounter } from './load-past-encounter';
 import { EncounterDetail as SharedEncounterDetail } from '@/src/features/patient-results/components/EncounterDetail';
@@ -11,7 +11,6 @@ import { VisitProfileBadge } from '@/src/features/patient-results/components/Vis
 import { resultPanel } from '@/src/features/patient-results/components/patient-result-styles';
 import type { ResultDetailOptions } from '@/src/features/patient-results/models/types/patient-results.types';
 import { PageHeader } from '@/src/shared/components/layout/PageHeader';
-import { LiveAllergyAlert } from '../components/LiveAllergyAlert';
 
 // Khung rộng bằng trang Lịch sử khám của bác sĩ.
 const pageWidth = 'mx-auto w-full max-w-7xl';
@@ -24,7 +23,7 @@ export function DoctorPastEncounterLive({ currentId, historyId, requestedPatient
 }
 function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { currentId: number; historyId: number; requestedPatientId: number }) {
   const query=useSearchParams();
-  const [record,setRecord]=useState<({detail:EncounterDetail;allergies:ClinicalAllergy[]} & Awaited<ReturnType<typeof loadPastEncounter>>)|null>(null);
+  const [record,setRecord]=useState<({detail:EncounterDetail} & Awaited<ReturnType<typeof loadPastEncounter>>)|null>(null);
   const [error, setError] = useState('');
   const [revision, retry] = useState(0);
   useEffect(() => {
@@ -38,10 +37,10 @@ function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { 
         const patientId=requestedPatientId>0 ? requestedPatientId : await resolveDoctorPatientId(currentId,request.signal);
         const current=await consultationApi.detail(currentId,patientId,request.signal);
         if(current.status!=='IN_PROGRESS')throw Error('Lượt khám đã đóng. Quyền xem hồ sơ điều trị không còn mở.');
-        const [detail,allergies]=await Promise.all([consultationApi.detail(historyId,patientId,request.signal),consultationApi.allergies(patientId,request.signal)]);
+        const detail=await consultationApi.detail(historyId,patientId,request.signal);
         if(detail.patientId!==patientId || detail.encounterId!==historyId)throw Error('Bệnh án không thuộc hồ sơ đang xem.');
         const content=await loadPastEncounter(detail,request.signal);
-        if(!disposed && !request.signal.aborted){setRecord({detail,allergies,...content});setError('');}
+        if(!disposed && !request.signal.aborted){setRecord({detail,...content});setError('');}
       }catch(e){
         if(!disposed && !request.signal.aborted){setRecord(null);setError(e instanceof Error?e.message:'Không thể xác nhận quyền xem bệnh án.');}
       }
@@ -69,9 +68,6 @@ function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { 
 
   const serviceId=query.get('service');
   const isReport = record !== null && serviceId !== null;
-  let allergy: ReactNode = null;
-  if (record) allergy = <LiveAllergyAlert allergies={record.allergies}/>;
-
   let title = 'Chi tiết lần khám';
   let titleBadge: ReactNode = null;
   let description: string | undefined;
@@ -96,7 +92,7 @@ function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { 
     const service = record.encounter.services.find(item => item.id === serviceId);
     const order = record.orders.find(item => String(item.id) === serviceId);
     if (service && order) {
-      screen = <ServiceResultViewer key={service.id} service={service} encounter={record.encounter} patient={record.patient} backHref={href({tab:'services'})} imageHeader={allergy}
+      screen = <ServiceResultViewer key={service.id} service={service} encounter={record.encounter} patient={record.patient} backHref={href({tab:'services'})}
         orderDates={{ ordered: order.orderedDate, completed: order.completedDate }}/>;
     } else {
       screen = <section role="alert" className={`${resultPanel} p-5`}><h2>Phiếu không thuộc phiên khám này</h2><Link href={href({tab:'services'})}>Về danh sách dịch vụ</Link></section>;
@@ -106,7 +102,6 @@ function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { 
   return <main className={`min-h-screen bg-slate-50 px-4 pb-8 sm:px-6 ${textScale}`}>
     <PageHeader tone="plain" accent title={title} description={description} titleBadge={titleBadge} actions={backButton} widthClassName={pageWidth} />
     <div className={`${pageWidth} space-y-6 pt-6`}>
-      {allergy}
       {screen}
     </div>
   </main>;

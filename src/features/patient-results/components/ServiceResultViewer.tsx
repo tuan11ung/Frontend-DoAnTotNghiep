@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { ClinicalMediaPreview } from '@/src/shared/components/ClinicalMediaPreview';
 import Image from 'next/image';
 import { EncounterImageDialog, type EncounterImageLoader } from './EncounterImageDialog';
@@ -16,11 +16,10 @@ type ResultViewerProps = {
   patient: ResultPatient;
   backHref: string;
   loadImage?: EncounterImageLoader;
-  imageHeader?: ReactNode;
   orderDates?: { ordered: string; completed?: string | null };
 };
 
-export function ServiceResultViewer({ service, encounter, patient, backHref, orderDates, loadImage, imageHeader }: ResultViewerProps) {
+export function ServiceResultViewer({ service, encounter, patient, backHref, orderDates, loadImage }: ResultViewerProps) {
   const [imageId, setImageId] = useState<string | null>(null);
   const report = service.status === 'RESULT_READY' ? service.report : undefined;
 
@@ -78,7 +77,7 @@ export function ServiceResultViewer({ service, encounter, patient, backHref, ord
           </div>)}
         </div>}
       </section>}
-      {imageId && !!report.images?.length && <EncounterImageDialog images={report.images} initialId={imageId} onClose={() => setImageId(null)} loadImage={loadImage} header={imageHeader} />}
+      {imageId && !!report.images?.length && <EncounterImageDialog images={report.images} initialId={imageId} onClose={() => setImageId(null)} loadImage={loadImage} />}
     </>}
   </section>;
 }
