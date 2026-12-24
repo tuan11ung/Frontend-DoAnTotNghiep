@@ -47,10 +47,9 @@ export function ScrollableTable({ ref, label, maxHeight = 'min(60dvh, 40rem)', v
     observer.observe(table);
     for (const row of Array.from(table.tBodies[0]?.rows ?? []).slice(0, count)) observer.observe(row);
     measure();
-    return () => {
-      observer.disconnect();
-      container.style.removeProperty('--table-row-limit');
-    };
+    // Không gỡ --table-row-limit ở đây: effect chạy lại mỗi khi dữ liệu đổi, gỡ ra rồi đo lại
+    // sẽ làm bảng nở hết cỡ trong chốc lát và mất vị trí cuộn của người dùng.
+    return () => observer.disconnect();
   }, [children, visibleRows]);
 
   useLayoutEffect(() => {
