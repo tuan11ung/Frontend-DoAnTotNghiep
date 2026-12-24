@@ -11,7 +11,6 @@ import { BODY_TEXT, BUTTON_PRIMARY } from '@/src/shared/styles/public-typography
 import { PatientResultsContent } from './PatientResultsContent';
 import { PatientPublishedResult } from './PatientPublishedResult';
 import { VisitBackButton } from './components/VisitBackButton';
-import { VisitProfileBadge } from './components/VisitProfileBadge';
 import { resultsContentWidth } from './components/patient-result-styles';
 import { patientResultsHref } from './utils/result-format';
 
@@ -72,15 +71,11 @@ function PatientResultsWorkspace() {
   const isVisitDetail = !isList && !isReport && !tracking;
   let headerBack = back;
   let headerActions: ReactNode = null;
-  let titleBadge: ReactNode = null;
   if (isVisitDetail) {
     // Dùng nút bên phải thay cho link phía trên tiêu đề.
     headerBack = undefined;
     if (back) {
       headerActions = <VisitBackButton href={back.href} label={`Quay lại ${back.label}`} />;
-    }
-    if (selected) {
-      titleBadge = <VisitProfileBadge name={selected.fullName} />;
     }
   }
 
@@ -115,7 +110,7 @@ function PatientResultsWorkspace() {
 
   return <>
     <PageHeader tone="plain" accent title={title} back={headerBack} actions={headerActions}
-      titleBadge={titleBadge} widthClassName={resultsContentWidth} />
+      widthClassName={resultsContentWidth} />
     <div className={`${resultsContentWidth} space-y-5 py-6 sm:py-8`}>
       <PatientProfileGate selection={selector}>{screen}</PatientProfileGate>
     </div>
