@@ -107,7 +107,7 @@ export function EncounterDetail(props: EncounterDetailProps) {
         </dl>}
       </div>
       {/* Màn hẹp: chữ nhỏ hơn để đủ chỗ cho cả 4 tab. */}
-      <UnderlineTabs ariaLabel="Thông tin lần khám" className="border-y border-slate-200 px-4 pt-3 max-sm:justify-between max-sm:gap-2! max-sm:px-3 max-sm:[&>a]:text-sm sm:px-6" current={tab}
+      <UnderlineTabs compact={displayMode === 'doctor'} ariaLabel="Thông tin lần khám" className="border-y border-slate-200 px-4 pt-3 max-sm:justify-between max-sm:gap-2! max-sm:px-3 max-sm:[&>a]:text-sm sm:px-6" current={tab}
         items={visibleTabs.map(item => {
           let label = item.label;
           if (item.id === 'services') label = 'Cận lâm sàng';

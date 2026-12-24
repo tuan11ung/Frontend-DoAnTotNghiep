@@ -8,10 +8,16 @@ import { EncounterDetail as SharedEncounterDetail } from '@/src/features/patient
 import { ServiceResultViewer } from '@/src/features/patient-results/components/ServiceResultViewer';
 import { VisitBackButton } from '@/src/features/patient-results/components/VisitBackButton';
 import { VisitProfileBadge } from '@/src/features/patient-results/components/VisitProfileBadge';
-import { resultPanel, resultsContentWidth, visitDetailWidth } from '@/src/features/patient-results/components/patient-result-styles';
+import { resultPanel } from '@/src/features/patient-results/components/patient-result-styles';
 import type { ResultDetailOptions } from '@/src/features/patient-results/models/types/patient-results.types';
 import { PageHeader } from '@/src/shared/components/layout/PageHeader';
 import { LiveAllergyAlert } from '../components/LiveAllergyAlert';
+
+// Khung rộng bằng trang Lịch sử khám của bác sĩ.
+const pageWidth = 'mx-auto w-full max-w-7xl';
+// Thu nhỏ chữ cho khớp trang Lịch sử khám (16px -> 14px, 20px -> 18px). Tailwind lấy cỡ chữ từ biến CSS,
+// nên đổi biến ở khung ngoài là mọi text-base, text-xl bên trong đổi theo. Màn bệnh nhân không bị ảnh hưởng.
+const textScale = '[--text-base:0.875rem] [--text-xl:1.125rem]';
 
 export function DoctorPastEncounterLive({ currentId, historyId, requestedPatientId }: { currentId: number; historyId: number; requestedPatientId: number }) {
   return <PastEncounterWorkspace key={`${currentId}:${historyId}:${requestedPatientId}`} currentId={currentId} historyId={historyId} requestedPatientId={requestedPatientId}/>;
@@ -52,7 +58,8 @@ function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { 
   let patientId = requestedPatientId;
   if (record) {
     patientId = record.detail.patientId;
-    backHref = `/doctor/encounters/${currentId}?patientId=${patientId}`;
+    // tab=history: quay về đúng tab Lịch sử khám, không phải tab đầu tiên.
+    backHref = `/doctor/encounters/${currentId}?patientId=${patientId}&tab=history`;
   }
   function href(options?: ResultDetailOptions) {
     const params=new URLSearchParams({patientId:String(patientId)});
@@ -66,16 +73,17 @@ function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { 
   if (record) allergy = <LiveAllergyAlert allergies={record.allergies}/>;
 
   let title = 'Chi tiết lần khám';
-  let width = visitDetailWidth;
   let titleBadge: ReactNode = null;
   let description: string | undefined;
   if (isReport) {
     title = 'Phiếu kết quả cận lâm sàng';
-    width = resultsContentWidth;
     description = record.patient.name;
   } else if (record) {
     titleBadge = <VisitProfileBadge name={record.patient.name} />;
   }
+  // Phiếu kết quả đã có nút "Về danh sách dịch vụ" riêng.
+  let backButton: ReactNode = null;
+  if (!isReport) backButton = <VisitBackButton href={backHref} label="Quay lại lượt khám đang điều trị" />;
 
   let screen: ReactNode;
   if (error) {
@@ -95,12 +103,11 @@ function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { 
     }
   }
 
-  return <main className="min-h-screen">
-    <PageHeader tone="plain" accent title={title} description={description} titleBadge={titleBadge} widthClassName={width} />
-    <div className={`${width} space-y-5 py-6 sm:py-8`}>
+  return <main className={`min-h-screen bg-slate-50 px-4 pb-8 sm:px-6 ${textScale}`}>
+    <PageHeader tone="plain" accent title={title} description={description} titleBadge={titleBadge} actions={backButton} widthClassName={pageWidth} />
+    <div className={`${pageWidth} space-y-6 pt-6`}>
       {allergy}
       {screen}
-      {!isReport && <VisitBackButton href={backHref} label="Quay lại lượt khám đang điều trị" />}
     </div>
   </main>;
 }

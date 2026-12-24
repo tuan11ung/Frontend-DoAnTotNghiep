@@ -72,18 +72,18 @@ function PatientResultsWorkspace() {
     description = selected.fullName;
   }
 
-  // Trang chi tiết lần khám: tên hồ sơ cạnh tiêu đề, nút quay lại nằm ngay dưới thẻ nội dung.
+  // Trang chi tiết lần khám: tên hồ sơ cạnh tiêu đề, nút quay lại ở góc phải ngang hàng tiêu đề.
   const isVisitDetail = !isList && !isReport && !tracking;
   let headerBack = back;
-  let backButton: ReactNode = null;
+  let headerActions: ReactNode = null;
   let titleBadge: ReactNode = null;
-  // Tiêu đề, thẻ và nút quay lại chung một cột hẹp ở giữa để cùng một mép trái.
+  // Tiêu đề và thẻ chung một cột hẹp ở giữa để cùng một mép trái.
   let width = resultsContentWidth;
   if (isVisitDetail) {
-    // Nút quay lại đặt dưới thẻ, thẳng mép trái với thẻ, thay cho link phía trên tiêu đề.
+    // Dùng nút bên phải thay cho link phía trên tiêu đề.
     headerBack = undefined;
     if (back) {
-      backButton = <VisitBackButton href={back.href} label={`Quay lại ${back.label}`} />;
+      headerActions = <VisitBackButton href={back.href} label={`Quay lại ${back.label}`} />;
     }
     width = visitDetailWidth;
     if (description) {
@@ -92,11 +92,10 @@ function PatientResultsWorkspace() {
     }
   }
 
-  let profilePicker: ReactNode = null;
   if (isList) {
     let view: 'services' | undefined;
     if (tracking) view = 'services';
-    profilePicker = <PatientProfilePicker selection={selector}
+    headerActions = <PatientProfilePicker selection={selector}
       onChange={id => router.push(patientResultsHref(id, undefined, { view }))} />;
   }
 
@@ -113,11 +112,10 @@ function PatientResultsWorkspace() {
   }
 
   return <>
-    <PageHeader tone="plain" accent title={title} description={description} back={headerBack} actions={profilePicker}
+    <PageHeader tone="plain" accent title={title} description={description} back={headerBack} actions={headerActions}
       titleBadge={titleBadge} widthClassName={width} />
     <div className={`${width} space-y-5 py-6 sm:py-8`}>
       <PatientProfileGate selection={selector}>{screen}</PatientProfileGate>
-      {backButton}
     </div>
   </>;
 }
