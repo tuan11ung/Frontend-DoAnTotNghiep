@@ -64,12 +64,8 @@ function PatientResultsWorkspace() {
   }
 
   let back: { label: string; href: string } | undefined;
-  let description: string | undefined;
   if (!isVisitList) {
     back = { label: PAGE_NAME, href: patientResultsHref(profileId) };
-  }
-  if (!isList && selected) {
-    description = selected.fullName;
   }
 
   // Trang chi tiết lần khám và phiếu kết quả: nút quay lại ở góc phải ngang hàng tiêu đề.
@@ -83,9 +79,8 @@ function PatientResultsWorkspace() {
     if (back) {
       headerActions = <VisitBackButton href={back.href} label={`Quay lại ${back.label}`} />;
     }
-    if (description) {
-      titleBadge = <VisitProfileBadge name={description} />;
-      description = undefined;
+    if (selected) {
+      titleBadge = <VisitProfileBadge name={selected.fullName} />;
     }
   }
 
@@ -119,7 +114,7 @@ function PatientResultsWorkspace() {
   }
 
   return <>
-    <PageHeader tone="plain" accent title={title} description={description} back={headerBack} actions={headerActions}
+    <PageHeader tone="plain" accent title={title} back={headerBack} actions={headerActions}
       titleBadge={titleBadge} widthClassName={resultsContentWidth} />
     <div className={`${resultsContentWidth} space-y-5 py-6 sm:py-8`}>
       <PatientProfileGate selection={selector}>{screen}</PatientProfileGate>

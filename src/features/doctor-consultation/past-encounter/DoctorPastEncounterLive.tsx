@@ -69,10 +69,8 @@ function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { 
   const isReport = record !== null && serviceId !== null;
   let title = 'Chi tiết lần khám';
   let titleBadge: ReactNode = null;
-  let description: string | undefined;
   if (isReport) {
     title = 'Phiếu kết quả cận lâm sàng';
-    description = record.patient.name;
   } else if (record) {
     titleBadge = <VisitProfileBadge name={record.patient.name} />;
   }
@@ -99,7 +97,7 @@ function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { 
   }
 
   return <main className={`min-h-screen bg-slate-50 px-4 pb-8 sm:px-6 ${textScale}`}>
-    <PageHeader tone="plain" accent title={title} description={description} titleBadge={titleBadge} actions={backButton} widthClassName={pageWidth} />
+    <PageHeader tone="plain" accent title={title} titleBadge={titleBadge} actions={backButton} widthClassName={pageWidth} />
     <div className={`${pageWidth} space-y-6 pt-6`}>
       {screen}
     </div>
