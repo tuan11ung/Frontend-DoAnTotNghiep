@@ -4,22 +4,19 @@ import { useState } from 'react';
 import { ClinicalMediaPreview } from '@/src/shared/components/ClinicalMediaPreview';
 import Image from 'next/image';
 import { EncounterImageDialog, type EncounterImageLoader } from './EncounterImageDialog';
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
 import type { ClinicalService, ResultEncounter, ResultPatient } from '../models/types/patient-results.types';
 import { formatResultDate } from '../utils/result-format';
-import { resultPanel, resultSecondary, resultSectionTitle } from './patient-result-styles';
+import { resultPanel, resultSectionTitle } from './patient-result-styles';
 
 type ResultViewerProps = {
   service: ClinicalService;
   encounter: ResultEncounter;
   patient: ResultPatient;
-  backHref: string;
   loadImage?: EncounterImageLoader;
   orderDates?: { ordered: string; completed?: string | null };
 };
 
-export function ServiceResultViewer({ service, encounter, patient, backHref, orderDates, loadImage }: ResultViewerProps) {
+export function ServiceResultViewer({ service, encounter, patient, orderDates, loadImage }: ResultViewerProps) {
   const [imageId, setImageId] = useState<string | null>(null);
   const report = service.status === 'RESULT_READY' ? service.report : undefined;
 
@@ -35,9 +32,6 @@ export function ServiceResultViewer({ service, encounter, patient, backHref, ord
 
   return <section data-shared-service-result aria-labelledby="result-viewer-title" className={resultPanel}>
     <header className="space-y-3 p-4 sm:px-6">
-      <Link href={backHref} className={resultSecondary}>
-        <ArrowLeft aria-hidden="true" className="size-4" /> Về danh sách dịch vụ
-      </Link>
       <h2 id="result-viewer-title" className={`${resultSectionTitle} wrap-anywhere`}>{service.name}</h2>
       {report && <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
         {metadata.map(([label, value]) => <div key={label} className="min-w-0">

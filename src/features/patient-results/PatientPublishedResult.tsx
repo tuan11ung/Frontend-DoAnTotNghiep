@@ -10,8 +10,8 @@ import type { ResultEncounter } from './models/types/patient-results.types';
 import { loadPublishedResult, loadResultFacility } from './api/patient-results-api';
 import { patientResultsHref, resultPatient } from './utils/result-format';
 
-export function PatientPublishedResult({ profile, serviceId, encounterId, tracking, profileScope }: {
-  profile: BookingPatientProfile; serviceId: number; encounterId: number | null; tracking: boolean; profileScope: boolean;
+export function PatientPublishedResult({ profile, serviceId, encounterId }: {
+  profile: BookingPatientProfile; serviceId: number; encounterId: number | null;
 }) {
   const [detail, setDetail] = useState<Awaited<ReturnType<typeof loadPublishedResult>> | null>(null);
   const [facility, setFacility] = useState<string>();
@@ -49,10 +49,7 @@ export function PatientPublishedResult({ profile, serviceId, encounterId, tracki
     code: '', facilityName: facility ?? '', specialty: '', doctorName: '', roomName: '', visitDate: '',
     status: 'IN_PROGRESS', services: [service],
   };
-  const backHref = patientResultsHref(profileId, tracking && profileScope ? undefined : encounter.id, {
-    tab: tracking ? undefined : 'services', view: tracking ? 'services' : undefined,
-  });
 
-  return <ServiceResultViewer service={service} encounter={encounter} patient={resultPatient(profile)} backHref={backHref}
+  return <ServiceResultViewer service={service} encounter={encounter} patient={resultPatient(profile)}
     orderDates={{ ordered: detail.order.orderedDate, completed: detail.order.completedDate }} />;
 }

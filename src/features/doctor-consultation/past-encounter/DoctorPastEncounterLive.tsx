@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useState, type ReactNode } from 'react';
-import Link from 'next/link';
 import { consultationApi, resolveDoctorPatientId, type EncounterDetail } from '../api/consultation-api';
 import { useSearchParams } from 'next/navigation';
 import { loadPastEncounter } from './load-past-encounter';
@@ -77,9 +76,9 @@ function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { 
   } else if (record) {
     titleBadge = <VisitProfileBadge name={record.patient.name} />;
   }
-  // Phiếu kết quả đã có nút "Về danh sách dịch vụ" riêng.
-  let backButton: ReactNode = null;
-  if (!isReport) backButton = <VisitBackButton href={backHref} label="Quay lại lượt khám đang điều trị" />;
+  // Đang xem phiếu thì quay về danh sách dịch vụ, còn lại quay về lượt khám đang điều trị.
+  let backButton = <VisitBackButton href={backHref} label="Quay lại lượt khám đang điều trị" />;
+  if (isReport) backButton = <VisitBackButton href={href({tab:'services'})} label="Quay lại danh sách dịch vụ" />;
 
   let screen: ReactNode;
   if (error) {
@@ -92,10 +91,10 @@ function PastEncounterWorkspace({ currentId, historyId, requestedPatientId }: { 
     const service = record.encounter.services.find(item => item.id === serviceId);
     const order = record.orders.find(item => String(item.id) === serviceId);
     if (service && order) {
-      screen = <ServiceResultViewer key={service.id} service={service} encounter={record.encounter} patient={record.patient} backHref={href({tab:'services'})}
+      screen = <ServiceResultViewer key={service.id} service={service} encounter={record.encounter} patient={record.patient}
         orderDates={{ ordered: order.orderedDate, completed: order.completedDate }}/>;
     } else {
-      screen = <section role="alert" className={`${resultPanel} p-5`}><h2>Phiếu không thuộc phiên khám này</h2><Link href={href({tab:'services'})}>Về danh sách dịch vụ</Link></section>;
+      screen = <section role="alert" className={`${resultPanel} p-5`}><h2>Phiếu không thuộc phiên khám này</h2></section>;
     }
   }
 

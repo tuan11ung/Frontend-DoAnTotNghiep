@@ -72,7 +72,7 @@ function PatientResultsWorkspace() {
     description = selected.fullName;
   }
 
-  // Trang chi tiết lần khám: tên hồ sơ cạnh tiêu đề, nút quay lại ở góc phải ngang hàng tiêu đề.
+  // Trang chi tiết lần khám và phiếu kết quả: nút quay lại ở góc phải ngang hàng tiêu đề.
   const isVisitDetail = !isList && !isReport && !tracking;
   let headerBack = back;
   let headerActions: ReactNode = null;
@@ -92,6 +92,17 @@ function PatientResultsWorkspace() {
     }
   }
 
+  if (isReport) {
+    // Phiếu kết quả quay về danh sách dịch vụ đã mở nó: theo dõi cả hồ sơ, theo dõi một lần khám, hoặc tab của lần khám.
+    headerBack = undefined;
+    let backEncounter: string | undefined;
+    if (encounterId !== null) backEncounter = encounterId;
+    if (tracking && params.get('scope') === 'profile') backEncounter = undefined;
+    let backHref = patientResultsHref(profileId, backEncounter, { tab: 'services' });
+    if (tracking) backHref = patientResultsHref(profileId, backEncounter, { view: 'services' });
+    headerActions = <VisitBackButton href={backHref} label="Quay lại danh sách dịch vụ" />;
+  }
+
   if (isList) {
     let view: 'services' | undefined;
     if (tracking) view = 'services';
@@ -105,8 +116,7 @@ function PatientResultsWorkspace() {
   let screen: ReactNode = null;
   if (selected && isReport) {
     screen = <PatientPublishedResult key={`${selected.id}:${params.get('service')}:${encounterId}`} profile={selected}
-      serviceId={Number(params.get('service'))} encounterId={encounterNumber}
-      tracking={tracking} profileScope={params.get('scope') === 'profile'} />;
+      serviceId={Number(params.get('service'))} encounterId={encounterNumber} />;
   } else if (selected) {
     screen = <PatientResultsContent key={`${selected.id}:${encounterId}:${tracking}`} profile={selected} encounterId={encounterId} tracking={tracking} />;
   }
