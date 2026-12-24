@@ -64,14 +64,18 @@ function MedicineItem({ medicine, order }: { medicine: Medicine; order: number }
   </li>;
 }
 
-export function PatientEncounterPrescription({ encounter }: { encounter: ResultEncounter }) {
+/** Đơn thuốc đã tải sẵn (bác sĩ xem lại ca khám cũ) thì không gọi API bệnh nhân. */
+export type LoadedPrescription = { medicines: Medicine[]; note?: string | null };
+
+export function PatientEncounterPrescription({ encounter, preloaded }: { encounter: ResultEncounter; preloaded?: LoadedPrescription }) {
   const { id, patientId, source } = encounter;
+  const hasPreloaded = preloaded !== undefined;
   const [data, setData] = useState<Awaited<ReturnType<typeof loadPatientPrescription>> | null>(null);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
-    if (source !== 'api') return;
+    if (source !== 'api' || hasPreloaded) return;
     const controller = new AbortController();
     loadPatientPrescription(Number(patientId), Number(id), controller.signal).then(result => {
       if (!controller.signal.aborted) setData(result);
@@ -79,12 +83,19 @@ export function PatientEncounterPrescription({ encounter }: { encounter: ResultE
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Không thể tải đơn thuốc.');
     });
     return () => controller.abort();
-  }, [id, patientId, source, revision]);
+  }, [id, patientId, source, revision, hasPreloaded]);
 
   // Dữ liệu demo lấy thẳng từ hồ sơ; dữ liệu thật chờ API (undefined = đang tải).
   let medicines: Medicine[] | undefined;
-  if (source === 'api') {
-    if (data) medicines = data.medicines;
+  let note: string | null | undefined;
+  if (preloaded) {
+    medicines = preloaded.medicines;
+    note = preloaded.note;
+  } else if (source === 'api') {
+    if (data) {
+      medicines = data.medicines;
+      note = data.note;
+    }
   } else {
     medicines = encounter.record?.prescriptions ?? [];
   }
@@ -105,9 +116,9 @@ export function PatientEncounterPrescription({ encounter }: { encounter: ResultE
       </p>}
     </div>
     {/* Ghi chú của bác sĩ được tô nền giống khối chẩn đoán ở tab Tổng quan để không bị chìm. */}
-    {data?.note && <div className="border-t border-tint-border bg-tint/60 px-4 py-3 sm:px-6">
+    {note && <div className="border-t border-tint-border bg-tint/60 px-4 py-3 sm:px-6">
       <h3 className="text-sm font-bold text-primary">Ghi chú của bác sĩ</h3>
-      <p className="mt-1 wrap-anywhere whitespace-pre-wrap text-lg leading-7 font-semibold text-ink">{data.note}</p>
+      <p className="mt-1 wrap-anywhere whitespace-pre-wrap text-lg leading-7 font-semibold text-ink">{note}</p>
     </div>}
     {error && <div className="flex flex-wrap items-center gap-3 px-4 pb-4 sm:px-6">
       <p role="alert" className="text-sm text-rose-800">{error}</p>

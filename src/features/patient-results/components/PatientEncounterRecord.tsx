@@ -84,7 +84,7 @@ function AllergyRow({ allergies }: { allergies?: string[] }) {
 }
 
 /** Thông tin buổi khám dạng nhãn - giá trị. Bác sĩ, chuyên khoa chưa có thì bỏ hẳn dòng. */
-function Examination({ encounter }: { encounter: ResultEncounter }) {
+function Examination({ encounter, showAllergyRow }: { encounter: ResultEncounter; showAllergyRow: boolean }) {
   const record = encounter.record;
   let vitals: NonNullable<EncounterRecord['vitals']> = [];
   let timeline: NonNullable<EncounterRecord['timeline']> = [];
@@ -108,7 +108,7 @@ function Examination({ encounter }: { encounter: ResultEncounter }) {
         <dt className={`leading-6 ${fieldLabel}`}>{row.label}</dt>
         <dd><TextValue value={row.value} /></dd>
       </div>)}
-      <AllergyRow allergies={record?.allergies} />
+      {showAllergyRow && <AllergyRow allergies={record?.allergies} />}
     </dl>
     {vitals.length > 0 && <div className="mt-4">
       <h3 className="text-base font-semibold text-ink">Sinh hiệu</h3>
@@ -132,8 +132,10 @@ function Examination({ encounter }: { encounter: ResultEncounter }) {
 }
 
 /** Tab Tổng quan của bệnh nhân: một cột, đọc từ trên xuống. Cơ sở, ngày và giờ khám đã nằm ở header. */
-export function PatientEncounterRecord({ encounter, progress }: {
+export function PatientEncounterRecord({ encounter, progress, showAllergyRow = true }: {
   encounter: ResultEncounter; progress: ReactNode;
+  /** Màn bác sĩ tắt dòng này vì đã có khung cảnh báo dị ứng riêng ở đầu trang. */
+  showAllergyRow?: boolean;
 }) {
   const record = encounter.record;
   const followUp = record?.followUp;
@@ -148,7 +150,7 @@ export function PatientEncounterRecord({ encounter, progress }: {
       {followUp.note && <p className={bodyText}>{followUp.note}</p>}
     </section>}
     <section className={section}>{progress}</section>
-    <Examination encounter={encounter} />
+    <Examination encounter={encounter} showAllergyRow={showAllergyRow} />
     {review && <section className={section}>
       <h2 className={sectionTitle}>Đánh giá của người bệnh · {review.rating}/5</h2>
       <p className={`mt-1.5 ${bodyText}`}>{review.comment}</p>

@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, UserRound } from 'lucide-react';
 import { usePatientNavigation, usePatientToken } from '@/src/features/auth/hooks/use-patient-navigation';
 import { usePatientPortalProfiles } from '@/src/features/patient-profile/hooks/use-patient-portal-profiles';
 import { PatientProfileGate, PatientProfilePicker } from '@/src/shared/components/PatientProfilePicker';
@@ -11,6 +10,8 @@ import { PageHeader } from '@/src/shared/components/layout/PageHeader';
 import { BODY_TEXT, BUTTON_PRIMARY } from '@/src/shared/styles/public-typography';
 import { PatientResultsContent } from './PatientResultsContent';
 import { PatientPublishedResult } from './PatientPublishedResult';
+import { VisitBackButton } from './components/VisitBackButton';
+import { VisitProfileBadge } from './components/VisitProfileBadge';
 import { resultsContentWidth, visitDetailWidth } from './components/patient-result-styles';
 import { patientResultsHref } from './utils/result-format';
 
@@ -82,15 +83,11 @@ function PatientResultsWorkspace() {
     // Nút quay lại đặt dưới thẻ, thẳng mép trái với thẻ, thay cho link phía trên tiêu đề.
     headerBack = undefined;
     if (back) {
-      backButton = <Link href={back.href} aria-label={`Quay lại ${back.label}`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-navy transition-colors hover:border-navy hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy">
-        <ArrowLeft aria-hidden="true" className="size-4" />Quay lại
-      </Link>;
+      backButton = <VisitBackButton href={back.href} label={`Quay lại ${back.label}`} />;
     }
     width = visitDetailWidth;
     if (description) {
-      titleBadge = <p className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-tint-border bg-tint px-3 py-1 text-sm font-semibold text-navy">
-        <UserRound aria-hidden="true" className="size-4 shrink-0 text-primary" /><span className="sr-only">Hồ sơ: </span><span className="wrap-anywhere">{description}</span>
-      </p>;
+      titleBadge = <VisitProfileBadge name={description} />;
       description = undefined;
     }
   }

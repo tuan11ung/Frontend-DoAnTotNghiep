@@ -30,7 +30,18 @@ const filters = [
 ] as const;
 type Filter = typeof filters[number]['id'];
 
-function ServiceRow({ order, tracking, profileScope }: { order: OrderedService; tracking: boolean; profileScope: boolean }) {
+/**
+ * Bác sĩ xem lại ca khám cũ: danh sách đã tải sẵn bằng API bác sĩ (không gọi API bệnh nhân),
+ * link phiếu kết quả trỏ về trang bác sĩ và không hiện phần thanh toán.
+ */
+export interface DoctorOrdersView {
+  orders: OrderedService[];
+  resultHref: (serviceId: string) => string;
+}
+
+function ServiceRow({ order, tracking, profileScope, doctorView }: {
+  order: OrderedService; tracking: boolean; profileScope: boolean; doctorView?: DoctorOrdersView;
+}) {
   const state = statuses[order.status];
   const cancelled = order.status === 'CANCELLED';
   const completed = order.status === 'COMPLETED';
@@ -49,6 +60,10 @@ function ServiceRow({ order, tracking, profileScope }: { order: OrderedService; 
     if (order.paymentStatus === 'FEE_PENDING') billingNote = 'Chưa xác định phí';
     else if (order.paymentStatus === 'NOT_BILLED') billingNote = 'Chưa có hóa đơn';
   }
+
+  // Phần thanh toán chỉ dành cho người bệnh.
+  const forPatient = doctorView === undefined;
+  if (!forPatient) billingNote = '';
 
   // Icon ở đầu dòng cho biết trạng thái.
   let icon = <FlaskConical aria-hidden="true" className="size-5" />;
@@ -79,11 +94,13 @@ function ServiceRow({ order, tracking, profileScope }: { order: OrderedService; 
 
   // Đã có kết quả: cả dòng là liên kết mở phiếu, không lặp lại trạng thái bằng nhãn.
   if (completed) {
+    let resultLink = patientResultsHref(String(order.patientId), String(order.encounterId), {
+      tab: 'services', service: String(order.id), view: tracking ? 'services' : undefined, scope: profileScope ? 'profile' : undefined,
+    });
+    if (doctorView) resultLink = doctorView.resultHref(String(order.id));
     return <li>
       <Link className={`${row} group hover:bg-tint focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary`}
-        href={patientResultsHref(String(order.patientId), String(order.encounterId), {
-          tab: 'services', service: String(order.id), view: tracking ? 'services' : undefined, scope: profileScope ? 'profile' : undefined,
-        })}>
+        href={resultLink}>
         {iconBox}
         <div className="min-w-0 flex-1">
           <span className="sr-only">Đã có kết quả: </span>
@@ -105,12 +122,12 @@ function ServiceRow({ order, tracking, profileScope }: { order: OrderedService; 
       <div className="min-w-0 flex-1">
         {name}
         {dates}
-        {!cancelled && unpaid && <p className="mt-1 text-sm text-ink-muted">Cần thanh toán đợt chỉ định trước khi thực hiện.</p>}
+        {forPatient && !cancelled && unpaid && <p className="mt-1 text-sm text-ink-muted">Cần thanh toán đợt chỉ định trước khi thực hiện.</p>}
         {location && <p className="mt-1 flex items-start gap-2 text-sm leading-6 text-ink">
           <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
           <span className="wrap-anywhere">{room ? <><strong>Nơi thực hiện:</strong> {location}</> : location}</span>
         </p>}
-        {!cancelled && !invoiceCancelled && unpaid && order.insuranceDiscountPercent === 80 && <details className="mt-1 text-sm text-ink-muted">
+        {forPatient && !cancelled && !invoiceCancelled && unpaid && order.insuranceDiscountPercent === 80 && <details className="mt-1 text-sm text-ink-muted">
           <summary className="w-fit py-1 font-semibold text-primary">Chi tiết chi phí dịch vụ</summary>
           <CareCostBreakdown cost={{ ...order, price: order.detailedPrice }} />
         </details>}
@@ -122,8 +139,8 @@ function ServiceRow({ order, tracking, profileScope }: { order: OrderedService; 
   </li>;
 }
 
-export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
-  patientId: number; encounterId?: number; tracking?: boolean;
+export function PatientClsOrders({ patientId, encounterId, tracking = false, doctorView }: {
+  patientId: number; encounterId?: number; tracking?: boolean; doctorView?: DoctorOrdersView;
 }) {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -137,9 +154,14 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
   const requestPage = filtered ? 0 : page;
   const requestSize = filtered ? 100 : pageSize;
   const key = `${patientId}:${encounterId}:${filtered}:${requestPage}:${requestSize}`;
-  const data = snapshot?.key === key ? snapshot : null;
+  let data = snapshot?.key === key ? snapshot : null;
+  // Đã có sẵn toàn bộ danh sách thì lọc và phân trang ngay tại đây, không cần tải thêm.
+  const preloaded = doctorView !== undefined;
+  if (doctorView) data = { key, orders: doctorView.orders, total: doctorView.orders.length, filtered: true };
 
-  useEffect(() => watchExamQueue({ kind: 'patient' }, async signal => {
+  useEffect(() => {
+    if (preloaded) return;
+    return watchExamQueue({ kind: 'patient' }, async signal => {
     try {
       if (filtered) {
         const orders = await loadAllPatientOrders(patientId, encounterId, signal);
@@ -164,7 +186,8 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
     } finally {
       if (!signal.aborted) setUpdating(false);
     }
-  }), [patientId, encounterId, filtered, requestPage, requestSize, revision, key]);
+    });
+  }, [patientId, encounterId, filtered, requestPage, requestSize, revision, key, preloaded]);
 
   function refresh() {
     setError('');
@@ -172,10 +195,12 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
     setRevision(value => value + 1);
   }
 
-  const filteredOrders = filtered ? data?.orders.filter(order => order.status === filter) : undefined;
+  // Danh sách tải sẵn chứa mọi trạng thái nên bộ lọc "Tất cả" cũng phải tự cắt trang.
+  let filteredOrders = filtered ? data?.orders.filter(order => order.status === filter) : undefined;
+  if (doctorView && !filtered) filteredOrders = doctorView.orders;
   const total = filteredOrders?.length ?? data?.total ?? 0;
   const paginationTotal = !filtered && snapshot?.filtered === false ? snapshot.total : total;
-  const currentPage = filtered ? Math.min(page, Math.max(0, Math.ceil(total / pageSize) - 1)) : page;
+  const currentPage = filtered || preloaded ? Math.min(page, Math.max(0, Math.ceil(total / pageSize) - 1)) : page;
   useEffect(() => {
     scrollRegion.current?.scrollTo({ top: 0 });
   }, [currentPage, pageSize, filter]);
@@ -229,9 +254,9 @@ export function PatientClsOrders({ patientId, encounterId, tracking = false }: {
         const payable = orders.find(order => order.invoiceId && order.paymentStatus === 'UNPAID' && order.status !== 'CANCELLED' && order.status !== 'COMPLETED');
         return <div key={batch} className="border-b border-slate-100 last:border-b-0">
           <ul className="divide-y divide-slate-100">
-            {orders.map(order => <ServiceRow key={order.id} order={order} tracking={tracking} profileScope={tracking && encounterId === undefined} />)}
+            {orders.map(order => <ServiceRow key={order.id} order={order} tracking={tracking} profileScope={tracking && encounterId === undefined} doctorView={doctorView} />)}
           </ul>
-          {payable && <div className="px-4 pb-4 sm:px-6">
+          {!preloaded && payable && <div className="px-4 pb-4 sm:px-6">
             <Link className="inline-flex min-h-11 items-center rounded-lg bg-navy px-3 text-sm font-bold text-white hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               href={paymentsHref(String(patientId), { invoice: String(payable.invoiceId) })}>
               Xem hóa đơn đợt chỉ định

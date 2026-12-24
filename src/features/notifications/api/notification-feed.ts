@@ -11,10 +11,9 @@ interface NotificationState {
   hasMore: boolean;
   error: string;
   actionError: string;
-  connectionError: string;
   markingAll: boolean;
 }
-export const EMPTY_NOTIFICATIONS: NotificationState = { items: [], unreadCount: 0, loading: true, refreshing: false, loadingMore: false, hasMore: false, error: '', actionError: '', connectionError: '', markingAll: false };
+export const EMPTY_NOTIFICATIONS: NotificationState = { items: [], unreadCount: 0, loading: true, refreshing: false, loadingMore: false, hasMore: false, error: '', actionError: '', markingAll: false };
 const feeds = new Map<string, NotificationFeed>();
 export function getNotificationFeed(owner: string) {
   let feed = feeds.get(owner);
@@ -67,9 +66,6 @@ class NotificationFeed {
     }, {
       beforeConnect: async () => { if (firstConnection) { firstConnection = false; await initial; } else await this.refresh(); },
       onConnected: () => { void this.refresh(); },
-      onStatus: status => this.update({ connectionError: status === 'connected' ? '' : status === 'unavailable'
-        ? 'Chưa kết nối được thông báo trực tiếp. Mở lại danh sách thông báo để đồng bộ.'
-        : 'Đang kết nối lại thông báo. Danh sách sẽ được đồng bộ khi kết nối trở lại.' }),
     });
     const onVisible = () => { if (document.visibilityState === 'visible') void this.refresh(); };
     window.addEventListener('focus', onVisible); document.addEventListener('visibilitychange', onVisible);

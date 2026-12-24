@@ -16,7 +16,6 @@ export function PatientNotificationBell({onOpen, allowStaff = false}: { onOpen?:
         refreshing,
         error,
         actionError,
-        connectionError,
         markingAll,
         feed
     } = usePatientNotifications({allowStaff});
@@ -95,8 +94,6 @@ export function PatientNotificationBell({onOpen, allowStaff = false}: { onOpen?:
                 {loading && <p role="status"
                                className="flex items-center justify-center gap-2 px-4 py-10 text-sm text-slate-400">
                     <LoaderCircle className="size-4 animate-spin"/>Đang tải thông báo…</p>}
-                {connectionError &&
-                    <p role="status" className="bg-amber-50 px-4 py-3 text-xs text-amber-800">{connectionError}</p>}
                 {error &&
                     <div role="alert" className="space-y-2 p-4 text-xs leading-relaxed text-rose-600"><p>{error}</p>
                         <button type="button" disabled={refreshing} onClick={() => void feed?.refresh()}
