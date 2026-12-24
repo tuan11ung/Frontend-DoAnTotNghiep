@@ -54,7 +54,7 @@ export interface EncounterRecord {
   conclusion?: string; advice?: string; followUp?: { date: string; note?: string };
   prescriptions?: { id: string; name: string; strength?: string; dose: string; usage: string; days?: string; quantity?: string; route?: string; form?: string }[];
   timeline?: { time: string; label: string }[];
-  allergies?: string[]; review?: { rating: number; comment: string };
+  review?: { rating: number; comment: string };
 }
 export interface ResultDetailOptions {
   tab?: string; service?: string; group?: string; status?: string; view?: 'services'; scope?: 'profile';
