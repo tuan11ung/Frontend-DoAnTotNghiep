@@ -12,7 +12,7 @@ import { PatientResultsContent } from './PatientResultsContent';
 import { PatientPublishedResult } from './PatientPublishedResult';
 import { VisitBackButton } from './components/VisitBackButton';
 import { VisitProfileBadge } from './components/VisitProfileBadge';
-import { resultsContentWidth, visitDetailWidth } from './components/patient-result-styles';
+import { resultsContentWidth } from './components/patient-result-styles';
 import { patientResultsHref } from './utils/result-format';
 
 const PAGE_NAME = 'Lịch sử khám';
@@ -77,15 +77,12 @@ function PatientResultsWorkspace() {
   let headerBack = back;
   let headerActions: ReactNode = null;
   let titleBadge: ReactNode = null;
-  // Tiêu đề và thẻ chung một cột hẹp ở giữa để cùng một mép trái.
-  let width = resultsContentWidth;
   if (isVisitDetail) {
     // Dùng nút bên phải thay cho link phía trên tiêu đề.
     headerBack = undefined;
     if (back) {
       headerActions = <VisitBackButton href={back.href} label={`Quay lại ${back.label}`} />;
     }
-    width = visitDetailWidth;
     if (description) {
       titleBadge = <VisitProfileBadge name={description} />;
       description = undefined;
@@ -123,8 +120,8 @@ function PatientResultsWorkspace() {
 
   return <>
     <PageHeader tone="plain" accent title={title} description={description} back={headerBack} actions={headerActions}
-      titleBadge={titleBadge} widthClassName={width} />
-    <div className={`${width} space-y-5 py-6 sm:py-8`}>
+      titleBadge={titleBadge} widthClassName={resultsContentWidth} />
+    <div className={`${resultsContentWidth} space-y-5 py-6 sm:py-8`}>
       <PatientProfileGate selection={selector}>{screen}</PatientProfileGate>
     </div>
   </>;

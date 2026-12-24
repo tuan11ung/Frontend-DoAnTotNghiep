@@ -2,7 +2,6 @@ import { publicContentWidth } from '@/src/shared/components/layout/public-conten
 
 export const resultPanel = 'rounded-xl border border-slate-200 bg-white';
 export const resultsContentWidth = publicContentWidth;
-export const visitDetailWidth = 'mx-auto w-full max-w-4xl px-4 sm:px-6';
 export const resultSectionTitle = 'text-xl leading-snug font-bold text-ink';
 export const resultButton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-50';
 export const resultPrimary = `${resultButton} bg-navy text-white hover:bg-primary-pressed`;
